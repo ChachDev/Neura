@@ -1,0 +1,4 @@
+# Preserve the bytes of media referenced by the demonstration manifest hashes.
+/examples/labeling/parcel.svg text eol=lf
+/examples/labeling/flower.webm binary
+/examples/labeling/tone.wav binary

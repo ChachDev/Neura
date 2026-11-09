@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "name": "demo",
+  "classes": [
+    "посылка",
+    "цветок",
+    "вопрос"
+  ],
+  "samples": [
+    {
+      "id": "sample-0001",
+      "kind": "text",
+      "text": "Посылка доставлена вовремя. Спасибо за помощь!\nНа второй фотографии нужно выделить предмет рамкой, а на видео — отметить временной интервал.\nUnicode проверяется явно: Привет 🧠.\n",
+      "sha256": "ff2abfa846c4240ff4ffba63c76648e28b6b914a1ea425bd921690f4ed48c588",
+      "source": "examples/labeling/notes.txt",
+      "annotations": []
+    },
+    {
+      "id": "sample-0002",
+      "kind": "image",
+      "asset": "parcel.svg",
+      "sha256": "16a124aa115e93830b2a503b47561a744e78684e2dba026da38913aa568ff744",
+      "source": "examples/labeling/parcel.svg",
+      "annotations": []
+    },
+    {
+      "id": "sample-0003",
+      "kind": "video",
+      "asset": "flower.webm",
+      "sha256": "c6f8a348953395598a9a73b9bab1676436410797bce9f398f4be1531d6e76dda",
+      "source": "examples/labeling/flower.webm",
+      "annotations": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+/target/
+/dist/
+**/__pycache__/
+*.pyc
+**/.*.neura.lock
+/examples/data_training/model.safetensors

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-09T19:32:51.821Z",
+  "status": "passed",
+  "method": "Actual HTML track math, validation and cancellation helpers executed in isolated Node contexts; analytic coordinates and staged-state invariants, without browser media decoding.",
+  "source_html": {
+    "path": "crates/neura-cli/assets/label-studio.html",
+    "sha256": "75b026723100f3e257e37484886549cc38545bba3648ff613174f46a162a6a26"
+  },
+  "test_file": {
+    "path": "tests/video_track_math.mjs",
+    "sha256": "8c4180fcd6274798935fcfe91ad5a7271c9335016dd4a96be4b4dbf0635d7728"
+  },
+  "environment": {
+    "node": "v24.22.1"
+  },
+  "count": 4,
+  "cases": [
+    {
+      "name": "heldEdgeTrimKeeps256PositionsAndAllCoordinates",
+      "status": "passed"
+    },
+    {
+      "name": "slopedBoundaryTrimPreservesMotionAndExclusiveEnd",
+      "status": "passed"
+    },
+    {
+      "name": "trimWithoutRemainingAnchorsHoldsHeadAndTailGeometry",
+      "status": "passed"
+    },
+    {
+      "name": "cancelAcrossSamplesDoesNotLeakSharedAnnotationSelection",
+      "status": "passed"
+    }
+  ]
+}

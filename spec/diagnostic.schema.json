@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neura:diagnostic:1",
+  "title": "Neura diagnostic version 1 proposal",
+  "type": "object",
+  "required": ["message_type", "schema_version", "code", "phase", "severity", "message", "primary_span"],
+  "properties": {
+    "message_type": {"const": "diagnostic"},
+    "schema_version": {"const": 1},
+    "code": {"type": "string", "pattern": "^NR-[A-Z]+-[0-9]{3}$"},
+    "phase": {"enum": ["cli", "load", "lex", "parse", "resolve", "check", "runtime", "internal"]},
+    "severity": {"enum": ["error", "warning", "note"]},
+    "message": {"type": "string", "minLength": 1},
+    "primary_span": {"anyOf": [{"$ref": "#/$defs/span"}, {"type": "null"}]},
+    "related_spans": {"type": "array", "items": {"$ref": "#/$defs/span"}},
+    "expected": {"type": "object"},
+    "actual": {"type": "object"},
+    "constraint": {"type": "string"},
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["message", "applicability"],
+        "properties": {
+          "message": {"type": "string"},
+          "applicability": {"enum": ["machine_applicable", "maybe_incorrect", "advice"]},
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["span", "replacement"],
+              "properties": {
+                "span": {"$ref": "#/$defs/span"},
+                "replacement": {"type": "string"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"applicability": {"const": "machine_applicable"}}, "required": ["applicability"]},
+            "then": {"required": ["edits"], "properties": {"edits": {"minItems": 1}}}
+          }
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "span": {
+      "type": "object",
+      "required": ["path", "source_sha256", "byte_start", "byte_end", "line_start", "column_start", "line_end", "column_end"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "byte_start": {"type": "integer", "minimum": 0},
+        "byte_end": {"type": "integer", "minimum": 0},
+        "line_start": {"type": "integer", "minimum": 1},
+        "column_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "column_end": {"type": "integer", "minimum": 1},
+        "label": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"phase": {"enum": ["lex", "parse", "resolve", "check", "runtime"]}}, "required": ["phase"]},
+      "then": {"properties": {"primary_span": {"$ref": "#/$defs/span"}}}
+    }
+  ],
+  "additionalProperties": false
+}
