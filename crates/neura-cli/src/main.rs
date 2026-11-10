@@ -1,5 +1,6 @@
 mod data_workflow;
 mod label_server;
+mod lm_workflow;
 mod project;
 mod source_input;
 mod text_workflow;
@@ -14,7 +15,7 @@ use std::{
     time::Instant,
 };
 
-const HELP: &str = "Neura — experimental ML language\n\nUsage:\n  neura new <new-directory> [--json]\n  neura check <file.nr|directory> [--json] [--strict]\n  neura run <file.nr|directory> [--json] [--device cpu|auto|cuda|cuda:N] [--execution-report new.json] [--max-steps N] [--max-total-elements N] [--max-tensor-elements N] [--max-matmul-work N]\n  neura doctor [--device auto|cpu|cuda|cuda:N] [--json]\n  neura data --help\n  neura label --help\n  neura text --help\n  neura model --help\n  neura --version\n\nnew creates CSV training, validation and prediction programs.\ntext prepares accepted labels, trains .nr programs, evaluates and proposes text classes.\nDirectories use main.nr. new never overwrites an existing path.\ncheck never executes the program. --strict rejects unresolved shape guards.\nrun defaults to CPU; an explicit device writes its selection to stderr.\nExecution reports describe successful synchronized runs and never overwrite a file.\nTensor element/work budgets are cumulative accounting, not measured live memory.\n--max-total-tensor-elements is an alias for --max-total-elements.\n--max-tensor-elements caps each tensor (default 4194304).\nProgram print and emit_metric events stream immediately; metrics use stderr.\nJSON check diagnostics and summary go to stdout; run/new diagnostics go to stderr.\n";
+const HELP: &str = "Neura — experimental ML language\n\nUsage:\n  neura new <new-directory> [--json]\n  neura check <file.nr|directory> [--json] [--strict]\n  neura run <file.nr|directory> [--json] [--device cpu|auto|cuda|cuda:N] [--execution-report new.json] [--max-steps N] [--max-total-elements N] [--max-tensor-elements N] [--max-matmul-work N]\n  neura doctor [--device auto|cpu|cuda|cuda:N] [--json]\n  neura data --help\n  neura label --help\n  neura text --help\n  neura model --help\n  neura lm --help\n  neura --version\n\nnew creates CSV training, validation and prediction programs.\ntext prepares accepted labels, trains .nr programs, evaluates and proposes text classes.\nDirectories use main.nr. new never overwrites an existing path.\ncheck never executes the program. --strict rejects unresolved shape guards.\nrun defaults to CPU; an explicit device writes its selection to stderr.\nExecution reports describe successful synchronized runs and never overwrite a file.\nTensor element/work budgets are cumulative accounting, not measured live memory.\n--max-total-tensor-elements is an alias for --max-total-elements.\n--max-tensor-elements caps each tensor (default 4194304).\nProgram print and emit_metric events stream immediately; metrics use stderr.\nJSON check diagnostics and summary go to stdout; run/new diagnostics go to stderr.\n";
 
 fn write_diagnostic(diagnostic: &Diagnostic, json_mode: bool, stdout: bool) -> io::Result<()> {
     let rendered = if json_mode {
@@ -77,6 +78,9 @@ fn summary(
 }
 
 fn execute(args: &[String]) -> io::Result<u8> {
+    if args.first().is_some_and(|value| value == "lm") {
+        return lm_workflow::execute(&args[1..]);
+    }
     if args.first().is_some_and(|value| value == "model") {
         return text_workflow::execute_model(&args[1..]);
     }

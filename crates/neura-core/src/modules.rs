@@ -81,9 +81,22 @@ pub fn load(path: impl AsRef<Path>) -> Result<LoadedProgram, Vec<Diagnostic>> {
         .collect();
     let (source, offsets) = Source::bundle(sources);
     let mut functions = Vec::new();
+    let mut type_aliases = Vec::new();
     for (id, module) in loader.modules.iter().enumerate() {
+        for original in &module.program.type_aliases {
+            let mut alias = original.clone();
+            alias.name = internal_name(id, &alias.name);
+            rewrite_type(&mut alias.ty, &bindings[id], id);
+            rebase(&mut alias.span, offsets[id]);
+            rebase_type(&mut alias.ty, offsets[id]);
+            type_aliases.push(alias);
+        }
         for original in &module.program.functions {
             let mut function = original.clone();
+            for parameter in &mut function.params {
+                rewrite_type(&mut parameter.ty, &bindings[id], id);
+            }
+            rewrite_type(&mut function.return_type, &bindings[id], id);
             let mut locals = vec![function.params.iter().map(|p| p.name.clone()).collect()];
             rewrite_block(&mut function.body, &bindings[id], &mut locals, id);
             function.name = internal_name(id, &function.name);
@@ -95,6 +108,7 @@ pub fn load(path: impl AsRef<Path>) -> Result<LoadedProgram, Vec<Diagnostic>> {
         source,
         program: Program {
             imports: Vec::new(),
+            type_aliases,
             functions,
         },
     })
@@ -328,6 +342,24 @@ impl Loader {
         for id in 0..self.modules.len() {
             let program = self.modules[id].program.clone();
             let mut names = HashMap::new();
+            for alias in &program.type_aliases {
+                if builtin(&alias.name)
+                    || primitive_type(&alias.name)
+                    || names
+                        .insert(alias.name.clone(), internal_name(id, &alias.name))
+                        .is_some()
+                {
+                    self.error(
+                        Some(Origin {
+                            module: id,
+                            span: alias.span,
+                        }),
+                        "NR-MODULE-008",
+                        "resolve",
+                        format!("Duplicate or reserved module binding {}", alias.name),
+                    );
+                }
+            }
             for function in &program.functions {
                 if builtin(&function.name)
                     || names
@@ -355,7 +387,7 @@ impl Loader {
                         module: id,
                         span: name.span,
                     });
-                    if builtin(local) || names.contains_key(local) {
+                    if builtin(local) || primitive_type(local) || names.contains_key(local) {
                         self.error(
                             origin,
                             "NR-MODULE-008",
@@ -369,8 +401,13 @@ impl Loader {
                         .functions
                         .iter()
                         .any(|function| function.name == name.name)
+                        && !self.modules[target]
+                            .program
+                            .type_aliases
+                            .iter()
+                            .any(|alias| alias.name == name.name)
                     {
-                        self.error(origin, "NR-MODULE-009", "resolve", format!("Module {} does not declare function {}; imported aliases are not re-exported", import.module.join("."), name.name));
+                        self.error(origin, "NR-MODULE-009", "resolve", format!("Module {} does not declare function or type {}; imported aliases are not re-exported", import.module.join("."), name.name));
                         continue;
                     }
                     names.insert(local.clone(), internal_name(target, &name.name));
@@ -398,6 +435,46 @@ fn internal_name(module: usize, name: &str) -> String {
     }
 }
 
+fn primitive_type(name: &str) -> bool {
+    matches!(
+        name,
+        "Tensor"
+            | "unit"
+            | "bool"
+            | "i64"
+            | "f32"
+            | "str"
+            | "Dataset"
+            | "i8"
+            | "i16"
+            | "i32"
+            | "u8"
+            | "u16"
+            | "u32"
+            | "u64"
+            | "f16"
+            | "f64"
+    )
+}
+
+fn rewrite_type(ty: &mut TypeAst, globals: &HashMap<String, String>, module: usize) {
+    match &mut ty.kind {
+        TypeKind::Named(name) if !primitive_type(name) => {
+            if let Some(replacement) = globals.get(name) {
+                *name = replacement.clone();
+            } else if module != 0 {
+                *name = format!("__module{module}::unbound::{name}");
+            }
+        }
+        TypeKind::Tuple(items) => {
+            for item in items {
+                rewrite_type(item, globals, module);
+            }
+        }
+        _ => {}
+    }
+}
+
 fn bind_pattern(pattern: &Pattern, scope: &mut HashSet<String>) {
     match pattern {
         Pattern::Name(name) => {
@@ -419,7 +496,12 @@ fn rewrite_block(
 ) {
     for statement in statements {
         match &mut statement.kind {
-            StmtKind::Let { pattern, value, .. } => {
+            StmtKind::Let {
+                pattern, value, ty, ..
+            } => {
+                if let Some(ty) = ty {
+                    rewrite_type(ty, globals, module);
+                }
                 rewrite_expr(value, globals, locals, module);
                 bind_pattern(pattern, locals.last_mut().expect("function scope"));
             }
@@ -1213,5 +1295,63 @@ mod tests {
             "{:?}",
             result.diagnostics
         );
+    }
+
+    #[test]
+    fn imported_aliases_are_namespaced_and_keep_their_original_error_spans() {
+        let mut files = Files::new();
+        files.write(
+            "small.nr",
+            "type Weight = Tensor[f32, 2]\nfn f(x: Weight) -> Weight:\n    return x\n",
+        );
+        files.write(
+            "large.nr",
+            "type Weight = Tensor[f32, 3]\nfn f(x: Weight) -> Weight:\n    return x\n",
+        );
+        files.write("main.nr", "from small import Weight as Small, f as small\nfrom large import Weight as Large, f as large\nfn main() -> unit:\n    let x: Small = small(zeros(2))\n    let y: Large = large(zeros(3))\n");
+        let loaded = load(files.entry()).unwrap();
+        assert_eq!(loaded.program.type_aliases.len(), 2);
+        assert_eq!(
+            check(&loaded.source, &loaded.program).status,
+            CheckStatus::Verified
+        );
+        let bad_path = files.write(
+            "large.nr",
+            "type Weight = Missing\nfn f(x: Weight) -> Weight:\n    return x\n",
+        );
+        let loaded = load(files.entry()).unwrap();
+        let checked = check(&loaded.source, &loaded.program);
+        assert_eq!(checked.status, CheckStatus::Invalid);
+        let error = checked
+            .diagnostics
+            .iter()
+            .find(|d| d.code == "NR-TYPE-002")
+            .unwrap();
+        let span = error.primary_span.as_ref().unwrap();
+        assert_eq!(
+            Path::new(&span.path),
+            std::fs::canonicalize(bad_path).unwrap()
+        );
+        assert_eq!(span.line_start, 1);
+    }
+
+    #[test]
+    fn unimported_aliases_cannot_capture_root_types_and_imports_do_not_reexport() {
+        let mut files = Files::new();
+        files.write("child.nr", "fn f(x: Root) -> Root:\n    return x\n");
+        files.write(
+            "main.nr",
+            "from child import f\ntype Root = i64\nfn main() -> unit:\n    print(f(1))\n",
+        );
+        let loaded = load(files.entry()).unwrap();
+        assert_eq!(
+            check(&loaded.source, &loaded.program).status,
+            CheckStatus::Invalid
+        );
+        files.write("types.nr", "type Params = Tensor[f32, 2]\n");
+        files.write("child.nr", "from types import Params\n");
+        files.write("main.nr", "from child import Params\n");
+        let errors = load(files.entry()).unwrap_err();
+        assert!(errors.iter().any(|d| d.code == "NR-MODULE-009"));
     }
 }

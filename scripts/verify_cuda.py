@@ -60,6 +60,14 @@ def near(a, b, label, atol=1e-4, rtol=1e-4):
         raise AssertionError(f'{label}: CPU={a}, CUDA={b}')
 
 
+def lm(binary, *arguments):
+    result = subprocess.run([str(binary), 'lm', *map(str, arguments), '--json'],
+                            capture_output=True, text=True, encoding='utf-8', timeout=180)
+    if result.returncode:
+        raise RuntimeError(f'LM acceptance failed ({result.returncode}): {result.stderr}')
+    return json.loads(result.stdout)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
@@ -111,6 +119,38 @@ def main():
             near(*final_losses, 'resumed Transformer loss', atol=0.002, rtol=0.002)
             report['checks'].append({'name': 'fresh-process Transformer checkpoint resume',
                                      'cpu_loss': final_losses[0], 'cuda_loss': final_losses[1]})
+            lm_project = directory / 'lm-project'
+            corpus = directory / 'documents.jsonl'
+            corpus.write_text('\n'.join(json.dumps({'split': split, 'text': text})
+                                       for split, text in [('train', 'abcabcabc'),
+                                                           ('validation', 'bcabcabca'),
+                                                           ('test', 'cabcabcab')]) + '\n', encoding='utf-8')
+            lm(binary, 'new', lm_project, '--corpus', corpus, '--width', 4,
+               '--context', 4, '--heads', 2, '--accumulate', 2)
+            lm_losses = []
+            for device, name in [('cpu', 'lm-cpu'), (args.device, 'lm-cuda')]:
+                trained = directory / name
+                receipt = lm(binary, 'train', lm_project, trained, '--steps', 2, '--device', device)
+                expected = 'cuda' if device.startswith('cuda:') else 'cpu'
+                if receipt['device']['selected'] != expected or receipt['device'].get('fallback_reason') is not None:
+                    raise AssertionError(f'LM selected an unexpected device: {receipt["device"]}')
+                if expected == 'cuda' and receipt['device']['ordinal'] != int(device.split(':')[1]):
+                    raise AssertionError('LM CUDA ordinal mismatch')
+                resumed = directory / f'{name}-resumed'
+                receipt = lm(binary, 'resume', trained, resumed, '--steps', 1)
+                if receipt['step'] != 3:
+                    raise AssertionError('LM did not resume to optimizer step 3')
+                evaluated = lm(binary, 'evaluate', resumed, '--split', 'test')
+                if evaluated['tokens'] != 8 or not evaluated['padding_excluded']:
+                    raise AssertionError('LM evaluation lost token weighting/document boundaries')
+                lm_losses.append(evaluated['mean_token_nll'])
+                generated = lm(binary, 'generate', resumed, '--prompt', 'ab', '--tokens', 2,
+                               '--temperature', 0, '--seed', 42)
+                if generated['generated_byte_count'] != 2:
+                    raise AssertionError('LM generation did not honor its length limit')
+            near(*lm_losses, 'LM token-weighted held-out NLL', atol=0.002, rtol=0.002)
+            report['checks'].append({'name': 'LM named fields, token accumulation, binary checkpoint, resume, held-out evaluation, generation',
+                                     'cpu_nll': lm_losses[0], 'cuda_nll': lm_losses[1]})
         report['status'] = 'passed'
     except Exception as error:
         report['status'] = 'failed'

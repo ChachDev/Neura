@@ -67,7 +67,7 @@ pub(crate) fn save(path: &Path, payload: Value) -> Result<(), String> {
         file.write_all(&bytes).map_err(|e| e.to_string())?;
         file.sync_all().map_err(|e| e.to_string())?;
         drop(file);
-        std::fs::rename(&temporary, path).map_err(|e| e.to_string())
+        crate::io::atomic_replace(&temporary, path).map_err(|e| e.to_string())
     })();
     if result.is_err() {
         let _ = std::fs::remove_file(&temporary);

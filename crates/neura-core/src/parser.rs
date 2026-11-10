@@ -48,6 +48,7 @@ impl<'a> Parser<'a> {
     fn program(mut self) -> Result<Program, Vec<Diagnostic>> {
         let mut imports = Vec::new();
         let mut functions = Vec::new();
+        let mut type_aliases = Vec::new();
         let mut errors = Vec::new();
         while !self.at(&TokenKind::Eof) && errors.len() < MAX_DIAGNOSTICS {
             if self.take(&TokenKind::Newline).is_some() {
@@ -56,6 +57,8 @@ impl<'a> Parser<'a> {
             let start = self.pos;
             let result = if self.at(&TokenKind::Fn) {
                 self.function().map(|function| functions.push(function))
+            } else if self.at(&TokenKind::Type) {
+                self.type_alias().map(|alias| type_aliases.push(alias))
             } else if self.at(&TokenKind::From) {
                 self.import().map(|import| imports.push(import))
             } else if self.at(&TokenKind::Import) {
@@ -63,7 +66,7 @@ impl<'a> Parser<'a> {
                     "Module namespace imports are not supported; use 'from module import name'.",
                 ))
             } else {
-                Err(self.unsupported("Only top-level 'fn' declarations and 'from module import name' imports are supported; put executable statements inside a function."))
+                Err(self.unsupported("Only top-level 'fn', 'type', and 'from module import name' declarations are supported; put executable statements inside a function."))
             };
             match result {
                 Ok(()) => {}
@@ -75,6 +78,7 @@ impl<'a> Parser<'a> {
                     }
                     while !self.at(&TokenKind::Eof) {
                         if (self.at(&TokenKind::Fn)
+                            || self.at(&TokenKind::Type)
                             || self.at(&TokenKind::From)
                             || self.at(&TokenKind::Import))
                             && self.token_depths.get(self.pos) == Some(&0)
@@ -88,10 +92,24 @@ impl<'a> Parser<'a> {
             }
         }
         if errors.is_empty() {
-            Ok(Program { imports, functions })
+            Ok(Program {
+                imports,
+                type_aliases,
+                functions,
+            })
         } else {
             Err(errors)
         }
+    }
+
+    fn type_alias(&mut self) -> ParseResult<TypeAlias> {
+        let start = self.expect(&TokenKind::Type, "'type'")?.span;
+        let (name, _) = self.name("a type alias name")?;
+        self.expect(&TokenKind::Equal, "'=' after the type alias name")?;
+        let ty = self.ty()?;
+        let span = start.join(ty.span);
+        self.line_end()?;
+        Ok(TypeAlias { name, ty, span })
     }
 
     fn import(&mut self) -> ParseResult<Import> {
@@ -209,6 +227,14 @@ impl<'a> Parser<'a> {
     }
 
     fn ty_inner(&mut self) -> ParseResult<TypeAst> {
+        if let TokenKind::Str(value) = &self.current().kind {
+            let value = value.clone();
+            let span = self.advance().span;
+            return Ok(TypeAst {
+                kind: TypeKind::StringLiteral(value),
+                span,
+            });
+        }
         if let Some(open) = self.take(&TokenKind::LParen) {
             let mut types = Vec::new();
             if !self.at(&TokenKind::RParen) {
@@ -546,14 +572,26 @@ impl<'a> Parser<'a> {
         let mut chain_length = 0;
         loop {
             self.validate_expression_depth(&left)?;
-            if self.at(&TokenKind::Dot) {
-                return Err(self.unsupported("Qualified member access is not supported; import and call a function name directly."));
-            }
             // Bound left-associated trees too: the Pratt call depth alone does not
             // bound their later recursive traversal/destruction.
             chain_length += 1;
             if chain_length > MAX_NESTING {
                 return Err(self.error("Expression chain exceeds the supported nesting limit."));
+            }
+            if minimum <= 13 && self.take(&TokenKind::Dot).is_some() {
+                let (field, span) = self.name("a named tuple field after '.'")?;
+                let joined = left.span.join(span);
+                left = Expr {
+                    kind: ExprKind::Index {
+                        value: Box::new(left),
+                        index: Box::new(Expr {
+                            kind: ExprKind::Str(field),
+                            span,
+                        }),
+                    },
+                    span: joined,
+                };
+                continue;
             }
             if minimum <= 13 && self.at(&TokenKind::LParen) {
                 let ExprKind::Name(name) = &left.kind else {
@@ -1109,9 +1147,11 @@ mod tests {
                 assert!(!errors.is_empty());
                 for error in errors {
                     let span = error.primary_span.as_ref().unwrap();
-                    assert!(span.byte_start <= span.byte_end && span.byte_end <= source.text.len());
-                    assert!(source.text.is_char_boundary(span.byte_start));
-                    assert!(source.text.is_char_boundary(span.byte_end));
+                    assert!(
+                        span.byte_start <= span.byte_end && span.byte_end <= source.text().len()
+                    );
+                    assert!(source.text().is_char_boundary(span.byte_start));
+                    assert!(source.text().is_char_boundary(span.byte_end));
                 }
             }
         }

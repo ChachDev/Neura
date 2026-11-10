@@ -36,6 +36,7 @@ jobs:
         run: |
           node tests/labeling_configuration_helpers.mjs
           node tests/video_track_math.mjs
+          node tests/label_studio_refresh.mjs
       - name: Data and annotation workflows
         shell: bash
         run: |

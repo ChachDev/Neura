@@ -36,6 +36,12 @@ impl Interpreter<'_, '_> {
                 .map(|text| Value::Str(text.into()))
                 .map_err(|e| self.checkpoint_error(span, e));
         }
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "nckpt")
+        {
+            return self.binary_checkpoint(&path, &args[1], name == "save_checkpoint", span);
+        }
         if name == "save_checkpoint" {
             self.checkpoint_size(&args[1], span)?;
             let payload = self.encode_checkpoint(&args[1], span, 0, &mut 0)?;
@@ -49,7 +55,11 @@ impl Interpreter<'_, '_> {
             self.decode_checkpoint(&payload, &args[1], span, 0, &mut 0)
         }
     }
-    fn reserve_checkpoint_tree(&mut self, prototype: &Value, span: Span) -> Result<(), Diagnostic> {
+    pub(super) fn reserve_checkpoint_tree(
+        &mut self,
+        prototype: &Value,
+        span: Span,
+    ) -> Result<(), Diagnostic> {
         let mut pending = vec![prototype];
         while let Some(value) = pending.pop() {
             match value {
@@ -85,7 +95,7 @@ impl Interpreter<'_, '_> {
         Ok(())
     }
 
-    fn checkpoint_error(&self, span: Span, message: impl Into<String>) -> Diagnostic {
+    pub(super) fn checkpoint_error(&self, span: Span, message: impl Into<String>) -> Diagnostic {
         self.error(span, "NR-CHECKPOINT-001", message)
     }
     fn checkpoint_size(&self, value: &Value, span: Span) -> Result<(), Diagnostic> {

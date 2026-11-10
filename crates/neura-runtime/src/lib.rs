@@ -5,6 +5,7 @@
 mod checkpoint;
 mod device;
 mod interpreter;
+mod io;
 mod ml;
 mod optimizer;
 mod params;

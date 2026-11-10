@@ -187,7 +187,7 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
     }
     file.sync_all().map_err(|problem| io_error(path, problem))?;
     drop(file);
-    std::fs::rename(&temporary.path, path).map_err(|problem| io_error(path, problem))?;
+    crate::io::atomic_replace(&temporary.path, path).map_err(|problem| io_error(path, problem))?;
     temporary.committed = true;
     Ok(())
 }

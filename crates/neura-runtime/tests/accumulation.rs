@@ -56,6 +56,30 @@ fn dim_reads_real_metadata_including_tail_and_zero_axes_without_tensor_allocatio
 
 const WEIGHTED: &str = "fn main() -> unit:\n    let p = (tensor([9.0, -7.0]), tensor(2.0))\n    let initial = grad_accum_init(p)\n    assert(initial[1] == 0)\n    assert(item(sum(initial[0][0])) == 0.0)\n    let g = (tensor([1.0, -3.0]), tensor(5.0))\n    let first = grad_accum_add(initial, g, 4)\n    let second = grad_accum_add(first, (tensor([6.0, 2.0]), tensor(-5.0)), 1)\n    let mean = grad_accum_mean(second)\n    assert(second[1] == 5)\n    assert(item(mse(mean[0], tensor([2.0, -2.0]))) == 0.0)\n    assert(item(mean[1]) == 3.0)\n    assert(initial[1] == 0)\n    assert(first[1] == 4)\n    assert(item(mse(first[0][0], g[0])) == 0.0)\n    assert(item(mse(p[0], tensor([9.0, -7.0]))) == 0.0)\n    assert(item(p[1]) == 2.0)\n    let extreme = grad_accum_add((tensor([3.4028235e38, -3.4028235e38]), 4), tensor([3.4028235e38, 3.4028235e38]), 1)\n    assert(item(sum(extreme[0] / 3.4028235e38)) > 0.39)\n    assert(item(sum(extreme[0] / 3.4028235e38)) < 0.41)\n";
 
+const NAMED_TOKEN_NORMALIZATION: &str = r#"fn normalized(p: Tensor[f32, 2]) -> Tensor[f32]:
+    return sum(layer_norm(p) * tensor([1.0, -1.0]))
+fn main() -> unit:
+    let (loss, gradient) = value_and_grad(normalized, tensor([3e38, 3e38]))
+    assert(item(loss) == 0.0)
+    assert_finite(gradient)
+    assert(item(mse(gradient, tensor([316.22778, -316.22778]))) < 0.000001)
+    assert(item(mse(layer_norm(tensor([1e20, -1e20])), tensor([1.0, -1.0]))) < 0.0000001)
+    let labels = tensor_i64([[1, -1], [0, 2]])
+    let p = (("left", tensor([0.0])), ("right", tensor([0.0])))
+    let initial = grad_accum_init(p)
+    let first = grad_accum_add(initial, (("right", tensor([2.0])), ("left", tensor([4.0]))), count_valid(labels, -1))
+    let second = grad_accum_add(first, (("left", tensor([0.0])), ("right", tensor([6.0]))), 1)
+    let result = grad_accum_mean(second)
+    assert(second[1] == 4)
+    assert(item(sum(result[0][1])) == 3.0)
+    assert(item(sum(result[1][1])) == 3.0)
+"#;
+
+#[test]
+fn future_cuda_named_token_and_extreme_normalization_gate_runs_on_cpu() {
+    execute(NAMED_TOKEN_NORMALIZATION, true).unwrap();
+}
+
 #[test]
 fn weighted_tuple_mean_preserves_inputs_and_avoids_weighted_sum_overflow() {
     execute(WEIGHTED, true).unwrap();
@@ -83,6 +107,115 @@ fn full_batch_program(loss: &str) -> String {
 fn uneven_microbatches_match_full_batch_ce_mse_and_one_optimizer_step() {
     for loss in ["ce", "squared"] {
         execute(&full_batch_program(loss), true).unwrap();
+    }
+}
+
+#[test]
+fn padded_microbatches_weight_tokens_and_match_named_tree_gradients_and_adamw() {
+    execute(
+        r#"fn loss[B, T](p: (str, ((str, Tensor[f32, 2, 2]), (str, Tensor[f32, 2]))), x: Tensor[f32, B, T, 2], y: Tensor[i64, B, T]) -> Tensor[f32]:
+    return cross_entropy(x @ p[1][0][1] + p[1][1][1], y, -1)
+fn main() -> unit:
+    let p = ("projection", (("weight", tensor([[0.2, -0.3], [0.1, 0.4]])), ("bias", tensor([0.05, -0.1]))))
+    let x = tensor([[[1.0, 0.0], [0.0, 1.0]], [[1.0, 1.0], [-1.0, 0.5]], [[0.25, -0.5], [0.8, 0.2]]])
+    let y = tensor_i64([[0, -1], [1, 0], [1, -1]])
+    let xa = tensor([[[1.0, 0.0], [0.0, 1.0]], [[1.0, 1.0], [-1.0, 0.5]]])
+    let ya = tensor_i64([[0, -1], [1, 0]])
+    let xb = tensor([[[0.25, -0.5], [0.8, 0.2]]])
+    let yb = tensor_i64([[1, -1]])
+    let (value, full) = value_and_grad(loss, p, x, y)
+    let (va, ga) = value_and_grad(loss, p, xa, ya)
+    let (vb, gb) = value_and_grad(loss, p, xb, yb)
+    assert(count_valid(ya, -1) == 3)
+    assert(count_valid(yb, -1) == 1)
+    let state = grad_accum_add(grad_accum_add(grad_accum_init(p), ga, count_valid(ya, -1)), gb, count_valid(yb, -1))
+    let g = grad_accum_mean(state)
+    assert(state[1] == 4)
+    assert(g[0] == "projection")
+    assert(g[1][0][0] == "weight")
+    assert(item(mse(g[1][0][1], full[1][0][1])) < 0.00000000000001)
+    assert(item(mse(g[1][1][1], full[1][1][1])) < 0.00000000000001)
+    let wrong = grad_accum_mean(grad_accum_add(grad_accum_add(grad_accum_init(p), ga, 2), gb, 1))
+    assert(item(mse(wrong[1][0][1], full[1][0][1])) > 0.000001)
+    let opt = adamw_init(p)
+    let (adam_full, opt_full) = adamw(p, full, opt, 0.03)
+    let (adam_micro, opt_micro) = adamw(p, g, opt, 0.03)
+    assert(opt_full[2] == 1)
+    assert(opt_micro[2] == 1)
+    assert(item(mse(adam_full[1][0][1], adam_micro[1][0][1])) < 0.00000000000001)
+    assert(item(mse(adam_full[1][1][1], adam_micro[1][1][1])) < 0.00000000000001)
+    assert(item(mse(opt_full[0][1][0][1], opt_micro[0][1][0][1])) < 0.00000000000001)
+    assert(item(mse(opt_full[1][1][1][1], opt_micro[1][1][1][1])) < 0.00000000000001)
+"#,
+        true,
+    )
+    .unwrap();
+}
+
+#[test]
+fn accumulation_matches_named_leaves_by_name_and_preserves_prototype_order() {
+    execute(
+        r#"fn main() -> unit:
+    let p = (("left", (tensor([1.0]),)), ("right", (tensor([2.0]),)))
+    let initial = grad_accum_init(p)
+    let g = (("right", (tensor([7.0]),)), ("left", (tensor([3.0]),)))
+    let state = grad_accum_add(initial, g, 2)
+    let mean = grad_accum_mean(state)
+    assert(mean[0][0] == "left")
+    assert(mean[1][0] == "right")
+    assert(item(sum(mean[0][1][0])) == 3.0)
+    assert(item(sum(mean[1][1][0])) == 7.0)
+"#,
+        true,
+    )
+    .unwrap();
+    for gradient in [
+        "((\"left\", (zeros(1),)), (\"missing\", (zeros(1),)))",
+        "((\"left\", (zeros(1),)), (\"left\", (zeros(1),)))",
+        "((\"left\", (zeros(2),)), (\"right\", (zeros(1),)))",
+        "((\"left\", zeros(1)), (\"right\", (zeros(1),)))",
+        "((\"left\", (tensor_i64([0]),)), (\"right\", (zeros(1),)))",
+    ] {
+        let program = format!(
+            "fn main() -> unit:\n    let p = ((\"left\", (zeros(1),)), (\"right\", (zeros(1),)))\n    let result = grad_accum_add(grad_accum_init(p), {gradient}, 1)\n"
+        );
+        let error = execute(&program, false).unwrap_err();
+        assert_eq!(error.code, "NR-ACCUM-101", "{gradient}: {}", error.message);
+    }
+}
+
+#[test]
+fn valid_token_count_handles_arbitrary_ignore_values_empty_and_strided_labels() {
+    execute(
+        r#"fn main() -> unit:
+    assert(count_valid(tensor_i64([[-1, 4], [7, -1]]), -1) == 2)
+    assert(count_valid(transpose(tensor_i64([[8, 4], [7, 8]])), 8) == 2)
+    assert(count_valid(tensor_i64([-1, -1]), -1) == 0)
+    assert(count_valid(tensor_i64([]), -1) == 0)
+    assert(count_valid(tensor_i64(4), -1) == 1)
+"#,
+        true,
+    )
+    .unwrap();
+    let program = "fn main() -> unit:\n    print(count_valid(tensor_i64([0, -1]), -1))\n";
+    let session = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
+    // The integer input uses four units, flatten + Vec copies eight, and the
+    // i64 scalar two: the count must reserve all fourteen before reading.
+    for (budget, succeeds) in [(13, false), (14, true)] {
+        let result = execute_with(
+            &session,
+            program,
+            true,
+            ExecutionLimits {
+                max_total_elements: budget,
+                ..ExecutionLimits::default()
+            },
+        );
+        if succeeds {
+            assert_eq!(result.unwrap(), "1\n");
+        } else {
+            assert_eq!(result.unwrap_err().code, "NR-RUNTIME-003");
+        }
     }
 }
 
@@ -134,6 +267,7 @@ fn malformed_counts_structures_and_nonfinite_values_fail_at_original_call() {
 fn all_new_operations_are_rejected_transitively_before_grad_execution() {
     for expression in [
         "dim(p, 0)",
+        "count_valid(tensor_i64([0, -1]), -1)",
         "grad_accum_init(p)",
         "grad_accum_add((p, 0), p, 1)",
         "grad_accum_mean((p, 1))",
@@ -204,6 +338,7 @@ fn cuda_accumulation_remains_resident_and_matches_full_batch_updates() {
     assert_eq!(session.info().selected, "cuda");
     for text in [
         WEIGHTED.to_owned(),
+        NAMED_TOKEN_NORMALIZATION.to_owned(),
         full_batch_program("ce"),
         full_batch_program("squared"),
     ] {

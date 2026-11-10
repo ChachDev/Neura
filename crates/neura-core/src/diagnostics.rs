@@ -23,9 +23,39 @@ impl Span {
 #[derive(Clone, Debug)]
 pub struct Source {
     pub path: String,
-    pub text: String,
+    text: String,
     pub sha256: String,
     origins: Vec<SourceOrigin>,
+    positions: Vec<PositionCheckpoint>,
+}
+
+// Sparse Unicode checkpoints bound each lookup to at most 63 scalar values,
+// including very long lines. Display coordinates preserve CRLF and BOM rules.
+#[derive(Clone, Debug)]
+struct PositionCheckpoint {
+    byte: usize,
+    line: usize,
+    column: usize,
+    previous_cr: bool,
+}
+
+impl PositionCheckpoint {
+    fn advance(&mut self, ch: char) {
+        match ch {
+            '\r' => {
+                self.line += 1;
+                self.column = 1;
+            }
+            '\n' => {
+                if !self.previous_cr {
+                    self.line += 1;
+                }
+                self.column = 1;
+            }
+            _ => self.column += 1,
+        }
+        self.previous_cr = ch == '\r';
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -35,14 +65,54 @@ struct SourceOrigin {
 }
 
 impl Source {
+    /// Return the immutable UTF-8 source text. Construct a new `Source` to
+    /// change its contents and rebuild the source hash and position index.
+    ///
+    /// ```
+    /// use neura_core::Source;
+    /// let source = Source::new("example.nr", "fn main() -> unit:\n    return\n");
+    /// assert!(source.text().starts_with("fn main"));
+    /// ```
+    ///
+    /// Direct mutation would invalidate cached UTF-8 positions and is forbidden:
+    ///
+    /// ```compile_fail,E0616
+    /// use neura_core::Source;
+    /// let mut source = Source::new("example.nr", "original");
+    /// source.text.push_str(" changed");
+    /// ```
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
     pub fn new(path: impl Into<String>, text: impl Into<String>) -> Self {
         let text = text.into();
         let sha256 = format!("{:x}", Sha256::digest(text.as_bytes()));
+        let mut position = PositionCheckpoint {
+            byte: 0,
+            line: 1,
+            column: 1,
+            previous_cr: false,
+        };
+        let mut positions = vec![position.clone()];
+        let start = if text.starts_with('\u{feff}') { 3 } else { 0 };
+        if start != 0 {
+            position.byte = start;
+            positions.push(position.clone());
+        }
+        for (index, (offset, ch)) in text[start..].char_indices().enumerate() {
+            position.advance(ch);
+            position.byte = start + offset + ch.len_utf8();
+            if (index + 1) % 64 == 0 {
+                positions.push(position.clone());
+            }
+        }
         Self {
             path: path.into(),
             text,
             sha256,
             origins: Vec::new(),
+            positions,
         }
     }
 
@@ -86,30 +156,15 @@ impl Source {
         while !self.text.is_char_boundary(boundary) {
             boundary -= 1;
         }
-        let prefix = self.text[..boundary]
-            .strip_prefix('\u{feff}')
-            .unwrap_or(&self.text[..boundary]);
-        // Match the lexer's universal-newline behavior. A CRLF pair counts as
-        // one break; a standalone CR is a break too, without changing byte spans.
-        let (mut line, mut column) = (1, 1);
-        let mut previous_cr = false;
-        for ch in prefix.chars() {
-            match ch {
-                '\r' => {
-                    line += 1;
-                    column = 1;
-                }
-                '\n' => {
-                    if !previous_cr {
-                        line += 1;
-                    }
-                    column = 1;
-                }
-                _ => column += 1,
-            }
-            previous_cr = ch == '\r';
+        let index = self
+            .positions
+            .partition_point(|point| point.byte <= boundary)
+            - 1;
+        let mut position = self.positions[index].clone();
+        for ch in self.text[position.byte..boundary].chars() {
+            position.advance(ch);
         }
-        (line, column)
+        (position.line, position.column)
     }
     pub fn source_span(&self, span: Span) -> SourceSpan {
         if let Some(origin) = self.origin(span.start) {
@@ -137,6 +192,40 @@ impl Source {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sparse_index_matches_reference_at_every_byte_and_bounds_scan_distance() {
+        let text = format!(
+            "\u{feff}{}\r\n{}",
+            "а🧠x\r\ny\rz\n".repeat(20),
+            "я".repeat(1000)
+        );
+        let source = Source::new("large.nr", &text);
+        for byte in 0..=text.len() {
+            let mut boundary = byte;
+            while !text.is_char_boundary(boundary) {
+                boundary -= 1;
+            }
+            let prefix = text[..boundary]
+                .strip_prefix('\u{feff}')
+                .unwrap_or(&text[..boundary]);
+            let mut expected = PositionCheckpoint {
+                byte: 0,
+                line: 1,
+                column: 1,
+                previous_cr: false,
+            };
+            for ch in prefix.chars() {
+                expected.advance(ch);
+            }
+            assert_eq!(source.position(byte), (expected.line, expected.column));
+            let index = source
+                .positions
+                .partition_point(|point| point.byte <= boundary)
+                - 1;
+            assert!(text[source.positions[index].byte..boundary].chars().count() < 64);
+        }
+    }
 
     #[test]
     fn source_spans_use_utf8_bytes_and_unicode_scalar_columns() {

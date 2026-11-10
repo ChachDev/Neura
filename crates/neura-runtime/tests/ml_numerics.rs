@@ -85,6 +85,36 @@ fn layer_norm_all_input_gradients_match_finite_differences() {
 }
 
 #[test]
+fn layer_norm_wide_intermediates_are_reserved_before_backend_arithmetic() {
+    use neura_runtime::{ExecutionLimits, run_with_limits};
+    let source = Source::new(
+        "layer-norm-budget.nr",
+        "fn main() -> unit:\n    let result = layer_norm(tensor([1e20, -1e20]))\n",
+    );
+    let program = parse(&source).unwrap();
+    // Input two + seventeen f32-equivalent normalization copies of two.
+    let error = run_with_limits(
+        &source,
+        &program,
+        ExecutionLimits {
+            max_total_elements: 35,
+            ..ExecutionLimits::default()
+        },
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "NR-RUNTIME-003");
+    run_with_limits(
+        &source,
+        &program,
+        ExecutionLimits {
+            max_total_elements: 36,
+            ..ExecutionLimits::default()
+        },
+    )
+    .unwrap();
+}
+
+#[test]
 fn attention_all_query_key_value_gradients_match_finite_differences() {
     finite_difference(
         "fn loss(p: (Tensor[f32, 2, 2], Tensor[f32, 2, 2], Tensor[f32, 2, 2])) -> Tensor[f32]:\n    return sum(causal_attention(p[0], p[1], p[2]) * tensor([[0.2, -0.3], [0.7, 1.1]]))",

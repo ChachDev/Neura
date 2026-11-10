@@ -56,48 +56,10 @@ impl Interpreter<'_, '_> {
             .map_err(|error| self.error(span, "NR-OPTIM-102", error.message.clone()))
     }
 
-    fn parameter_structure(reference: &Value, tensors: Vec<Tensor>) -> Value {
-        fn rebuild(reference: &Value, tensors: &mut std::vec::IntoIter<Tensor>) -> Value {
-            match reference {
-                Value::Tensor(_) => {
-                    Value::Tensor(tensors.next().expect("validated parameter count"))
-                }
-                Value::Str(name) => Value::Str(name.clone()),
-                Value::Tuple(items) => {
-                    Value::Tuple(items.iter().map(|item| rebuild(item, tensors)).collect())
-                }
-                _ => unreachable!("validated parameter tree"),
-            }
-        }
-        rebuild(reference, &mut tensors.into_iter())
-    }
-
     fn accumulation_leaves(&self, value: &Value, span: Span) -> Result<Vec<Tensor>, Diagnostic> {
-        let invalid = || {
-            self.error(
-                span,
-                "NR-ACCUM-101",
-                "Gradient accumulation requires a Tensor or nonempty flat Tensor tuple",
-            )
-        };
-        let leaves = match value {
-            Value::Tensor(tensor) => vec![tensor.clone()],
-            Value::Tuple(items) if !items.is_empty() => items
-                .iter()
-                .map(|value| match value {
-                    Value::Tensor(tensor) => Ok(tensor.clone()),
-                    _ => Err(invalid()),
-                })
-                .collect::<Result<Vec<_>, _>>()?,
-            _ => return Err(invalid()),
-        };
-        for leaf in &leaves {
-            self.resident(leaf, span)?;
-            if leaf.dtype() != DType::F32 {
-                return Err(invalid());
-            }
-        }
-        Ok(leaves)
+        self.parameter_tree_entries(value, span)
+            .map(|entries| entries.into_iter().map(|(_, tensor)| tensor).collect())
+            .map_err(|error| self.error(span, "NR-ACCUM-101", error.message.clone()))
     }
 
     fn accumulation_state<'a>(
@@ -169,7 +131,11 @@ impl Interpreter<'_, '_> {
             .map(|leaf| self.backend(span, Tensor::zeros(leaf.shape(), DType::F32, &self.device)))
             .collect::<Result<Vec<_>, _>>()?;
         Ok(Value::Tuple(
-            vec![Self::parameter_structure(params, zeros), Value::Int(0)].into(),
+            vec![
+                self.rebuild_parameter_tree(params, zeros, span)?,
+                Value::Int(0),
+            ]
+            .into(),
         ))
     }
 
@@ -181,16 +147,10 @@ impl Interpreter<'_, '_> {
         span: Span,
     ) -> Result<Value, Diagnostic> {
         let (structure, previous, count) = self.accumulation_state(state, span)?;
-        let current = self.accumulation_leaves(gradients, span)?;
-        if matches!(structure, Value::Tensor(_)) != matches!(gradients, Value::Tensor(_))
-            || previous.len() != current.len()
-            || previous
-                .iter()
-                .zip(&current)
-                .any(|(a, b)| a.dims() != b.dims())
-        {
-            return Err(self.error(span, "NR-ACCUM-101", "Gradient accumulation state and gradients must have exactly matching structures and shapes"));
-        }
+        let entries = self.parameter_tree_entries(structure, span)?;
+        let current = self
+            .matching_parameter_leaves(&entries, gradients, "Gradient accumulation", span)
+            .map_err(|error| self.error(span, "NR-ACCUM-101", error.message.clone()))?;
         let Value::Int(items) = items else {
             return Err(self.error(
                 span,
@@ -264,7 +224,7 @@ impl Interpreter<'_, '_> {
         }
         Ok(Value::Tuple(
             vec![
-                Self::parameter_structure(structure, output),
+                self.rebuild_parameter_tree(structure, output, span)?,
                 Value::Int(total),
             ]
             .into(),
@@ -294,10 +254,11 @@ impl Interpreter<'_, '_> {
                 ));
             }
         }
-        Ok(Self::parameter_structure(
+        self.rebuild_parameter_tree(
             structure,
             leaves.into_iter().map(|leaf| leaf.detach()).collect(),
-        ))
+            span,
+        )
     }
 
     pub(super) fn adamw_init(&mut self, params: &Value, span: Span) -> Result<Value, Diagnostic> {
@@ -325,8 +286,8 @@ impl Interpreter<'_, '_> {
         }
         Ok(Value::Tuple(
             vec![
-                Self::parameter_structure(params, first),
-                Self::parameter_structure(params, second),
+                self.rebuild_parameter_tree(params, first, span)?,
+                self.rebuild_parameter_tree(params, second, span)?,
                 Value::Int(0),
             ]
             .into(),
@@ -459,11 +420,11 @@ impl Interpreter<'_, '_> {
         }
         Ok(Value::Tuple(
             vec![
-                Self::parameter_structure(&args[0], updated),
+                self.rebuild_parameter_tree(&args[0], updated, span)?,
                 Value::Tuple(
                     vec![
-                        Self::parameter_structure(&args[0], moments),
-                        Self::parameter_structure(&args[0], variances),
+                        self.rebuild_parameter_tree(&args[0], moments, span)?,
+                        self.rebuild_parameter_tree(&args[0], variances, span)?,
                         Value::Int(next_step),
                     ]
                     .into(),

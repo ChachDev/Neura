@@ -8,6 +8,31 @@ impl Interpreter<'_, '_> {
         span: Span,
     ) -> Result<Value, Diagnostic> {
         match name {
+            "count_valid" => {
+                self.outside_grad(name, span)?;
+                self.arity(name, args, 2, span)?;
+                let labels = self.integer_tensor(&args[0], span)?;
+                let Value::Int(ignore) = args[1] else {
+                    return Err(self.type_error(span, "i64 ignore_index", &args[1]));
+                };
+                // Integer flatten/copy and host read use two logical f32 units
+                // each. Charge before reading any labels, including on CUDA.
+                for _ in 0..if self.device.is_cpu() { 2 } else { 3 } {
+                    self.integer_allocation(labels.dims(), span)?;
+                }
+                self.integer_allocation(&[], span)?;
+                let labels = self.backend(
+                    span,
+                    labels
+                        .flatten_all()
+                        .and_then(|labels| labels.to_vec1::<i64>()),
+                )?;
+                let count = labels.iter().filter(|&&label| label != ignore).count();
+                let count = i64::try_from(count).map_err(|_| {
+                    self.error(span, "NR-RUNTIME-003", "Valid token count exceeds i64")
+                })?;
+                Ok(Value::Int(count))
+            }
             "tensor_i64" => {
                 self.arity(name, args, 1, span)?;
                 let dims = self.integer_literal(&args[0], None, span)?;
@@ -93,7 +118,10 @@ impl Interpreter<'_, '_> {
                     Some(Value::Float(v)) => *v,
                     Some(v) => return Err(self.type_error(span, "f32 epsilon", v)),
                 };
-                for _ in 0..7 {
+                // f64 input, centering/square/division and reductions plus the
+                // final f32 output: reserve before executing the backend. A
+                // reduction is bounded by the input shape; f64 uses two units.
+                for _ in 0..17 {
                     self.allocation(input.dims(), span)?;
                 }
                 Ok(Value::Tensor(

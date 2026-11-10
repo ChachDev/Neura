@@ -305,7 +305,7 @@ pub(crate) fn save(path: &str, payload: &StateValue) -> Result<(), StateError> {
         .sync_all()
         .map_err(|e| io_error(path, e))?;
     drop(writer); // Windows needs the handle closed before replacing the file.
-    fs::rename(&temporary.path, destination).map_err(|e| io_error(path, e))?;
+    crate::io::atomic_replace(&temporary.path, destination).map_err(|e| io_error(path, e))?;
     temporary.committed = true;
     Ok(())
 }

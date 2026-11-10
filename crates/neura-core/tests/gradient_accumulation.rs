@@ -89,7 +89,7 @@ fn accumulator_arity_structure_counts_and_exact_shapes_are_checked() {
         "grad_accum_init(1)",
         "grad_accum_init(())",
         "grad_accum_init([zeros(1)])",
-        "grad_accum_init(((zeros(1),),))",
+        "grad_accum_init(((1,),))",
         "grad_accum_add(s, p)",
         "grad_accum_add(s, p, 1, 1)",
         "grad_accum_add(s, p, 1.0)",

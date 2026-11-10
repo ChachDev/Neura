@@ -87,6 +87,11 @@ pub(crate) fn layer_norm(input: &Tensor, epsilon: f32) -> candle_core::Result<Te
     if width == 0 {
         candle_core::bail!("layer_norm last axis must be nonempty")
     }
+    // The input contract is f32, but both its mean and centered square can
+    // overflow in f32 even when every input is finite. Keep the complete
+    // normalization (including its derivative graph) in f64 and round only
+    // the result. Every finite f32 square fits in f64.
+    let input = input.to_dtype(DType::F64)?;
     let axis = input.rank() - 1;
     let mean = input.mean_keepdim(axis)?;
     let centered = input.broadcast_sub(&mean)?;
@@ -95,7 +100,7 @@ pub(crate) fn layer_norm(input: &Tensor, epsilon: f32) -> candle_core::Result<Te
         .mean_keepdim(axis)?
         .affine(1.0, f64::from(epsilon))?
         .sqrt()?;
-    centered.broadcast_div(&denominator)
+    centered.broadcast_div(&denominator)?.to_dtype(DType::F32)
 }
 
 pub(crate) fn causal_attention(q: &Tensor, k: &Tensor, v: &Tensor) -> candle_core::Result<Tensor> {
@@ -130,6 +135,147 @@ pub(crate) fn causal_attention(q: &Tensor, k: &Tensor, v: &Tensor) -> candle_cor
 mod tests {
     use super::*;
     use candle_core::{Device, Var};
+
+    // Scalar f64 references deliberately use no tensor/backend operations.
+    fn reference_layer_norm(input: &[f64], epsilon: f64) -> Vec<f64> {
+        let mean = input.iter().sum::<f64>() / input.len() as f64;
+        let variance = input.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / input.len() as f64;
+        input
+            .iter()
+            .map(|x| (x - mean) / (variance + epsilon).sqrt())
+            .collect()
+    }
+
+    #[test]
+    fn layer_norm_extreme_finite_inputs_match_scalar_forward_and_analytic_gradient()
+    -> candle_core::Result<()> {
+        let epsilon = 1e-5_f32;
+        let coefficients = [0.2_f32, -0.7, 1.3, 0.6];
+        for values in [
+            [f32::MAX; 4],
+            [1e20_f32, -1e20, 1e20, -1e20],
+            [f32::MAX, -f32::MAX, f32::MAX / 4.0, -f32::MAX / 4.0],
+            [1.0_f32, 1.000001, 0.999999, 1.000002],
+        ] {
+            let input = Var::from_tensor(&Tensor::new(&values, &Device::Cpu)?)?;
+            let output = layer_norm(&input, epsilon)?;
+            let x = values.map(f64::from);
+            let expected = reference_layer_norm(&x, f64::from(epsilon));
+            for (actual, expected) in output.to_vec1::<f32>()?.iter().zip(expected) {
+                assert!(actual.is_finite());
+                assert!((f64::from(*actual) - expected).abs() < 2e-6);
+            }
+            let gradients = output
+                .mul(&Tensor::new(&coefficients, &Device::Cpu)?)?
+                .sum_all()?
+                .backward()?;
+            let gradient = gradients.get(&input).unwrap().to_vec1::<f32>()?;
+            let mean = x.iter().sum::<f64>() / 4.0;
+            let variance = x.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / 4.0;
+            let sigma = (variance + f64::from(epsilon)).sqrt();
+            let weights = coefficients.map(f64::from);
+            let mean_weight = weights.iter().sum::<f64>() / 4.0;
+            let mean_weight_center = x
+                .iter()
+                .zip(weights)
+                .map(|(x, w)| (x - mean) * w)
+                .sum::<f64>()
+                / 4.0;
+            for index in 0..4 {
+                let expected = (weights[index] - mean_weight) / sigma
+                    - (x[index] - mean) * mean_weight_center / sigma.powi(3);
+                let actual = f64::from(gradient[index]);
+                assert!(actual.is_finite());
+                assert!(
+                    (actual - expected).abs() <= 1e-43 + expected.abs() * 3e-5,
+                    "input {values:?}, gradient {index}: {actual} vs {expected}"
+                );
+            }
+        }
+        Ok(())
+    }
+
+    fn reference_attention_block(input: &[f64], coefficients: &[f64]) -> (Vec<f64>, f64) {
+        let width = 3;
+        let normalized = input
+            .chunks_exact(width)
+            .flat_map(|row| reference_layer_norm(row, 0.01_f32.into()))
+            .collect::<Vec<_>>();
+        let mut output = Vec::new();
+        for row in 0..3 {
+            let query = &normalized[row * width..(row + 1) * width];
+            let scores = (0..=row)
+                .map(|column| {
+                    query
+                        .iter()
+                        .zip(&normalized[column * width..(column + 1) * width])
+                        .map(|(q, k)| q * k)
+                        .sum::<f64>()
+                        / (width as f64).sqrt()
+                })
+                .collect::<Vec<_>>();
+            let maximum = scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            let denominator = scores.iter().map(|s| (s - maximum).exp()).sum::<f64>();
+            let residual = (0..width)
+                .map(|index| {
+                    input[row * width + index]
+                        + scores
+                            .iter()
+                            .enumerate()
+                            .map(|(column, score)| {
+                                (score - maximum).exp() / denominator
+                                    * normalized[column * width + index]
+                            })
+                            .sum::<f64>()
+                })
+                .collect::<Vec<_>>();
+            output.extend(reference_layer_norm(&residual, 0.01_f32.into()));
+        }
+        let loss = output.iter().zip(coefficients).map(|(x, w)| x * w).sum();
+        (output, loss)
+    }
+
+    #[test]
+    fn normalized_causal_residual_block_matches_independent_forward_and_all_gradients()
+    -> candle_core::Result<()> {
+        let input = [0.2_f32, -0.7, 1.3, 1.2, 0.5, -0.2, -0.9, 0.4, 0.8];
+        let weights = [1.0_f32, -0.5, 0.3, -0.2, 0.7, 1.4, 0.9, -0.3, 0.6];
+        let parameter = Var::from_tensor(&Tensor::from_vec(input.to_vec(), (3, 3), &Device::Cpu)?)?;
+        let normalized = layer_norm(&parameter, 0.01)?;
+        let attended = causal_attention(&normalized, &normalized, &normalized)?;
+        let output = layer_norm(&parameter.add(&attended)?, 0.01)?;
+        let scalar_input = input.map(f64::from);
+        let scalar_weights = weights.map(f64::from);
+        let (expected, expected_loss) = reference_attention_block(&scalar_input, &scalar_weights);
+        for (actual, expected) in output.flatten_all()?.to_vec1::<f32>()?.iter().zip(expected) {
+            assert!((f64::from(*actual) - expected).abs() < 2e-6);
+        }
+        let loss = output
+            .mul(&Tensor::from_vec(weights.to_vec(), (3, 3), &Device::Cpu)?)?
+            .sum_all()?;
+        assert!((f64::from(loss.to_scalar::<f32>()?) - expected_loss).abs() < 2e-6);
+        let gradients = loss.backward()?;
+        let actual = gradients
+            .get(&parameter)
+            .unwrap()
+            .flatten_all()?
+            .to_vec1::<f32>()?;
+        for index in 0..input.len() {
+            let mut plus = scalar_input;
+            let mut minus = scalar_input;
+            plus[index] += 1e-5;
+            minus[index] -= 1e-5;
+            let expected = (reference_attention_block(&plus, &scalar_weights).1
+                - reference_attention_block(&minus, &scalar_weights).1)
+                / 2e-5;
+            assert!(
+                (f64::from(actual[index]) - expected).abs() < 3e-6 + expected.abs() * 3e-5,
+                "gradient {index}: {} vs {expected}",
+                actual[index]
+            );
+        }
+        Ok(())
+    }
     #[test]
     fn repeated_embedding_ids_accumulate_gradients() -> candle_core::Result<()> {
         let weights = Var::from_tensor(&Tensor::new(

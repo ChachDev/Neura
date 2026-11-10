@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-10T19:55:38.648724+00:00",
+  "status": "cpu_validation_passed_with_explicit_scope",
+  "scope": "Local Windows debug CPU implementation validation. No GPU, Linux, production-scale, trained-language-quality or performance certification.",
+  "base_commit": "ba9effb4ef1de0d936b3f62870490084b054d2c4",
+  "committed_or_pushed_by_agent": false,
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "backend": "candle-cpu",
+    "build_profile": "debug"
+  },
+  "final_binary": {
+    "path": "target/debug/neura.exe",
+    "sha256": "81a32b9988a3141bb510863094f54ec6b485de19ded463dc45ff07dc7d8a3f9c"
+  },
+  "implemented": [
+    "Type aliases, literal named fields, imported alias contracts and runtime enforcement",
+    "Stable differentiable LayerNorm and independently checked normalized causal residual block",
+    "Recursive named gradient accumulation weighted by count_valid tokens",
+    "Configurable byte Transformer and lm new/plan/train/resume/recover/evaluate/generate",
+    "Document-level explicit train/validation/test split, padding exclusion and exact duplicate rejection",
+    "Deterministic data cursor, scheduler, optimizer state and explicit recovery report",
+    "Binary sharded checkpoint v2 with bounded metadata, checksums and atomic publication",
+    "Bounded safe Windows file-replacement retry",
+    "Label studio refresh race fix",
+    "Sparse UTF-8 diagnostics index with immutable Source text API"
+  ],
+  "validation": {
+    "workspace_before_final_source_encapsulation": {
+      "passed": 471,
+      "failed": 0,
+      "ignored": 0,
+      "log": "target/v4-validation/rust-tests-final.log",
+      "log_sha256": "ed6d3cb435bdb4fbfc1ce10ffbc5e709c06fa44a2c1ac0df98601af31fee8250"
+    },
+    "final_source_encapsulation_core_and_doctests": {
+      "passed": 135,
+      "failed": 0,
+      "ignored": 0,
+      "log": "target/v4-validation/core-source-api.log",
+      "log_sha256": "5d45fa3b441880826cf31c992de9d34b8ebd7f9f450ddc6199bfe2ea284fa96f"
+    },
+    "final_source_encapsulation_cli_end_to_end_lm_and_output": {
+      "passed": 31,
+      "failed": 0,
+      "ignored": 0,
+      "log": "target/v4-validation/cli-source-api.log",
+      "log_sha256": "f54ff413b91ac3c5bddb335d5b326caac600b1cfc590e7ea60b339792daac006"
+    },
+    "strict_clippy": {
+      "status": "passed",
+      "command": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+      "log": "target/v4-validation/clippy-source-api.log",
+      "log_sha256": "4becd062a21302eb1f3dafaed7aed99299267c05044af72c28657dff190e3613"
+    },
+    "format_and_debug_build": "passed",
+    "staging_note": "After the complete workspace and recovery proofs passed, only Source.text encapsulation, its lexer/parser callers and documentation changed. Core/doctests, relevant CLI integration tests, strict workspace Clippy and build were rerun. Tests across stages overlap and must not be added together.",
+    "checkpoint_recovery": {
+      "status": "passed",
+      "assertions_or_cases": 47,
+      "report": "target/v4-validation/checkpoint-recovery-final.json",
+      "report_sha256": "3ced2e848f3665778d8d2e38a7981ef94a670daf66dfe3fa59865776d8f8cf7f",
+      "binary": {
+        "path": "target/debug/neura.exe",
+        "sha256": "0ee6e4a38aff4cd90b711a90b86794d8a21463b55d6da7eeb6560d2977095850"
+      },
+      "changed_sources_since_this_run": [
+        "crates/neura-core/src/diagnostics.rs",
+        "crates/neura-core/src/lexer.rs",
+        "crates/neura-core/src/parser.rs"
+      ]
+    },
+    "custom_recovery": {
+      "status": "passed",
+      "assertions_or_cases": 56,
+      "report": "target/v4-validation/custom-recovery-final.json",
+      "report_sha256": "8605a71441c619c41996f49139de7447415f51c1b234a74e8f9ed9d7bb04f747",
+      "binary": {
+        "path": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\debug\\neura.exe",
+        "sha256": "0ee6e4a38aff4cd90b711a90b86794d8a21463b55d6da7eeb6560d2977095850"
+      },
+      "changed_sources_since_this_run": [
+        "crates/neura-core/src/diagnostics.rs",
+        "crates/neura-core/src/lexer.rs",
+        "crates/neura-core/src/parser.rs"
+      ]
+    },
+    "earlier_cli_gates": [
+      {
+        "status": "passed",
+        "assertions_or_cases": 27,
+        "report": "target/v4-validation/smoke.json",
+        "report_sha256": "e437be9be4bde614a4fd9f5b0c1f7c907b13f80a2c2cbe5d8e4ac60653ee5e28",
+        "binary": "target/debug/neura.exe",
+        "changed_sources_since_this_run": [
+          "crates/neura-core/src/diagnostics.rs",
+          "crates/neura-core/src/lexer.rs",
+          "crates/neura-core/src/parser.rs",
+          "crates/neura-runtime/src/checkpoint.rs",
+          "crates/neura-runtime/src/interpreter/binary_checkpoint_ops.rs",
+          "crates/neura-runtime/src/lib.rs",
+          "crates/neura-runtime/src/params.rs",
+          "crates/neura-runtime/src/state.rs"
+        ]
+      },
+      {
+        "status": "passed",
+        "assertions_or_cases": 55,
+        "report": "target/v4-validation/data-workflow.json",
+        "report_sha256": "35db7db2ec955203270ffc2bbe3ff187a357889e3e8fb658e246376b97df34c7",
+        "binary": null,
+        "changed_sources_since_this_run": []
+      },
+      {
+        "status": "passed",
+        "assertions_or_cases": 14,
+        "report": "target/v4-validation/configuration.json",
+        "report_sha256": "ead4d19e8ed867ca24352fa0dec4fdb7865e8d253c651ad5cba9dbbaee16a946",
+        "binary": null,
+        "changed_sources_since_this_run": []
+      },
+      {
+        "status": "passed",
+        "assertions_or_cases": null,
+        "report": "target/v4-validation/numerics.json",
+        "report_sha256": "d7bfbf2410a1822a605a71e9c6428a367653442ebb3bf5da2388eb528971d7ed",
+        "binary": null,
+        "changed_sources_since_this_run": [
+          "crates/neura-core/src/diagnostics.rs",
+          "crates/neura-core/src/lexer.rs",
+          "crates/neura-core/src/parser.rs",
+          "crates/neura-runtime/src/checkpoint.rs",
+          "crates/neura-runtime/src/interpreter/binary_checkpoint_ops.rs",
+          "crates/neura-runtime/src/lib.rs",
+          "crates/neura-runtime/src/params.rs",
+          "crates/neura-runtime/src/state.rs"
+        ]
+      },
+      {
+        "status": "passed",
+        "assertions_or_cases": null,
+        "report": "target/v4-validation/accumulation.json",
+        "report_sha256": "e8e1ee0c66a9a323bd87453878ef1bf45b0f304ca099ea136c3264feee009921",
+        "binary": null,
+        "changed_sources_since_this_run": [
+          "crates/neura-core/src/diagnostics.rs",
+          "crates/neura-core/src/lexer.rs",
+          "crates/neura-core/src/parser.rs",
+          "crates/neura-runtime/src/checkpoint.rs",
+          "crates/neura-runtime/src/interpreter/binary_checkpoint_ops.rs",
+          "crates/neura-runtime/src/lib.rs",
+          "crates/neura-runtime/src/params.rs",
+          "crates/neura-runtime/src/state.rs"
+        ]
+      },
+      {
+        "status": "passed",
+        "assertions_or_cases": 17,
+        "report": "target/v4-validation/text-resume.json",
+        "report_sha256": "557a1d06eb4336fc9470db6933c20af0f9f1e1f4ff959d4c6935e704e30c8f90",
+        "binary": null,
+        "changed_sources_since_this_run": [
+          "crates/neura-core/src/diagnostics.rs",
+          "crates/neura-core/src/lexer.rs",
+          "crates/neura-core/src/parser.rs",
+          "crates/neura-runtime/src/checkpoint.rs",
+          "crates/neura-runtime/src/interpreter/binary_checkpoint_ops.rs",
+          "crates/neura-runtime/src/lib.rs",
+          "crates/neura-runtime/src/params.rs",
+          "crates/neura-runtime/src/state.rs"
+        ]
+      }
+    ],
+    "browser": [
+      {
+        "status": "passed",
+        "assertions_or_cases": 40,
+        "report": "target/v4-validation/browser-retry/browser/report.json",
+        "report_sha256": "37efcd9c58b27b788ebb67e5295f558d823b5fd595dbce692a59f722e1e64d66",
+        "binary": null,
+        "changed_sources_since_this_run": []
+      },
+      {
+        "status": "passed",
+        "assertions_or_cases": 10,
+        "report": "target/v4-validation/browser-final/configuration/report.json",
+        "report_sha256": "259484782e19cde71168923105798b41e260389352bee6ead1764a91a69e6981",
+        "binary": null,
+        "changed_sources_since_this_run": []
+      },
+      {
+        "status": "passed",
+        "assertions_or_cases": 10,
+        "report": "target/v4-validation/browser-final/keyboard/report.json",
+        "report_sha256": "4b79648c358e4df110d0cae97a2080b44248aaec7968f6ce2129a634aaa35547",
+        "binary": null,
+        "changed_sources_since_this_run": []
+      }
+    ],
+    "browser_retry_note": "Restricted Windows launch blocked Chromium GPU child initialization. Normal local test execution succeeded. First main suite stopped on missing download-completed CDP event despite a valid PNG; isolated repeat passed all 40 assertions including decoded pixel equality. Configuration and keyboard suites each passed 10.",
+    "javascript_helpers": {
+      "status": "passed",
+      "commands": [
+        "node tests/media_capture_races.mjs",
+        "node tests/labeling_configuration_helpers.mjs",
+        "node tests/video_track_math.mjs",
+        "node tests/label_studio_refresh.mjs"
+      ]
+    },
+    "cuda": "not_run_no_NVIDIA_host_available; mandatory real-device verification script extended",
+    "linux": "not_run_locally; repository CI retains Windows/Linux matrix",
+    "local_evidence_note": "Detailed logs/reports and demo run artifacts remain under ignored target/v4-validation; this compact summary is included in the repository."
+  },
+  "demo": {
+    "scope": "Tiny bundled corpus, 5024 parameters, width 8, context 16, one block, two heads. This is a workflow check, not a useful-language benchmark.",
+    "validation_tokens": 66,
+    "initial_mean_token_nll": 5.562683973645733,
+    "after_20_updates_mean_token_nll": 4.324403394738547,
+    "initial_perplexity": 260.52113065079493,
+    "after_20_updates_perplexity": 75.52044352280869,
+    "continued_from_step": 20,
+    "continued_to_step": 22,
+    "generation": "Command succeeded with exact byte output; tiny untrained-quality model produced invalid UTF-8, correctly reported as utf8_valid=false."
+  },
+  "limitations": [
+    "Fresh interpreter and complete checkpoint load per optimizer update and prediction",
+    "Reference f32 path; LayerNorm uses f64 intermediates; CUDA throughput unmeasured",
+    "Microbatch 1; corpus <= 2 MiB, context <= 128 and width <= 64 in this LM workflow",
+    "Self-contained model.nr only in lm workflow; ordinary Neura modules remain supported",
+    "No BPE, KV cache, mixed precision, LoRA or distributed training",
+    "All checkpoint generations retained; no retention policy or blob garbage collection",
+    "Independent quality corpus, near-duplicate audit and meaningful generation benchmarks still required",
+    "Source Rust API migration: source.text becomes source.text(); construct a new Source to change content"
+  ],
+  "next": [
+    "Keep parsed model, weights and optimizer state resident; measure speed and memory while preserving exact resume tests",
+    "Add weight-only/batched inference, then KV cache with cached/uncached parity checks",
+    "Introduce tokenizer contract/BPE, streaming larger independent corpora and document/group leakage checks",
+    "Run real NVIDIA acceptance and profiling; implement measured mixed precision and efficient attention",
+    "Add LoRA and checkpoint retention; distributed training follows proven single-GPU behavior"
+  ],
+  "changed_file_sha256": {
+    ".github/workflows/ci.yml": "787fcc2ba330769b579cd1ed988528187320eb6d36f355b8539f172473e59ac2",
+    "README.md": "7d72de7808b3fe8d23f5a990f2c43a53d204f198a360268526fecf0187bc04db",
+    "crates/neura-cli/assets/label-studio.html": "3ebaf64d90067136bede42f001fe9dc07dc18b20f725112b87a6933c4d0c8c20",
+    "crates/neura-cli/src/lm_workflow.rs": "38970cfca9e5c9642a54856c58574629eec3a47368c05bfc5b61067bad9e6462",
+    "crates/neura-cli/src/main.rs": "e2237015a66c19871e0e2d300ff8a5c3cb2d6f909b8ee9c03a729705c34ac5ff",
+    "crates/neura-cli/tests/lm_workflow.rs": "73d007ad2089ba7ef8060261e183aca73c28bfc0e36711d6d2d88a7e9c090406",
+    "crates/neura-core/src/ast.rs": "5accf7958f573f73ee8060d459dfd4fe30b3f0d0189fe21c7d5738e53a2f5560",
+    "crates/neura-core/src/builtins.rs": "bb4b5cc0f1fc5607723fbcca9a62f1309746b75567fd0648368c63eb7cf9b6d2",
+    "crates/neura-core/src/check.rs": "44461612a6615c69a76c579f9ee17038784ea0833bfdff22c25a4e5c441715d0",
+    "crates/neura-core/src/diagnostics.rs": "024cad84449ef8691a54844e8bdaa9a2dee6b72bff63545f04dcdf3f048b89ec",
+    "crates/neura-core/src/lexer.rs": "bf9a49868752ebf5794f3ab59b2fb1e99ac3f7e3cdeddb752bdc860f33a79750",
+    "crates/neura-core/src/modules.rs": "bfaf6bace2d6e0b69d5500488b18a6e1a25aef693529514f8da32ad19ff5ebdc",
+    "crates/neura-core/src/parser.rs": "410fe49405caf4108981359bdf68761b035a58de8734e2a3723173756c738e2d",
+    "crates/neura-core/tests/gradient_accumulation.rs": "8141ffd01be5149c136be76644bc7c4ca8d5812b9315b4640093c7b38778be53",
+    "crates/neura-core/tests/type_aliases.rs": "79c4b8a60881880729d0fbb53ebc171cfabe50a476ebf758a08fb2713d26c02b",
+    "crates/neura-runtime/src/checkpoint.rs": "8e6766c8c6a39467788ebb52649509862a7749d549db0c4a5499664f332dfedc",
+    "crates/neura-runtime/src/interpreter.rs": "4858b63b799ae1482c46a9d2964ab3422fd4d82f2eea2181809fc004dfee7360",
+    "crates/neura-runtime/src/interpreter/binary_checkpoint_ops.rs": "a952a3db5c17094368c7f7c139225f2b3c5db571b2e5287aa3bb4a718d789232",
+    "crates/neura-runtime/src/interpreter/checkpoint_ops.rs": "829ecfbe100f847a4858cfae4dd938cdb3c0c66097f5591c51d1812b6954ba15",
+    "crates/neura-runtime/src/interpreter/ml_ops.rs": "2e50fb5f1b19b622fb3c76cf00271b478502784ea187f6bf944699ae14bc7cc7",
+    "crates/neura-runtime/src/io.rs": "568435928e4b3bb6d663f97fd258f1d8df485a08d98b220681a7d997a8c7c6e3",
+    "crates/neura-runtime/src/lib.rs": "cb66c8e16d8af591ec819b8ed7ffda39d05d62e1782469d3ef586e5e634dae30",
+    "crates/neura-runtime/src/ml.rs": "0ae76755666ac423de7a146b1273b360166a56dc03d25e2fc32569e92e025365",
+    "crates/neura-runtime/src/params.rs": "e7063d3d264394aa67e654143f725c00d231d655c2fb8f9bf8e88a1ecab3861c",
+    "crates/neura-runtime/src/state.rs": "103c07156e857338e2156fa724625214d20d17ad96eb630bd3f69adf7621c747",
+    "crates/neura-runtime/src/training.rs": "0cc5e6977a7d8c838aa4cfdacd95063510a14a4242a3329ed348cd328649a1aa",
+    "crates/neura-runtime/tests/accumulation.rs": "df9b0bfca37c29af3b5917b2830a74cc2808a3c2f53977a379697528d3988df8",
+    "crates/neura-runtime/tests/binary_checkpoints.rs": "34d26de0802a74a732211b57568a1e09b3c26211de3564754deb81ea6f7f2181",
+    "crates/neura-runtime/tests/ml_numerics.rs": "d1da818cc578bcb6169959bec463a6687d8d544795e2d68fa9759a842dee2fbd",
+    "crates/neura-runtime/tests/modules.rs": "d933cba60eb10b57dc9e6b723c65cbea24a58c42d560737ced4547a4c5667ff6",
+    "docs/binary-checkpoints.md": "d38d1da21392c1ba8b83720d0e4ba98967bae0c3253ae3309405537d202c9d84",
+    "docs/development-roadmap.md": "30f6dcf18783fc69586fb061431f93ffbad0b5511166a7c4014aa210ea4cd5f4",
+    "docs/language-extensions.md": "4bfc08f8e8296e91eb091dc63d2404f2c2c8348680716922a35fbfb1445d6ef6",
+    "docs/lm-workflow.md": "77b05e44e5f808c68fde5946e27c418292dd996571fb63bc14c07c001741c3e9",
+    "docs/model-scale-architecture.md": "ff8265fd30616e5dbaeda9140212d58096802c5934046dda25a3d987517ed153",
+    "docs/modules.md": "75218d813567d12b13f137a429f4cebf4851d43b86e2cdc0e98388e082849ac6",
+    "docs/training-core.md": "9f75dd6994bde2ec4e01c91ad89c27794da7361726b93708e80776b7f7b8a161",
+    "examples/causal-lm/README.md": "c9500e4cfbb25b414d1040d7b12155a380f4c9a61d893c5c9dc0ff8285e37b5d",
+    "scripts/verify_cuda.py": "1c8f88644535b1384014b59c34a687ba965a10598e7e1084615a4ebd2df3a40f",
+    "tests/label_studio_refresh.mjs": "9a0aa27052abe8b919b1e2ce0814ca74d5edc680af681f83ed839f485767ee25"
+  }
+}

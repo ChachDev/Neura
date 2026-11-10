@@ -1,5 +1,28 @@
 # Neura
 
+### Языковая модель: полный локальный цикл
+
+Новый `neura lm` создаёт небольшую байтовую Transformer-модель на обычном Neura:
+именованные поля и типы, накопление градиентов по полезным токенам, AdamW,
+график learning rate, независимая оценка и генерация. Каждое обновление имеет
+контрольную точку; продолжение и восстановление выполняются в новой папке.
+
+```powershell
+./target/debug/neura.exe lm new target/lm-project
+./target/debug/neura.exe lm plan target/lm-project --json
+./target/debug/neura.exe lm train target/lm-project target/lm-run --steps 20
+./target/debug/neura.exe lm evaluate target/lm-run --split validation
+./target/debug/neura.exe lm generate target/lm-run --prompt "Neura" --tokens 32
+./target/debug/neura.exe lm resume target/lm-run target/lm-run-more --steps 20
+```
+
+[Данные, настройки и восстановление](docs/lm-workflow.md) ·
+[Бинарные контрольные точки](docs/binary-checkpoints.md).
+Это ограниченный CPU-сценарий для небольшой модели. Новый CUDA-сценарий
+подготовлен к отдельной проверке на NVIDIA; качество большой LLM и ускорение
+пока не подтверждены. Mixed precision и распределённое обучение
+ещё не реализованы.
+
 Собственный язык программирования для ML: `.nr` → проверка типов и форм → выполнение и обучение.
 
 Neura использует Python-подобный синтаксис, собственные lexer/parser, проверку типов и интерпретатор на Rust. `neura-core`, `neura-runtime` и `neura-data` — внутренние части реализации; программы пользователя пишутся на Neura и запускаются командой `neura run`. Python и его ML-пакеты для запуска не требуются. Вычисления и autodiff выполняет Candle через адаптер с правилами Neura: CPU по умолчанию, CUDA в опциональной сборке.

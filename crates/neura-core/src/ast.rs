@@ -3,7 +3,15 @@ use crate::diagnostics::Span;
 #[derive(Clone, Debug)]
 pub struct Program {
     pub imports: Vec<Import>,
+    pub type_aliases: Vec<TypeAlias>,
     pub functions: Vec<Function>,
+}
+
+#[derive(Clone, Debug)]
+pub struct TypeAlias {
+    pub name: String,
+    pub ty: TypeAst,
+    pub span: Span,
 }
 
 #[derive(Clone, Debug)]
@@ -46,6 +54,7 @@ pub struct TypeAst {
 #[derive(Clone, Debug)]
 pub enum TypeKind {
     Named(String),
+    StringLiteral(String),
     Tuple(Vec<TypeAst>),
     Tensor { dtype: String, dims: Vec<DimAst> },
 }

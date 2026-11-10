@@ -11,6 +11,7 @@ pub enum TokenKind {
     Float(f32),
     Str(String),
     Fn,
+    Type,
     From,
     Import,
     As,
@@ -78,7 +79,7 @@ impl<'a> Lexer<'a> {
     fn new(source: &'a Source) -> Self {
         Self {
             source,
-            pos: if source.text.starts_with('\u{feff}') {
+            pos: if source.text().starts_with('\u{feff}') {
                 3
             } else {
                 0
@@ -93,10 +94,10 @@ impl<'a> Lexer<'a> {
     }
 
     fn run(mut self) -> Result<Vec<Token>, Vec<Diagnostic>> {
-        while self.pos < self.source.text.len() && self.errors.len() < MAX_DIAGNOSTICS {
+        while self.pos < self.source.text().len() && self.errors.len() < MAX_DIAGNOSTICS {
             if self.line_start {
                 self.indentation();
-                if self.pos >= self.source.text.len() {
+                if self.pos >= self.source.text().len() {
                     break;
                 }
             }
@@ -257,7 +258,7 @@ impl<'a> Lexer<'a> {
                 "Opening delimiter is not closed before end of file.",
             );
         }
-        let end = self.source.text.len();
+        let end = self.source.text().len();
         if self.logical_line_has_tokens {
             self.tokens.push(Token {
                 kind: TokenKind::Newline,
@@ -360,7 +361,7 @@ impl<'a> Lexer<'a> {
         while self.peek().is_some_and(|c| c == '_' || c.is_alphanumeric()) {
             self.bump();
         }
-        let text = &self.source.text[start..self.pos];
+        let text = &self.source.text()[start..self.pos];
         // Scan the complete identifier, but do not allocate its String or echo
         // its spelling when it exceeds the source-token resource contract.
         if text.len() > MAX_IDENTIFIER_BYTES {
@@ -373,6 +374,7 @@ impl<'a> Lexer<'a> {
         }
         let kind = match text {
             "fn" => TokenKind::Fn,
+            "type" => TokenKind::Type,
             "from" => TokenKind::From,
             "import" => TokenKind::Import,
             "as" => TokenKind::As,
@@ -415,7 +417,7 @@ impl<'a> Lexer<'a> {
                 self.bump();
             }
         }
-        let raw = &self.source.text[start..self.pos];
+        let raw = &self.source.text()[start..self.pos];
         let valid_underscores = raw.as_bytes().iter().enumerate().all(|(i, b)| {
             *b != b'_'
                 || (i > 0
@@ -499,10 +501,10 @@ impl<'a> Lexer<'a> {
     }
 
     fn peek(&self) -> Option<char> {
-        self.source.text.get(self.pos..)?.chars().next()
+        self.source.text().get(self.pos..)?.chars().next()
     }
     fn peek_next(&self) -> Option<char> {
-        let mut chars = self.source.text.get(self.pos..)?.chars();
+        let mut chars = self.source.text().get(self.pos..)?.chars();
         chars.next()?;
         chars.next()
     }

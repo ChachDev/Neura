@@ -113,6 +113,48 @@ fn imported_loss_and_forward_support_parameter_tuple_gradients() {
 }
 
 #[test]
+fn imported_type_aliases_and_named_fields_preserve_gradients_and_guards() {
+    let fixture = Fixture::new();
+    fixture.write("shape.nr", "type Weight = Tensor[f32, 2, 1]\n");
+    fixture.write("model.nr", "from shape import Weight\ntype Params = ((\"w\", Weight), (\"bias\", Tensor[f32, 1]))\nfn loss(p: Params, x: Tensor[f32, 2, 2]) -> Tensor[f32]:\n    return sum(x @ p.w + p.bias)\n");
+    fixture.write("main.nr", "from model import Params as P, loss\ntype Done = unit\nfn main() -> Done:\n    let p: P = ((\"w\", tensor([[1.0], [2.0]])), (\"bias\", tensor([0.5])))\n    let (value, g) = value_and_grad(loss, p, tensor([[1.0, 0.0], [0.0, 1.0]]))\n    assert(item(value) == 4.0)\n    assert(item(sum(g.w)) == 2.0)\n    assert(item(sum(g.bias)) == 2.0)\n    let accum = grad_accum_add(grad_accum_init(p), g, 3)\n    let mean: P = grad_accum_mean(accum)\n    assert(item(sum(mean.w)) == 2.0)\n    assert(count_valid(tensor_i64([1, -1, 2]), -1) == 2)\n    print(\"aliases passed\")\n");
+    let loaded = fixture.load();
+    assert_checkable(&loaded);
+    assert_eq!(
+        neura_runtime::run(&loaded.source, &loaded.program).unwrap(),
+        "aliases passed\n"
+    );
+}
+
+#[test]
+fn literal_tag_and_alias_contracts_are_enforced_without_static_preflight() {
+    let source = Source::new(
+        "alias-guard.nr",
+        "type P = ((\"query\", Tensor[f32, 2]),)\nfn f(p: P) -> unit:\n    return\nfn main() -> unit:\n    f(((\"key\", zeros(2)),))\n",
+    );
+    let program = parse(&source).unwrap();
+    let error = neura_runtime::run(&source, &program).unwrap_err();
+    assert_eq!(error.code, "NR-RUNTIME-004");
+    let source = Source::new(
+        "alias-guard.nr",
+        "type Loop = (Loop,)\nfn f(x: Loop) -> unit:\n    return\nfn main() -> unit:\n    f((1,))\n",
+    );
+    let program = parse(&source).unwrap();
+    assert!(neura_runtime::run(&source, &program).is_err());
+}
+
+#[test]
+fn destructuring_alias_retains_explicit_dynamic_assignment_contracts() {
+    let source = Source::new(
+        "alias-destructure.nr",
+        "type Pair = (Tensor[f32, *], i64)\nfn main() -> unit:\n    var (x, step): Pair = (zeros(2), 0)\n    x = zeros(3)\n    step = 1\n    assert(dim(x, 0) == 3)\n    assert(step == 1)\n",
+    );
+    let program = parse(&source).unwrap();
+    assert_eq!(check(&source, &program).status, CheckStatus::Verified);
+    neura_runtime::run(&source, &program).unwrap();
+}
+
+#[test]
 fn same_private_function_and_shape_parameter_names_are_module_local() {
     let fixture = Fixture::new();
     fixture.write("quadratic.nr", "fn helper[B](p: Tensor[f32, B]) -> Tensor[f32]:\n    return sum(p * p)\nfn loss[B](p: Tensor[f32, B]) -> Tensor[f32]:\n    return helper(p)\n");

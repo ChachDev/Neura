@@ -12,6 +12,7 @@ use crate::{
     tensor::{self, Relu},
 };
 
+mod binary_checkpoint_ops;
 mod checkpoint_ops;
 mod ml_ops;
 mod observability;
@@ -105,6 +106,7 @@ impl Environment {
 pub(crate) struct Interpreter<'a, 'out> {
     source: &'a Source,
     functions: HashMap<String, &'a Function>,
+    type_aliases: HashMap<String, &'a TypeAst>,
     limits: ExecutionLimits,
     max_tensor_elements: usize,
     observer: Option<&'out mut RuntimeObserver<'out>>,
@@ -140,6 +142,11 @@ impl<'a, 'out> Interpreter<'a, 'out> {
                 .functions
                 .iter()
                 .map(|function| (function.name.clone(), function))
+                .collect(),
+            type_aliases: program
+                .type_aliases
+                .iter()
+                .map(|alias| (alias.name.clone(), &alias.ty))
                 .collect(),
             limits,
             max_tensor_elements: MAX_TENSOR_ELEMENTS,
@@ -177,7 +184,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
         };
         if !main.params.is_empty()
             || !main.shape_params.is_empty()
-            || !matches!(&main.return_type.kind, TypeKind::Named(name) if name == "unit")
+            || !matches!(&self.resolve_type(&main.return_type, main.span)?.kind, TypeKind::Named(name) if name == "unit")
         {
             return Err(self.error(
                 main.span,
@@ -472,7 +479,49 @@ impl<'a, 'out> Interpreter<'a, 'out> {
         bind: bool,
         span: Span,
     ) -> Result<(), Diagnostic> {
+        self.match_type_depth(ty, value, symbols, bind, span, 0)
+    }
+
+    fn resolve_type<'t>(
+        &'t self,
+        mut ty: &'t TypeAst,
+        span: Span,
+    ) -> Result<&'t TypeAst, Diagnostic> {
+        for _ in 0..64 {
+            if let TypeKind::Named(name) = &ty.kind
+                && let Some(alias) = self.type_aliases.get(name)
+            {
+                ty = alias;
+            } else {
+                return Ok(ty);
+            }
+        }
+        Err(self.error(
+            span,
+            "NR-RUNTIME-004",
+            "Type alias expansion exceeds depth 64",
+        ))
+    }
+
+    fn match_type_depth(
+        &self,
+        ty: &TypeAst,
+        value: &Value,
+        symbols: &mut HashMap<String, usize>,
+        bind: bool,
+        span: Span,
+        depth: usize,
+    ) -> Result<(), Diagnostic> {
+        if depth >= 64 {
+            return Err(self.error(span, "NR-RUNTIME-004", "Type contract exceeds depth 64"));
+        }
+        let ty = self.resolve_type(ty, span)?;
         match (&ty.kind, value) {
+            (TypeKind::StringLiteral(expected), Value::Str(actual))
+                if expected == actual.as_ref() =>
+            {
+                Ok(())
+            }
             (TypeKind::Named(name), value)
                 if matches!(
                     name.as_str(),
@@ -483,7 +532,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
             }
             (TypeKind::Tuple(types), Value::Tuple(values)) if types.len() == values.len() => {
                 for (ty, value) in types.iter().zip(values.iter()) {
-                    self.match_type(ty, value, symbols, bind, span)?;
+                    self.match_type_depth(ty, value, symbols, bind, span, depth + 1)?;
                 }
                 Ok(())
             }
@@ -586,6 +635,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
                 Ok(())
             }
             (Pattern::Tuple(patterns), Value::Tuple(values)) if patterns.len() == values.len() => {
+                let ty = ty.map(|ty| self.resolve_type(ty, span)).transpose()?;
                 let types = ty.and_then(|ty| {
                     if let TypeKind::Tuple(items) = &ty.kind {
                         Some(items.as_slice())
@@ -930,6 +980,35 @@ impl<'a, 'out> Interpreter<'a, 'out> {
             ExprKind::Index { value, index } => {
                 let value = self.expression(value, env)?;
                 let index = self.expression(index, env)?;
+                if let Value::Str(name) = &index {
+                    let Value::Tuple(items) = &value else {
+                        return Err(self.type_error(expr.span, "named tuple", &value));
+                    };
+                    self.charge_steps(items.len() as u64, expr.span)?;
+                    let mut found = None;
+                    for item in items.iter() {
+                        if let Value::Tuple(pair) = item
+                            && let [Value::Str(tag), value] = pair.as_ref()
+                            && tag == name
+                        {
+                            if found.is_some() {
+                                return Err(self.error(
+                                    expr.span,
+                                    "NR-RUNTIME-012",
+                                    format!("Ambiguous named field {name}"),
+                                ));
+                            }
+                            found = Some(value.clone());
+                        }
+                    }
+                    return found.ok_or_else(|| {
+                        self.error(
+                            expr.span,
+                            "NR-RUNTIME-012",
+                            format!("Unknown named field {name}"),
+                        )
+                    });
+                }
                 let Value::Int(index) = index else {
                     return Err(self.type_error(expr.span, "i64 index", &index));
                 };
@@ -1214,7 +1293,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
     fn builtin(&mut self, name: &str, args: Vec<Value>, span: Span) -> Result<Value, Diagnostic> {
         match name {
             "emit_metric" | "assert_finite" => self.observation_builtin(name, &args, span),
-            "tensor_i64" | "embedding" | "layer_norm" | "causal_attention" => {
+            "tensor_i64" | "embedding" | "layer_norm" | "causal_attention" | "count_valid" => {
                 self.ml_builtin(name, &args, span)
             }
             "tokenize" | "decode_tokens" | "token_count" | "token_batch" => {
@@ -2168,6 +2247,7 @@ mod tests {
         let source = Box::leak(Box::new(Source::new("runtime-test.nr", "")));
         let program = Box::leak(Box::new(Program {
             imports: Vec::new(),
+            type_aliases: Vec::new(),
             functions: Vec::new(),
         }));
         Interpreter::new(

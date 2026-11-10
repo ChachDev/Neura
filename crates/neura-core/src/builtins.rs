@@ -5,6 +5,7 @@ pub fn is_builtin(name: &str) -> bool {
         || matches!(
             name,
             "dim"
+                | "count_valid"
                 | "grad_accum_init"
                 | "grad_accum_add"
                 | "grad_accum_mean"

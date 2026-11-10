@@ -72,6 +72,7 @@ enum Ty {
     Int,
     Float,
     Str,
+    StringLiteral(String),
     Unit,
     Tensor(Vec<Dim>),
     IntTensor(Vec<Dim>),
@@ -98,6 +99,7 @@ impl Ty {
             Self::Dataset { features, targets } => json!({
                 "type":"Dataset", "feature_count":features.value(), "target_count":targets.value(),
             }),
+            Self::StringLiteral(value) => json!({"type":"str", "literal":value}),
             other => json!({"type": match other {
                 Self::Bool=>"bool", Self::Int=>"i64", Self::Float=>"f32", Self::Str=>"str",
                 Self::Unit=>"unit", Self::Range=>"range", _=>"error",
@@ -108,21 +110,11 @@ impl Ty {
         match self {
             Self::Tensor(_) => true,
             Self::Tuple(items) => {
-                if let [Self::Str, tree] = items.as_slice() {
+                if let [Self::Str | Self::StringLiteral(_), tree] = items.as_slice() {
                     tree.parameters()
                 } else {
                     !items.is_empty() && items.iter().all(Self::parameters)
                 }
-            }
-            _ => false,
-        }
-    }
-
-    fn flat_parameters(&self) -> bool {
-        match self {
-            Self::Tensor(_) => true,
-            Self::Tuple(items) => {
-                !items.is_empty() && items.iter().all(|t| matches!(t, Ty::Tensor(_)))
             }
             _ => false,
         }
@@ -187,6 +179,9 @@ struct Checker<'a> {
     source: &'a Source,
     program: &'a Program,
     functions: HashMap<String, usize>,
+    aliases: HashMap<String, usize>,
+    alias_stack: Vec<usize>,
+    lower_depth: usize,
     signatures: Vec<Signature>,
     states: Vec<u8>,
     obligations: Vec<Vec<Obligation>>,
@@ -224,6 +219,9 @@ pub fn check(source: &Source, program: &Program) -> CheckResult {
         source,
         program,
         functions: HashMap::new(),
+        aliases: HashMap::new(),
+        alias_stack: Vec::new(),
+        lower_depth: 0,
         signatures: Vec::new(),
         states: vec![0; program.functions.len()],
         obligations: vec![Vec::new(); program.functions.len()],
@@ -241,6 +239,7 @@ pub fn check(source: &Source, program: &Program) -> CheckResult {
         type_work: 0,
         analysis_exhausted: false,
     };
+    checker.declare_aliases();
     checker.declare_functions();
     for index in 0..program.functions.len() {
         if checker.analysis_exhausted {
@@ -423,7 +422,32 @@ impl Checker<'_> {
         if self.analysis_exhausted {
             return Ty::Error;
         }
+        if self.lower_depth >= MAX_TYPE_DEPTH {
+            self.exhaust_analysis(ty.span, "type alias expansion exceeds depth 64");
+            return Ty::Error;
+        }
+        self.lower_depth += 1;
+        let result = self.lower_type_inner(ty, symbols);
+        self.lower_depth -= 1;
+        result
+    }
+
+    fn lower_type_inner(&mut self, ty: &TypeAst, symbols: &HashMap<String, Dim>) -> Ty {
         let result = match &ty.kind {
+            TypeKind::StringLiteral(value) => {
+                if value.len() > 256 {
+                    self.error(
+                        ty.span,
+                        "NR-TYPE-011",
+                        "A literal string type is limited to 256 UTF-8 bytes",
+                        None,
+                        None,
+                    );
+                    Ty::Error
+                } else {
+                    Ty::StringLiteral(value.clone())
+                }
+            }
             TypeKind::Named(name) => match name.as_str() {
                 "bool" => Ty::Bool,
                 "i64" => Ty::Int,
@@ -445,6 +469,24 @@ impl Checker<'_> {
                     Ty::Error
                 }
                 _ => {
+                    if let Some(index) = self.aliases.get(name).copied() {
+                        if self.alias_stack.contains(&index) {
+                            self.error(
+                                ty.span,
+                                "NR-TYPE-010",
+                                format!("Cyclic type alias {}", display_name(name)),
+                                None,
+                                None,
+                            );
+                            return Ty::Error;
+                        }
+                        self.alias_stack.push(index);
+                        let alias = self.program.type_aliases[index].ty.clone();
+                        // Aliases are closed definitions, never capture a caller's shape symbols.
+                        let result = self.lower_type(&alias, &HashMap::new());
+                        self.alias_stack.pop();
+                        return result;
+                    }
                     self.error(
                         ty.span,
                         "NR-TYPE-002",
@@ -500,6 +542,58 @@ impl Checker<'_> {
             result
         } else {
             Ty::Error
+        }
+    }
+
+    fn declare_aliases(&mut self) {
+        for (index, alias) in self.program.type_aliases.iter().enumerate() {
+            if self.aliases.insert(alias.name.clone(), index).is_some()
+                || builtin(&alias.name)
+                || matches!(
+                    alias.name.as_str(),
+                    "Tensor"
+                        | "unit"
+                        | "bool"
+                        | "i64"
+                        | "f32"
+                        | "str"
+                        | "Dataset"
+                        | "i8"
+                        | "i16"
+                        | "i32"
+                        | "u8"
+                        | "u16"
+                        | "u32"
+                        | "u64"
+                        | "f16"
+                        | "f64"
+                )
+                || self
+                    .program
+                    .functions
+                    .iter()
+                    .any(|function| function.name == alias.name)
+            {
+                self.error(
+                    alias.span,
+                    "NR-NAME-003",
+                    format!(
+                        "Duplicate or reserved type alias {}",
+                        display_name(&alias.name)
+                    ),
+                    None,
+                    None,
+                );
+            }
+        }
+        for index in 0..self.program.type_aliases.len() {
+            if self.analysis_exhausted {
+                break;
+            }
+            self.alias_stack.push(index);
+            let ty = self.program.type_aliases[index].ty.clone();
+            self.lower_type(&ty, &HashMap::new());
+            self.alias_stack.pop();
         }
     }
 
@@ -823,7 +917,7 @@ impl Checker<'_> {
                     for binding in scope.values_mut() {
                         if binding.mutable {
                             binding.current = if binding.inferred {
-                                binding.declared.clone()
+                                widen_mutable_strings(&binding.declared)
                             } else {
                                 self.fresh_dynamic_type(&binding.declared)
                             };
@@ -869,6 +963,7 @@ impl Checker<'_> {
             return a.clone();
         }
         match (a, b) {
+            (Ty::Str | Ty::StringLiteral(_), Ty::Str | Ty::StringLiteral(_)) => Ty::Str,
             (Ty::Tensor(a), Ty::Tensor(b)) if a.len() == b.len() => Ty::Tensor(
                 a.iter()
                     .zip(b)
@@ -1036,6 +1131,7 @@ impl Checker<'_> {
             ExprKind::Int(_) => Ty::Int,
             ExprKind::Float(_) => Ty::Float,
             ExprKind::Bool(_) => Ty::Bool,
+            ExprKind::Str(value) if value.len() <= 256 => Ty::StringLiteral(value.clone()),
             ExprKind::Str(_) => Ty::Str,
             ExprKind::Name(name) => {
                 if let Some(binding) = env.iter().rev().find_map(|scope| scope.get(name)) {
@@ -1058,7 +1154,12 @@ impl Checker<'_> {
                 }
             }
             ExprKind::Tuple(items) => Ty::Tuple(items.iter().map(|e| self.expr(e, env)).collect()),
-            ExprKind::List(items) => Ty::List(items.iter().map(|e| self.expr(e, env)).collect()),
+            ExprKind::List(items) => Ty::List(
+                items
+                    .iter()
+                    .map(|e| widen_mutable_strings(&self.expr(e, env)))
+                    .collect(),
+            ),
             ExprKind::Unary { op, operand } => {
                 let ty = self.expr(operand, env);
                 match op {
@@ -1091,6 +1192,9 @@ impl Checker<'_> {
             ExprKind::Index { value, index } => {
                 let ty = self.expr(value, env);
                 let index_ty = self.expr(index, env);
+                if let Ty::StringLiteral(name) = &index_ty {
+                    return self.named_field(&ty, name, expr.span);
+                }
                 self.compatible(&Ty::Int, &index_ty, index.span);
                 let homogeneous_list = matches!(&ty, Ty::List(items) if !items.is_empty() && items.iter().all(|item| item == &items[0]));
                 match ty {
@@ -1130,6 +1234,45 @@ impl Checker<'_> {
         }
     }
 
+    fn named_field(&mut self, ty: &Ty, name: &str, span: Span) -> Ty {
+        if *ty == Ty::Error {
+            return Ty::Error;
+        }
+        if let Ty::Tuple(items) = ty {
+            let matches: Vec<_> = items
+                .iter()
+                .filter_map(|item| match item {
+                    Ty::Tuple(pair) => match pair.as_slice() {
+                        [Ty::StringLiteral(tag), value] if tag == name => Some(value),
+                        _ => None,
+                    },
+                    _ => None,
+                })
+                .collect();
+            if matches.len() == 1 {
+                return matches[0].clone();
+            }
+            if matches.len() > 1 {
+                self.error(
+                    span,
+                    "NR-TYPE-011",
+                    format!("Ambiguous named field {name}: duplicate tags"),
+                    None,
+                    None,
+                );
+                return Ty::Error;
+            }
+        }
+        self.error(
+            span,
+            "NR-TYPE-011",
+            format!("Unknown named field {name}; declare literal string tags in the tuple type"),
+            None,
+            Some(ty.value()),
+        );
+        Ty::Error
+    }
+
     fn binary(&mut self, op: BinaryOp, a: &Ty, b: &Ty, span: Span) -> Ty {
         use BinaryOp::*;
         if *a == Ty::Error || *b == Ty::Error {
@@ -1142,9 +1285,12 @@ impl Checker<'_> {
                 Ty::Bool
             }
             Eq | Ne | Lt | Le | Gt | Ge => {
-                let valid = a == b
-                    && (matches!(a, Ty::Int | Ty::Float)
-                        || matches!(op, Eq | Ne) && matches!(a, Ty::Bool | Ty::Str));
+                let valid = matches!(op, Eq | Ne)
+                    && matches!(a, Ty::Str | Ty::StringLiteral(_))
+                    && matches!(b, Ty::Str | Ty::StringLiteral(_))
+                    || a == b
+                        && (matches!(a, Ty::Int | Ty::Float)
+                            || matches!(op, Eq | Ne) && matches!(a, Ty::Bool | Ty::Str));
                 if !valid {
                     self.type_error(span, a, b, "Comparisons require matching scalar types; Tensor comparisons are not implemented");
                 }
@@ -1206,6 +1352,7 @@ impl Checker<'_> {
             return;
         }
         match (expected, actual) {
+            (Ty::Str, Ty::StringLiteral(_)) => {}
             (Ty::Tensor(a), Ty::Tensor(b)) | (Ty::IntTensor(a), Ty::IntTensor(b))
                 if a.len() == b.len() =>
             {
@@ -1248,6 +1395,7 @@ impl Checker<'_> {
 
     fn inferred_assignment(&mut self, expected: &Ty, actual: &Ty, span: Span) {
         match (expected, actual) {
+            (Ty::Str | Ty::StringLiteral(_), Ty::Str | Ty::StringLiteral(_)) => {}
             (
                 Ty::Dataset {
                     features: af,
@@ -1909,6 +2057,14 @@ impl Checker<'_> {
                 }
             }
             "zeros" => Ty::Tensor(self.dimensions(args, &types, span, env)),
+            "count_valid" => {
+                if !self.arity(name, types.len(), 2, span) {
+                    return Ty::Error;
+                }
+                self.int_tensor_arg(&types[0], args[0].span);
+                self.compatible(&Ty::Int, &types[1], args[1].span);
+                Ty::Int
+            }
             "dim" => {
                 if !self.arity(name, types.len(), 2, span) {
                     return Ty::Error;
@@ -2382,13 +2538,13 @@ impl Checker<'_> {
         if *ty == Ty::Error {
             return false;
         }
-        if ty.flat_parameters() {
+        if ty.parameters() {
             return true;
         }
         self.error(
             span,
             "NR-ACCUM-101",
-            "Gradient accumulation requires a Tensor or nonempty flat tuple of Tensors",
+            "Gradient accumulation requires a Tensor or nonempty recursive tuple of parameter trees (optionally named)",
             None,
             Some(ty.value()),
         );
@@ -2410,7 +2566,7 @@ impl Checker<'_> {
         self.error(
             span,
             "NR-ACCUM-101",
-            "Gradient accumulator state must be (Tensor-or-flat-Tensor-tuple, i64)",
+            "Gradient accumulator state must be (parameter-tree, i64)",
             None,
             Some(ty.value()),
         );
@@ -2418,8 +2574,31 @@ impl Checker<'_> {
     }
 
     fn exact_structure(&mut self, expected: &Ty, actual: &Ty, span: Span) {
+        if let (Some(a), Some(b)) = (named_type_fields(expected), named_type_fields(actual)) {
+            let unique_a: HashSet<_> = a.iter().map(|(name, _)| *name).collect();
+            let lookup: HashMap<_, _> = b.iter().copied().collect();
+            if unique_a.len() != a.len()
+                || lookup.len() != b.len()
+                || unique_a.len() != lookup.len()
+                || unique_a.iter().any(|name| !lookup.contains_key(name))
+            {
+                self.error(
+                    span,
+                    "NR-TYPE-011",
+                    "Named parameter trees require unique, matching field names",
+                    Some(expected.value()),
+                    Some(actual.value()),
+                );
+                return;
+            }
+            for (name, ty) in a {
+                self.exact_structure(ty, lookup[name], span);
+            }
+            return;
+        }
         match (expected, actual) {
-            (Ty::Error, _) | (_, Ty::Error) | (Ty::Int, Ty::Int) | (Ty::Str, Ty::Str) => {}
+            (Ty::Error, _) | (_, Ty::Error) | (Ty::Int, Ty::Int) | (Ty::Str, Ty::Str | Ty::StringLiteral(_)) | (Ty::StringLiteral(_), Ty::Str) => {}
+            (Ty::StringLiteral(a), Ty::StringLiteral(b)) if a == b => {}
             (Ty::Tensor(a), Ty::Tensor(b)) | (Ty::IntTensor(a), Ty::IntTensor(b)) if a.len() == b.len() => {
                 for (a, b) in a.iter().zip(b) {
                     self.require(Requirement::Equal(a.clone(), b.clone()), span);
@@ -2578,6 +2757,7 @@ impl Checker<'_> {
             return;
         }
         match (expected, actual) {
+            (Ty::Str, Ty::StringLiteral(_)) => {}
             (Ty::Tensor(a), Ty::Tensor(b)) | (Ty::IntTensor(a), Ty::IntTensor(b))
                 if a.len() == b.len() =>
             {
@@ -2938,6 +3118,36 @@ fn contains_dim(ty: &Ty, dim: &Dim) -> bool {
     }
 }
 
+fn named_type_fields(ty: &Ty) -> Option<Vec<(&str, &Ty)>> {
+    let Ty::Tuple(items) = ty else {
+        return None;
+    };
+    if items.is_empty() {
+        return None;
+    }
+    items
+        .iter()
+        .map(|item| match item {
+            Ty::Tuple(pair) => match pair.as_slice() {
+                [Ty::StringLiteral(name), value] => Some((name.as_str(), value)),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
+}
+
+// Inferred string variables may be reassigned to a different string. A loop's
+// later iterations cannot rely on the literal tags seen at initialization.
+fn widen_mutable_strings(ty: &Ty) -> Ty {
+    match ty {
+        Ty::StringLiteral(_) => Ty::Str,
+        Ty::Tuple(items) => Ty::Tuple(items.iter().map(widen_mutable_strings).collect()),
+        Ty::List(items) => Ty::List(items.iter().map(widen_mutable_strings).collect()),
+        other => other.clone(),
+    }
+}
+
 fn shape_description(shape: &[Dim]) -> String {
     format!(
         "[{}]",
@@ -2976,6 +3186,12 @@ fn type_cost(ty: &Ty) -> Option<usize> {
         match ty {
             Ty::Tuple(items) | Ty::List(items) => {
                 pending.extend(items.iter().map(|ty| (ty, depth + 1)));
+            }
+            Ty::StringLiteral(value) => {
+                count = count.checked_add(value.len())?;
+                if count > MAX_TYPE_NODES {
+                    return None;
+                }
             }
             Ty::Tensor(shape) | Ty::IntTensor(shape) => {
                 for dim in shape {
@@ -3053,7 +3269,7 @@ fn numeric_structure(ty: &Ty) -> bool {
     match ty {
         Ty::Int | Ty::Float | Ty::Tensor(_) | Ty::IntTensor(_) | Ty::Error => true,
         Ty::Tuple(items) => {
-            if let [Ty::Str, value] = items.as_slice() {
+            if let [Ty::Str | Ty::StringLiteral(_), value] = items.as_slice() {
                 numeric_structure(value)
             } else {
                 items.iter().all(numeric_structure)
@@ -3074,9 +3290,14 @@ fn integer_literal_structure(ty: &Ty) -> bool {
 
 fn checkpoint_structure(ty: &Ty) -> bool {
     match ty {
-        Ty::Int | Ty::Float | Ty::Bool | Ty::Str | Ty::Tensor(_) | Ty::IntTensor(_) | Ty::Error => {
-            true
-        }
+        Ty::Int
+        | Ty::Float
+        | Ty::Bool
+        | Ty::Str
+        | Ty::StringLiteral(_)
+        | Ty::Tensor(_)
+        | Ty::IntTensor(_)
+        | Ty::Error => true,
         Ty::Tuple(items) | Ty::List(items) => items.iter().all(checkpoint_structure),
         _ => false,
     }
