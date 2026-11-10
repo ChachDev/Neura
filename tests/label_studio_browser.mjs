@@ -226,6 +226,84 @@ async function inputValue(page, selector, value) {
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }, { selector, value });
 }
+async function runImageCardEditing(page, imageSample, original, classes) {
+  const row = rowSelector(original.id), form = `${row} .edit-form`;
+  const coordinates = ['x', 'y', 'width', 'height'];
+  assert.ok(coordinates.some(name => Math.abs(original.target[name] * 10000 - Math.round(original.target[name] * 10000)) > 1e-6),
+    'The real mouse-drawn box must exercise coordinates outside the old four-decimal step grid.');
+  const changedLabel = classes.find(label => label !== original.label);
+  assert.ok(changedLabel);
+  const readAnnotation = async () => (await readProject()).project.samples.find(sample => sample.id === imageSample.id)
+    .annotations.find(annotation => annotation.id === original.id);
+  await click(page, `${row} .annotation-actions button`, 'Изменить');
+  assert.equal(await page.eval(selector => document.querySelector(`${selector} details`).open, form), false,
+    'Editing the class must work with the default collapsed geometry details.');
+  await inputValue(page, `${form} select`, changedLabel);
+  const attempt = await page.eval(selector => {
+    const form = document.querySelector(selector);
+    form.dataset.qaInvalidCount = '0'; form.dataset.qaSubmitCount = '0';
+    form.addEventListener('invalid', () => { form.dataset.qaInvalidCount = String(Number(form.dataset.qaInvalidCount) + 1); }, true);
+    form.addEventListener('submit', () => { form.dataset.qaSubmitCount = String(Number(form.dataset.qaSubmitCount) + 1); }, true);
+    return { details_open: form.querySelector('details').open, fields: [...form.querySelectorAll('input')].map(input => ({
+      label: input.closest('label').textContent, value: input.value, step: input.step,
+      valid: input.validity.valid, step_mismatch: input.validity.stepMismatch,
+    })) };
+  }, form);
+  await click(page, `${form} button`, 'Применить и принять');
+  attempt.after_click = await page.eval(selector => {
+    const form = document.querySelector(selector);
+    return { editor_closed: !form, ...(form ? { invalid_events: Number(form.dataset.qaInvalidCount),
+      submit_events: Number(form.dataset.qaSubmitCount), details_open: form.querySelector('details').open } : {}) };
+  }, form);
+  evidence.card_edit_attempt = attempt;
+  assert.equal(attempt.after_click.editor_closed, true,
+    `Card Apply must submit a class edit for an unrounded mouse-drawn box: ${JSON.stringify(attempt)}`);
+  await save(page); await reload(page); await choose(page, imageSample.id);
+  const relabeled = await readAnnotation();
+  assert.deepEqual(relabeled, { ...original, label: changedLabel },
+    'Class editing preserves the exact original fractional box, id, color and other metadata after real save/reload.');
+  await screenshot(page, 'image-card-class-edited.png');
+  check('card Apply changes the class of a real fractional mouse-drawn box with geometry collapsed; exact coordinates survive save/reload',
+    { id: original.id, before_label: original.label, after_label: relabeled.label, unchanged_target: relabeled.target });
+
+  await click(page, `${row} .annotation-actions button`, 'Изменить');
+  await click(page, `${form} details > summary`);
+  const newWidth = original.target.width * 0.8123456789;
+  const widthInput = `${form} .edit-grid label:nth-child(3) input`;
+  await inputValue(page, widthInput, newWidth);
+  await inputValue(page, `${form} select`, original.label);
+  await click(page, `${form} button`, 'Применить и принять');
+  assert.equal(await page.eval(selector => document.querySelector(selector) === null, form), true,
+    'Card Apply must accept a valid precise fractional geometry correction.');
+  await save(page); await reload(page); await choose(page, imageSample.id);
+  const corrected = await readAnnotation();
+  assert.deepEqual(corrected, { ...original, target: { ...original.target, width: newWidth } },
+    'Class and target correction persist exact finite input precision with the same annotation id.');
+  await waitFor(page, id => !!document.querySelector(`#boxes .box[data-annotation-id="${id}"]`), 'edited image overlay renders', 20000, original.id);
+  const overlayWidth = await page.eval(id => {
+    const box = document.querySelector(`#boxes .box[data-annotation-id="${id}"]`), plane = document.querySelector('#boxes');
+    return box.getBoundingClientRect().width / plane.getBoundingClientRect().width;
+  }, original.id);
+  assert.ok(Math.abs(overlayWidth - newWidth) < 0.003, 'The reloaded overlay uses the corrected geometry.');
+  await screenshot(page, 'image-card-target-edited.png');
+  check('card Apply changes class and precise fractional geometry together; same id and corrected overlay survive real reload',
+    { id: original.id, target: corrected.target, rendered_width: overlayWidth });
+
+  await click(page, `${row} .annotation-actions button`, 'Изменить');
+  await click(page, `${form} details > summary`);
+  await inputValue(page, widthInput, 1);
+  await click(page, `${form} button`, 'Применить и принять');
+  assert.equal(await page.eval(selector => !!document.querySelector(selector), form), true,
+    'An invalid box extending beyond the image must leave the editor open.');
+  assert.equal(await page.eval(() => document.querySelector('#save').disabled), true,
+    'Rejected geometry must not dirty the persisted project.');
+  assert.match(await page.eval(() => document.querySelector('#message').textContent), /Рамка.*изображении/);
+  assert.equal(await page.eval(() => document.querySelector('#statusbar').classList.contains('error')), true);
+  assert.deepEqual(await readAnnotation(), corrected, 'Invalid Apply must preserve the saved annotation.');
+  await screenshot(page, 'image-card-invalid-error.png');
+  await click(page, `${row} .annotation-actions button`, 'Изменить');
+  check('invalid card geometry shows a visible error without closing the editor, dirtying or changing the saved annotation');
+}
 async function seekLive(page, milliseconds) {
   await inputValue(page, '#media-seek', milliseconds / 1000);
   await waitLiveReady(page);
@@ -928,6 +1006,7 @@ try {
   }
   check('image zoom/pan and real mouse drag save normalized source geometry', { expected: imageExpected, target: annotation.target });
   assert.match(annotation.color, /^#[0-9a-fA-F]{6}$/, 'New marks receive an explicit default palette color.');
+  await runImageCardEditing(page, imageSample, annotation, initial.project.classes);
   await click(page, '#zoom-fit');
   const linked = await page.eval(ids => ids.map(id => {
     const box = [...document.querySelectorAll('#boxes .box')].find(element => element.dataset.annotationId === id);

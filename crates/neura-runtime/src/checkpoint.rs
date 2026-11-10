@@ -34,7 +34,7 @@ fn digest(payload: &Value) -> Result<String, String> {
 }
 
 pub(crate) fn save(path: &Path, payload: Value) -> Result<(), String> {
-    let envelope = json!({"format":"neura.checkpoint","version":1,"rng_algorithm":"splitmix64-boxmuller-v1","sha256":digest(&payload)?,"state":payload});
+    let envelope = json!({"format":"neura.checkpoint","version":1,"rng_algorithm":crate::RANDN_ALGORITHM,"sha256":digest(&payload)?,"state":payload});
     let bytes = serde_json::to_vec(&envelope).map_err(|e| e.to_string())?;
     if bytes.len() > MAX_BYTES {
         return Err("Checkpoint exceeds the 64 MiB file limit".into());
@@ -93,7 +93,7 @@ pub(crate) fn load(path: &Path) -> Result<Value, String> {
     if envelope.as_object().is_none_or(|v| v.len() != 5)
         || envelope["format"] != "neura.checkpoint"
         || envelope["version"] != 1
-        || envelope["rng_algorithm"] != "splitmix64-boxmuller-v1"
+        || envelope["rng_algorithm"] != crate::RANDN_ALGORITHM
     {
         return Err("Unsupported checkpoint format/version/RNG algorithm".into());
     }

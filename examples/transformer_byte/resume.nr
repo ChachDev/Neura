@@ -29,12 +29,12 @@ fn main() -> unit:
         if cursor >= sequences:
             cursor = 0
             epoch = epoch + 1
-        metric("train_loss_before_update", item(value), step)
+        emit_metric("train_loss_before_update", item(value), step)
     let final_loss = item(loss(p, probe[0], probe[1]))
     assert(final_loss < initial_loss, "The fixed training probe must improve")
     assert(optimizer[2] == step)
     assert_finite(p)
-    metric("probe_loss", final_loss, step)
+    emit_metric("probe_loss", final_loss, step)
     save_checkpoint("checkpoint.neura.json", (identity, p, optimizer, step, epoch, seed, cursor, initial_loss))
     save_tensors("model.safetensors", p)
     print("checkpoint step:", step, "epoch:", epoch, "cursor:", cursor)

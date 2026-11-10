@@ -12,7 +12,7 @@ use std::{
     time::Instant,
 };
 
-const HELP: &str = "Neura data and annotation tools\n\n  neura data inspect <file-or-folder> [--limit 10] [--json]\n  neura data scan <table> --features x1,x2 --targets y [--batch 256] [--format auto|csv|tsv|jsonl] [--mode stream|eager] [--json]\n  neura label create <project.json> --classes cat,dog [--input file-or-folder] [--text file.txt] [--image photo.jpg] [--video clip.mp4] [--audio sound.wav]\n  neura label import-csv <file.csv> <text-column> <project.json> --classes positive,negative [--limit 500]\n  neura label validate <project.json> [--json]\n  neura label suggest <project.json> <keyword-rules.json> [--json]\n  neura label import-proposals <project.json> <proposals.jsonl> [--json]\n  neura label export <project.json> <accepted.jsonl> [--json]\n  neura label export-profile <project.json> <profile.json> [--json]\n  neura label serve <project.json> [--port 0]\n\nTables: CSV, TSV, JSONL/NDJSON. Folder inspection is bounded and does not follow links.\n--input detects text/image/video/audio; repeat for mixed sources. Documents/unknown codecs require adapters.\nUse --profile profile.json instead of --classes to reuse labeling settings.\nAll tools are local. Model/rule suggestions require review before accepted-only export.\n";
+const HELP: &str = "Neura data and annotation tools\n\n  neura data inspect <file-or-folder> [--limit 10] [--json]\n  neura data scan <table> --features x1,x2 --targets y [--batch 256] [--format auto|csv|tsv|jsonl] [--mode stream|eager] [--json]\n  neura label create <project.json> (--classes cat,dog | --profile profile.json) [--input file-or-folder] [--text file.txt] [--image photo.jpg] [--video clip.mp4] [--audio sound.wav]\n  neura label import-csv <file.csv> <text-column> <project.json> (--classes positive,negative | --profile profile.json) [--limit 500]\n  neura label validate <project.json> [--json]\n  neura label suggest <project.json> <keyword-rules.json> [--json]\n  neura label import-proposals <project.json> <proposals.jsonl> [--json]\n  neura label export <project.json> <accepted.jsonl> [--json]\n  neura label export-profile <project.json> <new-profile.json> [--json]\n  neura label serve <project.json> [--port 0]\n\nTables: CSV, TSV, JSONL/NDJSON. Folder inspection is bounded and does not follow links.\n--input detects text/image/video/audio; repeat for mixed sources. Documents/unknown codecs require adapters.\nAll tools are local. Model/rule suggestions require review before accepted-only export.\n";
 
 struct Failure {
     diagnostic: Diagnostic,
@@ -126,16 +126,17 @@ fn names(value: &str) -> Result<Vec<String>> {
     Ok(names)
 }
 
-fn configuration(options: &Options) -> Result<(Vec<String>, Option<annotations::Labeling>)> {
+fn initial_labeling(
+    options: &Options,
+) -> Result<(Vec<String>, Option<annotations::LabelingConfig>)> {
     if let Some(path) = options.value("--profile") {
         if options.value("--classes").is_some() {
-            return Err(cli("Use either --profile or --classes, not both"));
+            return Err(cli("Use --profile or --classes, not both"));
         }
-        let bytes = annotations::read_bounded(Path::new(path), annotations::MAX_PROFILE_BYTES)
-            .map_err(label)?;
+        let bytes = annotations::read_bounded(Path::new(path), 2 * 1024 * 1024).map_err(label)?;
         let profile: annotations::LabelingProfile = serde_json::from_slice(&bytes)
-            .map_err(|error| cli(format!("Invalid labeling profile: {error}")))?;
-        annotations::validate_configuration(&profile).map_err(label)?;
+            .map_err(|error| cli(format!("Invalid labeling profile JSON: {error}")))?;
+        annotations::validate_profile(&profile).map_err(label)?;
         Ok((profile.classes, profile.labeling))
     } else {
         Ok((names(options.required("--classes")?)?, None))
@@ -156,12 +157,15 @@ fn new_project_path(value: &str) -> Result<PathBuf> {
 }
 
 fn project_name(path: &Path) -> String {
-    path.file_stem()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .chars()
-        .take(128)
-        .collect()
+    let stem = path.file_stem().unwrap_or_default().to_string_lossy();
+    let mut name = String::new();
+    for character in stem.chars().take(128) {
+        if name.len() + character.len_utf8() > 256 {
+            break;
+        }
+        name.push(character);
+    }
+    name
 }
 
 fn builder_limit(message: &str) -> Failure {
@@ -200,7 +204,7 @@ fn push_proposal(output: &mut String, line: &str) -> Result<()> {
 fn create(options: &Options) -> Result<Value> {
     options.count(1)?;
     let output = new_project_path(&options.positional[0])?;
-    let (classes, labeling) = configuration(options)?;
+    let (classes, labeling) = initial_labeling(options)?;
     let mut samples = Vec::new();
     let mut sample_bytes = 0;
     let mut requested_sources = Vec::new();
@@ -296,7 +300,7 @@ fn create(options: &Options) -> Result<Value> {
 
 fn import_csv(options: &Options) -> Result<Value> {
     options.count(3)?;
-    let (classes, labeling) = configuration(options)?;
+    let (classes, labeling) = initial_labeling(options)?;
     let input = Path::new(&options.positional[0])
         .canonicalize()
         .map_err(io_failure)?;
@@ -577,27 +581,6 @@ fn dispatch(args: &[String]) -> Result<Option<Value>> {
             tail,
             &["--classes", "--profile", "--limit"],
         )?)?,
-        ("label", "export-profile") => {
-            let options = Options::parse(tail, &[])?;
-            options.count(2)?;
-            let (project, _) =
-                annotations::load(Path::new(&options.positional[0])).map_err(label)?;
-            let profile = annotations::LabelingProfile::from(&project);
-            let mut bytes = serde_json::to_vec_pretty(&profile).expect("profile serializes");
-            bytes.push(b'\n');
-            if bytes.len() > annotations::MAX_PROFILE_BYTES {
-                return Err(builder_limit("Profile exceeds 2 MiB"));
-            }
-            let mut file = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&options.positional[1])
-                .map_err(io_failure)?;
-            file.write_all(&bytes)
-                .and_then(|()| file.sync_all())
-                .map_err(io_failure)?;
-            json!({"message_type":"label_profile_exported","schema_version":1,"path":options.positional[1]})
-        }
         ("label", "suggest") => suggest(&Options::parse(tail, &[])?)?,
         ("label", "validate") => {
             let options = Options::parse(tail, &[])?;
@@ -625,6 +608,30 @@ fn dispatch(args: &[String]) -> Result<Option<Value>> {
                 annotations::save(path, &edited, Some(&hash)).map_err(label)?;
             }
             json!({"message_type":"label_proposals_imported","schema_version":1,"added":count,"accepted_automatically":0})
+        }
+        ("label", "export-profile") => {
+            let options = Options::parse(tail, &[])?;
+            options.count(2)?;
+            let (project, _) =
+                annotations::load(Path::new(&options.positional[0])).map_err(label)?;
+            let profile = annotations::profile_from_project(&project);
+            annotations::validate_profile(&profile).map_err(label)?;
+            let mut bytes = serde_json::to_vec_pretty(&profile)
+                .map_err(|error| cli(format!("Cannot serialize labeling profile: {error}")))?;
+            bytes.push(b'\n');
+            if bytes.len() > 2 * 1024 * 1024 {
+                return Err(builder_limit("Labeling profile exceeds 2 MiB"));
+            }
+            let mut output = OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&options.positional[1])
+                .map_err(io_failure)?;
+            output.write_all(&bytes).map_err(io_failure)?;
+            output.sync_all().map_err(io_failure)?;
+            json!({"message_type":"label_profile_exported","schema_version":1,
+                "classes":profile.classes.len(),"path":options.positional[1],
+                "sha256":annotations::digest(&bytes)})
         }
         ("label", "export") => {
             let options = Options::parse(tail, &[])?;
@@ -748,6 +755,10 @@ fn render_human(value: &Value) -> String {
         "label_exported" => format!(
             "Экспортировано образцов с подтверждёнными метками: {}\nФайл: {path}",
             number("samples")
+        ),
+        "label_profile_exported" => format!(
+            "Сохранён профиль разметки: {path}\nКлассов: {}. Источники и метки в профиль не входят.",
+            number("classes")
         ),
         "label_validation" => {
             let report = &value["report"];

@@ -152,3 +152,55 @@ fn ignored_nonfinite_logits_do_not_contaminate_loss_or_gradients() {
     let values = tensor_values(&output);
     assert_eq!(&values[3..], &[0.0, 0.0, 0.0]);
 }
+
+#[test]
+fn empty_attention_batches_skip_the_mask_and_preserve_zero_gradients() {
+    use neura_runtime::{ExecutionOptions, run_with_options};
+    let source = Source::new(
+        "empty-attention.nr",
+        "fn loss(p: Tensor[f32, 0, 3, 1]) -> Tensor[f32]:\n    return sum(causal_attention(p, p, p))\nfn main() -> unit:\n    let q = zeros(0, 3, 1)\n    let empty = causal_attention(q, q, q)\n    assert(dim(empty, 0) == 0)\n    assert(dim(empty, 1) == 3)\n    let (value, gradient) = value_and_grad(loss, q)\n    assert(item(value) == 0.0)\n    assert(item(sum(gradient)) == 0.0)\n",
+    );
+    let program = parse(&source).unwrap();
+    // The logical mask would contain 9 elements, exceeding this cap. No mask
+    // is needed for an empty result, and all actual tensors fit the cap.
+    run_with_options(
+        &source,
+        &program,
+        ExecutionOptions {
+            max_tensor_elements: 4,
+            ..ExecutionOptions::default()
+        },
+        None,
+    )
+    .unwrap();
+}
+
+#[test]
+fn attention_mask_counts_towards_the_cumulative_budget() {
+    use neura_runtime::{ExecutionLimits, run_with_limits};
+    let source = Source::new(
+        "attention-budget.nr",
+        "fn main() -> unit:\n    let q = zeros(1, 2, 1)\n    let result = causal_attention(q, q, q)\n",
+    );
+    let program = parse(&source).unwrap();
+    // Input 2 + output 2 + mask 4 + seven scores of 4 + three inputs of 2.
+    let error = run_with_limits(
+        &source,
+        &program,
+        ExecutionLimits {
+            max_total_elements: 41,
+            ..ExecutionLimits::default()
+        },
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "NR-RUNTIME-003");
+    run_with_limits(
+        &source,
+        &program,
+        ExecutionLimits {
+            max_total_elements: 42,
+            ..ExecutionLimits::default()
+        },
+    )
+    .unwrap();
+}

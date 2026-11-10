@@ -884,6 +884,7 @@ dependencies = [
  "neura-core",
  "neura-data",
  "neura-runtime",
+ "serde",
  "serde_json",
  "sha2",
  "tiny_http",
@@ -915,6 +916,7 @@ dependencies = [
  "candle-core",
  "neura-core",
  "neura-data",
+ "serde",
  "serde_json",
  "sha2",
 ]

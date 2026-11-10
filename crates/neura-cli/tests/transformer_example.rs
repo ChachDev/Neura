@@ -132,7 +132,12 @@ fn byte_transformer_trains_and_fresh_process_resume_matches_continuous_training(
     let continuous = fixture.project("continuous", true);
     let check = successful("check", &split);
     let summary: Value = serde_json::from_slice(&check.stdout).unwrap();
-    assert_eq!(summary["status"], "verified");
+    // Value-dependent ID/epsilon/optimizer checks remain explicit runtime guards.
+    assert!(matches!(
+        summary["status"].as_str(),
+        Some("verified" | "guarded")
+    ));
+    assert_eq!(summary["diagnostics"], 0);
     successful("check", &split.join("resume.nr"));
 
     let trained = successful("run", &split);

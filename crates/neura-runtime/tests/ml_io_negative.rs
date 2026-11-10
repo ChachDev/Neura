@@ -80,6 +80,8 @@ impl Drop for Files {
 fn checkpoint_version_truncation_checksum_dtype_shape_and_hex_are_checked() {
     let files = Files::new();
     let original = files.save();
+    let envelope: Value = serde_json::from_slice(&original).unwrap();
+    assert_eq!(envelope["rng_algorithm"], neura_runtime::RANDN_ALGORITHM);
     assert!(files.load("zeros(2)").unwrap().contains("-0.0"));
     assert_eq!(
         files.load("tensor_i64([0, 0])").unwrap_err().code,
@@ -131,6 +133,27 @@ fn checkpoint_version_truncation_checksum_dtype_shape_and_hex_are_checked() {
             "NR-CHECKPOINT-001"
         );
     }
+}
+
+#[test]
+fn checkpoint_load_reserves_output_budget_before_opening_the_file() {
+    let files = Files::new();
+    let source = Source::new(
+        files.root.join("main.nr").to_string_lossy(),
+        "fn main() -> unit:\n    load_checkpoint(\"missing.json\", zeros(2))\n",
+    );
+    let program = parse(&source).unwrap();
+    let error = neura_runtime::run_with_limits(
+        &source,
+        &program,
+        neura_runtime::ExecutionLimits {
+            max_total_elements: 3,
+            ..neura_runtime::ExecutionLimits::default()
+        },
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "NR-RUNTIME-003");
+    assert!(error.message.contains("allocation budget"));
 }
 
 #[test]

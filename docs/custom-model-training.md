@@ -15,7 +15,7 @@ CPU-сборка из корня репозитория, PowerShell:
 
 ```powershell
 $env:CARGO_TARGET_DIR = 'target/trainer-chat'
-& 'C:/Users/Chach/.cargo/bin/cargo.exe' build -p neura-cli --locked
+& 'cargo' build -p neura-cli --locked
 & './target/trainer-chat/debug/neura.exe' new target/trainer-chat/my-model
 & './target/trainer-chat/debug/neura.exe' check target/trainer-chat/my-model
 & './target/trainer-chat/debug/neura.exe' run target/trainer-chat/my-model
@@ -247,8 +247,8 @@ launcher. Проверки не
 
 ```powershell
 $env:CARGO_TARGET_DIR = 'target/trainer-chat'
-& 'C:/Users/Chach/.cargo/bin/cargo.exe' test -p neura-cli --test custom_trainer --locked
-& 'C:/Users/Chach/.cargo/bin/cargo.exe' test -p neura-cli --test end_to_end --locked
+& 'cargo' test -p neura-cli --test custom_trainer --locked
+& 'cargo' test -p neura-cli --test end_to_end --locked
 python scripts/verify_custom_trainer.py --neura target/trainer-chat/debug/neura.exe
 ```
 

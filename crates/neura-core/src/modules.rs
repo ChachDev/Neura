@@ -1,12 +1,13 @@
 //! Resolve local, declaration-only modules into one source-mapped program.
 
+use crate::builtins::is_builtin as builtin;
+
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use crate::ast::*;
-use crate::builtins::is_builtin as builtin;
 use crate::diagnostics::{Diagnostic, Source, Span};
 use crate::parser::parse;
 
@@ -673,6 +674,33 @@ mod tests {
     }
 
     #[test]
+    fn imported_bare_cr_spans_retain_real_source_hash_bytes_and_lines() {
+        let mut files = Files::new();
+        let text = "\u{feff}fn broken() -> unit:\r    let имя = \"🧠\"\r    unknown()\r";
+        let imported = files.write("broken.nr", text);
+        files.write(
+            "main.nr",
+            "from broken import broken\nfn main() -> unit:\n    broken()\n",
+        );
+        let loaded = load(files.entry()).unwrap();
+        let result = check(&loaded.source, &loaded.program);
+        let diagnostic = result
+            .diagnostics
+            .iter()
+            .find(|diagnostic| diagnostic.code == "NR-NAME-001")
+            .unwrap();
+        let span = diagnostic.primary_span.as_ref().unwrap();
+        assert_eq!(
+            Path::new(&span.path),
+            std::fs::canonicalize(imported).unwrap()
+        );
+        assert_eq!((span.line_start, span.column_start), (3, 5));
+        assert_eq!(span.byte_start, text.find("unknown").unwrap());
+        assert_eq!(span.byte_end, span.byte_start + "unknown".len());
+        assert_eq!(span.source_sha256, Source::new("original.nr", text).sha256);
+    }
+
+    #[test]
     fn private_helpers_and_imported_main_are_namespaced() {
         let mut files = Files::new();
         files.write("left.nr", "fn helper() -> i64:\n    return 1\nfn apply() -> i64:\n    return helper()\nfn main() -> unit:\n    return\n");
@@ -728,71 +756,6 @@ mod tests {
             check(&loaded.source, &loaded.program).status,
             CheckStatus::Verified
         );
-    }
-
-    #[test]
-    fn imported_losses_keep_axis_operations_as_builtins() {
-        let mut files = Files::new();
-        files.write("losses.nr", "fn loss(p: Tensor[f32, 2, 3]) -> Tensor[f32]:\n    let probabilities = softmax(p, -1)\n    return -mean(sum(probabilities * log_softmax(p, 1), 1))\n");
-        files.write("main.nr", "from losses import loss\nfn main() -> unit:\n    let (loss_value, gradients) = value_and_grad(loss, zeros(2, 3))\n");
-        let loaded = load(files.entry()).unwrap();
-        let result = check(&loaded.source, &loaded.program);
-        assert_eq!(
-            result.status,
-            CheckStatus::Verified,
-            "{:?}",
-            result.diagnostics
-        );
-        files.write(
-            "main.nr",
-            "from losses import loss as softmax\nfn main() -> unit:\n    return\n",
-        );
-        assert!(
-            load(files.entry())
-                .unwrap_err()
-                .iter()
-                .any(|d| d.code == "NR-MODULE-008")
-        );
-    }
-
-    #[test]
-    fn imported_training_modules_share_the_new_builtin_registry() {
-        let mut files = Files::new();
-        files.write("training.nr", "fn loss(p: Tensor[f32, 257, 8], ids: Tensor[i64, 2, 4]) -> Tensor[f32]:\n    let x = embedding(p, ids)\n    let hidden = layer_norm(causal_attention(x, x, x), 0.00001)\n    let logits = hidden @ transpose(p)\n    return cross_entropy(logits, ids, -1)\nfn train() -> unit:\n    let batch = token_batch(\"missing.txt\", 4, 2, 42, 0)\n    let p = randn(42, 257, 8)\n    let result = value_and_grad(loss, p, batch[0])\n    let g = clip_grad_norm(result[1], 1.0)\n    let updated = adamw(p, g, adamw_init(p), 0.001, 0.9, 0.999, 0.00000001, 0.01)\n    assert_finite(updated[0])\n    metric(\"loss\", item(result[0]), 0)\n    let state = (updated, batch[2], fingerprint(\"missing.txt\"))\n    save_checkpoint(\"missing.ckpt\", state)\n    let restored = load_checkpoint(\"missing.ckpt\", state)\n    print(token_count(\"missing.txt\"), decode_tokens(tokenize(\"hello\")))\n");
-        files.write(
-            "main.nr",
-            "from training import train\nfn main() -> unit:\n    train()\n",
-        );
-        let loaded = load(files.entry()).unwrap();
-        let result = check(&loaded.source, &loaded.program);
-        assert_eq!(
-            result.status,
-            CheckStatus::Verified,
-            "{:?}",
-            result.diagnostics
-        );
-    }
-
-    #[test]
-    fn imported_symbolic_guards_use_source_names_and_original_spans() {
-        let mut files = Files::new();
-        let dependency = files.write("shapes.nr", "fn loss[B, C](x: Tensor[f32, B, C]) -> Tensor[f32]:\n    return mean(x + transpose(x))\n");
-        files.write(
-            "main.nr",
-            "from shapes import loss\nfn main() -> unit:\n    return\n",
-        );
-        let loaded = load(files.entry()).unwrap();
-        let result = check(&loaded.source, &loaded.program);
-        assert_eq!(result.status, CheckStatus::Guarded);
-        assert!(!result.guards.is_empty());
-        for guard in &result.guards {
-            assert!(!guard.requirement.contains("::"), "{}", guard.requirement);
-            assert_eq!(
-                Path::new(&guard.span.path),
-                std::fs::canonicalize(&dependency).unwrap()
-            );
-            assert_eq!(guard.span.line_start, 2);
-        }
     }
 
     #[test]
@@ -1044,10 +1007,11 @@ mod tests {
             "symlink test is unsupported on this platform",
         ));
         if let Err(error) = result {
-            if error.kind() == std::io::ErrorKind::PermissionDenied
-                || cfg!(windows) && error.raw_os_error() == Some(1314)
-            {
-                eprintln!("symlink containment case skipped: {error}");
+            #[cfg(windows)]
+            if error.raw_os_error() == Some(1314) {
+                eprintln!(
+                    "NOT VERIFIED: symlink containment requires Windows symlink privilege (error 1314): {error}"
+                );
                 return;
             }
             panic!("cannot create containment test symlink: {error}");
@@ -1184,5 +1148,70 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn imported_losses_keep_axis_operations_as_builtins() {
+        let mut files = Files::new();
+        files.write("losses.nr", "fn loss(p: Tensor[f32, 2, 3]) -> Tensor[f32]:\n    let probabilities = softmax(p, -1)\n    return -mean(sum(probabilities * log_softmax(p, 1), 1))\n");
+        files.write("main.nr", "from losses import loss\nfn main() -> unit:\n    let (loss_value, gradients) = value_and_grad(loss, zeros(2, 3))\n");
+        let loaded = load(files.entry()).unwrap();
+        let result = check(&loaded.source, &loaded.program);
+        assert_eq!(
+            result.status,
+            CheckStatus::Verified,
+            "{:?}",
+            result.diagnostics
+        );
+        files.write(
+            "main.nr",
+            "from losses import loss as softmax\nfn main() -> unit:\n    return\n",
+        );
+        assert!(
+            load(files.entry())
+                .unwrap_err()
+                .iter()
+                .any(|d| d.code == "NR-MODULE-008")
+        );
+    }
+
+    #[test]
+    fn imported_symbolic_guards_use_source_names_and_original_spans() {
+        let mut files = Files::new();
+        let dependency = files.write("shapes.nr", "fn loss[B, C](x: Tensor[f32, B, C]) -> Tensor[f32]:\n    return mean(x + transpose(x))\n");
+        files.write(
+            "main.nr",
+            "from shapes import loss\nfn main() -> unit:\n    return\n",
+        );
+        let loaded = load(files.entry()).unwrap();
+        let result = check(&loaded.source, &loaded.program);
+        assert_eq!(result.status, CheckStatus::Guarded);
+        assert!(!result.guards.is_empty());
+        for guard in &result.guards {
+            assert!(!guard.requirement.contains("::"), "{}", guard.requirement);
+            assert_eq!(
+                Path::new(&guard.span.path),
+                std::fs::canonicalize(&dependency).unwrap()
+            );
+            assert_eq!(guard.span.line_start, 2);
+        }
+    }
+
+    #[test]
+    fn imported_training_modules_share_the_new_builtin_registry() {
+        let mut files = Files::new();
+        files.write("training.nr", "fn loss(p: Tensor[f32, 257, 8], ids: Tensor[i64, 2, 4]) -> Tensor[f32]:\n    let x = embedding(p, ids)\n    let hidden = layer_norm(causal_attention(x, x, x), 0.00001)\n    let logits = hidden @ transpose(p)\n    return cross_entropy(logits, ids, -1)\nfn train() -> unit:\n    let batch = token_batch(\"missing.txt\", 4, 2, 42, 0)\n    let p = randn(42, 257, 8)\n    let result = value_and_grad(loss, p, batch[0])\n    let g = clip_grad_norm(result[1], 1.0)\n    let updated = adamw(p, g, adamw_init(p), 0.001, 0.9, 0.999, 0.00000001, 0.01)\n    assert_finite(updated[0])\n    emit_metric(\"loss\", item(result[0]), 0)\n    let state = (updated, batch[2], fingerprint(\"missing.txt\"))\n    save_checkpoint(\"missing.ckpt\", state)\n    let restored = load_checkpoint(\"missing.ckpt\", state)\n    print(token_count(\"missing.txt\"), decode_tokens(tokenize(\"hello\")))\n");
+        files.write(
+            "main.nr",
+            "from training import train\nfn main() -> unit:\n    train()\n",
+        );
+        let loaded = load(files.entry()).unwrap();
+        let result = check(&loaded.source, &loaded.program);
+        assert_eq!(
+            result.status,
+            CheckStatus::Guarded,
+            "{:?}",
+            result.diagnostics
+        );
     }
 }

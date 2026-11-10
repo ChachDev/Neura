@@ -4,6 +4,15 @@ use std::{
     io::{Read, Seek, SeekFrom},
 };
 
+// Text permutation has no persistent RNG or influence on randn's versioned stream.
+fn token_random(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut word = *state;
+    word = (word ^ (word >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    word = (word ^ (word >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    word ^ (word >> 31)
+}
+
 fn gcd(mut a: u64, mut b: u64) -> u64 {
     while b != 0 {
         let r = a % b;
@@ -20,11 +29,11 @@ fn shuffled(index: u64, count: u64, seed: i64) -> u64 {
         return 0;
     }
     let mut state = seed as u64;
-    let mut multiplier = crate::training::next_random(&mut state) % count;
+    let mut multiplier = token_random(&mut state) % count;
     while gcd(multiplier, count) != 1 {
         multiplier = (multiplier + 1) % count;
     }
-    let offset = crate::training::next_random(&mut state) % count;
+    let offset = token_random(&mut state) % count;
     ((u128::from(multiplier) * u128::from(index) + u128::from(offset)) % u128::from(count)) as u64
 }
 
@@ -47,7 +56,11 @@ impl Interpreter<'_, '_> {
             let Value::Str(text) = &args[0] else {
                 return Err(self.type_error(span, "str text", &args[0]));
             };
-            self.allocation(&[text.len()], span)?;
+            self.integer_allocation(&[text.len()], span)?;
+            if !self.device.is_cpu() {
+                self.integer_allocation(&[text.len()], span)?;
+            }
+            self.charge_steps(text.len() as u64, span)?;
             let values = text.bytes().map(i64::from).collect::<Vec<_>>();
             return Ok(Value::Tensor(self.backend(
                 span,
@@ -61,7 +74,12 @@ impl Interpreter<'_, '_> {
             if ids.dtype() != DType::I64 || ids.rank() != 1 {
                 return Err(self.type_error(span, "rank-one Tensor[i64]", &args[0]));
             }
-            self.allocation(ids.dims(), span)?;
+            self.resident(ids, span)?;
+            self.integer_allocation(ids.dims(), span)?;
+            if !self.device.is_cpu() {
+                self.integer_allocation(ids.dims(), span)?;
+            }
+            self.charge_steps(ids.elem_count() as u64, span)?;
             let ids = self.backend(span, ids.to_vec1::<i64>())?;
             let bytes = ids
                 .into_iter()
@@ -72,13 +90,15 @@ impl Interpreter<'_, '_> {
                     })
                 })
                 .collect::<Result<Vec<_>, _>>()?;
-            return String::from_utf8(bytes).map(Value::Str).map_err(|e| {
-                self.error(
-                    span,
-                    "NR-TEXT-001",
-                    format!("Token sequence is not complete UTF-8: {e}"),
-                )
-            });
+            return String::from_utf8(bytes)
+                .map(|text| Value::Str(text.into()))
+                .map_err(|e| {
+                    self.error(
+                        span,
+                        "NR-TEXT-001",
+                        format!("Token sequence is not complete UTF-8: {e}"),
+                    )
+                });
         }
         let Value::Str(path) = &args[0] else {
             return Err(self.type_error(span, "str corpus path", &args[0]));
@@ -134,9 +154,14 @@ impl Interpreter<'_, '_> {
                 "token_batch cursor is at the end of this epoch",
             ));
         }
-        let elements = self.allocation(&[batch, sequence], span)?;
-        self.allocation(&[batch, sequence], span)?;
+        let elements = self.integer_allocation(&[batch, sequence], span)?;
+        self.integer_allocation(&[batch, sequence], span)?;
+        if !self.device.is_cpu() {
+            self.integer_allocation(&[batch, sequence], span)?;
+            self.integer_allocation(&[batch, sequence], span)?;
+        }
         self.allocation(&[sequence + 1], span)?;
+        self.charge_steps((elements as u64).saturating_mul(2), span)?;
         let mut input = vec![256i64; elements];
         let mut labels = vec![-1i64; elements];
         let mut buffer = vec![0u8; sequence + 1];
@@ -165,17 +190,20 @@ impl Interpreter<'_, '_> {
                 "Corpus changed while reading a token batch",
             ));
         }
-        Ok(Value::Tuple(vec![
-            Value::Tensor(self.backend(
-                span,
-                Tensor::from_vec(input, (batch, sequence), &self.device),
-            )?),
-            Value::Tensor(self.backend(
-                span,
-                Tensor::from_vec(labels, (batch, sequence), &self.device),
-            )?),
-            Value::Int(*cursor + used as i64),
-        ]))
+        Ok(Value::Tuple(
+            vec![
+                Value::Tensor(self.backend(
+                    span,
+                    Tensor::from_vec(input, (batch, sequence), &self.device),
+                )?),
+                Value::Tensor(self.backend(
+                    span,
+                    Tensor::from_vec(labels, (batch, sequence), &self.device),
+                )?),
+                Value::Int(*cursor + used as i64),
+            ]
+            .into(),
+        ))
     }
 }
 

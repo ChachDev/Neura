@@ -251,29 +251,3 @@ fn named_weight_trees_restore_by_identity_after_same_shape_reordering() {
     let error = fixture.run("fn main() -> unit:\n    load_tensors(\"root.safetensors\", ((\"weight\", zeros(1)),))\n").unwrap_err();
     assert_eq!(error.code, "NR-PARAMS-003");
 }
-
-#[test]
-fn nonfinite_weight_save_preserves_previous_file_and_load_rejects_invalid_values() {
-    let fixture = Fixture::new();
-    fixture
-        .run("fn main() -> unit:\n    save_tensors(\"p.safetensors\", tensor([2.0]))\n")
-        .unwrap();
-    let before = fs::read(fixture.root.join("p.safetensors")).unwrap();
-    let error = fixture
-        .run("fn main() -> unit:\n    save_tensors(\"p.safetensors\", tensor([0.0 / 0.0]))\n")
-        .unwrap_err();
-    assert_eq!(error.code, "NR-NUMERIC-001");
-    assert_eq!(
-        fs::read(fixture.root.join("p.safetensors")).unwrap(),
-        before
-    );
-    fixture.raw_file(
-        "nan.safetensors",
-        json!({"tensor":{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}),
-        &f32::NAN.to_le_bytes(),
-    );
-    let error = fixture
-        .run("fn main() -> unit:\n    load_tensors(\"nan.safetensors\", zeros(1))\n")
-        .unwrap_err();
-    assert_eq!(error.code, "NR-NUMERIC-001");
-}

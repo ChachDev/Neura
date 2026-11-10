@@ -33,20 +33,58 @@ impl Interpreter<'_, '_> {
         let path = self.resolve_path(path, span);
         if name == "fingerprint" {
             return crate::checkpoint::fingerprint(&path)
-                .map(Value::Str)
+                .map(|text| Value::Str(text.into()))
                 .map_err(|e| self.checkpoint_error(span, e));
         }
         if name == "save_checkpoint" {
             self.checkpoint_size(&args[1], span)?;
-            let payload = self.encode_state(&args[1], span, 0, &mut 0)?;
+            let payload = self.encode_checkpoint(&args[1], span, 0, &mut 0)?;
             crate::checkpoint::save(&path, payload).map_err(|e| self.checkpoint_error(span, e))?;
             Ok(Value::Unit)
         } else {
+            self.checkpoint_size(&args[1], span)?;
+            self.reserve_checkpoint_tree(&args[1], span)?;
             let payload =
                 crate::checkpoint::load(&path).map_err(|e| self.checkpoint_error(span, e))?;
-            self.decode_state(&payload, &args[1], span, 0, &mut 0)
+            self.decode_checkpoint(&payload, &args[1], span, 0, &mut 0)
         }
     }
+    fn reserve_checkpoint_tree(&mut self, prototype: &Value, span: Span) -> Result<(), Diagnostic> {
+        let mut pending = vec![prototype];
+        while let Some(value) = pending.pop() {
+            match value {
+                Value::Tensor(tensor) => {
+                    self.resident(tensor, span)?;
+                    self.reserve_checkpoint_tensor(tensor, span)?;
+                }
+                Value::Tuple(items) | Value::List(items) => pending.extend(items.iter()),
+                Value::Unit | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::Str(_) => {}
+                _ => {
+                    return Err(
+                        self.checkpoint_error(span, "Unsupported checkpoint prototype value")
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
+    fn reserve_checkpoint_tensor(&mut self, t: &Tensor, span: Span) -> Result<(), Diagnostic> {
+        // The host payload and device storage are separate at the I/O boundary.
+        let copies = if self.device.is_cpu() {
+            1
+        } else {
+            2 + usize::from(!t.is_contiguous())
+        };
+        for _ in 0..copies {
+            if t.dtype() == DType::I64 {
+                self.integer_allocation(t.dims(), span)?;
+            } else {
+                self.allocation(t.dims(), span)?;
+            }
+        }
+        Ok(())
+    }
+
     fn checkpoint_error(&self, span: Span, message: impl Into<String>) -> Diagnostic {
         self.error(span, "NR-CHECKPOINT-001", message)
     }
@@ -55,7 +93,7 @@ impl Interpreter<'_, '_> {
         let mut nodes = 0;
         let mut bytes = 1024usize;
         while let Some((value, depth)) = pending.pop() {
-            self.state_budget(depth, &mut nodes, span)?;
+            self.checkpoint_budget(depth, &mut nodes, span)?;
             let payload = match value {
                 Value::Tensor(t) => {
                     t.elem_count()
@@ -81,35 +119,41 @@ impl Interpreter<'_, '_> {
         }
         Ok(())
     }
-    fn state_budget(&self, depth: usize, nodes: &mut usize, span: Span) -> Result<(), Diagnostic> {
+    fn checkpoint_budget(
+        &self,
+        depth: usize,
+        nodes: &mut usize,
+        span: Span,
+    ) -> Result<(), Diagnostic> {
         *nodes += 1;
-        if depth > MAX_AGGREGATE_DEPTH || *nodes > MAX_AGGREGATE_NODES {
+        if depth > MAX_VALUE_DEPTH || *nodes > MAX_VALUE_NODES {
             return Err(
                 self.checkpoint_error(span, "Checkpoint state exceeds the nesting/node budget")
             );
         }
         Ok(())
     }
-    fn encode_state(
+    fn encode_checkpoint(
         &mut self,
         value: &Value,
         span: Span,
         depth: usize,
         nodes: &mut usize,
     ) -> Result<Json, Diagnostic> {
-        self.state_budget(depth, nodes, span)?;
+        self.checkpoint_budget(depth, nodes, span)?;
         Ok(match value {
             Value::Unit=>json!(["unit"]),
             Value::Bool(v)=>json!(["bool",v]),
             Value::Int(v)=>json!(["i64",v]),
             Value::Float(v) if v.is_finite()=>json!(["f32",v.to_bits()]),
-            Value::Str(v)=>json!(["str",v]),
+            Value::Str(v)=>json!(["str",v.as_ref()]),
             Value::Tuple(items)|Value::List(items)=>{
-                let children=items.iter().map(|v|self.encode_state(v,span,depth+1,nodes)).collect::<Result<Vec<_>,_>>()?;
+                let children=items.iter().map(|v|self.encode_checkpoint(v,span,depth+1,nodes)).collect::<Result<Vec<_>,_>>()?;
                 json!([if matches!(value,Value::Tuple(_)){"tuple"}else{"list"},children])
             }
             Value::Tensor(t)=>{
-                self.allocation(t.dims(),span)?;
+                self.resident(t, span)?;
+                self.reserve_checkpoint_tensor(t, span)?;
                 if t.dtype()==DType::F32 {
                     let values=self.backend(span,t.flatten_all().and_then(|t|t.to_vec1::<f32>()))?;
                     if values.iter().any(|v|!v.is_finite()) {return Err(self.checkpoint_error(span,"Cannot checkpoint non-finite tensor values"))}
@@ -122,7 +166,7 @@ impl Interpreter<'_, '_> {
             _=>return Err(self.checkpoint_error(span,"Checkpoint state supports finite scalars, strings, tensors, tuples and lists; readers must be represented by explicit cursor/seed/fingerprint")),
         })
     }
-    fn decode_state(
+    fn decode_checkpoint(
         &mut self,
         input: &Json,
         prototype: &Value,
@@ -130,7 +174,7 @@ impl Interpreter<'_, '_> {
         depth: usize,
         nodes: &mut usize,
     ) -> Result<Value, Diagnostic> {
-        self.state_budget(depth, nodes, span)?;
+        self.checkpoint_budget(depth, nodes, span)?;
         let mismatch = || {
             self.checkpoint_error(span,"Checkpoint structure, tensor shape/dtype or string identity does not match the template")
         };
@@ -163,7 +207,7 @@ impl Interpreter<'_, '_> {
                 }
                 Ok(Value::Float(value))
             }
-            (Value::Str(expected), "str") if array[1].as_str() == Some(expected) => {
+            (Value::Str(expected), "str") if array[1].as_str() == Some(expected.as_ref()) => {
                 Ok(Value::Str(expected.clone()))
             }
             (Value::Tuple(items), "tuple") | (Value::List(items), "list") => {
@@ -173,20 +217,29 @@ impl Interpreter<'_, '_> {
                     .ok_or_else(mismatch)?;
                 let result = values
                     .iter()
-                    .zip(items)
+                    .zip(items.iter())
                     .map(|(value, prototype)| {
-                        self.decode_state(value, prototype, span, depth + 1, nodes)
+                        self.decode_checkpoint(value, prototype, span, depth + 1, nodes)
                     })
                     .collect::<Result<Vec<_>, _>>()?;
                 Ok(if tag == "tuple" {
-                    Value::Tuple(result)
+                    Value::Tuple(result.into())
                 } else {
-                    Value::List(result)
+                    Value::List(result.into())
                 })
             }
             (Value::Tensor(t), "tensor_f32" | "tensor_i64") => {
-                let shape: Vec<usize> =
-                    serde_json::from_value(array[1].clone()).map_err(|_| mismatch())?;
+                let shape = array[1]
+                    .as_array()
+                    .filter(|shape| shape.len() == t.rank())
+                    .ok_or_else(mismatch)?
+                    .iter()
+                    .map(|size| {
+                        size.as_u64()
+                            .and_then(|n| usize::try_from(n).ok())
+                            .ok_or_else(mismatch)
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
                 let dtype = if tag == "tensor_f32" {
                     DType::F32
                 } else {
@@ -201,7 +254,6 @@ impl Interpreter<'_, '_> {
                 {
                     return Err(mismatch());
                 }
-                self.allocation(&shape, span)?;
                 let tensor = if dtype == DType::F32 {
                     let mut data = Vec::with_capacity(t.elem_count());
                     for offset in (0..values.len()).step_by(8) {

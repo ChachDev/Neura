@@ -11,10 +11,11 @@ use std::{
 };
 
 pub const MAX_PROJECT_BYTES: usize = 8 * 1024 * 1024;
-pub const MAX_PROFILE_BYTES: usize = 2 * 1024 * 1024;
 pub const MAX_SAMPLES: usize = 5000;
 pub const MAX_TRACK_KEYFRAMES: usize = 256;
 pub const MAX_PROJECT_TRACK_KEYFRAMES: usize = 10_000;
+pub const MAX_LABELING_INSTRUCTIONS_BYTES: usize = 16 * 1024;
+pub const MAX_CLASS_DESCRIPTION_BYTES: usize = 2048;
 const MAX_MEDIA_BYTES: u64 = 16 * 1024 * 1024 * 1024;
 const MAX_ANNOTATION_TIME_MS: u64 = 7 * 24 * 60 * 60 * 1000;
 
@@ -29,24 +30,30 @@ pub struct Project {
         deserialize_with = "present_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    pub labeling: Option<Labeling>,
+    pub labeling: Option<LabelingConfig>,
     pub samples: Vec<Sample>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// Optional authoring preferences. These do not invalidate existing annotations
+/// or proposals and do not add capabilities to the annotation interchange.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Labeling {
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub instructions: String,
+pub struct LabelingConfig {
+    #[serde(
+        default,
+        deserialize_with = "present_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub instructions: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub class_settings: Vec<ClassSetting>,
+    pub class_settings: Vec<ClassSettings>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub profiles: Vec<ToolProfile>,
+    pub profiles: Vec<ModalityProfile>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct ClassSetting {
+pub struct ClassSettings {
     pub label: String,
     #[serde(
         default,
@@ -54,19 +61,48 @@ pub struct ClassSetting {
         skip_serializing_if = "Option::is_none"
     )]
     pub color: Option<String>,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub description: String,
+    #[serde(
+        default,
+        deserialize_with = "present_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct ToolProfile {
+pub struct ModalityProfile {
     pub kind: SampleKind,
-    pub tools: Vec<String>,
-    pub default_tool: String,
+    pub tools: Vec<LabelingTool>,
+    pub default_tool: LabelingTool,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LabelingTool {
+    Class,
+    TextSpan,
+    Box,
+    FrameBox,
+    Segment,
+    VideoTrack,
+}
+
+impl LabelingTool {
+    pub fn applicable_to(self, kind: SampleKind) -> bool {
+        matches!(
+            (self, kind),
+            (Self::Class, _)
+                | (Self::TextSpan, SampleKind::Text)
+                | (Self::Box, SampleKind::Image)
+                | (Self::FrameBox | Self::VideoTrack, SampleKind::Video)
+                | (Self::Segment, SampleKind::Video | SampleKind::Audio)
+        )
+    }
+}
+
+/// Portable configuration contains no sources, source hashes or annotations.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LabelingProfile {
     pub schema_version: u32,
@@ -77,11 +113,11 @@ pub struct LabelingProfile {
         deserialize_with = "present_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    pub labeling: Option<Labeling>,
+    pub labeling: Option<LabelingConfig>,
 }
 
-// Optional fields may be absent, but an explicitly supplied null is not a
-// configuration value. Keep JSON Schema, browser and Rust acceptance aligned.
+// Optional configuration fields may be absent, but explicit null is not a value
+// in the versioned interchange. Match JSON Schema and browser validation.
 fn present_optional<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
 where
     D: serde::Deserializer<'de>,
@@ -90,87 +126,15 @@ where
     T::deserialize(deserializer).map(Some)
 }
 
-pub fn validate_configuration(profile: &LabelingProfile) -> Result<(), ValidationError> {
-    let error = |message| ValidationError::new("NR-LABEL-001", message);
-    if profile.schema_version != 1 || profile.name.trim().is_empty() || profile.name.len() > 256 {
-        return Err(error(
-            "Configuration requires schema_version 1 and a name of 1..256 UTF-8 bytes",
-        ));
-    }
-    let mut labels = HashSet::new();
-    if profile.classes.is_empty()
-        || profile.classes.len() > 128
-        || profile
-            .classes
-            .iter()
-            .any(|label| label.trim().is_empty() || label.len() > 128 || !labels.insert(label))
-    {
-        return Err(error(
-            "Declare 1..128 unique nonempty classes of at most 128 UTF-8 bytes",
-        ));
-    }
-    if let Some(settings) = &profile.labeling {
-        if settings.instructions.len() > 16384
-            || settings.class_settings.len() > 128
-            || settings.profiles.len() > 4
-        {
-            return Err(error("Configuration metadata exceeds its limit"));
-        }
-        let mut seen = HashSet::new();
-        for setting in &settings.class_settings {
-            if !labels.contains(&setting.label)
-                || !seen.insert(&setting.label)
-                || setting.description.len() > 2048
-                || setting.color.as_ref().is_some_and(|color| {
-                    color.len() != 7
-                        || !color.starts_with('#')
-                        || !color[1..].bytes().all(|byte| byte.is_ascii_hexdigit())
-                })
-            {
-                return Err(error(
-                    "Class settings require unique declared labels, #RRGGBB colors and descriptions of at most 2048 UTF-8 bytes",
-                ));
-            }
-        }
-        let mut kinds = HashSet::new();
-        for profile in &settings.profiles {
-            let allowed: &[&str] = match profile.kind {
-                SampleKind::Text => &["class", "text_span"],
-                SampleKind::Image => &["class", "box"],
-                SampleKind::Video => &["class", "segment", "frame_box", "video_track"],
-                SampleKind::Audio => &["class", "segment"],
-            };
-            let mut tools = HashSet::new();
-            if !kinds.insert(profile.kind as u8)
-                || profile.tools.is_empty()
-                || profile.tools.len() > allowed.len()
-                || profile
-                    .tools
-                    .iter()
-                    .any(|tool| !allowed.contains(&tool.as_str()) || !tools.insert(tool))
-                || !profile.tools.contains(&profile.default_tool)
-            {
-                return Err(error(
-                    "Each modality profile requires unique supported tools and an enabled default tool",
-                ));
-            }
-        }
-    }
-    Ok(())
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ClassEdit {
+    Add { label: String },
+    Rename { from: String, to: String },
+    DeleteUnused { label: String },
+    Reorder { labels: Vec<String> },
 }
 
-impl From<&Project> for LabelingProfile {
-    fn from(project: &Project) -> Self {
-        Self {
-            schema_version: project.schema_version,
-            name: project.name.clone(),
-            classes: project.classes.clone(),
-            labeling: project.labeling.clone(),
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SampleKind {
     Text,
@@ -405,8 +369,13 @@ pub fn video_track_box_at(target: &Target, time_ms: u64) -> Option<TrackBox> {
     })
 }
 
-pub fn validate(project: &Project) -> Result<ValidationReport, ValidationError> {
-    validate_configuration(&LabelingProfile::from(project))?;
+fn rgb_color(color: &str) -> bool {
+    color.len() == 7
+        && color.starts_with('#')
+        && color.as_bytes()[1..].iter().all(u8::is_ascii_hexdigit)
+}
+
+fn validate_metadata(project: &Project) -> Result<HashSet<&str>, ValidationError> {
     let error = |message: &str| ValidationError::new("NR-LABEL-001", message);
     if project.schema_version != 1 {
         return Err(error("Unsupported annotation schema_version; expected 1"));
@@ -425,6 +394,70 @@ pub fn validate(project: &Project) -> Result<ValidationReport, ValidationError> 
             ));
         }
     }
+    if let Some(labeling) = &project.labeling {
+        if labeling
+            .instructions
+            .as_ref()
+            .is_some_and(|value| value.len() > MAX_LABELING_INSTRUCTIONS_BYTES)
+        {
+            return Err(error("Labeling instructions exceed 16384 UTF-8 bytes"));
+        }
+        if labeling.class_settings.len() > 128 {
+            return Err(error("Declare at most 128 class settings"));
+        }
+        let mut configured = HashSet::new();
+        for settings in &labeling.class_settings {
+            if !classes.contains(settings.label.as_str()) || !configured.insert(&settings.label) {
+                return Err(error(
+                    "Class settings must reference unique declared label classes",
+                ));
+            }
+            if settings
+                .color
+                .as_deref()
+                .is_some_and(|value| !rgb_color(value))
+            {
+                return Err(error(
+                    "Class color must be #RRGGBB with six ASCII hexadecimal digits",
+                ));
+            }
+            if settings
+                .description
+                .as_ref()
+                .is_some_and(|value| value.len() > MAX_CLASS_DESCRIPTION_BYTES)
+            {
+                return Err(error("Class description exceeds 2048 UTF-8 bytes"));
+            }
+        }
+        if labeling.profiles.len() > 4 {
+            return Err(error("Declare at most four modality profiles"));
+        }
+        let mut kinds = HashSet::new();
+        for profile in &labeling.profiles {
+            if !kinds.insert(profile.kind) {
+                return Err(error("Modality profile kinds must be unique"));
+            }
+            let mut tools = HashSet::new();
+            if profile.tools.is_empty()
+                || profile.tools.len() > 6
+                || !profile
+                    .tools
+                    .iter()
+                    .all(|tool| tool.applicable_to(profile.kind) && tools.insert(*tool))
+                || !tools.contains(&profile.default_tool)
+            {
+                return Err(error(
+                    "Profile tools must be a nonempty unique applicable subset containing default_tool",
+                ));
+            }
+        }
+    }
+    Ok(classes)
+}
+
+pub fn validate(project: &Project) -> Result<ValidationReport, ValidationError> {
+    let error = |message: &str| ValidationError::new("NR-LABEL-001", message);
+    let classes = validate_metadata(project)?;
     if project.samples.is_empty() || project.samples.len() > MAX_SAMPLES {
         return Err(error("A project must contain 1..5000 samples"));
     }
@@ -534,11 +567,11 @@ pub fn validate(project: &Project) -> Result<ValidationReport, ValidationError> 
             {
                 return Err(invalid("Producer must contain 1..256 bytes when present"));
             }
-            if annotation.color.as_ref().is_some_and(|color| {
-                color.len() != 7
-                    || !color.starts_with('#')
-                    || !color.as_bytes()[1..].iter().all(u8::is_ascii_hexdigit)
-            }) {
+            if annotation
+                .color
+                .as_deref()
+                .is_some_and(|color| !rgb_color(color))
+            {
                 return Err(invalid(
                     "Annotation color must be #RRGGBB with six ASCII hexadecimal digits",
                 ));
@@ -757,7 +790,143 @@ pub fn verify_assets(path: &Path, project: &Project) -> Result<(), ValidationErr
     Ok(())
 }
 
-/// Sources and class definitions remain immutable during an annotation session.
+/// Validate a portable authoring profile without requiring any source samples.
+pub fn validate_profile(profile: &LabelingProfile) -> Result<(), ValidationError> {
+    let metadata = Project {
+        schema_version: profile.schema_version,
+        name: profile.name.clone(),
+        classes: profile.classes.clone(),
+        labeling: profile.labeling.clone(),
+        samples: Vec::new(),
+    };
+    validate_metadata(&metadata)?;
+    Ok(())
+}
+
+pub fn profile_from_project(project: &Project) -> LabelingProfile {
+    LabelingProfile {
+        schema_version: project.schema_version,
+        name: project.name.clone(),
+        classes: project.classes.clone(),
+        labeling: project.labeling.clone(),
+    }
+}
+
+/// Return a complete validated transaction without mutating the input. A class
+/// rename is a taxonomy edit, not a human correction or acceptance of a label.
+pub fn edit_classes(project: &Project, edit: ClassEdit) -> Result<Project, ValidationError> {
+    validate(project)?;
+    let error = |message: &str| ValidationError::new("NR-LABEL-001", message);
+    let mut edited = project.clone();
+    match edit {
+        ClassEdit::Add { label } => {
+            if edited.classes.contains(&label) {
+                return Err(error("The class already exists"));
+            }
+            edited.classes.push(label);
+        }
+        ClassEdit::Rename { from, to } => {
+            let index = edited
+                .classes
+                .iter()
+                .position(|value| value == &from)
+                .ok_or_else(|| error("The class to rename does not exist"))?;
+            if from != to && edited.classes.contains(&to) {
+                return Err(error("Renaming cannot merge existing classes"));
+            }
+            edited.classes[index] = to.clone();
+            for sample in &mut edited.samples {
+                for annotation in &mut sample.annotations {
+                    if annotation.label == from {
+                        annotation.label = to.clone();
+                    }
+                }
+            }
+            if let Some(labeling) = &mut edited.labeling {
+                for settings in &mut labeling.class_settings {
+                    if settings.label == from {
+                        settings.label = to.clone();
+                    }
+                }
+            }
+        }
+        ClassEdit::DeleteUnused { label } => {
+            let index = edited
+                .classes
+                .iter()
+                .position(|value| value == &label)
+                .ok_or_else(|| error("The class to delete does not exist"))?;
+            if edited.classes.len() == 1 {
+                return Err(error("A project must retain at least one class"));
+            }
+            if edited.samples.iter().any(|sample| {
+                sample
+                    .annotations
+                    .iter()
+                    .any(|annotation| annotation.label == label)
+            }) {
+                return Err(error(
+                    "Cannot delete a class used by accepted, proposed or rejected annotations",
+                ));
+            }
+            edited.classes.remove(index);
+            if let Some(labeling) = &mut edited.labeling {
+                labeling
+                    .class_settings
+                    .retain(|settings| settings.label != label);
+            }
+        }
+        ClassEdit::Reorder { labels } => {
+            let expected: HashSet<_> = edited.classes.iter().collect();
+            let actual: HashSet<_> = labels.iter().collect();
+            if labels.len() != edited.classes.len() || actual != expected {
+                return Err(error(
+                    "Reordering must contain each declared class exactly once",
+                ));
+            }
+            edited.classes = labels;
+        }
+    }
+    validate_configuration_edit(project, &edited)?;
+    Ok(edited)
+}
+
+/// Check an edit against the immutable source identity. Name, class definitions,
+/// authoring configuration and annotations may change, but source samples and
+/// their order must remain byte-for-byte equivalent apart from annotations.
+pub fn validate_source_edit(original: &Project, edited: &Project) -> Result<(), ValidationError> {
+    validate(edited)?;
+    let same_sources = original.samples.len() == edited.samples.len()
+        && original
+            .samples
+            .iter()
+            .zip(&edited.samples)
+            .all(|(left, right)| {
+                left.id == right.id
+                    && left.kind == right.kind
+                    && left.text == right.text
+                    && left.asset == right.asset
+                    && left.sha256 == right.sha256
+                    && left.source == right.source
+            });
+    if original.schema_version != edited.schema_version || !same_sources {
+        return Err(ValidationError::new(
+            "NR-LABEL-007",
+            "Source samples, their order and schema_version are immutable during an edit",
+        ));
+    }
+    Ok(())
+}
+
+/// Explicit full configuration transactions may also include annotation edits.
+pub fn validate_configuration_edit(
+    original: &Project,
+    edited: &Project,
+) -> Result<(), ValidationError> {
+    validate_source_edit(original, edited)
+}
+
+/// Ordinary annotation edits keep all project configuration immutable.
 pub fn validate_edit(original: &Project, edited: &Project) -> Result<(), ValidationError> {
     validate(edited)?;
     let mut expected = original.clone();
@@ -769,24 +938,10 @@ pub fn validate_edit(original: &Project, edited: &Project) -> Result<(), Validat
     if expected != *edited {
         return Err(ValidationError::new(
             "NR-LABEL-007",
-            "An annotation edit may change annotations only; sources, sample order and label classes are immutable",
+            "An annotation edit may change annotations only; sources, sample order, name, classes and labeling configuration are immutable",
         ));
     }
     Ok(())
-}
-
-/// A configuration transaction can rename classes and change annotations, but
-/// cannot replace/reorder source samples or alter their provenance/fingerprints.
-pub fn validate_configuration_edit(
-    original: &Project,
-    edited: &Project,
-) -> Result<(), ValidationError> {
-    validate(edited)?;
-    let mut expected = original.clone();
-    expected.name = edited.name.clone();
-    expected.classes = edited.classes.clone();
-    expected.labeling = edited.labeling.clone();
-    validate_edit(&expected, edited)
 }
 
 /// Store a complete project through a synced sibling file and rename.
@@ -985,50 +1140,6 @@ pub fn merge_proposals(
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn configuration_rejects_null_fields_and_incompatible_tools() {
-        let valid = serde_json::json!({"schema_version":1,"name":"Profile","classes":["a"],"labeling":{"class_settings":[{"label":"a","color":"#Ab12EF"}]}});
-        let profile: LabelingProfile = serde_json::from_value(valid.clone()).unwrap();
-        validate_configuration(&profile).unwrap();
-        for malformed in [
-            serde_json::json!({"class_settings":null}),
-            serde_json::json!({"profiles":null}),
-            serde_json::json!({"class_settings":[{"label":"a","color":null}]}),
-        ] {
-            let mut input = valid.clone();
-            input["labeling"] = malformed;
-            assert!(serde_json::from_value::<LabelingProfile>(input).is_err());
-        }
-        for tools in [
-            serde_json::json!(["box"]),
-            serde_json::json!(["class", "class"]),
-            serde_json::json!([]),
-        ] {
-            let mut input = valid.clone();
-            input["labeling"] = serde_json::json!({"profiles":[{"kind":"audio","tools":tools,"default_tool":"class"}]});
-            assert!(validate_configuration(&serde_json::from_value(input).unwrap()).is_err());
-        }
-    }
-
-    #[test]
-    fn configuration_transaction_keeps_sources_immutable_and_preserves_annotation_metadata() {
-        let mut original = project();
-        original.samples[0]
-            .annotations
-            .push(annotation(Target::Class));
-        let mut edited = original.clone();
-        edited.classes[0] = "renamed".into();
-        edited.samples[0].annotations[0].label = "renamed".into();
-        validate_configuration_edit(&original, &edited).unwrap();
-        assert!(validate_edit(&original, &edited).is_err());
-        let mut changed_source = edited.clone();
-        changed_source.samples[0].source = Some("changed".into());
-        assert!(validate_configuration_edit(&original, &changed_source).is_err());
-        let before = original.samples[0].annotations[0].clone();
-        edited.samples[0].annotations[0].label = before.label.clone();
-        assert_eq!(edited.samples[0].annotations[0], before);
-    }
-
     fn project() -> Project {
         Project {
             schema_version: 1,
@@ -1068,6 +1179,596 @@ mod tests {
             sample.sha256 = digest(b"referenced media bytes");
         }
         sample
+    }
+
+    fn labeling() -> LabelingConfig {
+        LabelingConfig {
+            instructions: Some("Read the sample; preserve source content.".into()),
+            class_settings: vec![ClassSettings {
+                label: "good".into(),
+                color: Some("#Ab12EF".into()),
+                description: Some("A positive example.".into()),
+            }],
+            profiles: vec![ModalityProfile {
+                kind: SampleKind::Text,
+                tools: vec![LabelingTool::Class, LabelingTool::TextSpan],
+                default_tool: LabelingTool::TextSpan,
+            }],
+        }
+    }
+
+    #[test]
+    fn legacy_projects_and_optional_configuration_have_stable_canonical_roundtrips() {
+        let legacy = serde_json::to_value(project()).unwrap();
+        assert!(legacy.get("labeling").is_none());
+        let decoded: Project = serde_json::from_value(legacy.clone()).unwrap();
+        assert_eq!(serde_json::to_value(decoded).unwrap(), legacy);
+        assert_eq!(
+            serde_json::to_value(LabelingConfig::default()).unwrap(),
+            serde_json::json!({})
+        );
+        let mut configured = project();
+        configured.labeling = Some(labeling());
+        validate(&configured).unwrap();
+        let json = serde_json::to_value(&configured).unwrap();
+        assert_eq!(json["labeling"]["class_settings"][0]["color"], "#Ab12EF");
+        assert_eq!(
+            serde_json::from_value::<Project>(json.clone()).unwrap(),
+            configured
+        );
+        for field in ["unknown", "samples", "asset"] {
+            let mut malformed = json.clone();
+            malformed["labeling"][field] = serde_json::json!([]);
+            assert!(serde_json::from_value::<Project>(malformed).is_err());
+        }
+        let mut malformed = json.clone();
+        malformed["labeling"]["class_settings"][0]["style"] = serde_json::json!("url(x)");
+        assert!(serde_json::from_value::<Project>(malformed).is_err());
+        let mut malformed = json;
+        malformed["labeling"]["profiles"][0]["tools"] = serde_json::json!(["mask"]);
+        assert!(serde_json::from_value::<Project>(malformed).is_err());
+    }
+
+    #[test]
+    fn optional_configuration_fields_reject_explicit_null_without_rejecting_omission() {
+        let mut configured = project();
+        configured.labeling = Some(labeling());
+        let value = serde_json::to_value(&configured).unwrap();
+        for pointer in [
+            "/labeling",
+            "/labeling/instructions",
+            "/labeling/class_settings/0/color",
+            "/labeling/class_settings/0/description",
+        ] {
+            let mut malformed = value.clone();
+            *malformed.pointer_mut(pointer).unwrap() = serde_json::Value::Null;
+            assert!(
+                serde_json::from_value::<Project>(malformed.clone()).is_err(),
+                "{pointer}"
+            );
+            malformed.as_object_mut().unwrap().remove("samples");
+            assert!(
+                serde_json::from_value::<LabelingProfile>(malformed).is_err(),
+                "profile {pointer}"
+            );
+        }
+        let mut omitted = value;
+        let settings = omitted["labeling"]["class_settings"][0]
+            .as_object_mut()
+            .unwrap();
+        settings.remove("color");
+        settings.remove("description");
+        omitted["labeling"]
+            .as_object_mut()
+            .unwrap()
+            .remove("instructions");
+        validate(&serde_json::from_value::<Project>(omitted).unwrap()).unwrap();
+        validate(&project()).unwrap();
+    }
+
+    #[test]
+    fn configuration_enforces_utf8_byte_budgets_color_and_declared_unique_class_settings() {
+        let mut p = project();
+        let mut config = labeling();
+        config.instructions = Some("я".repeat(MAX_LABELING_INSTRUCTIONS_BYTES / 2));
+        config.class_settings[0].description = Some("🧠".repeat(MAX_CLASS_DESCRIPTION_BYTES / 4));
+        p.labeling = Some(config.clone());
+        validate(&p).unwrap();
+        p.labeling
+            .as_mut()
+            .unwrap()
+            .instructions
+            .as_mut()
+            .unwrap()
+            .push('x');
+        assert_eq!(validate(&p).unwrap_err().code, "NR-LABEL-001");
+        p.labeling = Some(config.clone());
+        p.labeling.as_mut().unwrap().class_settings[0]
+            .description
+            .as_mut()
+            .unwrap()
+            .push('x');
+        assert!(validate(&p).is_err());
+        for color in [
+            "red",
+            "#abc",
+            "#12345678",
+            "#abcdef\n",
+            "#12GG56",
+            "url(x)",
+            "#１２３４５６",
+        ] {
+            p.labeling = Some(config.clone());
+            p.labeling.as_mut().unwrap().class_settings[0].color = Some(color.into());
+            assert!(validate(&p).is_err(), "{color}");
+        }
+        p.labeling = Some(config.clone());
+        p.labeling
+            .as_mut()
+            .unwrap()
+            .class_settings
+            .push(config.class_settings[0].clone());
+        assert!(validate(&p).is_err());
+        p.labeling = Some(config);
+        p.labeling.as_mut().unwrap().class_settings[0].label = "unknown".into();
+        assert!(validate(&p).is_err());
+        p.classes = (0..128).map(|index| format!("class-{index}")).collect();
+        p.labeling = Some(LabelingConfig {
+            class_settings: p
+                .classes
+                .iter()
+                .map(|label| ClassSettings {
+                    label: label.clone(),
+                    color: None,
+                    description: None,
+                })
+                .collect(),
+            ..LabelingConfig::default()
+        });
+        validate(&p).unwrap();
+        let first = p.labeling.as_ref().unwrap().class_settings[0].clone();
+        p.labeling.as_mut().unwrap().class_settings.push(first);
+        assert!(validate(&p).is_err());
+    }
+
+    #[test]
+    fn modality_profiles_require_unique_applicable_tools_and_a_member_default() {
+        let mut p = project();
+        let all_tools = [
+            LabelingTool::Class,
+            LabelingTool::TextSpan,
+            LabelingTool::Box,
+            LabelingTool::FrameBox,
+            LabelingTool::Segment,
+            LabelingTool::VideoTrack,
+        ];
+        let modalities = [
+            (
+                SampleKind::Text,
+                vec![LabelingTool::Class, LabelingTool::TextSpan],
+            ),
+            (
+                SampleKind::Image,
+                vec![LabelingTool::Class, LabelingTool::Box],
+            ),
+            (
+                SampleKind::Video,
+                vec![
+                    LabelingTool::Class,
+                    LabelingTool::FrameBox,
+                    LabelingTool::Segment,
+                    LabelingTool::VideoTrack,
+                ],
+            ),
+            (
+                SampleKind::Audio,
+                vec![LabelingTool::Class, LabelingTool::Segment],
+            ),
+        ];
+        for (kind, applicable) in &modalities {
+            for tool in all_tools {
+                p.labeling = Some(LabelingConfig {
+                    profiles: vec![ModalityProfile {
+                        kind: *kind,
+                        tools: vec![tool],
+                        default_tool: tool,
+                    }],
+                    ..LabelingConfig::default()
+                });
+                assert_eq!(
+                    validate(&p).is_ok(),
+                    applicable.contains(&tool),
+                    "{kind:?}/{tool:?}"
+                );
+            }
+        }
+        let text = labeling().profiles.remove(0);
+        for profiles in [
+            vec![text.clone(), text.clone()],
+            vec![ModalityProfile {
+                tools: vec![],
+                ..text.clone()
+            }],
+            vec![ModalityProfile {
+                tools: vec![LabelingTool::Class, LabelingTool::Class],
+                ..text.clone()
+            }],
+            vec![ModalityProfile {
+                tools: vec![LabelingTool::Class],
+                ..text.clone()
+            }],
+            vec![text.clone(); 5],
+        ] {
+            p.labeling = Some(LabelingConfig {
+                profiles,
+                ..LabelingConfig::default()
+            });
+            assert!(validate(&p).is_err());
+        }
+        p.labeling = Some(LabelingConfig {
+            profiles: modalities
+                .into_iter()
+                .map(|(kind, tools)| ModalityProfile {
+                    kind,
+                    default_tool: tools[0],
+                    tools,
+                })
+                .collect(),
+            ..LabelingConfig::default()
+        });
+        validate(&p).unwrap();
+    }
+
+    #[test]
+    fn authoring_palette_never_invalidates_existing_targets_or_proposals() {
+        let mut p = project();
+        p.labeling = Some(LabelingConfig {
+            profiles: vec![ModalityProfile {
+                kind: SampleKind::Text,
+                tools: vec![LabelingTool::Class],
+                default_tool: LabelingTool::Class,
+            }],
+            ..LabelingConfig::default()
+        });
+        let mut accepted = annotation(Target::TextSpan { start: 0, end: 2 });
+        accepted.status = ReviewStatus::Accepted;
+        p.samples[0].annotations.push(accepted.clone());
+        validate(&p).unwrap();
+        let mut prediction = annotation(Target::TextSpan { start: 2, end: 4 });
+        prediction.id = "new-proposal".into();
+        let line = serde_json::json!({"sample_id":p.samples[0].id,"source_sha256":p.samples[0].sha256,"annotation":prediction}).to_string();
+        let (merged, count) = merge_proposals(&p, &line).unwrap();
+        assert_eq!(count, 1);
+        assert_eq!(merged.labeling, p.labeling);
+        assert_eq!(merged.samples[0].annotations[0], accepted);
+        assert_eq!(merged.samples[0].annotations[1], prediction);
+        let accepted_only: Vec<_> = merged.samples[0]
+            .annotations
+            .iter()
+            .filter(|a| a.status == ReviewStatus::Accepted)
+            .collect();
+        assert_eq!(
+            serde_json::to_value(accepted_only).unwrap(),
+            serde_json::json!([accepted])
+        );
+    }
+
+    #[test]
+    fn taxonomy_rename_is_atomic_across_statuses_and_preserves_provenance_and_targets() {
+        let mut p = project();
+        p.labeling = Some(labeling());
+        p.samples.clear();
+        for (index, status) in [
+            ReviewStatus::Accepted,
+            ReviewStatus::Proposed,
+            ReviewStatus::Rejected,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut sample = sample_of_kind(if index == 1 {
+                SampleKind::Video
+            } else {
+                SampleKind::Text
+            });
+            sample.id = format!("sample-{index}");
+            let mut value = annotation(if index == 1 {
+                video_track()
+            } else {
+                Target::TextSpan { start: 0, end: 2 }
+            });
+            value.status = status;
+            value.color = Some("#FedCBA".into());
+            sample.annotations.push(value);
+            p.samples.push(sample);
+        }
+        let before = p.clone();
+        let renamed = edit_classes(
+            &p,
+            ClassEdit::Rename {
+                from: "good".into(),
+                to: "renamed 🧠".into(),
+            },
+        )
+        .unwrap();
+        assert_eq!(p, before, "The input transaction is immutable");
+        let mut expected = before.clone();
+        expected.classes[0] = "renamed 🧠".into();
+        expected.labeling.as_mut().unwrap().class_settings[0].label = "renamed 🧠".into();
+        for sample in &mut expected.samples {
+            sample.annotations[0].label = "renamed 🧠".into();
+        }
+        assert_eq!(
+            renamed, expected,
+            "Only class names, metadata keys and annotation labels may change"
+        );
+        validate_configuration_edit(&p, &renamed).unwrap();
+        assert!(validate_edit(&p, &renamed).is_err());
+        assert_eq!(
+            edit_classes(
+                &p,
+                ClassEdit::Rename {
+                    from: "good".into(),
+                    to: "good".into()
+                }
+            )
+            .unwrap(),
+            p
+        );
+        for edit in [
+            ClassEdit::Rename {
+                from: "good".into(),
+                to: "bad".into(),
+            },
+            ClassEdit::Rename {
+                from: "missing".into(),
+                to: "new".into(),
+            },
+            ClassEdit::Rename {
+                from: "good".into(),
+                to: "я".repeat(65),
+            },
+        ] {
+            assert!(edit_classes(&p, edit).is_err());
+            assert_eq!(p, before);
+        }
+    }
+
+    #[test]
+    fn class_add_reorder_and_unused_delete_are_bounded_and_transactional() {
+        let mut p = project();
+        p.labeling = Some(labeling());
+        let added = edit_classes(
+            &p,
+            ClassEdit::Add {
+                label: "__proto__".into(),
+            },
+        )
+        .unwrap();
+        assert_eq!(added.classes, ["good", "bad", "__proto__"]);
+        let reordered = edit_classes(
+            &added,
+            ClassEdit::Reorder {
+                labels: vec!["__proto__".into(), "bad".into(), "good".into()],
+            },
+        )
+        .unwrap();
+        assert_eq!(reordered.samples, p.samples);
+        assert_eq!(reordered.labeling, p.labeling);
+        assert_eq!(
+            edit_classes(
+                &p,
+                ClassEdit::DeleteUnused {
+                    label: "good".into()
+                }
+            )
+            .unwrap()
+            .labeling
+            .unwrap()
+            .class_settings
+            .len(),
+            0
+        );
+        for status in [
+            ReviewStatus::Accepted,
+            ReviewStatus::Proposed,
+            ReviewStatus::Rejected,
+        ] {
+            let mut used = p.clone();
+            let mut value = annotation(Target::Class);
+            value.status = status;
+            used.samples[0].annotations.push(value);
+            let before = used.clone();
+            assert!(
+                edit_classes(
+                    &used,
+                    ClassEdit::DeleteUnused {
+                        label: "good".into()
+                    }
+                )
+                .is_err()
+            );
+            assert_eq!(used, before);
+        }
+        for edit in [
+            ClassEdit::Add {
+                label: "good".into(),
+            },
+            ClassEdit::Add { label: " ".into() },
+            ClassEdit::Reorder {
+                labels: vec!["good".into(), "good".into()],
+            },
+            ClassEdit::Reorder {
+                labels: vec!["good".into()],
+            },
+            ClassEdit::DeleteUnused {
+                label: "missing".into(),
+            },
+        ] {
+            assert!(edit_classes(&p, edit).is_err());
+        }
+        let mut only = p.clone();
+        only.classes = vec!["good".into()];
+        assert!(
+            edit_classes(
+                &only,
+                ClassEdit::DeleteUnused {
+                    label: "good".into()
+                }
+            )
+            .is_err()
+        );
+        let mut full = project();
+        full.classes = (0..128).map(|index| format!("class-{index}")).collect();
+        assert!(
+            edit_classes(
+                &full,
+                ClassEdit::Add {
+                    label: "overflow".into()
+                }
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn explicit_configuration_edits_allow_metadata_but_freeze_every_source_field_and_order() {
+        let mut p = project();
+        let mut media = sample_of_kind(SampleKind::Image);
+        media.id = "image-1".into();
+        p.samples.push(media);
+        for field in ["name", "classes", "labeling"] {
+            let mut changed = p.clone();
+            match field {
+                "name" => changed.name = "Different name".into(),
+                "classes" => changed.classes.push("new".into()),
+                _ => changed.labeling = Some(labeling()),
+            }
+            validate_source_edit(&p, &changed).unwrap();
+            assert_eq!(
+                validate_edit(&p, &changed).unwrap_err().code,
+                "NR-LABEL-007",
+                "{field}"
+            );
+        }
+        let mut edited = p.clone();
+        edited.name = "Renamed dataset".into();
+        edited.classes.push("new".into());
+        edited.labeling = Some(labeling());
+        edited.samples[0]
+            .annotations
+            .push(annotation(Target::Class));
+        validate_source_edit(&p, &edited).unwrap();
+        validate_configuration_edit(&p, &edited).unwrap();
+        assert_eq!(validate_edit(&p, &edited).unwrap_err().code, "NR-LABEL-007");
+        let mutations: [fn(&mut Project); 8] = [
+            |p| p.samples[0].id = "different-id".into(),
+            |p| {
+                p.samples[0].text = Some("changed".into());
+                p.samples[0].sha256 = digest(b"changed");
+            },
+            |p| p.samples[1].asset = Some("different.png".into()),
+            |p| p.samples[1].sha256 = digest(b"different bytes"),
+            |p| p.samples[1].kind = SampleKind::Video,
+            |p| p.samples[1].source = Some("different provenance".into()),
+            |p| p.samples.reverse(),
+            |p| {
+                p.samples.pop();
+            },
+        ];
+        for mutate in mutations {
+            let mut changed = edited.clone();
+            mutate(&mut changed);
+            validate(&changed).unwrap();
+            assert_eq!(
+                validate_source_edit(&p, &changed).unwrap_err().code,
+                "NR-LABEL-007"
+            );
+        }
+        let mut used = p.clone();
+        used.samples[0].annotations.push(annotation(Target::Class));
+        assert!(
+            edit_classes(
+                &used,
+                ClassEdit::DeleteUnused {
+                    label: "good".into()
+                }
+            )
+            .is_err()
+        );
+        let mut full_transaction = used.clone();
+        full_transaction.classes.remove(0);
+        full_transaction.samples[0].annotations.clear();
+        validate_configuration_edit(&used, &full_transaction).unwrap();
+        let mut missed_label = used.clone();
+        missed_label.classes.remove(0);
+        assert!(validate_configuration_edit(&used, &missed_label).is_err());
+    }
+
+    #[test]
+    fn portable_profile_exports_only_reusable_configuration_and_rejects_embedded_sources() {
+        let mut p = project();
+        p.labeling = Some(labeling());
+        p.samples[0].annotations.push(annotation(Target::Class));
+        let profile = profile_from_project(&p);
+        validate_profile(&profile).unwrap();
+        let value = serde_json::to_value(&profile).unwrap();
+        assert_eq!(value.as_object().unwrap().len(), 4);
+        assert!(value.get("samples").is_none());
+        assert_eq!(value["classes"], serde_json::json!(["good", "bad"]));
+        assert_eq!(
+            value["labeling"],
+            serde_json::to_value(p.labeling.as_ref().unwrap()).unwrap()
+        );
+        assert_eq!(
+            serde_json::from_value::<LabelingProfile>(value.clone()).unwrap(),
+            profile
+        );
+        for key in ["samples", "annotations", "asset", "source_sha256"] {
+            let mut malformed = value.clone();
+            malformed[key] = serde_json::json!([]);
+            assert!(serde_json::from_value::<LabelingProfile>(malformed).is_err());
+        }
+        let mut invalid = profile.clone();
+        invalid.schema_version = 2;
+        assert!(validate_profile(&invalid).is_err());
+        let mut invalid = profile;
+        invalid.labeling.as_mut().unwrap().class_settings[0].label = "unknown".into();
+        assert!(validate_profile(&invalid).is_err());
+        let empty_sources = Project {
+            samples: vec![],
+            ..p
+        };
+        assert!(
+            validate(&empty_sources).is_err(),
+            "Profile support must not permit empty annotation projects"
+        );
+        validate_profile(&profile_from_project(&empty_sources)).unwrap();
+
+        // Encoded bytes can exceed raw UTF-8 budgets because JSON escapes some
+        // one-byte characters using six bytes. Export/import caps must allow it.
+        let mut escaped = profile_from_project(&empty_sources);
+        escaped.classes = (0..128).map(|index| format!("class-{index}")).collect();
+        escaped.labeling = Some(LabelingConfig {
+            instructions: Some("\0".repeat(MAX_LABELING_INSTRUCTIONS_BYTES)),
+            class_settings: escaped
+                .classes
+                .iter()
+                .map(|label| ClassSettings {
+                    label: label.clone(),
+                    color: None,
+                    description: Some("\0".repeat(MAX_CLASS_DESCRIPTION_BYTES)),
+                })
+                .collect(),
+            profiles: Vec::new(),
+        });
+        validate_profile(&escaped).unwrap();
+        let encoded = serde_json::to_vec_pretty(&escaped).unwrap();
+        assert!(encoded.len() > 512 * 1024 && encoded.len() < 2 * 1024 * 1024);
+        assert_eq!(
+            serde_json::from_slice::<LabelingProfile>(&encoded).unwrap(),
+            escaped
+        );
     }
 
     fn frame_box(time_ms: u64) -> Target {
@@ -1903,12 +2604,12 @@ mod tests {
         #[cfg(unix)]
         let linked = std::os::unix::fs::symlink(&canonical, &alias);
         if let Err(error) = linked {
-            assert!(
-                error.kind() == std::io::ErrorKind::PermissionDenied
-                    || (cfg!(windows) && error.raw_os_error() == Some(1314)),
-                "{error}"
+            if !(cfg!(windows) && error.raw_os_error() == Some(1314)) {
+                panic!("cannot create manifest symlink: {error}");
+            }
+            eprintln!(
+                "Skipping this symlink-only test: Windows ERROR_PRIVILEGE_NOT_HELD (1314). Symlink locking/assets behavior is not validated on this host: {error}"
             );
-            eprintln!("Skipping symlink assertions: creating a file symlink is not permitted");
             fs::remove_file(&path).unwrap();
             fs::remove_file(&asset).unwrap();
             fs::remove_file(physical.join(".project.json.neura.lock")).unwrap();

@@ -5,6 +5,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+// Preserve v1 receipts: main.nr is both the reusable trainer and default entry.
+// model.nr supplies its statically checked initialization/loss contract.
 pub const FILES: &[(&str, &str)] = &[
     ("main.nr", include_str!("../templates/main.nr")),
     ("model.nr", include_str!("../templates/model.nr")),

@@ -126,6 +126,14 @@ function colorsRequireStringsAndOptionalVectorsRejectNull() {
     assert.notEqual(h.context.validateConfigurationValue(malformed), '', `${field} may be absent, but cannot be null`);
   }
   assert.equal(h.context.validateConfigurationValue({ schema_version: 1, name: 'Legacy', classes: ['a'] }), '');
+  for (const mutate of [
+    value => { value.labeling = null; },
+    value => { value.labeling.instructions = null; },
+    value => { value.labeling.class_settings[0].description = null; },
+  ]) {
+    const malformed = structuredClone(valid); mutate(malformed);
+    assert.notEqual(h.context.validateConfigurationValue(malformed), '', 'Optional configuration values may be omitted but cannot be null');
+  }
 }
 
 function swapThenReorderRenamesRecordsEvenWithIdenticalConfigurationAndSupportsUndo() {

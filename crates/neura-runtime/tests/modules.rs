@@ -138,6 +138,7 @@ fn imported_gradient_alias_differentiates_only_the_selected_argument() {
 
 #[test]
 fn imported_runtime_operation_error_keeps_original_utf8_crlf_span() {
+    // Keep the dimension dynamic; immutable aliases are now checked statically.
     let fixture = Fixture::new();
     let module = "# Размеры 🧠\r\nfn loss(p: Tensor[f32, *], x: Tensor[f32, *]) -> Tensor[f32]:\r\n    return sum(p + x)\r\n";
     let path = fixture.write("guarded.nr", module);
@@ -178,6 +179,7 @@ fn imported_return_contract_error_points_to_its_declaration() {
 
 #[test]
 fn imported_input_contract_error_stays_at_the_call_site() {
+    // Exercise the runtime boundary independently of constant propagation.
     let fixture = Fixture::new();
     fixture.write(
         "fixed.nr",

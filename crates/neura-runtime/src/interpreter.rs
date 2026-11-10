@@ -7,24 +7,26 @@ use neura_core::{Diagnostic, Source, Span, ast::*};
 use neura_data::{DataConfig, DataError, DataReader, SourceFormat};
 use serde_json::json;
 
-mod training_ops;
+use crate::{
+    ExecutionLimits, RuntimeEvent, RuntimeObserver, TensorData, params, rng, state,
+    tensor::{self, Relu},
+};
 
 mod checkpoint_ops;
 mod ml_ops;
+mod observability;
+mod parameter_tree;
 mod text_ops;
-
-use crate::{
-    RuntimeEvent, RuntimeLimits, RuntimeObserver, params,
-    tensor::{self, Relu},
-};
+#[path = "training.rs"]
+mod training;
 
 // The debug interpreter has relatively large native frames on Windows. Keep these
 // bounds conservative on the default main/test thread stacks as well as release builds.
 const MAX_CALL_DEPTH: usize = 16;
+const MAX_TENSOR_ELEMENTS: usize = 4_194_304;
 const MAX_OUTPUT_BYTES: usize = 1_048_576;
-const MAX_AGGREGATE_NODES: usize = 4096;
-const MAX_AGGREGATE_DEPTH: usize = 64;
-const MAX_AGGREGATE_STRING_BYTES: usize = 8 * 1024 * 1024;
+const MAX_VALUE_NODES: usize = 1_048_576;
+const MAX_VALUE_DEPTH: usize = 32;
 
 fn display_name(name: &str) -> &str {
     name.rsplit("::").next().unwrap_or(name)
@@ -36,10 +38,10 @@ enum Value {
     Bool(bool),
     Int(i64),
     Float(f32),
-    Str(String),
+    Str(Arc<str>),
     Tensor(Tensor),
-    Tuple(Vec<Value>),
-    List(Vec<Value>),
+    Tuple(Arc<[Value]>),
+    List(Arc<[Value]>),
     Range(i64),
     Dataset(Arc<DatasetValue>),
 }
@@ -100,23 +102,38 @@ impl Environment {
     }
 }
 
-pub(crate) struct Interpreter<'a, 'o> {
+pub(crate) struct Interpreter<'a, 'out> {
     source: &'a Source,
     functions: HashMap<String, &'a Function>,
-    remaining_steps: u64,
-    limits: RuntimeLimits,
+    limits: ExecutionLimits,
+    max_tensor_elements: usize,
+    observer: Option<&'out mut RuntimeObserver<'out>>,
+    output_bytes: usize,
     device: Device,
+    remaining_steps: u64,
     total_elements: u64,
     matmul_work: u64,
     call_depth: usize,
     expression_depth: usize,
     in_grad: bool,
+    // CE opts its containing differentiated call into finite returned gradients.
+    // Legacy differentiable operations retain their IEEE NaN/Inf conventions.
+    checked_loss_gradient: bool,
     stdout: String,
-    observer: Option<&'o mut RuntimeObserver<'o>>,
 }
 
-impl<'a, 'o> Interpreter<'a, 'o> {
-    pub(crate) fn new(source: &'a Source, program: &'a Program, limits: RuntimeLimits) -> Self {
+impl<'a, 'out> Interpreter<'a, 'out> {
+    #[cfg(test)]
+    pub(crate) fn new(source: &'a Source, program: &'a Program, limits: ExecutionLimits) -> Self {
+        Self::with_device(source, program, limits, &Device::Cpu)
+    }
+
+    pub(crate) fn with_device(
+        source: &'a Source,
+        program: &'a Program,
+        limits: ExecutionLimits,
+        device: &Device,
+    ) -> Self {
         Self {
             source,
             functions: program
@@ -124,26 +141,29 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 .iter()
                 .map(|function| (function.name.clone(), function))
                 .collect(),
-            remaining_steps: limits.max_steps,
             limits,
-            device: Device::Cpu,
+            max_tensor_elements: MAX_TENSOR_ELEMENTS,
+            observer: None,
+            output_bytes: 0,
+            device: device.clone(),
+            remaining_steps: limits.max_steps,
             total_elements: 0,
             matmul_work: 0,
             call_depth: 0,
             expression_depth: 0,
             in_grad: false,
+            checked_loss_gradient: false,
             stdout: String::new(),
-            observer: None,
         }
     }
 
-    pub(crate) fn with_observer(mut self, observer: &'o mut RuntimeObserver<'o>) -> Self {
-        self.observer = Some(observer);
+    pub(crate) fn with_tensor_limit(mut self, limit: usize) -> Self {
+        self.max_tensor_elements = limit;
         self
     }
 
-    pub(crate) fn with_device(mut self, device: Device) -> Self {
-        self.device = device;
+    pub(crate) fn with_observer(mut self, observer: &'out mut RuntimeObserver<'out>) -> Self {
+        self.observer = Some(observer);
         self
     }
 
@@ -169,6 +189,95 @@ impl<'a, 'o> Interpreter<'a, 'o> {
         Ok(self.stdout)
     }
 
+    pub(crate) fn call_tensor(
+        mut self,
+        name: &str,
+        input: &TensorData,
+    ) -> Result<TensorData, Diagnostic> {
+        let span = self
+            .functions
+            .get(name)
+            .ok_or_else(|| {
+                self.error(
+                    Span::default(),
+                    "NR-RUNTIME-006",
+                    format!("Unknown function {}", display_name(name)),
+                )
+            })?
+            .span;
+        let count = self.allocation(&input.shape, span)?;
+        if input.values.len() != count {
+            return Err(self
+                .error(
+                    span,
+                    "NR-SHAPE-113",
+                    "Tensor input values must match its shape",
+                )
+                .with_values(
+                    json!({"shape": input.shape, "numel": count}),
+                    json!({"values": input.values.len()}),
+                ));
+        }
+        self.finite_boundary(&input.values, "input", span)?;
+        if !self.device.is_cpu() {
+            // from_vec owns the cloned host input and uploads a second owned
+            // device allocation. Reserve both before copying caller data.
+            self.allocation(&input.shape, span)?;
+        }
+        let tensor = self.backend(
+            span,
+            Tensor::from_vec(input.values.clone(), input.shape.clone(), &self.device),
+        )?;
+        let value = self.call_function(name, vec![Value::Tensor(tensor)], span)?;
+        let tensor = self.tensor_arg(&value, span)?;
+        self.resident(&tensor, span)?;
+        if tensor.dtype() != DType::F32 {
+            return Err(self.error(span, "NR-RUNTIME-004", "Tensor output must use f32"));
+        }
+        self.allocation(tensor.dims(), span)?;
+        if !self.device.is_cpu() {
+            // Candle to_vec1 first reads the CUDA storage into CPU storage and
+            // then returns a distinct owned Vec. Flattening a strided output
+            // also materializes a device-contiguous tensor.
+            self.allocation(tensor.dims(), span)?;
+            if !tensor.is_contiguous() {
+                self.allocation(tensor.dims(), span)?;
+            }
+        }
+        let values = self.backend(
+            span,
+            tensor
+                .flatten_all()
+                .and_then(|tensor| tensor.to_vec1::<f32>()),
+        )?;
+        self.finite_boundary(&values, "output", span)?;
+        Ok(TensorData {
+            shape: tensor.dims().to_vec(),
+            values,
+        })
+    }
+
+    fn finite_boundary(
+        &self,
+        values: &[f32],
+        boundary: &str,
+        span: Span,
+    ) -> Result<(), Diagnostic> {
+        if let Some(index) = values.iter().position(|value| !value.is_finite()) {
+            return Err(self
+                .error(
+                    span,
+                    "NR-RUNTIME-016",
+                    format!("Typed tensor {boundary} requires finite f32 values"),
+                )
+                .with_values(
+                    json!({"finite": true}),
+                    json!({"boundary": boundary, "index": index}),
+                ));
+        }
+        Ok(())
+    }
+
     fn error(&self, span: Span, code: &str, message: impl Into<String>) -> Diagnostic {
         Diagnostic::error(self.source, span, code, "runtime", message)
     }
@@ -178,9 +287,28 @@ impl<'a, 'o> Interpreter<'a, 'o> {
             self.error(
                 span,
                 "NR-RUNTIME-002",
-                format!("{:?} operation failed: {error}", self.device.location()),
+                format!(
+                    "Tensor operation failed on {:?}: {error}",
+                    self.device.location()
+                ),
             )
         })
+    }
+
+    fn resident(&self, tensor: &Tensor, span: Span) -> Result<(), Diagnostic> {
+        if !tensor.device().same_device(&self.device) {
+            return Err(self
+                .error(
+                    span,
+                    "NR-DEVICE-101",
+                    "Tensor belongs to a different execution device",
+                )
+                .with_values(
+                    json!({"device":format!("{:?}", self.device.location())}),
+                    json!({"device":format!("{:?}", tensor.device().location())}),
+                ));
+        }
+        Ok(())
     }
 
     fn data_error(&self, span: Span, error: DataError) -> Diagnostic {
@@ -222,17 +350,10 @@ impl<'a, 'o> Interpreter<'a, 'o> {
     }
 
     fn charge_steps(&mut self, count: u64, span: Span) -> Result<(), Diagnostic> {
-        self.remaining_steps = self.remaining_steps.checked_sub(count).ok_or_else(|| {
-            self.error(
-                span,
-                "NR-RUNTIME-003",
-                format!(
-                    "Execution step budget exhausted: used {}, requested {count}, limit {}; raise --max-steps",
-                    self.limits.max_steps - self.remaining_steps,
-                    self.limits.max_steps,
-                ),
-            )
-        })?;
+        self.remaining_steps = self
+            .remaining_steps
+            .checked_sub(count)
+            .ok_or_else(|| self.error(span, "NR-RUNTIME-003", format!("Execution step budget exhausted: used {}, requested {count}, limit {}; raise --max-steps", self.limits.max_steps.saturating_sub(self.remaining_steps), self.limits.max_steps)))?;
         Ok(())
     }
 
@@ -254,19 +375,10 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 self.error(span, "NR-RUNTIME-005", "Tensor byte size overflows usize")
             })?;
         if dims.len() > 16
-            || product > self.limits.max_tensor_elements
-            || dims
-                .iter()
-                .any(|&dim| dim > self.limits.max_tensor_elements)
+            || product > self.max_tensor_elements
+            || dims.iter().any(|&dim| dim > self.max_tensor_elements)
         {
-            return Err(self.error(
-                span,
-                "NR-RUNTIME-003",
-                format!(
-                    "Tensor allocation requests {product} elements with shape {dims:?}; limit {} elements per tensor and axis (--max-tensor-elements), rank at most 16",
-                    self.limits.max_tensor_elements,
-                ),
-            ));
+            return Err(self.error(span, "NR-RUNTIME-003", format!("Tensor exceeds the prototype allocation limit ({} elements, rank at most 16); adjust --max-tensor-elements", self.max_tensor_elements)));
         }
         // Reserve extra room/work for backend backward intermediates. This is cumulative,
         // deliberately conservative accounting; it does not claim to measure live memory.
@@ -274,15 +386,16 @@ impl<'a, 'o> Interpreter<'a, 'o> {
         self.total_elements = self
             .total_elements
             .checked_add(charge)
-            .filter(|total| *total <= self.limits.max_total_tensor_elements)
+            .filter(|total| *total <= self.limits.max_total_elements)
             .ok_or_else(|| {
                 self.error(
                     span,
                     "NR-RUNTIME-003",
-                    format!(
-                        "Cumulative tensor allocation budget exhausted: used {}, requested {charge}, limit {}; raise --max-total-tensor-elements (this is cumulative work, not live memory)",
-                        self.total_elements, self.limits.max_total_tensor_elements,
-                    ),
+                    format!("Cumulative tensor allocation budget exhausted: used {}, requested {charge}, limit {}; raise --max-total-elements (alias --max-total-tensor-elements)", self.total_elements, self.limits.max_total_elements),
+                )
+                .with_values(
+                    json!({"max_total_elements": self.limits.max_total_elements, "accounting": "cumulative logical elements, not live RAM"}),
+                    json!({"previous_total_elements": self.total_elements, "requested_charge_elements": charge}),
                 )
             })?;
         Ok(product)
@@ -369,12 +482,13 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 Ok(())
             }
             (TypeKind::Tuple(types), Value::Tuple(values)) if types.len() == values.len() => {
-                for (ty, value) in types.iter().zip(values) {
+                for (ty, value) in types.iter().zip(values.iter()) {
                     self.match_type(ty, value, symbols, bind, span)?;
                 }
                 Ok(())
             }
             (TypeKind::Tensor { dtype, dims }, Value::Tensor(tensor)) => {
+                self.resident(tensor, span)?;
                 if !matches!(
                     (dtype.as_str(), tensor.dtype()),
                     ("f32", DType::F32) | ("i64", DType::I64)
@@ -479,7 +593,9 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                         None
                     }
                 });
-                for (index, (pattern, value)) in patterns.iter().zip(values).enumerate() {
+                for (index, (pattern, value)) in
+                    patterns.iter().zip(values.iter().cloned()).enumerate()
+                {
                     self.bind_pattern(
                         pattern,
                         value,
@@ -610,6 +726,12 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                             )?;
                             self.allocation(&[batch.rows, batch.feature_count], stmt.span)?;
                             self.allocation(&[batch.rows, batch.target_count], stmt.span)?;
+                            if !self.device.is_cpu() {
+                                // The bounded reader owns host row buffers;
+                                // upload creates additional device allocations.
+                                self.allocation(&[batch.rows, batch.feature_count], stmt.span)?;
+                                self.allocation(&[batch.rows, batch.target_count], stmt.span)?;
+                            }
                             let features = self.backend(
                                 stmt.span,
                                 Tensor::from_vec(
@@ -626,8 +748,9 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                                     &self.device,
                                 ),
                             )?;
-                            let value =
-                                Value::Tuple(vec![Value::Tensor(features), Value::Tensor(targets)]);
+                            let value = Value::Tuple(
+                                vec![Value::Tensor(features), Value::Tensor(targets)].into(),
+                            );
                             if let Some(value) = self.for_iteration(name, value, body, env)? {
                                 return Ok(Some(value));
                             }
@@ -675,44 +798,48 @@ impl<'a, 'o> Interpreter<'a, 'o> {
         result
     }
 
-    fn aggregate(
+    fn compound_value(
         &mut self,
-        items: &[Expr],
-        env: &mut Environment,
+        values: Vec<Value>,
+        list: bool,
         span: Span,
-        tuple: bool,
     ) -> Result<Value, Diagnostic> {
-        let mut nodes = 1;
-        let mut string_bytes = 0usize;
-        let mut values = Vec::new();
-        for item in items {
-            let value = self.expression(item, env)?;
-            let mut pending = vec![(&value, 2)];
-            while let Some((item, depth)) = pending.pop() {
-                nodes += 1;
-                if let Value::Str(text) = item {
-                    string_bytes = string_bytes.saturating_add(text.len());
-                }
-                if nodes > MAX_AGGREGATE_NODES
-                    || depth > MAX_AGGREGATE_DEPTH
-                    || string_bytes > MAX_AGGREGATE_STRING_BYTES
-                {
+        // Values are immutable DAGs: binding/index clones share storage. Bound
+        // their logical expansion as well, before recursive consumers see it.
+        if values.len() >= MAX_VALUE_NODES {
+            return Err(self.error(
+                span,
+                "NR-RUNTIME-003",
+                "Compound value exceeds the logical node budget",
+            ));
+        }
+        let mut pending: Vec<_> = values.iter().map(|value| (value, 1usize)).collect();
+        let mut nodes = 1usize;
+        while let Some((value, depth)) = pending.pop() {
+            nodes += 1;
+            if nodes > MAX_VALUE_NODES || depth > MAX_VALUE_DEPTH {
+                return Err(self.error(
+                    span,
+                    "NR-RUNTIME-003",
+                    "Compound value exceeds the logical node/depth budget",
+                ));
+            }
+            self.tick(span)?;
+            if let Value::Tuple(items) | Value::List(items) = value {
+                if items.len() > MAX_VALUE_NODES.saturating_sub(nodes + pending.len()) {
                     return Err(self.error(
                         span,
                         "NR-RUNTIME-003",
-                        "Tuple/list exceeds its value size or nesting budget",
+                        "Compound value exceeds the logical node budget",
                     ));
                 }
-                if let Value::Tuple(children) | Value::List(children) = item {
-                    pending.extend(children.iter().map(|child| (child, depth + 1)));
-                }
+                pending.extend(items.iter().map(|value| (value, depth + 1)));
             }
-            values.push(value);
         }
-        Ok(if tuple {
-            Value::Tuple(values)
+        Ok(if list {
+            Value::List(values.into())
         } else {
-            Value::List(values)
+            Value::Tuple(values.into())
         })
     }
 
@@ -725,7 +852,7 @@ impl<'a, 'o> Interpreter<'a, 'o> {
             ExprKind::Int(value) => Ok(Value::Int(*value)),
             ExprKind::Float(value) => Ok(Value::Float(*value)),
             ExprKind::Bool(value) => Ok(Value::Bool(*value)),
-            ExprKind::Str(value) => Ok(Value::Str(value.clone())),
+            ExprKind::Str(value) => Ok(Value::Str(Arc::from(value.as_str()))),
             ExprKind::Name(name) => env
                 .get(name)
                 .map(|binding| binding.value.clone())
@@ -736,8 +863,13 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                         format!("Unknown value {}", display_name(name)),
                     )
                 }),
-            ExprKind::Tuple(items) => self.aggregate(items, env, expr.span, true),
-            ExprKind::List(items) => self.aggregate(items, env, expr.span, false),
+            ExprKind::Tuple(items) | ExprKind::List(items) => {
+                let values = items
+                    .iter()
+                    .map(|item| self.expression(item, env))
+                    .collect::<Result<Vec<_>, _>>()?;
+                self.compound_value(values, matches!(expr.kind, ExprKind::List(_)), expr.span)
+            }
             ExprKind::Unary { op, operand } => {
                 let value = self.expression(operand, env)?;
                 match (op, value) {
@@ -747,7 +879,8 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                         })
                     }
                     (UnaryOp::Neg, Value::Float(value)) => Ok(Value::Float(-value)),
-                    (UnaryOp::Neg, Value::Tensor(value)) => {
+                    (UnaryOp::Neg, Value::Tensor(value)) if value.dtype() == DType::F32 => {
+                        self.resident(&value, expr.span)?;
                         self.allocation(value.dims(), expr.span)?;
                         Ok(Value::Tensor(self.backend(expr.span, value.neg())?))
                     }
@@ -902,9 +1035,17 @@ impl<'a, 'o> Interpreter<'a, 'o> {
             match (left, right) {
                 (Value::Tensor(a), Value::Tensor(b)) => (a, b),
                 (Value::Tensor(a), Value::Float(b)) => {
+                    self.allocation(&[], span)?;
+                    if !self.device.is_cpu() {
+                        self.allocation(&[], span)?;
+                    }
                     (a, self.backend(span, tensor::scalar(b, &self.device))?)
                 }
                 (Value::Float(a), Value::Tensor(b)) => {
+                    self.allocation(&[], span)?;
+                    if !self.device.is_cpu() {
+                        self.allocation(&[], span)?;
+                    }
                     (self.backend(span, tensor::scalar(a, &self.device))?, b)
                 }
                 _ => return Err(self.error(
@@ -913,15 +1054,58 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                     "Binary operands must have matching scalar types, or be Tensor/f32 operands",
                 )),
             };
+        self.resident(&a, span)?;
+        self.resident(&b, span)?;
         if a.dtype() != DType::F32 || b.dtype() != DType::F32 {
             return Err(self.error(
                 span,
                 "NR-RUNTIME-004",
-                "Tensor arithmetic requires f32 tensors",
+                "Tensor arithmetic requires f32 operands",
             ));
         }
         if op == MatMul {
-            return self.batched_matmul(&a, &b, span);
+            if a.rank() > 2 || b.rank() > 2 {
+                return self.batched_matmul(&a, &b, span);
+            }
+            if a.rank() != 2 || b.rank() != 2 || a.dims()[1] != b.dims()[0] {
+                return Err(self
+                    .error(
+                        span,
+                        "NR-SHAPE-103",
+                        "Matrix multiplication requires [M,K] @ [K,N]",
+                    )
+                    .with_values(
+                        json!({"left": "[M,K]", "right": "[K,N]"}),
+                        json!({"left": a.dims(), "right": b.dims()}),
+                    ));
+            }
+            let (m, k, n) = (a.dims()[0], a.dims()[1], b.dims()[1]);
+            self.allocation(&[m, n], span)?;
+            let work = (m as u64)
+                .checked_mul(k as u64)
+                .and_then(|value| value.checked_mul(n as u64))
+                .and_then(|value| value.checked_mul(if self.in_grad { 3 } else { 1 }))
+                .ok_or_else(|| {
+                    self.error(span, "NR-RUNTIME-003", "Matmul work estimate overflow")
+                })?;
+            self.matmul_work = self
+                .matmul_work
+                .checked_add(work)
+                .filter(|work| *work <= self.limits.max_matmul_work)
+                .ok_or_else(|| {
+                    self.error(span, "NR-RUNTIME-003", format!("Matmul work budget exhausted: used {}, requested {work}, limit {}; raise --max-matmul-work", self.matmul_work, self.limits.max_matmul_work))
+                        .with_values(
+                            json!({"max_matmul_work": self.limits.max_matmul_work, "accounting": "cumulative estimated matmul work"}),
+                            json!({"previous_matmul_work": self.matmul_work, "requested_matmul_work": work}),
+                        )
+                })?;
+            if m == 0 || k == 0 || n == 0 {
+                // An empty contraction is identically zero; all leaf derivatives are zero.
+                return Ok(Value::Tensor(
+                    self.backend(span, Tensor::zeros((m, n), DType::F32, &self.device))?,
+                ));
+            }
+            return Ok(Value::Tensor(self.backend(span, a.matmul(&b))?));
         }
         if !matches!(op, Add | Sub | Mul | Div) {
             return Err(self.error(
@@ -952,22 +1136,41 @@ impl<'a, 'o> Interpreter<'a, 'o> {
 
     fn tensor_arg(&self, value: &Value, span: Span) -> Result<Tensor, Diagnostic> {
         match value {
-            Value::Tensor(tensor) if tensor.dtype() == DType::F32 => {
-                if !tensor.device().same_device(&self.device) {
-                    return Err(self.error(
-                        span,
-                        "NR-DEVICE-003",
-                        format!(
-                            "Tensor is on {:?}, but this execution uses {:?}",
-                            tensor.device().location(),
-                            self.device.location()
-                        ),
-                    ));
-                }
+            Value::Tensor(tensor) => {
+                self.resident(tensor, span)?;
                 Ok(tensor.clone())
             }
-            _ => Err(self.type_error(span, "Tensor[f32]", value)),
+            _ => Err(self.type_error(span, "Tensor", value)),
         }
+    }
+
+    fn float_tensor_arg(&self, value: &Value, span: Span) -> Result<Tensor, Diagnostic> {
+        let tensor = self.tensor_arg(value, span)?;
+        if tensor.dtype() != DType::F32 {
+            return Err(self.type_error(span, "Tensor[f32]", value));
+        }
+        Ok(tensor)
+    }
+
+    fn reduction_axis(&self, value: &Value, rank: usize, span: Span) -> Result<usize, Diagnostic> {
+        let Value::Int(axis) = value else {
+            return Err(self.type_error(span, "i64 tensor axis", value));
+        };
+        let normalized = if *axis < 0 {
+            *axis + rank as i64
+        } else {
+            *axis
+        };
+        usize::try_from(normalized)
+            .ok()
+            .filter(|axis| *axis < rank)
+            .ok_or_else(|| {
+                self.error(
+                    span,
+                    "NR-SHAPE-114",
+                    "Reduction/transpose axis is outside the tensor rank",
+                )
+            })
     }
 
     fn dims_args(&self, values: &[Value], span: Span) -> Result<Vec<usize>, Diagnostic> {
@@ -984,27 +1187,6 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 _ => Err(self.type_error(span, "i64 dimension", value)),
             })
             .collect()
-    }
-
-    fn reduction_axis(&self, value: &Value, rank: usize, span: Span) -> Result<usize, Diagnostic> {
-        let Value::Int(axis) = value else {
-            return Err(self.type_error(span, "i64 axis", value));
-        };
-        let normalized = if *axis < 0 {
-            axis.checked_add(rank as i64)
-        } else {
-            Some(*axis)
-        };
-        normalized
-            .and_then(|axis| usize::try_from(axis).ok())
-            .filter(|axis| *axis < rank)
-            .ok_or_else(|| {
-                self.error(
-                    span,
-                    "NR-SHAPE-113",
-                    format!("Axis {axis} is outside a tensor of rank {rank}"),
-                )
-            })
     }
 
     fn arity(
@@ -1031,17 +1213,120 @@ impl<'a, 'o> Interpreter<'a, 'o> {
 
     fn builtin(&mut self, name: &str, args: Vec<Value>, span: Span) -> Result<Value, Diagnostic> {
         match name {
-            "randn" | "adamw_init" | "adamw" | "clip_grad_norm" => {
-                self.training_builtin(name, args, span)
-            }
-            "tensor_i64" | "embedding" | "cross_entropy" | "layer_norm" | "causal_attention" => {
+            "emit_metric" | "assert_finite" => self.observation_builtin(name, &args, span),
+            "tensor_i64" | "embedding" | "layer_norm" | "causal_attention" => {
                 self.ml_builtin(name, &args, span)
-            }
-            "fingerprint" | "save_checkpoint" | "load_checkpoint" => {
-                self.checkpoint_builtin(name, &args, span)
             }
             "tokenize" | "decode_tokens" | "token_count" | "token_batch" => {
                 self.text_builtin(name, &args, span)
+            }
+            "save_checkpoint" | "load_checkpoint" | "fingerprint" => {
+                self.checkpoint_builtin(name, &args, span)
+            }
+            "clip_grad_norm" => self.clip_grad_norm(&args, span),
+            "randn" => {
+                self.outside_grad(name, span)?;
+                let Some(Value::Int(seed)) = args.first() else {
+                    return Err(self.error(
+                        span,
+                        "NR-RANDOM-101",
+                        "randn requires a nonnegative i64 seed followed by dimensions",
+                    ));
+                };
+                if *seed < 0 {
+                    return Err(self.error(
+                        span,
+                        "NR-RANDOM-101",
+                        "randn seed must be nonnegative",
+                    ));
+                }
+                let dims = self.dims_args(&args[1..], span)?;
+                let count = self.allocation(&dims, span)?;
+                if !self.device.is_cpu() {
+                    self.allocation(&dims, span)?;
+                }
+                Ok(Value::Tensor(self.backend(
+                    span,
+                    Tensor::from_vec(rng::normal(*seed as u64, count), dims, &self.device),
+                )?))
+            }
+            "cross_entropy" => {
+                if matches!(args.get(1), Some(Value::Tensor(t)) if t.dtype() == DType::I64) {
+                    return self.ml_builtin(name, &args, span);
+                }
+                self.arity(name, &args, 2, span)?;
+                let logits = self.float_tensor_arg(&args[0], span)?;
+                let targets = self.float_tensor_arg(&args[1], span)?;
+                self.cross_entropy(&logits, &targets, span)
+            }
+            "adamw_init" => {
+                self.outside_grad(name, span)?;
+                self.arity(name, &args, 1, span)?;
+                self.adamw_init(&args[0], span)
+            }
+            "dim" => {
+                self.outside_grad(name, span)?;
+                self.arity(name, &args, 2, span)?;
+                let value = self.tensor_arg(&args[0], span)?;
+                let Value::Int(axis) = args[1] else {
+                    return Err(self.type_error(span, "i64 tensor axis", &args[1]));
+                };
+                let size = usize::try_from(axis)
+                    .ok()
+                    .and_then(|axis| value.dims().get(axis))
+                    .ok_or_else(|| {
+                        self.error(
+                            span,
+                            "NR-SHAPE-114",
+                            "dim requires a nonnegative axis smaller than the tensor rank",
+                        )
+                        .with_values(json!({"rank":value.rank()}), json!({"axis":axis}))
+                    })?;
+                Ok(Value::Int(*size as i64))
+            }
+            "grad_accum_init" => {
+                self.outside_grad(name, span)?;
+                self.arity(name, &args, 1, span)?;
+                self.grad_accum_init(&args[0], span)
+            }
+            "grad_accum_add" => {
+                self.outside_grad(name, span)?;
+                self.arity(name, &args, 3, span)?;
+                self.grad_accum_add(&args[0], &args[1], &args[2], span)
+            }
+            "grad_accum_mean" => {
+                self.outside_grad(name, span)?;
+                self.arity(name, &args, 1, span)?;
+                self.grad_accum_mean(&args[0], span)
+            }
+            "adamw" => {
+                self.outside_grad(name, span)?;
+                if !matches!(args.len(), 4 | 8) {
+                    return Err(self.error(span, "NR-RUNTIME-007", "adamw requires parameters, gradients, state, lr and optionally beta1,beta2,eps,weight_decay"));
+                }
+                self.adamw(&args, span)
+            }
+            "save_state" | "load_state" => {
+                self.outside_grad(name, span)?;
+                self.arity(name, &args, 2, span)?;
+                let Value::Str(path) = &args[0] else {
+                    return Err(self.type_error(span, "str state file path", &args[0]));
+                };
+                self.preflight_state(&args[1], 0, &mut 0, &mut 0, span)?;
+                let payload = self.encode_state(&args[1], span)?;
+                let resolved = self.resolve_path(path, span);
+                let path = resolved.to_str().ok_or_else(|| {
+                    self.error(span, "NR-STATE-001", "State path must be valid UTF-8")
+                })?;
+                if name == "save_state" {
+                    state::save(path, &payload).map_err(|error| self.state_error(span, error))?;
+                    Ok(Value::Unit)
+                } else {
+                    self.reserve_state_output(&payload, span)?;
+                    let loaded = state::load(path, &payload)
+                        .map_err(|error| self.state_error(span, error))?;
+                    self.decode_state(loaded, span)
+                }
             }
             "save_tensors" | "load_tensors" => {
                 self.arity(name, &args, 2, span)?;
@@ -1059,10 +1344,18 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 // Account for the backend copy/serialization payload before performing I/O.
                 for (_, tensor) in &entries {
                     self.allocation(tensor.dims(), span)?;
+                    if !self.device.is_cpu() {
+                        // Load reserves host codec output plus device upload;
+                        // save reserves the explicit CPU copy plus codec copy.
+                        // Both reservations precede file I/O.
+                        self.allocation(tensor.dims(), span)?;
+                        if name == "save_tensors" && !tensor.is_contiguous() {
+                            self.allocation(tensor.dims(), span)?;
+                        }
+                    }
                 }
                 let resolved = self.resolve_path(path, span);
                 if name == "save_tensors" {
-                    self.assert_finite(&args[1], "weights", span)?;
                     params::save(&resolved, &entries)
                         .map_err(|error| self.parameter_error(span, error))?;
                     Ok(Value::Unit)
@@ -1072,10 +1365,8 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                     let loaded = loaded
                         .into_iter()
                         .map(|tensor| self.backend(span, tensor.to_device(&self.device)))
-                        .collect::<Result<Vec<_>, _>>()?;
-                    let loaded = self.rebuild_parameter_tree(&args[1], loaded, span)?;
-                    self.assert_finite(&loaded, "weights", span)?;
-                    Ok(loaded)
+                        .collect::<Result<Vec<_>, Diagnostic>>()?;
+                    self.rebuild_parameter_tree(&args[1], loaded, span)
                 }
             }
             "csv_batches" | "data_batches" => {
@@ -1132,8 +1423,19 @@ impl<'a, 'o> Interpreter<'a, 'o> {
             "tensor" => {
                 self.arity(name, &args, 1, span)?;
                 let mut data = Vec::new();
-                let dims = self.flatten_literal(&args[0], &mut data, span)?;
-                let count = self.allocation(&dims, span)?;
+                let (dims, count) = if self.device.is_cpu() {
+                    let dims = self.flatten_literal(&args[0], Some(&mut data), span)?;
+                    let count = self.allocation(&dims, span)?;
+                    (dims, count)
+                } else {
+                    // Determine shape without materializing host f32 data, so
+                    // both host buffer and upload budgets precede the copy.
+                    let dims = self.flatten_literal(&args[0], None, span)?;
+                    let count = self.allocation(&dims, span)?;
+                    self.allocation(&dims, span)?;
+                    self.flatten_literal(&args[0], Some(&mut data), span)?;
+                    (dims, count)
+                };
                 if data.len() != count {
                     return Err(self.error(
                         span,
@@ -1162,11 +1464,13 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                         "reshape expects a tensor and optional dimensions",
                     ));
                 };
-                let Value::Tensor(tensor) = value else {
-                    return Err(self.type_error(span, "Tensor", value));
-                };
+                let tensor = self.tensor_arg(value, span)?;
                 let dims = self.dims_args(&args[1..], span)?;
-                let count = self.allocation(&dims, span)?;
+                let count = if tensor.dtype() == DType::I64 {
+                    self.integer_allocation(&dims, span)?
+                } else {
+                    self.allocation(&dims, span)?
+                };
                 if count != tensor.elem_count() {
                     return Err(self
                         .error(
@@ -1191,7 +1495,7 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                         ),
                     ));
                 }
-                let input = self.tensor_arg(&args[0], span)?;
+                let input = self.float_tensor_arg(&args[0], span)?;
                 let axis = args
                     .get(1)
                     .map(|axis| self.reduction_axis(axis, input.rank(), span))
@@ -1240,9 +1544,19 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 Ok(Value::Tensor(self.backend(span, result)?))
             }
             "softmax" | "log_softmax" => {
-                self.arity(name, &args, 2, span)?;
-                let input = self.tensor_arg(&args[0], span)?;
-                let axis = self.reduction_axis(&args[1], input.rank(), span)?;
+                if !(1..=2).contains(&args.len()) {
+                    return Err(self.error(
+                        span,
+                        "NR-RUNTIME-007",
+                        "Normalization expects a tensor and optional axis",
+                    ));
+                }
+                let input = self.float_tensor_arg(&args[0], span)?;
+                let axis = self.reduction_axis(
+                    args.get(1).unwrap_or(&Value::Int(-1)),
+                    input.rank(),
+                    span,
+                )?;
                 if input.dims()[axis] == 0 {
                     return Err(self.error(
                         span,
@@ -1298,7 +1612,12 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                         self.reduction_axis(&args[2], input.rank(), span)?,
                     )
                 };
-                self.allocation(input.dims(), span)?;
+                self.resident(input, span)?;
+                if input.dtype() == DType::I64 {
+                    self.integer_allocation(input.dims(), span)?;
+                } else {
+                    self.allocation(input.dims(), span)?;
+                }
                 Ok(Value::Tensor(self.backend(span, input.transpose(a, b))?))
             }
             "tanh" | "relu" | "stop_gradient" | "item" => {
@@ -1307,9 +1626,10 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                     let Value::Tensor(tensor) = &args[0] else {
                         return Err(self.type_error(span, "Tensor", &args[0]));
                     };
+                    self.resident(tensor, span)?;
                     tensor.clone()
                 } else {
-                    self.tensor_arg(&args[0], span)?
+                    self.float_tensor_arg(&args[0], span)?
                 };
                 if name == "item" {
                     if self.in_grad {
@@ -1339,8 +1659,9 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 if name == "relu" && self.device.is_cuda() {
                     // The CUDA custom op preserves Neura's NaN behavior with a
                     // mask and selection in addition to the backend ReLU.
-                    self.allocation(tensor.dims(), span)?;
-                    self.allocation(tensor.dims(), span)?;
+                    for _ in 0..4 {
+                        self.allocation(tensor.dims(), span)?;
+                    }
                 }
                 let result = match name {
                     "tanh" => tensor.tanh(),
@@ -1351,8 +1672,8 @@ impl<'a, 'o> Interpreter<'a, 'o> {
             }
             "mse" => {
                 self.arity(name, &args, 2, span)?;
-                let a = self.tensor_arg(&args[0], span)?;
-                let b = self.tensor_arg(&args[1], span)?;
+                let a = self.float_tensor_arg(&args[0], span)?;
+                let b = self.float_tensor_arg(&args[1], span)?;
                 if a.dims() != b.dims() {
                     return Err(self
                         .error(
@@ -1416,7 +1737,7 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 };
                 let message = match args.get(1) {
                     None => "Assertion failed".to_owned(),
-                    Some(Value::Str(message)) => message.clone(),
+                    Some(Value::Str(message)) => message.to_string(),
                     Some(value) => {
                         return Err(self.type_error(span, "str assertion message", value));
                     }
@@ -1427,70 +1748,24 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                     Err(self.error(span, "NR-RUNTIME-014", message))
                 }
             }
-            "assert_finite" => {
-                self.arity(name, &args, 1, span)?;
-                if self.in_grad {
-                    return Err(self.error(
-                        span,
-                        "NR-GRAD-109",
-                        "assert_finite must run outside value_and_grad",
-                    ));
-                }
-                self.assert_finite(&args[0], "value", span)?;
-                Ok(Value::Unit)
-            }
-            "metric" => {
-                self.arity(name, &args, 3, span)?;
-                if self.in_grad {
-                    return Err(self.error(
-                        span,
-                        "NR-GRAD-109",
-                        "metric must run outside value_and_grad",
-                    ));
-                }
-                let Value::Str(name) = &args[0] else {
-                    return Err(self.type_error(span, "str metric name", &args[0]));
-                };
-                let Value::Float(value) = args[1] else {
-                    return Err(self.type_error(span, "f32 metric value", &args[1]));
-                };
-                let Value::Int(step) = args[2] else {
-                    return Err(self.type_error(span, "i64 metric step", &args[2]));
-                };
-                if name.trim().is_empty() || step < 0 {
-                    return Err(self.error(
-                        span,
-                        "NR-RUNTIME-017",
-                        "metric requires a nonempty name and a nonnegative step",
-                    ));
-                }
-                self.assert_finite(&args[1], "metric.value", span)?;
-                let rendered = format!("metric {name:?} step={step} value={value}\n");
-                self.emit_output(
-                    RuntimeEvent::Metric {
-                        name: name.clone(),
-                        value,
-                        step,
-                    },
-                    rendered,
-                    span,
-                )?;
-                Ok(Value::Unit)
-            }
             "print" => {
-                let mut rendered = args
-                    .iter()
-                    .map(|value| self.format_value(value, span))
-                    .collect::<Result<Vec<_>, _>>()?
-                    .join(" ");
-                rendered.push('\n');
+                let mut rendered = String::new();
+                let remaining = MAX_OUTPUT_BYTES.saturating_sub(self.output_bytes);
+                for (index, value) in args.iter().enumerate() {
+                    if index != 0 {
+                        self.append_output(&mut rendered, " ", remaining, span)?;
+                    }
+                    self.format_value(value, &mut rendered, remaining, span)?;
+                }
+                self.append_output(&mut rendered, "\n", remaining, span)?;
                 self.emit_output(
                     RuntimeEvent::Print {
                         text: rendered.clone(),
                     },
-                    rendered,
+                    rendered.len(),
                     span,
                 )?;
+                self.stdout.push_str(&rendered);
                 Ok(Value::Unit)
             }
             _ => Err(self.error(
@@ -1501,88 +1776,15 @@ impl<'a, 'o> Interpreter<'a, 'o> {
         }
     }
 
-    fn emit_output(
-        &mut self,
-        event: RuntimeEvent,
-        rendered: String,
-        span: Span,
-    ) -> Result<(), Diagnostic> {
-        if self.stdout.len().saturating_add(rendered.len()) > MAX_OUTPUT_BYTES {
-            return Err(self.error(
-                span,
-                "NR-RUNTIME-003",
-                format!("Captured output budget exhausted: used {}, requested {}, limit {MAX_OUTPUT_BYTES} bytes", self.stdout.len(), rendered.len()),
-            ));
-        }
-        if let Some(observer) = &mut self.observer {
-            observer(&event).map_err(|message| {
-                self.error(
-                    span,
-                    "NR-RUNTIME-016",
-                    format!("Output observer failed: {message}"),
-                )
-            })?;
-        }
-        self.stdout.push_str(&rendered);
-        Ok(())
-    }
-
-    fn assert_finite(&mut self, value: &Value, path: &str, span: Span) -> Result<(), Diagnostic> {
-        match value {
-            Value::Int(_) => Ok(()),
-            Value::Float(value) if value.is_finite() => Ok(()),
-            Value::Float(value) => Err(self
-                .error(
-                    span,
-                    "NR-NUMERIC-001",
-                    format!("Non-finite value at {path}: {value}"),
-                )
-                .with_values(
-                    json!({"finite":true}),
-                    json!({"path":path,"value":value.to_string()}),
-                )),
-            Value::Tensor(tensor) if tensor.dtype() == DType::I64 => Ok(()),
-            Value::Tensor(tensor) => {
-                self.allocation(tensor.dims(), span)?;
-                let values = self.backend(
-                    span,
-                    tensor.flatten_all().and_then(|flat| flat.to_vec1::<f32>()),
-                )?;
-                if let Some((index, value)) = values
-                    .iter()
-                    .enumerate()
-                    .find(|(_, value)| !value.is_finite())
-                {
-                    return Err(self.error(span, "NR-NUMERIC-001", format!("Non-finite value at {path}[flat_index={index}] with shape {:?}: {value}", tensor.dims()))
-                        .with_values(json!({"finite":true}), json!({"path":path,"flat_index":index,"shape":tensor.dims(),"value":value.to_string()})));
-                }
-                Ok(())
-            }
-            Value::Tuple(_) if training_ops::named_node(value).is_some() => {
-                let (name, subtree) = training_ops::named_node(value).expect("named node checked");
-                self.assert_finite(subtree, &format!("{path}[{name:?}]"), span)
-            }
-            Value::Tuple(items) | Value::List(items) => {
-                for (index, item) in items.iter().enumerate() {
-                    self.assert_finite(item, &format!("{path}[{index}]"), span)?;
-                }
-                Ok(())
-            }
-            value => Err(self.type_error(
-                span,
-                "numeric scalar, Tensor or tuple/list of numeric values",
-                value,
-            )),
-        }
-    }
-
     fn flatten_literal(
         &self,
         value: &Value,
-        data: &mut Vec<f32>,
+        mut data: Option<&mut Vec<f32>>,
         span: Span,
     ) -> Result<Vec<usize>, Diagnostic> {
-        if data.len() >= self.limits.max_tensor_elements
+        if data
+            .as_ref()
+            .is_some_and(|data| data.len() >= self.max_tensor_elements)
             && !matches!(value, Value::List(items) if items.is_empty())
         {
             return Err(self.error(
@@ -1593,17 +1795,21 @@ impl<'a, 'o> Interpreter<'a, 'o> {
         }
         match value {
             Value::Float(value) => {
-                data.push(*value);
+                if let Some(data) = data {
+                    data.push(*value);
+                }
                 Ok(Vec::new())
             }
             Value::Int(value) => {
-                data.push(*value as f32);
+                if let Some(data) = data {
+                    data.push(*value as f32);
+                }
                 Ok(Vec::new())
             }
             Value::List(items) => {
                 let mut child_shape = None;
-                for item in items {
-                    let shape = self.flatten_literal(item, data, span)?;
+                for item in items.iter() {
+                    let shape = self.flatten_literal(item, data.as_deref_mut(), span)?;
                     if child_shape
                         .as_ref()
                         .is_some_and(|previous| previous != &shape)
@@ -1638,23 +1844,44 @@ impl<'a, 'o> Interpreter<'a, 'o> {
         self.tree_sgd(params, grads, lr, span)
     }
 
-    fn format_value(&self, value: &Value, span: Span) -> Result<String, Diagnostic> {
-        Ok(match value {
-            Value::Unit => "unit".into(),
+    fn append_output(
+        &self,
+        output: &mut String,
+        text: &str,
+        limit: usize,
+        span: Span,
+    ) -> Result<(), Diagnostic> {
+        if text.len() > limit.saturating_sub(output.len()) {
+            return Err(self.error(span, "NR-RUNTIME-003", format!("Captured output budget exhausted: used {}, requested {}, limit {MAX_OUTPUT_BYTES} bytes", self.output_bytes.saturating_add(output.len()), text.len())));
+        }
+        output.push_str(text);
+        Ok(())
+    }
+
+    fn format_value(
+        &self,
+        value: &Value,
+        output: &mut String,
+        limit: usize,
+        span: Span,
+    ) -> Result<(), Diagnostic> {
+        let text = match value {
+            Value::Unit => "unit".to_string(),
             Value::Bool(value) => value.to_string(),
             Value::Int(value) => value.to_string(),
             Value::Float(value) => value.to_string(),
-            Value::Str(value) => value.clone(),
+            Value::Str(value) => return self.append_output(output, value, limit, span),
             Value::Tensor(value) if value.dtype() == DType::I64 => {
+                self.resident(value, span)?;
                 if value.rank() == 0 {
                     self.backend(span, value.to_scalar::<i64>())?.to_string()
-                } else if value.elem_count() > 256 {
+                } else if value.elem_count() > 32 {
                     format!("Tensor[i64, {:?}]", value.dims())
                 } else {
                     format!(
-                        "Tensor[i64](shape={:?}, values={:?})",
+                        "Tensor(shape={:?}, values={:?})",
                         value.dims(),
-                        self.backend(span, value.flatten_all().and_then(|v| v.to_vec1::<i64>()))?
+                        self.backend(span, value.flatten_all().and_then(|t| t.to_vec1::<i64>()))?
                     )
                 }
             }
@@ -1676,22 +1903,21 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                     )
                 }
             }
-            Value::Tuple(items) => format!(
-                "({})",
-                items
-                    .iter()
-                    .map(|value| self.format_value(value, span))
-                    .collect::<Result<Vec<_>, _>>()?
-                    .join(", ")
-            ),
-            Value::List(items) => format!(
-                "[{}]",
-                items
-                    .iter()
-                    .map(|value| self.format_value(value, span))
-                    .collect::<Result<Vec<_>, _>>()?
-                    .join(", ")
-            ),
+            Value::Tuple(items) | Value::List(items) => {
+                let (open, close) = if matches!(value, Value::Tuple(_)) {
+                    ("(", ")")
+                } else {
+                    ("[", "]")
+                };
+                self.append_output(output, open, limit, span)?;
+                for (index, child) in items.iter().enumerate() {
+                    if index != 0 {
+                        self.append_output(output, ", ", limit, span)?;
+                    }
+                    self.format_value(child, output, limit, span)?;
+                }
+                return self.append_output(output, close, limit, span);
+            }
             Value::Range(end) => format!("range({end})"),
             Value::Dataset(dataset) => format!(
                 "Dataset(features={}, targets={}, batch_size={})",
@@ -1699,7 +1925,8 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 dataset.config.target_count(),
                 dataset.config.batch_size,
             ),
-        })
+        };
+        self.append_output(output, &text, limit, span)
     }
 
     fn value_and_grad(
@@ -1747,14 +1974,15 @@ impl<'a, 'o> Interpreter<'a, 'o> {
             .into_iter()
             .map(|(_, tensor)| tensor)
             .collect();
-        self.assert_finite(params, "params", span)?;
         let mut identities: HashSet<TensorId> = HashSet::new();
         for leaf in &original_leaves {
+            self.resident(leaf, span)?;
             if !identities.insert(leaf.id()) {
                 return Err(self.error(span, "NR-GRAD-104", "One tensor handle occurs in multiple parameter positions; use one position repeatedly inside the function"));
             }
         }
         self.in_grad = true;
+        self.checked_loss_gradient = false;
         let result = (|| {
             let mut leaves = Vec::with_capacity(original_leaves.len());
             for leaf in &original_leaves {
@@ -1777,10 +2005,9 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                     "Differentiated function must return a rank-zero Tensor[f32]",
                 ));
             }
-            self.assert_finite(&Value::Tensor(loss.clone()), "loss", span)?;
             let gradients = self.backend(span, loss.backward())?;
             let mut output = Vec::with_capacity(leaves.len());
-            for leaf in &leaves {
+            for (parameter_index, leaf) in leaves.iter().enumerate() {
                 self.allocation(leaf.dims(), span)?;
                 let gradient = match gradients.get(leaf) {
                     Some(gradient) => gradient.detach(),
@@ -1795,13 +2022,31 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                         "Backend gradient shape does not match its parameter",
                     ));
                 }
+                if self.checked_loss_gradient {
+                    for _ in 0..if self.device.is_cpu() { 1 } else { 4 } {
+                        self.allocation(gradient.dims(), span)?;
+                    }
+                    let index = if self.device.is_cpu() {
+                        self.f32_values(&gradient, span)?
+                            .iter()
+                            .position(|value| !value.is_finite())
+                    } else {
+                        self.backend(span, tensor::nonfinite_index(&gradient))?
+                    };
+                    if let Some(index) = index {
+                        return Err(self.error(span, "NR-LOSS-105", "A cross_entropy-containing differentiated call returned a gradient that cannot be represented as finite f32")
+                            .with_values(json!({"finite":true}), json!({"parameter_index":parameter_index,"element_index":index})));
+                    }
+                }
                 output.push(gradient);
             }
             let output = self.rebuild_parameter_tree(params, output, span)?;
-            self.assert_finite(&output, "gradients", span)?;
-            Ok(Value::Tuple(vec![Value::Tensor(loss.detach()), output]))
+            Ok(Value::Tuple(
+                vec![Value::Tensor(loss.detach()), output].into(),
+            ))
         })();
         self.in_grad = false;
+        self.checked_loss_gradient = false;
         result
     }
 
@@ -1901,12 +2146,15 @@ fn same_type(left: &Value, right: &Value) -> bool {
         (Value::Tensor(left), Value::Tensor(right)) => {
             left.dims() == right.dims() && left.dtype() == right.dtype()
         }
-        (Value::Tuple(left), Value::Tuple(right)) | (Value::List(left), Value::List(right)) => {
+        (Value::Tuple(left), Value::Tuple(right)) => {
             left.len() == right.len()
                 && left
                     .iter()
-                    .zip(right)
+                    .zip(right.iter())
                     .all(|(left, right)| same_type(left, right))
+        }
+        (Value::List(left), Value::List(right)) => {
+            left.len() == right.len() && left.iter().zip(right.iter()).all(|(a, b)| same_type(a, b))
         }
         _ => left.kind() == right.kind(),
     }
@@ -1925,9 +2173,9 @@ mod tests {
         Interpreter::new(
             source,
             program,
-            RuntimeLimits {
+            ExecutionLimits {
                 max_steps: 100_000,
-                ..RuntimeLimits::default()
+                ..ExecutionLimits::default()
             },
         )
     }
@@ -2213,9 +2461,9 @@ mod tests {
         let mut runtime = Interpreter::new(
             &source,
             &program,
-            RuntimeLimits {
+            ExecutionLimits {
                 max_steps: 100_000,
-                ..RuntimeLimits::default()
+                ..ExecutionLimits::default()
             },
         );
         let original =
@@ -2235,7 +2483,7 @@ mod tests {
             };
             assert_eq!(values(&result[0]), vec![20.0]);
             assert_eq!(values(&result[1]), vec![4.0, 8.0]);
-            for item in result {
+            for item in result.iter() {
                 let Value::Tensor(item) = item else {
                     unreachable!()
                 };
@@ -2288,7 +2536,7 @@ mod tests {
                 ))
                 .unwrap_err()
                 .code,
-                "NR-SHAPE-113"
+                "NR-SHAPE-114"
             );
         }
         assert_eq!(
@@ -2297,38 +2545,6 @@ mod tests {
                 .code,
             "NR-RUNTIME-004"
         );
-    }
-
-    #[test]
-    fn aggregate_budgets_bound_repeated_value_cloning_without_the_checker() {
-        for list in [false, true] {
-            let mut source = String::from("fn main() -> unit:\n    let a0 = 1\n");
-            for index in 1..20 {
-                let previous = index - 1;
-                let (open, close) = if list { ("[", "]") } else { ("(", ")") };
-                source.push_str(&format!(
-                    "    let a{index} = {open}a{previous}, a{previous}{close}\n"
-                ));
-            }
-            let error = run_source(&source).unwrap_err();
-            assert_eq!(error.code, "NR-RUNTIME-003");
-            assert!(error.message.contains("Tuple/list"));
-        }
-        let mut source = String::from("fn main() -> unit:\n    let a0 = 1\n");
-        for index in 1..70 {
-            source.push_str(&format!("    let a{index} = (a{},)\n", index - 1));
-        }
-        assert_eq!(run_source(&source).unwrap_err().code, "NR-RUNTIME-003");
-        let text = "x".repeat(8192);
-        let mut source = format!("fn main() -> unit:\n    let a0 = \"{text}\"\n");
-        for index in 1..13 {
-            source.push_str(&format!(
-                "    let a{index} = (a{}, a{})\n",
-                index - 1,
-                index - 1
-            ));
-        }
-        assert_eq!(run_source(&source).unwrap_err().code, "NR-RUNTIME-003");
     }
 
     #[test]

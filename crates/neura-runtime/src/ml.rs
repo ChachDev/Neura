@@ -56,13 +56,16 @@ pub(crate) fn cross_entropy(
     let rows = labels.elem_count();
     let mask = Tensor::from_vec(mask, rows, logits.device())?;
     let condition = mask.to_dtype(DType::U8)?;
-    let logits = logits.reshape((rows, classes))?;
+    let logits = logits.to_dtype(DType::F64)?.reshape((rows, classes))?;
     // Remove ignored rows before normalization as well as after selection. This
     // prevents ignored NaN/Inf logits from producing 0*NaN in backward.
     let valid_rows = condition
         .reshape((rows, 1))?
         .broadcast_as((rows, classes))?;
     let logits = valid_rows.where_cond(&logits, &logits.zeros_like()?)?;
+    if !crate::tensor::all_finite(&[&logits])? {
+        candle_core::bail!("cross_entropy active logits must be finite")
+    }
     let log_probabilities = normalized_exp(&logits, 1, true)?;
     let indices = Tensor::from_vec(indices, (rows, 1), logits.device())?;
     let selected = log_probabilities.gather(&indices, 1)?.reshape(rows)?;
@@ -70,7 +73,8 @@ pub(crate) fn cross_entropy(
     condition
         .where_cond(&selected, &selected.zeros_like()?)?
         .sum_all()?
-        .affine(-1.0 / active as f64, 0.0)
+        .affine(-1.0 / active as f64, 0.0)?
+        .to_dtype(DType::F32)
 }
 
 pub(crate) fn layer_norm(input: &Tensor, epsilon: f32) -> candle_core::Result<Tensor> {

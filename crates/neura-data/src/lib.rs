@@ -12,3 +12,4 @@ pub use csv::{
     read_text_column,
 };
 pub mod annotations;
+pub mod text;

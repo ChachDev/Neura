@@ -7,12 +7,16 @@ use crate::ast::*;
 use crate::builtins::is_builtin as builtin;
 use crate::diagnostics::{Diagnostic, Source, SourceSpan, Span};
 
-const MAX_TYPE_NODES: usize = 4096;
+// Limits cover symbolic work as well as parser/call depth. A small source can
+// otherwise expand a constraint DAG or a reused broadcast expression exponentially.
+const MAX_CONSTRAINT_WORK: usize = 65_536;
+const MAX_SYMBOLIC_DIM_NODES: usize = 256;
+const MAX_GUARDS: usize = 1_024;
+// The final slot explains that analysis stopped; it is included in this limit.
+const MAX_DIAGNOSTICS: usize = 64;
+const MAX_TYPE_NODES: usize = 16_384;
 const MAX_TYPE_DEPTH: usize = 64;
-const MAX_FUNCTION_OBLIGATIONS: usize = 4096;
-const MAX_DIMENSION_NODES: usize = 256;
-const MAX_DIMENSION_DEPTH: usize = 32;
-const MAX_REQUIREMENT_NODES: usize = 4096;
+const MAX_TYPE_WORK: usize = 1_000_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -46,21 +50,6 @@ enum Dim {
 }
 
 impl Dim {
-    fn complexity(&self) -> (usize, usize) {
-        let mut pending = vec![(self, 1)];
-        let mut nodes = 0;
-        let mut depth = 0;
-        while let Some((dim, current_depth)) = pending.pop() {
-            nodes += 1;
-            depth = depth.max(current_depth);
-            if let Self::Broadcast(a, b) = dim {
-                pending.push((a, current_depth + 1));
-                pending.push((b, current_depth + 1));
-            }
-        }
-        (nodes, depth)
-    }
-
     fn description(&self) -> String {
         match self {
             Self::Known(n) => n.to_string(),
@@ -94,37 +83,6 @@ enum Ty {
 }
 
 impl Ty {
-    fn complexity(&self) -> (usize, usize) {
-        let mut pending = vec![(self, 1)];
-        let mut nodes = 0;
-        let mut depth = 0;
-        while let Some((ty, current_depth)) = pending.pop() {
-            nodes += 1;
-            depth = depth.max(current_depth);
-            match ty {
-                Self::Tuple(items) | Self::List(items) => {
-                    pending.extend(items.iter().map(|item| (item, current_depth + 1)));
-                }
-                Self::Tensor(shape) | Self::IntTensor(shape) => {
-                    for dim in shape {
-                        let (dim_nodes, dim_depth) = dim.complexity();
-                        nodes += dim_nodes;
-                        depth = depth.max(current_depth + dim_depth);
-                    }
-                }
-                Self::Dataset { features, targets } => {
-                    for dim in [features, targets] {
-                        let (dim_nodes, dim_depth) = dim.complexity();
-                        nodes += dim_nodes;
-                        depth = depth.max(current_depth + dim_depth);
-                    }
-                }
-                _ => {}
-            }
-        }
-        (nodes, depth)
-    }
-
     fn value(&self) -> Value {
         match self {
             Self::Tensor(dims) => json!({"type":"Tensor", "dtype":"f32",
@@ -155,6 +113,32 @@ impl Ty {
                 } else {
                     !items.is_empty() && items.iter().all(Self::parameters)
                 }
+            }
+            _ => false,
+        }
+    }
+
+    fn flat_parameters(&self) -> bool {
+        match self {
+            Self::Tensor(_) => true,
+            Self::Tuple(items) => {
+                !items.is_empty() && items.iter().all(|t| matches!(t, Ty::Tensor(_)))
+            }
+            _ => false,
+        }
+    }
+
+    fn state_tree(&self, depth: usize, leaves: &mut usize) -> bool {
+        if depth > 16 {
+            return false;
+        }
+        match self {
+            Self::Tensor(_) | Self::Int => {
+                *leaves += 1;
+                *leaves <= 1024
+            }
+            Self::Tuple(items) => {
+                !items.is_empty() && items.iter().all(|ty| ty.state_tree(depth + 1, leaves))
             }
             _ => false,
         }
@@ -191,29 +175,7 @@ enum Requirement {
     Numel(Vec<Dim>, Vec<Dim>),
     Nonempty(Vec<Dim>),
     Dimension,
-}
-
-impl Requirement {
-    fn within_budget(&self) -> bool {
-        let dimensions: Box<dyn Iterator<Item = &Dim> + '_> = match self {
-            Self::Equal(a, b) | Self::Broadcast(a, b) => Box::new([a, b].into_iter()),
-            Self::Numel(a, b) => Box::new(a.iter().chain(b)),
-            Self::Nonempty(shape) => Box::new(shape.iter()),
-            Self::Dimension => return true,
-        };
-        let mut nodes = 0;
-        for dim in dimensions {
-            let (dim_nodes, depth) = dim.complexity();
-            nodes += dim_nodes;
-            if nodes > MAX_REQUIREMENT_NODES
-                || dim_nodes > MAX_DIMENSION_NODES
-                || depth > MAX_DIMENSION_DEPTH
-            {
-                return false;
-            }
-        }
-        true
-    }
+    ValueDomain(&'static str, &'static str),
 }
 
 #[derive(Clone, Debug)]
@@ -228,7 +190,7 @@ struct Checker<'a> {
     signatures: Vec<Signature>,
     states: Vec<u8>,
     obligations: Vec<Vec<Obligation>>,
-    obligation_keys: Vec<HashSet<Requirement>>,
+    obligation_sets: Vec<HashSet<Requirement>>,
     current_function: Option<usize>,
     diagnostics: Vec<Diagnostic>,
     guards: Vec<Guard>,
@@ -236,8 +198,11 @@ struct Checker<'a> {
     unsupported: bool,
     next_dimension: u64,
     emitted: HashSet<(String, usize, usize, String)>,
-    emitted_guards: HashSet<(usize, usize, String)>,
+    emitted_guards: HashSet<(usize, usize, Requirement)>,
     analysis_depth: usize,
+    constraint_work: usize,
+    type_work: usize,
+    analysis_exhausted: bool,
 }
 
 fn display_name(name: &str) -> &str {
@@ -262,7 +227,7 @@ pub fn check(source: &Source, program: &Program) -> CheckResult {
         signatures: Vec::new(),
         states: vec![0; program.functions.len()],
         obligations: vec![Vec::new(); program.functions.len()],
-        obligation_keys: vec![HashSet::new(); program.functions.len()],
+        obligation_sets: vec![HashSet::new(); program.functions.len()],
         current_function: None,
         diagnostics: Vec::new(),
         guards: Vec::new(),
@@ -272,9 +237,15 @@ pub fn check(source: &Source, program: &Program) -> CheckResult {
         emitted: HashSet::new(),
         emitted_guards: HashSet::new(),
         analysis_depth: 0,
+        constraint_work: 0,
+        type_work: 0,
+        analysis_exhausted: false,
     };
     checker.declare_functions();
     for index in 0..program.functions.len() {
+        if checker.analysis_exhausted {
+            break;
+        }
         checker.function(index);
     }
     let status = if checker.invalid {
@@ -294,6 +265,101 @@ pub fn check(source: &Source, program: &Program) -> CheckResult {
 }
 
 impl Checker<'_> {
+    fn charge_type(&mut self, ty: &Ty, span: Span) -> bool {
+        let Some(cost) = type_cost(ty) else {
+            self.exhaust_analysis(span, "static type tree exceeds 16384 nodes or depth 64");
+            return false;
+        };
+        self.charge_type_work(cost, span)
+    }
+
+    fn charge_type_work(&mut self, cost: usize, span: Span) -> bool {
+        if self.analysis_exhausted {
+            return false;
+        }
+        if self
+            .type_work
+            .checked_add(cost)
+            .is_none_or(|total| total > MAX_TYPE_WORK)
+        {
+            self.exhaust_analysis(span, "static type work exceeds 1000000 nodes");
+            return false;
+        }
+        self.type_work += cost;
+        true
+    }
+
+    fn charge_environment(&mut self, env: &Environment, copies: usize, span: Span) -> bool {
+        let mut cost = 0usize;
+        for binding in env.iter().flat_map(|scope| scope.values()) {
+            for ty in [&binding.declared, &binding.current] {
+                let Some(nodes) = type_cost(ty) else {
+                    self.exhaust_analysis(span, "static environment contains an oversized type");
+                    return false;
+                };
+                cost = cost.saturating_add(nodes.saturating_mul(copies));
+                if cost > MAX_TYPE_WORK {
+                    self.exhaust_analysis(span, "static environment copy exceeds type work budget");
+                    return false;
+                }
+            }
+        }
+        self.charge_type_work(cost, span)
+    }
+
+    fn exhaust_analysis(&mut self, span: Span, reason: &str) {
+        if self.analysis_exhausted {
+            return;
+        }
+        self.analysis_exhausted = true;
+        self.error(
+            span,
+            "NR-UNSUPPORTED-015",
+            format!("Static shape analysis limit exceeded: {reason}"),
+            None,
+            None,
+        );
+    }
+
+    fn bounded_broadcast(&mut self, a: Dim, b: Dim, span: Span) -> Dim {
+        let cost = dimension_cost(&a)
+            .zip(dimension_cost(&b))
+            .and_then(|(a, b)| a.checked_add(b)?.checked_add(1));
+        if cost.is_none_or(|cost| cost > MAX_SYMBOLIC_DIM_NODES) {
+            self.exhaust_analysis(span, "symbolic dimension exceeds 256 expression nodes");
+            return self.dynamic();
+        }
+        Dim::Broadcast(Box::new(a), Box::new(b))
+    }
+
+    fn charge_constraint(&mut self, requirement: &Requirement, span: Span) -> bool {
+        if self.analysis_exhausted {
+            return false;
+        }
+        let mut cost = 1usize;
+        let mut add = |dimension: &Dim| {
+            cost = cost.checked_add(dimension_cost(dimension)?)?;
+            (cost <= MAX_CONSTRAINT_WORK).then_some(())
+        };
+        let valid = match requirement {
+            Requirement::Equal(a, b) | Requirement::Broadcast(a, b) => add(a).and_then(|_| add(b)),
+            Requirement::Numel(a, b) => a.iter().chain(b).try_for_each(&mut add),
+            Requirement::Nonempty(shape) => shape.iter().try_for_each(&mut add),
+            Requirement::Dimension | Requirement::ValueDomain(..) => Some(()),
+        };
+        if valid.is_none()
+            || self
+                .constraint_work
+                .checked_add(cost)
+                .is_none_or(|total| total > MAX_CONSTRAINT_WORK)
+        {
+            self.exhaust_analysis(span, "constraint work exceeds 65536 expression nodes");
+            return false;
+        }
+        self.constraint_work += cost;
+        true
+    }
+
     fn error(
         &mut self,
         span: Span,
@@ -302,6 +368,9 @@ impl Checker<'_> {
         expected: Option<Value>,
         actual: Option<Value>,
     ) {
+        if self.analysis_exhausted && code != "NR-UNSUPPORTED-015" {
+            return;
+        }
         let message = message.into();
         if code.starts_with("NR-UNSUPPORTED-") {
             self.unsupported = true;
@@ -312,6 +381,13 @@ impl Checker<'_> {
             .emitted
             .insert((code.into(), span.start, span.end, message.clone()))
         {
+            return;
+        }
+        if self.diagnostics.len() >= MAX_DIAGNOSTICS - 1 && code != "NR-UNSUPPORTED-015" {
+            self.exhaust_analysis(
+                span,
+                "diagnostic limit is 64 records including this terminal diagnostic",
+            );
             return;
         }
         let phase = if code.starts_with("NR-NAME-") {
@@ -344,7 +420,10 @@ impl Checker<'_> {
     }
 
     fn lower_type(&mut self, ty: &TypeAst, symbols: &HashMap<String, Dim>) -> Ty {
-        match &ty.kind {
+        if self.analysis_exhausted {
+            return Ty::Error;
+        }
+        let result = match &ty.kind {
             TypeKind::Named(name) => match name.as_str() {
                 "bool" => Ty::Bool,
                 "i64" => Ty::Int,
@@ -377,18 +456,7 @@ impl Checker<'_> {
                 }
             },
             TypeKind::Tuple(items) => {
-                let mut lowered = Vec::new();
-                let mut nodes = 1;
-                for item in items {
-                    let item = self.lower_type(item, symbols);
-                    let (item_nodes, item_depth) = item.complexity();
-                    nodes += item_nodes;
-                    if !self.type_budget(nodes, item_depth + 1, ty.span) {
-                        return Ty::Error;
-                    }
-                    lowered.push(item);
-                }
-                Ty::Tuple(lowered)
+                Ty::Tuple(items.iter().map(|t| self.lower_type(t, symbols)).collect())
             }
             TypeKind::Tensor { dtype, dims } => {
                 if !matches!(dtype.as_str(), "f32" | "i64") {
@@ -427,11 +495,19 @@ impl Checker<'_> {
                     Ty::Tensor(result)
                 }
             }
+        };
+        if self.charge_type(&result, ty.span) {
+            result
+        } else {
+            Ty::Error
         }
     }
 
     fn declare_functions(&mut self) {
         for index in 0..self.program.functions.len() {
+            if self.analysis_exhausted {
+                return;
+            }
             let function = self.program.functions[index].clone();
             if self
                 .functions
@@ -452,6 +528,9 @@ impl Checker<'_> {
             }
         }
         for index in 0..self.program.functions.len() {
+            if self.analysis_exhausted {
+                return;
+            }
             let function = self.program.functions[index].clone();
             let mut symbols = HashMap::new();
             for name in &function.shape_params {
@@ -534,6 +613,17 @@ impl Checker<'_> {
         self.states[index] = 1;
         let previous = self.current_function.replace(index);
         let function = self.program.functions[index].clone();
+        let cost = self.signatures[index]
+            .params
+            .iter()
+            .chain(std::iter::once(&self.signatures[index].result))
+            .try_fold(0usize, |cost, ty| cost.checked_add(type_cost(ty)?));
+        if !self.charge_type_work(cost.unwrap_or(MAX_TYPE_WORK + 1), function.span) {
+            self.states[index] = 2;
+            self.current_function = previous;
+            self.analysis_depth -= 1;
+            return;
+        }
         let signature = self.signatures[index].clone();
         let mut env = vec![HashMap::new()];
         for (param, ty) in function.params.iter().zip(&signature.params) {
@@ -549,7 +639,11 @@ impl Checker<'_> {
             );
         }
         let returns = self.block(&function.body, &mut env, &signature.result);
-        if signature.result != Ty::Unit && signature.result != Ty::Error && !returns {
+        if !self.analysis_exhausted
+            && signature.result != Ty::Unit
+            && signature.result != Ty::Error
+            && !returns
+        {
             self.error(
                 function.span,
                 "NR-TYPE-003",
@@ -569,6 +663,9 @@ impl Checker<'_> {
     fn block(&mut self, statements: &[Stmt], env: &mut Environment, result: &Ty) -> bool {
         let mut returns = false;
         for stmt in statements {
+            if self.analysis_exhausted {
+                break;
+            }
             let this_returns = self.statement(stmt, env, result);
             returns |= this_returns;
         }
@@ -596,16 +693,19 @@ impl Checker<'_> {
                     }
                     None => actual.clone(),
                 };
-                let constant = if *mutable {
-                    None
-                } else {
-                    constant_value(value, env)
-                };
                 self.bind_pattern(
                     pattern,
                     &declared,
                     &actual,
-                    (*mutable, ty.is_none(), constant),
+                    (
+                        *mutable,
+                        ty.is_none(),
+                        if *mutable {
+                            None
+                        } else {
+                            constant_value(value, env)
+                        },
+                    ),
                     stmt.span,
                     env,
                 );
@@ -615,6 +715,12 @@ impl Checker<'_> {
                 let actual = self.expr(value, env);
                 let frame = env.iter().rposition(|scope| scope.contains_key(name));
                 if let Some(frame) = frame {
+                    let binding = &env[frame][name];
+                    if !self.charge_type(&binding.declared, stmt.span)
+                        || !self.charge_type(&binding.current, stmt.span)
+                    {
+                        return false;
+                    }
                     let binding = env[frame][name].clone();
                     if !binding.mutable {
                         self.error(
@@ -663,6 +769,9 @@ impl Checker<'_> {
             } => {
                 let condition_ty = self.expr(condition, env);
                 self.compatible(&Ty::Bool, &condition_ty, condition.span);
+                if !self.charge_environment(env, 4, stmt.span) {
+                    return false;
+                }
                 let mut then_env = env.clone();
                 then_env.push(HashMap::new());
                 let a = self.block(then_body, &mut then_env, result);
@@ -703,6 +812,9 @@ impl Checker<'_> {
                         Ty::Error
                     }
                 };
+                if !self.charge_environment(env, 5, stmt.span) {
+                    return false;
+                }
                 let before = env.clone();
                 let mut after = env.clone();
                 // A later iteration observes assignments made by an earlier one.
@@ -852,6 +964,9 @@ impl Checker<'_> {
         let (mutable, inferred, constant) = binding_mode;
         match pattern {
             Pattern::Name(name) => {
+                if !self.charge_type(declared, span) || !self.charge_type(actual, span) {
+                    return;
+                }
                 let scope = env.last_mut().unwrap();
                 if scope.contains_key(name) {
                     self.error(
@@ -914,23 +1029,19 @@ impl Checker<'_> {
     }
 
     fn expr(&mut self, expr: &Expr, env: &mut Environment) -> Ty {
-        let ty = self.expr_inner(expr, env);
-        let (nodes, depth) = ty.complexity();
-        if self.type_budget(nodes, depth, expr.span) {
-            ty
-        } else {
-            Ty::Error
+        if self.analysis_exhausted {
+            return Ty::Error;
         }
-    }
-
-    fn expr_inner(&mut self, expr: &Expr, env: &mut Environment) -> Ty {
-        match &expr.kind {
+        let result = match &expr.kind {
             ExprKind::Int(_) => Ty::Int,
             ExprKind::Float(_) => Ty::Float,
             ExprKind::Bool(_) => Ty::Bool,
             ExprKind::Str(_) => Ty::Str,
             ExprKind::Name(name) => {
                 if let Some(binding) = env.iter().rev().find_map(|scope| scope.get(name)) {
+                    if !self.charge_type(&binding.current, expr.span) {
+                        return Ty::Error;
+                    }
                     binding.current.clone()
                 } else if self.functions.contains_key(name) || builtin(name) {
                     self.error(expr.span, "NR-UNSUPPORTED-004", "First-class function values are not implemented; call a named function directly", None, None);
@@ -946,24 +1057,8 @@ impl Checker<'_> {
                     Ty::Error
                 }
             }
-            ExprKind::Tuple(items) | ExprKind::List(items) => {
-                let mut types = Vec::new();
-                let mut nodes = 1;
-                for item in items {
-                    let ty = self.expr(item, env);
-                    let (item_nodes, item_depth) = ty.complexity();
-                    nodes += item_nodes;
-                    if !self.type_budget(nodes, item_depth + 1, expr.span) {
-                        return Ty::Error;
-                    }
-                    types.push(ty);
-                }
-                if matches!(expr.kind, ExprKind::Tuple(_)) {
-                    Ty::Tuple(types)
-                } else {
-                    Ty::List(types)
-                }
-            }
+            ExprKind::Tuple(items) => Ty::Tuple(items.iter().map(|e| self.expr(e, env)).collect()),
+            ExprKind::List(items) => Ty::List(items.iter().map(|e| self.expr(e, env)).collect()),
             ExprKind::Unary { op, operand } => {
                 let ty = self.expr(operand, env);
                 match op {
@@ -995,9 +1090,9 @@ impl Checker<'_> {
             ExprKind::Call { callee, args } => self.call(callee, args, expr.span, env),
             ExprKind::Index { value, index } => {
                 let ty = self.expr(value, env);
-                let is_list = matches!(&ty, Ty::List(_));
                 let index_ty = self.expr(index, env);
                 self.compatible(&Ty::Int, &index_ty, index.span);
+                let homogeneous_list = matches!(&ty, Ty::List(items) if !items.is_empty() && items.iter().all(|item| item == &items[0]));
                 match ty {
                     Ty::Tuple(items) | Ty::List(items) => {
                         if let Some(i) = constant_int(index, env) {
@@ -1013,10 +1108,7 @@ impl Checker<'_> {
                             } else {
                                 items[i as usize].clone()
                             }
-                        } else if is_list
-                            && !items.is_empty()
-                            && items.iter().all(|t| t == &items[0])
-                        {
+                        } else if homogeneous_list {
                             items[0].clone()
                         } else {
                             self.error(index.span, "NR-UNSUPPORTED-005", "An index into a tuple or heterogeneous list must be a constant integer", None, None);
@@ -1030,6 +1122,11 @@ impl Checker<'_> {
                     }
                 }
             }
+        };
+        if self.charge_type(&result, expr.span) {
+            result
+        } else {
+            Ty::Error
         }
     }
 
@@ -1102,20 +1199,6 @@ impl Checker<'_> {
                 }
             },
         }
-    }
-
-    fn type_budget(&mut self, nodes: usize, depth: usize, span: Span) -> bool {
-        if nodes <= MAX_TYPE_NODES && depth <= MAX_TYPE_DEPTH {
-            return true;
-        }
-        self.error(
-            span,
-            "NR-UNSUPPORTED-016",
-            format!("Expanded type exceeds the limit of {MAX_TYPE_NODES} nodes or depth {MAX_TYPE_DEPTH}"),
-            None,
-            None,
-        );
-        false
     }
 
     fn compatible(&mut self, expected: &Ty, actual: &Ty, span: Span) {
@@ -1213,15 +1296,11 @@ impl Checker<'_> {
             } else if left == Dim::Known(1) {
                 right
             } else {
-                if !self.broadcast_budget(&left, &right, span) {
-                    result.push(self.dynamic());
-                    continue;
-                }
                 self.require(Requirement::Broadcast(left.clone(), right.clone()), span);
                 match (&left, &right) {
                     (Dim::Known(_), _) => left,
                     (_, Dim::Known(_)) => right,
-                    _ => Dim::Broadcast(Box::new(left), Box::new(right)),
+                    _ => self.bounded_broadcast(left, right, span),
                 }
             };
             result.push(dim);
@@ -1229,34 +1308,8 @@ impl Checker<'_> {
         result
     }
 
-    fn shape_expression_error(&mut self, span: Span) {
-        self.error(
-            span,
-            "NR-UNSUPPORTED-018",
-            format!("Shape expression exceeds {MAX_DIMENSION_NODES} nodes, depth {MAX_DIMENSION_DEPTH}, or {MAX_REQUIREMENT_NODES} nodes per requirement"),
-            None,
-            None,
-        );
-    }
-
-    fn broadcast_budget(&mut self, a: &Dim, b: &Dim, span: Span) -> bool {
-        let (a_nodes, a_depth) = a.complexity();
-        let (b_nodes, b_depth) = b.complexity();
-        if 1 + a_nodes + b_nodes > MAX_DIMENSION_NODES
-            || 1 + a_depth.max(b_depth) > MAX_DIMENSION_DEPTH
-        {
-            self.shape_expression_error(span);
-            return false;
-        }
-        true
-    }
-
     fn require(&mut self, requirement: Requirement, span: Span) {
-        // Check before recursive formatting, hashing, cloning, or serializing a
-        // symbolic expression. A short sequence of broadcasts can otherwise
-        // duplicate its shape tree exponentially without allocating tensors.
-        if !requirement.within_budget() {
-            self.shape_expression_error(span);
+        if !self.charge_constraint(&requirement, span) {
             return;
         }
         let (valid, kind, description, expected, actual) = match &requirement {
@@ -1295,10 +1348,8 @@ impl Checker<'_> {
             Requirement::Numel(a, b) => {
                 let av = numel(a);
                 let bv = numel(b);
-                // Proofs compare scoped dimension identities, never their user-facing names.
-                let same_factors = same_dimension_factors(a, b);
                 (
-                    if same_factors {
+                    if same_dimension_factors(a, b) {
                         Some(true)
                     } else {
                         av.zip(bv).map(|(a, b)| a == b)
@@ -1333,6 +1384,13 @@ impl Checker<'_> {
                 json!({"minimum":0}),
                 json!({"value":"runtime i64"}),
             ),
+            Requirement::ValueDomain(kind, description) => (
+                None,
+                *kind,
+                (*description).into(),
+                json!({"requirement":description}),
+                json!({"value":"runtime values"}),
+            ),
         };
         match valid {
             Some(true) => {}
@@ -1345,25 +1403,20 @@ impl Checker<'_> {
             ),
             None => {
                 if let Some(index) = self.current_function
-                    && !self.obligation_keys[index].contains(&requirement)
+                    && self.obligation_sets[index].insert(requirement.clone())
                 {
-                    if self.obligations[index].len() >= MAX_FUNCTION_OBLIGATIONS {
-                        self.error(
-                            span,
-                            "NR-UNSUPPORTED-017",
-                            format!("Function shape requirements exceed the limit of {MAX_FUNCTION_OBLIGATIONS}"),
-                            None,
-                            None,
-                        );
-                        return;
-                    }
-                    self.obligation_keys[index].insert(requirement.clone());
-                    self.obligations[index].push(Obligation { requirement });
+                    self.obligations[index].push(Obligation {
+                        requirement: requirement.clone(),
+                    });
                 }
                 if self
                     .emitted_guards
-                    .insert((span.start, span.end, description.clone()))
+                    .insert((span.start, span.end, requirement))
                 {
+                    if self.guards.len() >= MAX_GUARDS {
+                        self.exhaust_analysis(span, "guard count exceeds 1024 records");
+                        return;
+                    }
                     self.guards.push(Guard {
                         kind: kind.into(),
                         span: self.source.source_span(span),
@@ -1448,6 +1501,41 @@ impl Checker<'_> {
         }
     }
 
+    fn reduction_axis(
+        &mut self,
+        expr: &Expr,
+        ty: &Ty,
+        rank: usize,
+        env: &Environment,
+    ) -> Option<usize> {
+        if *ty != Ty::Int {
+            self.compatible(&Ty::Int, ty, expr.span);
+            return None;
+        }
+        let Some(axis) = constant_int(expr, env) else {
+            self.error(
+                expr.span,
+                "NR-UNSUPPORTED-015",
+                "Tensor axes must be constant integer expressions so the result shape is known",
+                None,
+                None,
+            );
+            return None;
+        };
+        let normalized = if axis < 0 { axis + rank as i64 } else { axis };
+        if normalized < 0 || normalized >= rank as i64 {
+            self.error(
+                expr.span,
+                "NR-SHAPE-001",
+                format!("Axis {axis} is out of bounds for a rank-{rank} Tensor"),
+                Some(json!({"minimum_axis":-(rank as i64), "maximum_axis":rank as i64 - 1})),
+                Some(json!({"axis":axis, "rank":rank})),
+            );
+            return None;
+        }
+        Some(normalized as usize)
+    }
+
     fn call(&mut self, callee: &Expr, args: &[Expr], span: Span, env: &mut Environment) -> Ty {
         let ExprKind::Name(name) = &callee.kind else {
             self.expr(callee, env);
@@ -1497,11 +1585,18 @@ impl Checker<'_> {
                 }
                 Ty::Unit
             }
-            "metric" => {
+            "emit_metric" => {
                 if self.arity(name, types.len(), 3, span) {
                     self.compatible(&Ty::Str, &types[0], args[0].span);
                     self.compatible(&Ty::Float, &types[1], args[1].span);
                     self.compatible(&Ty::Int, &types[2], args[2].span);
+                    self.require(
+                        Requirement::ValueDomain(
+                            "metric_values",
+                            "emit_metric name is nonblank and at most 1024 UTF-8 bytes, value is finite, and step is nonnegative",
+                        ),
+                        span,
+                    );
                 }
                 Ty::Unit
             }
@@ -1570,6 +1665,130 @@ impl Checker<'_> {
                     types[1].clone()
                 }
             }
+            "embedding" => {
+                if !self.arity(name, types.len(), 2, span) {
+                    return Ty::Error;
+                }
+                let Some(weights) = self.tensor_arg(&types[0], args[0].span) else {
+                    return Ty::Error;
+                };
+                let Some(mut ids) = self.int_tensor_arg(&types[1], args[1].span) else {
+                    return Ty::Error;
+                };
+                if weights.len() != 2 {
+                    self.error(
+                        args[0].span,
+                        "NR-SHAPE-001",
+                        "embedding weights require shape [vocabulary, width]",
+                        None,
+                        Some(types[0].value()),
+                    );
+                    return Ty::Error;
+                }
+                self.require(
+                    Requirement::ValueDomain(
+                        "embedding_ids",
+                        "embedding token IDs are nonnegative and smaller than the vocabulary",
+                    ),
+                    span,
+                );
+                ids.push(weights[1].clone());
+                Ty::Tensor(ids)
+            }
+            "layer_norm" => {
+                if !(1..=2).contains(&types.len()) {
+                    self.error(
+                        span,
+                        "NR-TYPE-007",
+                        "layer_norm expects a Tensor and optional epsilon",
+                        None,
+                        None,
+                    );
+                    return Ty::Error;
+                }
+                if types.len() == 2 {
+                    self.compatible(&Ty::Float, &types[1], args[1].span);
+                    self.require(
+                        Requirement::ValueDomain(
+                            "layer_norm_epsilon",
+                            "layer_norm epsilon is finite and positive",
+                        ),
+                        span,
+                    );
+                }
+                let Some(shape) = self.tensor_arg(&types[0], args[0].span) else {
+                    return Ty::Error;
+                };
+                let Some(last) = shape.last() else {
+                    self.error(
+                        span,
+                        "NR-SHAPE-001",
+                        "layer_norm requires a Tensor with rank at least one",
+                        None,
+                        None,
+                    );
+                    return Ty::Error;
+                };
+                self.require(Requirement::Nonempty(vec![last.clone()]), span);
+                Ty::Tensor(shape)
+            }
+            "causal_attention" => {
+                if !self.arity(name, types.len(), 3, span) {
+                    return Ty::Error;
+                }
+                let Some(q) = self.tensor_arg(&types[0], args[0].span) else {
+                    return Ty::Error;
+                };
+                let Some(k) = self.tensor_arg(&types[1], args[1].span) else {
+                    return Ty::Error;
+                };
+                let Some(v) = self.tensor_arg(&types[2], args[2].span) else {
+                    return Ty::Error;
+                };
+                if q.len() < 2 || q.len() != k.len() || q.len() != v.len() {
+                    self.error(
+                        span,
+                        "NR-SHAPE-001",
+                        "causal_attention requires equal ranks of at least two",
+                        None,
+                        None,
+                    );
+                    return Ty::Error;
+                }
+                for (a, b) in q.iter().zip(&k) {
+                    self.require(Requirement::Equal(a.clone(), b.clone()), span);
+                }
+                for (a, b) in q[..q.len() - 1].iter().zip(&v) {
+                    self.require(Requirement::Equal(a.clone(), b.clone()), span);
+                }
+                self.require(Requirement::Nonempty(q[q.len() - 2..].to_vec()), span);
+                let mut shape = q;
+                *shape.last_mut().unwrap() = v.last().unwrap().clone();
+                Ty::Tensor(shape)
+            }
+            "clip_grad_norm" => {
+                if !self.arity(name, types.len(), 2, span) {
+                    return Ty::Error;
+                }
+                if !types[0].parameters() && types[0] != Ty::Error {
+                    self.error(
+                        args[0].span,
+                        "NR-TYPE-009",
+                        "Gradient clipping requires an f32 Tensor tree",
+                        None,
+                        Some(types[0].value()),
+                    );
+                }
+                self.compatible(&Ty::Float, &types[1], args[1].span);
+                self.require(
+                    Requirement::ValueDomain(
+                        "clip_grad_norm",
+                        "gradient norm threshold is finite and positive, and gradients are finite",
+                    ),
+                    span,
+                );
+                types[0].clone()
+            }
             "assert" => {
                 if (1..=2).contains(&types.len()) {
                     self.compatible(&Ty::Bool, &types[0], args[0].span);
@@ -1636,6 +1855,20 @@ impl Checker<'_> {
                     types[1].clone()
                 }
             }
+            "save_state" | "load_state" => {
+                if !self.arity(name, types.len(), 2, span) {
+                    return Ty::Error;
+                }
+                self.compatible(&Ty::Str, &types[0], args[0].span);
+                if types[1] != Ty::Error && !types[1].state_tree(0, &mut 0) {
+                    self.error(args[1].span, "NR-TYPE-009", "State must be a bounded tree of Tensors, i64 values and nonempty tuples (depth <= 16, leaves <= 1024)", None, Some(types[1].value()));
+                }
+                if name == "save_state" {
+                    Ty::Unit
+                } else {
+                    types[1].clone()
+                }
+            }
             "f32" => {
                 if self.arity(name, types.len(), 1, span)
                     && !matches!(types[0], Ty::Int | Ty::Float | Ty::Error)
@@ -1675,15 +1908,73 @@ impl Checker<'_> {
                     None => Ty::Error,
                 }
             }
+            "zeros" => Ty::Tensor(self.dimensions(args, &types, span, env)),
+            "dim" => {
+                if !self.arity(name, types.len(), 2, span) {
+                    return Ty::Error;
+                }
+                let shape = if matches!(types[0], Ty::IntTensor(_)) {
+                    self.int_tensor_arg(&types[0], args[0].span)
+                } else {
+                    self.tensor_arg(&types[0], args[0].span)
+                };
+                self.compatible(&Ty::Int, &types[1], args[1].span);
+                if let Some(shape) = shape {
+                    let axis = constant_int(&args[1], env);
+                    if shape.is_empty()
+                        || axis.is_some_and(|axis| {
+                            usize::try_from(axis)
+                                .ok()
+                                .is_none_or(|axis| axis >= shape.len())
+                        })
+                    {
+                        self.error(
+                            args[1].span,
+                            "NR-SHAPE-114",
+                            "dim axis must be nonnegative and less than the Tensor rank",
+                            Some(json!({"minimum_axis":0,"rank":shape.len()})),
+                            Some(json!({"axis":axis})),
+                        );
+                    } else if axis.is_none() && types[1] == Ty::Int {
+                        self.require(
+                            Requirement::ValueDomain(
+                                "tensor_axis",
+                                "dim axis is a nonnegative i64 less than the Tensor rank",
+                            ),
+                            args[1].span,
+                        );
+                    }
+                }
+                Ty::Int
+            }
             "randn" => {
-                if types.is_empty() {
-                    self.arity(name, 0, 1, span);
+                if args.is_empty() {
+                    self.error(
+                        span,
+                        "NR-TYPE-007",
+                        "randn expects an i64 seed followed by zero or more dimensions",
+                        None,
+                        None,
+                    );
                     return Ty::Error;
                 }
                 self.compatible(&Ty::Int, &types[0], args[0].span);
+                match constant_int(&args[0], env) {
+                    Some(seed) if seed < 0 => self.error(
+                        args[0].span,
+                        "NR-RANDOM-101",
+                        "randn seed must be nonnegative",
+                        Some(json!({"minimum":0})),
+                        Some(json!({"seed":seed})),
+                    ),
+                    None => self.require(
+                        Requirement::ValueDomain("random_seed", "randn seed is a nonnegative i64"),
+                        args[0].span,
+                    ),
+                    _ => {}
+                }
                 Ty::Tensor(self.dimensions(&args[1..], &types[1..], span, env))
             }
-            "zeros" => Ty::Tensor(self.dimensions(args, &types, span, env)),
             "reshape" => {
                 if args.is_empty() {
                     self.error(
@@ -1764,123 +2055,6 @@ impl Checker<'_> {
                 } else {
                     Ty::Error
                 }
-            }
-            "embedding" => {
-                if !self.arity(name, types.len(), 2, span) {
-                    return Ty::Error;
-                }
-                let Some(weights) = self.tensor_arg(&types[0], args[0].span) else {
-                    return Ty::Error;
-                };
-                let Some(mut ids) = self.int_tensor_arg(&types[1], args[1].span) else {
-                    return Ty::Error;
-                };
-                if weights.len() != 2 {
-                    self.error(
-                        args[0].span,
-                        "NR-SHAPE-001",
-                        "embedding weights require shape [vocabulary, width]",
-                        None,
-                        Some(types[0].value()),
-                    );
-                    return Ty::Error;
-                }
-                ids.push(weights[1].clone());
-                Ty::Tensor(ids)
-            }
-            "cross_entropy" => {
-                if !matches!(types.len(), 2 | 3) {
-                    self.error(
-                        span,
-                        "NR-TYPE-007",
-                        "cross_entropy expects logits, integer targets and optional ignore_index",
-                        None,
-                        None,
-                    );
-                    return Ty::Error;
-                }
-                if types.len() == 3 {
-                    self.compatible(&Ty::Int, &types[2], args[2].span);
-                }
-                let Some(logits) = self.tensor_arg(&types[0], args[0].span) else {
-                    return Ty::Error;
-                };
-                let Some(ids) = self.int_tensor_arg(&types[1], args[1].span) else {
-                    return Ty::Error;
-                };
-                if logits.len() != ids.len() + 1 {
-                    self.error(span, "NR-SHAPE-001", "cross_entropy logits require target dimensions followed by the class dimension", Some(types[0].value()), Some(types[1].value()));
-                    return Ty::Error;
-                }
-                for (a, b) in logits.iter().zip(&ids) {
-                    self.require(Requirement::Equal(a.clone(), b.clone()), span);
-                }
-                self.require(Requirement::Nonempty(logits), span);
-                Ty::Tensor(vec![])
-            }
-            "layer_norm" => {
-                if !(1..=2).contains(&types.len()) {
-                    self.error(
-                        span,
-                        "NR-TYPE-007",
-                        "layer_norm expects a Tensor and optional epsilon",
-                        None,
-                        None,
-                    );
-                    return Ty::Error;
-                }
-                if types.len() == 2 {
-                    self.compatible(&Ty::Float, &types[1], args[1].span);
-                }
-                let Some(shape) = self.tensor_arg(&types[0], args[0].span) else {
-                    return Ty::Error;
-                };
-                let Some(last) = shape.last() else {
-                    self.error(
-                        span,
-                        "NR-SHAPE-001",
-                        "layer_norm requires a Tensor with rank at least one",
-                        None,
-                        None,
-                    );
-                    return Ty::Error;
-                };
-                self.require(Requirement::Nonempty(vec![last.clone()]), span);
-                Ty::Tensor(shape)
-            }
-            "causal_attention" => {
-                if !self.arity(name, types.len(), 3, span) {
-                    return Ty::Error;
-                }
-                let Some(q) = self.tensor_arg(&types[0], args[0].span) else {
-                    return Ty::Error;
-                };
-                let Some(k) = self.tensor_arg(&types[1], args[1].span) else {
-                    return Ty::Error;
-                };
-                let Some(v) = self.tensor_arg(&types[2], args[2].span) else {
-                    return Ty::Error;
-                };
-                if q.len() < 2 || q.len() != k.len() || q.len() != v.len() {
-                    self.error(
-                        span,
-                        "NR-SHAPE-001",
-                        "causal_attention requires equal ranks of at least two",
-                        None,
-                        None,
-                    );
-                    return Ty::Error;
-                }
-                for (a, b) in q.iter().zip(&k) {
-                    self.require(Requirement::Equal(a.clone(), b.clone()), span);
-                }
-                for (a, b) in q[..q.len() - 1].iter().zip(&v) {
-                    self.require(Requirement::Equal(a.clone(), b.clone()), span);
-                }
-                self.require(Requirement::Nonempty(q[q.len() - 2..].to_vec()), span);
-                let mut shape = q;
-                *shape.last_mut().unwrap() = v.last().unwrap().clone();
-                Ty::Tensor(shape)
             }
             "sum" | "mean" | "softmax" | "log_softmax" => {
                 let normalized = matches!(name.as_str(), "softmax" | "log_softmax");
@@ -1997,71 +2171,56 @@ impl Checker<'_> {
                 }
                 Ty::Tensor(vec![])
             }
-            "adamw_init" => {
-                if !self.arity(name, types.len(), 1, span) {
-                    return Ty::Error;
-                }
-                if !types[0].parameters() && types[0] != Ty::Error {
-                    self.error(
-                        args[0].span,
-                        "NR-TYPE-009",
-                        "AdamW requires an f32 Tensor parameter tree",
+            "cross_entropy" => {
+                if matches!(types.get(1), Some(Ty::IntTensor(_))) {
+                    if !matches!(types.len(), 2 | 3) {
+                        self.error(
+                        span,
+                        "NR-TYPE-007",
+                        "cross_entropy expects logits, integer targets and optional ignore_index",
                         None,
-                        Some(types[0].value()),
-                    );
-                    return Ty::Error;
-                }
-                Ty::Tuple(vec![types[0].clone(), types[0].clone(), Ty::Int])
-            }
-            "clip_grad_norm" => {
-                if !self.arity(name, types.len(), 2, span) {
-                    return Ty::Error;
-                }
-                if !types[0].parameters() && types[0] != Ty::Error {
-                    self.error(
-                        args[0].span,
-                        "NR-TYPE-009",
-                        "Gradient clipping requires an f32 Tensor tree",
                         None,
-                        Some(types[0].value()),
                     );
+                        return Ty::Error;
+                    }
+                    if types.len() == 3 {
+                        self.compatible(&Ty::Int, &types[2], args[2].span);
+                    }
+                    let Some(logits) = self.tensor_arg(&types[0], args[0].span) else {
+                        return Ty::Error;
+                    };
+                    let Some(ids) = self.int_tensor_arg(&types[1], args[1].span) else {
+                        return Ty::Error;
+                    };
+                    if logits.len() != ids.len() + 1 {
+                        self.error(span, "NR-SHAPE-001", "cross_entropy logits require target dimensions followed by the class dimension", Some(types[0].value()), Some(types[1].value()));
+                        return Ty::Error;
+                    }
+                    for (a, b) in logits.iter().zip(&ids) {
+                        self.require(Requirement::Equal(a.clone(), b.clone()), span);
+                    }
+                    self.require(Requirement::Nonempty(logits), span);
+                    self.require(Requirement::ValueDomain("class_labels", "cross_entropy active logits are finite, class IDs are in range or ignored, and at least one label is not ignored"), span);
+                    Ty::Tensor(vec![])
+                } else {
+                    if !self.arity(name, types.len(), 2, span) {
+                        return Ty::Error;
+                    }
+                    let logits = self.tensor_arg(&types[0], args[0].span);
+                    let targets = self.tensor_arg(&types[1], args[1].span);
+                    if let (Some(logits), Some(targets)) = (logits, targets) {
+                        if logits.len() != 2 || targets.len() != 2 {
+                            self.error(span, "NR-SHAPE-001", "cross_entropy requires two rank-two Tensors [B, C] with exactly equal shapes", Some(json!({"rank":2})), Some(json!({"logits_rank":logits.len(),"targets_rank":targets.len()})));
+                        } else {
+                            for (a, b) in logits.iter().zip(&targets) {
+                                self.require(Requirement::Equal(a.clone(), b.clone()), span);
+                            }
+                            self.require(Requirement::Nonempty(logits), span);
+                            self.require(Requirement::ValueDomain("probability_rows", "cross_entropy logits are finite and target rows are finite nonnegative probabilities summing to one"), span);
+                        }
+                    }
+                    Ty::Tensor(vec![])
                 }
-                self.compatible(&Ty::Float, &types[1], args[1].span);
-                types[0].clone()
-            }
-            "adamw" => {
-                if !self.arity(name, types.len(), 8, span) {
-                    return Ty::Error;
-                }
-                if !types[0].parameters() && types[0] != Ty::Error {
-                    self.error(
-                        args[0].span,
-                        "NR-TYPE-009",
-                        "AdamW requires an f32 Tensor parameter tree",
-                        None,
-                        Some(types[0].value()),
-                    );
-                }
-                self.exact_structure(&types[0], &types[1], args[1].span);
-                if let Ty::Tuple(state) = &types[2]
-                    && state.len() == 3
-                {
-                    self.exact_structure(&types[0], &state[0], args[2].span);
-                    self.exact_structure(&types[0], &state[1], args[2].span);
-                    self.compatible(&Ty::Int, &state[2], args[2].span);
-                } else if types[2] != Ty::Error {
-                    self.error(
-                        args[2].span,
-                        "NR-TYPE-009",
-                        "AdamW state must be (first_moment_tree, second_moment_tree, step_i64)",
-                        None,
-                        Some(types[2].value()),
-                    );
-                }
-                for index in 3..8 {
-                    self.compatible(&Ty::Float, &types[index], args[index].span);
-                }
-                Ty::Tuple(vec![types[0].clone(), types[2].clone()])
             }
             "sgd" => {
                 if !self.arity(name, types.len(), 3, span) {
@@ -2071,7 +2230,7 @@ impl Checker<'_> {
                     self.error(
                         args[0].span,
                         "NR-TYPE-009",
-                        "SGD parameters must be an f32 Tensor parameter tree",
+                        "SGD parameters must be a Tensor or nonempty tuple of parameter trees (optionally named)",
                         None,
                         Some(types[0].value()),
                     );
@@ -2079,6 +2238,103 @@ impl Checker<'_> {
                 self.exact_structure(&types[0], &types[1], args[1].span);
                 self.compatible(&Ty::Float, &types[2], args[2].span);
                 types[0].clone()
+            }
+            "adamw_init" => {
+                if !self.arity(name, types.len(), 1, span) {
+                    return Ty::Error;
+                }
+                self.optimizer_parameters(&types[0], args[0].span);
+                Self::adamw_state(&types[0])
+            }
+            "adamw" => {
+                if !matches!(types.len(), 4 | 8) {
+                    self.error(
+                        span,
+                        "NR-TYPE-007",
+                        format!("adamw expects 4 or 8 arguments, got {}", types.len()),
+                        Some(json!({"arguments":[4,8]})),
+                        Some(json!({"arguments":types.len()})),
+                    );
+                    return Ty::Error;
+                }
+                self.optimizer_parameters(&types[0], args[0].span);
+                self.exact_structure(&types[0], &types[1], args[1].span);
+                let state = Self::adamw_state(&types[0]);
+                self.exact_structure(&state, &types[2], args[2].span);
+                for index in 3..types.len() {
+                    self.compatible(&Ty::Float, &types[index], args[index].span);
+                }
+                self.require(Requirement::ValueDomain("adamw_values", "AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step"), span);
+                Ty::Tuple(vec![types[0].clone(), state])
+            }
+            "grad_accum_init" => {
+                if !self.arity(name, types.len(), 1, span) {
+                    return Ty::Error;
+                }
+                if self.accumulation_parameters(&types[0], args[0].span) {
+                    Ty::Tuple(vec![types[0].clone(), Ty::Int])
+                } else {
+                    Ty::Error
+                }
+            }
+            "grad_accum_add" => {
+                if !self.arity(name, types.len(), 3, span) {
+                    return Ty::Error;
+                }
+                let Some(gradient) = self.accumulation_state(&types[0], args[0].span) else {
+                    return Ty::Error;
+                };
+                self.exact_structure(&gradient, &types[1], args[1].span);
+                self.compatible(&Ty::Int, &types[2], args[2].span);
+                let count = accumulator_count(&args[0], env);
+                let items = constant_int(&args[2], env);
+                if count.is_some_and(|count| count < 0)
+                    || items.is_some_and(|items| items <= 0)
+                    || count
+                        .zip(items)
+                        .is_some_and(|(count, items)| count.checked_add(items).is_none())
+                {
+                    self.error(
+                        span,
+                        "NR-ACCUM-102",
+                        "Gradient accumulation requires a nonnegative previous count, positive items and a nonoverflowing i64 total",
+                        None,
+                        Some(json!({"count":count,"items":items})),
+                    );
+                }
+                self.require(
+                    Requirement::ValueDomain(
+                        "grad_accum_add",
+                        "Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64",
+                    ),
+                    span,
+                );
+                Ty::Tuple(vec![gradient, Ty::Int])
+            }
+            "grad_accum_mean" => {
+                if !self.arity(name, types.len(), 1, span) {
+                    return Ty::Error;
+                }
+                let Some(gradient) = self.accumulation_state(&types[0], args[0].span) else {
+                    return Ty::Error;
+                };
+                if accumulator_count(&args[0], env).is_some_and(|count| count <= 0) {
+                    self.error(
+                        args[0].span,
+                        "NR-ACCUM-102",
+                        "Gradient accumulator mean requires a positive item count",
+                        Some(json!({"minimum_count":1})),
+                        Some(json!({"count":accumulator_count(&args[0], env)})),
+                    );
+                }
+                self.require(
+                    Requirement::ValueDomain(
+                        "grad_accum_mean",
+                        "Gradient accumulator mean values are finite and the item count is positive",
+                    ),
+                    span,
+                );
+                gradient
             }
             "grad" | "sin" | "cos" | "exp" | "log" | "sqrt" | "len" | "read_file" => {
                 self.error(
@@ -2106,12 +2362,65 @@ impl Checker<'_> {
         }
     }
 
+    fn optimizer_parameters(&mut self, ty: &Ty, span: Span) {
+        if *ty != Ty::Error && !ty.parameters() {
+            self.error(
+                span,
+                "NR-TYPE-009",
+                "AdamW parameters must be a Tensor or nonempty tuple of parameter trees (optionally named)",
+                None,
+                Some(ty.value()),
+            );
+        }
+    }
+
+    fn adamw_state(params: &Ty) -> Ty {
+        Ty::Tuple(vec![params.clone(), params.clone(), Ty::Int])
+    }
+
+    fn accumulation_parameters(&mut self, ty: &Ty, span: Span) -> bool {
+        if *ty == Ty::Error {
+            return false;
+        }
+        if ty.flat_parameters() {
+            return true;
+        }
+        self.error(
+            span,
+            "NR-ACCUM-101",
+            "Gradient accumulation requires a Tensor or nonempty flat tuple of Tensors",
+            None,
+            Some(ty.value()),
+        );
+        false
+    }
+
+    fn accumulation_state(&mut self, ty: &Ty, span: Span) -> Option<Ty> {
+        if *ty == Ty::Error {
+            return None;
+        }
+        if let Ty::Tuple(items) = ty
+            && items.len() == 2
+            && items[1] == Ty::Int
+        {
+            return self
+                .accumulation_parameters(&items[0], span)
+                .then(|| items[0].clone());
+        }
+        self.error(
+            span,
+            "NR-ACCUM-101",
+            "Gradient accumulator state must be (Tensor-or-flat-Tensor-tuple, i64)",
+            None,
+            Some(ty.value()),
+        );
+        None
+    }
+
     fn exact_structure(&mut self, expected: &Ty, actual: &Ty, span: Span) {
         match (expected, actual) {
-            (Ty::Str, Ty::Str) => {}
-            (Ty::Tensor(a), Ty::Tensor(b)) | (Ty::IntTensor(a), Ty::IntTensor(b))
-                if a.len() == b.len() =>
-            {
+            (Ty::Error, _) | (_, Ty::Error) | (Ty::Int, Ty::Int) | (Ty::Str, Ty::Str) => {}
+            (Ty::Tensor(a), Ty::Tensor(b)) | (Ty::IntTensor(a), Ty::IntTensor(b)) if a.len() == b.len() => {
                 for (a, b) in a.iter().zip(b) {
                     self.require(Requirement::Equal(a.clone(), b.clone()), span);
                 }
@@ -2125,44 +2434,9 @@ impl Checker<'_> {
                 span,
                 expected,
                 actual,
-                "Parameter and gradient structures must have exactly matching Tensor shapes",
+                "Parameters, gradients and optimizer state must have exactly matching structures and Tensor shapes",
             ),
         }
-    }
-
-    fn reduction_axis(
-        &mut self,
-        expr: &Expr,
-        ty: &Ty,
-        rank: usize,
-        env: &Environment,
-    ) -> Option<usize> {
-        if *ty != Ty::Int {
-            self.compatible(&Ty::Int, ty, expr.span);
-            return None;
-        }
-        let Some(axis) = constant_int(expr, env) else {
-            self.error(
-                expr.span,
-                "NR-UNSUPPORTED-015",
-                "Tensor axes must be constant integer expressions so the result shape is known",
-                None,
-                None,
-            );
-            return None;
-        };
-        let normalized = if axis < 0 { axis + rank as i64 } else { axis };
-        if normalized < 0 || normalized >= rank as i64 {
-            self.error(
-                expr.span,
-                "NR-SHAPE-001",
-                format!("Axis {axis} is out of bounds for a rank-{rank} Tensor"),
-                Some(json!({"minimum_axis":-(rank as i64), "maximum_axis":rank as i64 - 1})),
-                Some(json!({"axis":axis, "rank":rank})),
-            );
-            return None;
-        }
-        Some(normalized as usize)
     }
 
     fn literal_shape(&mut self, ty: &Ty, span: Span) -> Option<Vec<usize>> {
@@ -2257,6 +2531,17 @@ impl Checker<'_> {
 
     fn function_call(&mut self, index: usize, actual: &[Ty], span: Span) -> Ty {
         self.function(index);
+        if self.analysis_exhausted {
+            return Ty::Error;
+        }
+        let cost = self.signatures[index]
+            .params
+            .iter()
+            .chain(std::iter::once(&self.signatures[index].result))
+            .try_fold(0usize, |cost, ty| cost.checked_add(type_cost(ty)?));
+        if !self.charge_type_work(cost.unwrap_or(MAX_TYPE_WORK + 1), span) {
+            return Ty::Error;
+        }
         let signature = self.signatures[index].clone();
         if !self.arity(
             &self.program.functions[index].name,
@@ -2275,6 +2560,9 @@ impl Checker<'_> {
             let requirement =
                 self.instantiate_requirement(&obligation.requirement, &mut substitutions, span);
             self.require(requirement, span);
+            if self.analysis_exhausted {
+                return Ty::Error;
+            }
         }
         self.instantiate_type(&signature.result, &mut substitutions, span)
     }
@@ -2362,10 +2650,8 @@ impl Checker<'_> {
                     a
                 } else if a == Dim::Known(1) {
                     b
-                } else if self.broadcast_budget(&a, &b, span) {
-                    Dim::Broadcast(Box::new(a), Box::new(b))
                 } else {
-                    self.dynamic()
+                    self.bounded_broadcast(a, b, span)
                 }
             }
             _ => {
@@ -2438,6 +2724,9 @@ impl Checker<'_> {
                     .collect(),
             ),
             Requirement::Dimension => Requirement::Dimension,
+            Requirement::ValueDomain(kind, description) => {
+                Requirement::ValueDomain(kind, description)
+            }
         }
     }
 
@@ -2500,7 +2789,7 @@ impl Checker<'_> {
             self.error(
                 args[1].span,
                 "NR-TYPE-009",
-                "Differentiated parameters must be an f32 Tensor parameter tree",
+                "Differentiated parameters must be a Tensor or nonempty tuple of parameter trees (optionally named)",
                 None,
                 Some(types[0].value()),
             );
@@ -2660,6 +2949,52 @@ fn shape_description(shape: &[Dim]) -> String {
     )
 }
 
+fn dimension_cost(dim: &Dim) -> Option<usize> {
+    let mut pending = vec![dim];
+    let mut count = 0usize;
+    while let Some(dim) = pending.pop() {
+        count += 1;
+        if count > MAX_SYMBOLIC_DIM_NODES {
+            return None;
+        }
+        if let Dim::Broadcast(a, b) = dim {
+            pending.push(a);
+            pending.push(b);
+        }
+    }
+    Some(count)
+}
+
+fn type_cost(ty: &Ty) -> Option<usize> {
+    let mut pending = vec![(ty, 0usize)];
+    let mut count = 0usize;
+    while let Some((ty, depth)) = pending.pop() {
+        count += 1;
+        if count > MAX_TYPE_NODES || depth > MAX_TYPE_DEPTH {
+            return None;
+        }
+        match ty {
+            Ty::Tuple(items) | Ty::List(items) => {
+                pending.extend(items.iter().map(|ty| (ty, depth + 1)));
+            }
+            Ty::Tensor(shape) | Ty::IntTensor(shape) => {
+                for dim in shape {
+                    count = count.checked_add(dimension_cost(dim)?)?;
+                    if count > MAX_TYPE_NODES {
+                        return None;
+                    }
+                }
+            }
+            Ty::Dataset { features, targets } => {
+                count = count.checked_add(dimension_cost(features)?)?;
+                count = count.checked_add(dimension_cost(targets)?)?;
+            }
+            _ => {}
+        }
+    }
+    Some(count)
+}
+
 fn numel(shape: &[Dim]) -> Option<usize> {
     if shape.contains(&Dim::Known(0)) {
         return Some(0);
@@ -2671,6 +3006,27 @@ fn numel(shape: &[Dim]) -> Option<usize> {
             None
         }
     })
+}
+
+fn accumulator_count(expr: &Expr, env: &Environment) -> Option<i64> {
+    match &expr.kind {
+        ExprKind::Tuple(items) if items.len() == 2 => constant_int(&items[1], env),
+        ExprKind::Call { callee, args } => match &callee.kind {
+            ExprKind::Name(name) if name == "grad_accum_init" && args.len() == 1 => Some(0),
+            ExprKind::Name(name) if name == "grad_accum_add" && args.len() == 3 => {
+                accumulator_count(&args[0], env)?.checked_add(constant_int(&args[2], env)?)
+            }
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn constant_int(expr: &Expr, env: &Environment) -> Option<i64> {
+    match constant_value(expr, env)? {
+        Constant::Int(value) => Some(value),
+        Constant::Bool(_) => None,
+    }
 }
 
 fn same_dimension_factors(a: &[Dim], b: &[Dim]) -> bool {
@@ -2726,13 +3082,6 @@ fn checkpoint_structure(ty: &Ty) -> bool {
     }
 }
 
-fn constant_int(expr: &Expr, env: &Environment) -> Option<i64> {
-    match constant_value(expr, env)? {
-        Constant::Int(value) => Some(value),
-        Constant::Bool(_) => None,
-    }
-}
-
 fn constant_value(expr: &Expr, env: &Environment) -> Option<Constant> {
     match &expr.kind {
         ExprKind::Int(n) => Some(Constant::Int(*n)),
@@ -2783,549 +3132,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn serialized_tensor_types_do_not_claim_an_execution_device() {
-        for (ty, dtype) in [
-            (Ty::Tensor(vec![Dim::Known(2)]), "f32"),
-            (Ty::IntTensor(vec![Dim::Known(2)]), "i64"),
-        ] {
-            assert_eq!(
-                ty.value(),
-                json!({"type": "Tensor", "dtype": dtype, "shape": [2]})
-            );
-        }
-    }
-
-    #[test]
-    fn user_facing_shape_names_preserve_internal_proof_identity() {
-        let first = Dim::Symbol("1::B".into());
-        let second = Dim::Symbol("2::B".into());
-        assert_eq!(first.description(), "B");
-        assert_eq!(second.description(), "B");
-        assert_ne!(first, second);
-        assert!(!same_dimension_factors(
-            std::slice::from_ref(&first),
-            std::slice::from_ref(&second)
-        ));
-        assert!(same_dimension_factors(
-            &[first.clone(), Dim::Known(2)],
-            &[Dim::Known(2), first]
-        ));
-        let checked = checked(
-            "fn f[B, C](x: Tensor[f32, B, C]) -> Tensor[f32, B, C]:\n    return x + transpose(x)\n",
-        );
-        assert_eq!(checked.status, CheckStatus::Guarded);
-        assert!(
-            checked
-                .guards
-                .iter()
-                .all(|guard| !guard.requirement.contains("::"))
-        );
-    }
-
-    #[test]
-    fn integer_tensor_contracts_keep_dtype_and_shape_bindings() {
-        let result = checked(
-            "fn same[N](ids: Tensor[i64, N]) -> Tensor[i64, N]:\n    return ids\nfn main() -> unit:\n    let ids: Tensor[i64, 3] = same(tensor_i64([1, 2, 3]))\n    let matrix: Tensor[i64, 1, 3] = reshape(ids, 1, 3)\n    let flipped: Tensor[i64, 3, 1] = transpose(matrix)\n    let constant: Tensor[i64, 3, 1] = stop_gradient(flipped)\n    let scalar: i64 = item(tensor_i64(7))\n",
-        );
-        assert_eq!(
-            result.status,
-            CheckStatus::Verified,
-            "{:?}",
-            result.diagnostics
-        );
-        for source in [
-            "let x = tensor_i64([1.0])",
-            "let x = tensor_i64([[1], [2, 3]])",
-            "let x: Tensor[i64, 2] = tensor([1, 2])",
-            "let x: Tensor[f32, 2] = tensor_i64([1, 2])",
-            "let x = softmax(tensor_i64([1, 2]), 0)",
-        ] {
-            assert_eq!(
-                checked(&format!("fn main() -> unit:\n    {source}\n")).status,
-                CheckStatus::Invalid,
-                "{source}"
-            );
-        }
-        let wrong = checked(
-            "fn same[N](x: Tensor[i64, N], y: Tensor[i64, N]) -> unit:\n    print(x)\nfn main() -> unit:\n    same(tensor_i64([1]), tensor_i64([1, 2]))\n",
-        );
-        assert_eq!(wrong.status, CheckStatus::Invalid);
-    }
-
-    #[test]
-    fn batched_matmul_and_transpose_prove_result_shapes() {
-        let result = checked(
-            "fn main() -> unit:\n    let a: Tensor[f32, 4, 2, 5] = zeros(4, 2, 3) @ zeros(3, 5)\n    let b: Tensor[f32, 7, 4, 2, 5] = zeros(7, 1, 2, 3) @ zeros(4, 3, 5)\n    let c: Tensor[f32, 7, 4, 5, 2] = transpose(b, -1, -2)\n",
-        );
-        assert_eq!(
-            result.status,
-            CheckStatus::Verified,
-            "{:?}",
-            result.diagnostics
-        );
-        for value in [
-            "zeros(4, 2, 3) @ zeros(5, 3, 2)",
-            "zeros(2, 3) @ zeros(2, 4)",
-            "transpose(zeros(2, 3, 4), 0, 3)",
-        ] {
-            assert_eq!(
-                checked(&format!("fn main() -> unit:\n    print({value})\n")).status,
-                CheckStatus::Invalid,
-                "{value}"
-            );
-        }
-    }
-
-    #[test]
-    fn embedding_classification_and_attention_have_shape_and_ad_contracts() {
-        let valid = checked(
-            "fn loss(p: ((str, Tensor[f32, 4, 3]), (str, Tensor[f32, 3])), ids: Tensor[i64, 2]) -> Tensor[f32]:\n    let logits = embedding(p[0][1], ids) + p[1][1]\n    return cross_entropy(logits, ids, -1)\nfn main() -> unit:\n    let p = ((\"embedding\", zeros(4, 3)), (\"bias\", zeros(3)))\n    let result = value_and_grad(loss, p, tensor_i64([0, 1]))\n    let attention: Tensor[f32, 2, 4, 5] = causal_attention(zeros(2, 4, 3), zeros(2, 4, 3), zeros(2, 4, 5))\n    let normalized: Tensor[f32, 2, 4, 5] = layer_norm(attention, 0.00001)\n",
-        );
-        assert_eq!(
-            valid.status,
-            CheckStatus::Verified,
-            "{:?}",
-            valid.diagnostics
-        );
-        for call in [
-            "embedding(zeros(2), tensor_i64([1]))",
-            "embedding(zeros(2, 3), tensor([1.0]))",
-            "cross_entropy(zeros(2, 3), tensor_i64([1]))",
-            "cross_entropy(zeros(0, 3), tensor_i64([]))",
-            "cross_entropy(zeros(2, 0), tensor_i64([0, 0]))",
-            "layer_norm(tensor(1.0), 0.00001)",
-            "causal_attention(zeros(2, 4, 3), zeros(2, 4, 2), zeros(2, 4, 5))",
-            "causal_attention(zeros(2, 4, 3), zeros(2, 4, 3), zeros(1, 4, 5))",
-        ] {
-            assert_eq!(
-                checked(&format!("fn main() -> unit:\n    print({call})\n")).status,
-                CheckStatus::Invalid,
-                "{call}"
-            );
-        }
-        let scalar = checked(
-            "fn main() -> unit:\n    let loss: Tensor[f32] = cross_entropy(zeros(3), tensor_i64(1))\n",
-        );
-        assert_eq!(scalar.status, CheckStatus::Verified);
-    }
-
-    #[test]
-    fn optimizer_state_and_checkpoints_preserve_named_parameter_tree_types() {
-        let valid = checked(
-            "fn main() -> unit:\n    let p = ((\"w\", randn(42, 2, 3)), (\"b\", zeros(3)))\n    let g = clip_grad_norm(p, 1.0)\n    let state = adamw_init(p)\n    let next = adamw(p, g, state, 0.001, 0.9, 0.999, 0.00000001, 0.01)\n    let model = sgd(next[0], g, 0.1)\n    let snapshot = (model, next[1], 12, 42, fingerprint(\"absent.txt\"), [true, \"v1\"], tensor_i64([1, 2]))\n    save_checkpoint(\"absent.bin\", snapshot)\n    let restored = load_checkpoint(\"absent.bin\", snapshot)\n    let w: Tensor[f32, 2, 3] = restored[0][0][1]\n    save_tensors(\"absent.safetensors\", model)\n",
-        );
-        assert_eq!(
-            valid.status,
-            CheckStatus::Verified,
-            "{:?}",
-            valid.diagnostics
-        );
-        for call in [
-            "adamw_init(tensor_i64([1]))",
-            "adamw_init((\"name\", 1))",
-            "adamw(zeros(2), zeros(3), adamw_init(zeros(2)), 0.1, 0.9, 0.999, 0.00001, 0.0)",
-            "adamw(zeros(2), zeros(2), adamw_init(zeros(3)), 0.1, 0.9, 0.999, 0.00001, 0.0)",
-            "save_checkpoint(\"absent\", csv_batches(\"absent.csv\", \"x\", \"y\", 2))",
-        ] {
-            assert_eq!(
-                checked(&format!("fn main() -> unit:\n    let x = {call}\n")).status,
-                CheckStatus::Invalid,
-                "{call}"
-            );
-        }
-    }
-
-    #[test]
-    fn token_stream_shapes_are_explicit_and_text_effects_stay_outside_autodiff() {
-        let valid = checked(
-            "fn main() -> unit:\n    let sequence = 16\n    let batch = 2\n    let count: i64 = token_count(\"absent.txt\")\n    let tokens: Tensor[i64, *] = tokenize(\"hello\")\n    let text: str = decode_tokens(tokens)\n    let part = token_batch(\"absent.txt\", sequence, batch, 42, 0)\n    let x: Tensor[i64, 2, 16] = part[0]\n    let y: Tensor[i64, 2, 16] = part[1]\n    let cursor: i64 = part[2]\n",
-        );
-        assert_eq!(
-            valid.status,
-            CheckStatus::Verified,
-            "{:?}",
-            valid.diagnostics
-        );
-        assert_eq!(
-            checked("fn main() -> unit:\n    token_batch(\"absent\", 0, 2, 42, 0)\n").status,
-            CheckStatus::Invalid
-        );
-        for effect in [
-            "tokenize(\"hi\")",
-            "token_batch(\"absent\", 2, 2, 42, 0)",
-            "fingerprint(\"absent\")",
-            "randn(42, 2)",
-            "adamw_init(p)",
-            "save_checkpoint(\"absent\", p)",
-        ] {
-            let result = checked(&format!(
-                "fn loss(p: Tensor[f32, 2]) -> Tensor[f32]:\n    let side = {effect}\n    return sum(p)\nfn main() -> unit:\n    print(value_and_grad(loss, zeros(2)))\n"
-            ));
-            assert_eq!(result.status, CheckStatus::Unsupported, "{effect}");
-        }
-    }
-
-    #[test]
-    fn new_builtin_results_cannot_bypass_expanded_type_budgets() {
-        let mut source = String::from("fn main() -> unit:\n    let p0 = zeros(1)\n");
-        for i in 1..11 {
-            source.push_str(&format!("    let p{i} = (p{}, p{})\n", i - 1, i - 1));
-        }
-        source.push_str("    let state = adamw_init(p10)\n");
-        assert_eq!(checked(&source).status, CheckStatus::Unsupported);
-    }
-
-    #[test]
-    fn list_types_survive_branch_loop_and_nested_joins() {
-        for control in ["if true:", "for i in range(2):"] {
-            for (initial, assigned, invalid, valid) in [
-                ("[a]", "[b]", "xs + 1", "sum(xs[0])"),
-                ("([a],)", "([b],)", "xs[0] + 1", "sum(xs[0][0])"),
-                ("[[a]]", "[[b]]", "xs[0] + 1", "sum(xs[0][0])"),
-            ] {
-                let source = format!(
-                    "fn probe(a: Tensor[f32, *], b: Tensor[f32, *]) -> unit:\n    var xs = {initial}\n    {control}\n        xs = {assigned}\n    print({invalid})\n"
-                );
-                let result = checked(&source);
-                assert_eq!(result.status, CheckStatus::Invalid, "{source}");
-                assert!(
-                    result
-                        .diagnostics
-                        .iter()
-                        .any(|diagnostic| diagnostic.code == "NR-TYPE-001")
-                );
-                let result = checked(&source.replace(invalid, valid));
-                assert_eq!(result.status, CheckStatus::Guarded);
-                assert!(result.diagnostics.is_empty());
-            }
-        }
-    }
-
-    #[test]
-    fn homogeneous_list_indices_depend_on_type_not_literal_syntax() {
-        let result = checked(
-            "fn main() -> unit:\n    let xs = [1.0, 2.0]\n    let alias = xs\n    for i in range(2):\n        let a: f32 = alias[i]\n        let b: f32 = [1.0, 2.0][i]\n",
-        );
-        assert_eq!(result.status, CheckStatus::Verified);
-        for collection in ["[1, true]", "(1, 2)", "[]"] {
-            let result = checked(&format!(
-                "fn main() -> unit:\n    let xs = {collection}\n    for i in range(2):\n        print(xs[i])\n"
-            ));
-            assert_eq!(result.status, CheckStatus::Unsupported, "{collection}");
-        }
-    }
-
-    #[test]
-    fn immutable_scalar_constants_preserve_shapes_axes_and_index_checks() {
-        let result = checked(
-            "fn main() -> unit:\n    let width = 1 + 2\n    let axis = width - 2\n    let keep = not false\n    let x: Tensor[f32, 2, 3] = zeros(2, width)\n    let a: Tensor[f32, 2, 1] = mean(x, axis=axis, keepdims=keep)\n    let b: Tensor[f32, 2] = sum(x, axis, false)\n    let c: Tensor[f32, 6] = reshape(x, 2 * width)\n    let i = 0\n    let chosen: i64 = (1, true)[i]\n",
-        );
-        assert_eq!(
-            result.status,
-            CheckStatus::Verified,
-            "{:?}",
-            result.diagnostics
-        );
-        let invalid = checked(
-            "fn main() -> unit:\n    let width = 2\n    let x: Tensor[f32, 3] = zeros(width)\n",
-        );
-        assert_eq!(invalid.status, CheckStatus::Invalid);
-        let invalid = checked("fn main() -> unit:\n    let index = 2\n    print([1, 2][index])\n");
-        assert_eq!(invalid.status, CheckStatus::Invalid);
-        for declaration in ["var axis = 1", "var mutable = 1\n    let axis = mutable"] {
-            let result = checked(&format!(
-                "fn main() -> unit:\n    {declaration}\n    print(sum(zeros(2, 3), axis))\n"
-            ));
-            assert_eq!(result.status, CheckStatus::Unsupported);
-        }
-        let guarded = checked(
-            "fn main() -> unit:\n    let width = 9223372036854775807 + 1\n    print(zeros(width))\n",
-        );
-        assert_eq!(
-            guarded.status,
-            CheckStatus::Guarded,
-            "Overflow must not become a wrapped static dimension"
-        );
-    }
-
-    #[test]
-    fn keepdims_preserves_rank_and_requires_known_bool() {
-        let result = checked(
-            "fn main() -> unit:\n    let a: Tensor[f32, 2, 1] = sum(zeros(2, 0), axis=-1, keepdims=true)\n    let b: Tensor[f32, 1, 3] = mean(zeros(2, 3), keepdims=true, axis=0)\n    let c: Tensor[f32, 2] = mean(zeros(2, 3), 1, false)\n    let d: Tensor[f32, 2, 3] = softmax(zeros(2, 3), axis=1)\n",
-        );
-        assert_eq!(
-            result.status,
-            CheckStatus::Verified,
-            "{:?}",
-            result.diagnostics
-        );
-        let unknown =
-            checked("fn apply(keep: bool) -> unit:\n    print(mean(zeros(2, 3), 1, keep))\n");
-        assert_eq!(unknown.status, CheckStatus::Unsupported);
-        let empty = checked("fn main() -> unit:\n    print(mean(zeros(2, 0), 1, true))\n");
-        assert_eq!(empty.status, CheckStatus::Invalid);
-    }
-
-    #[test]
-    fn metric_and_finite_checks_have_types_and_transitive_effect_restrictions() {
-        let valid = checked(
-            "fn main() -> unit:\n    assert_finite((zeros(2), [1.0, 2]))\n    metric(\"loss\", 0.5, 1)\n",
-        );
-        assert_eq!(valid.status, CheckStatus::Verified);
-        for call in [
-            "assert_finite(true)",
-            "assert_finite((zeros(1), \"bad\"))",
-            "metric(1, 0.5, 1)",
-            "metric(\"loss\", tensor(0.5), 1)",
-            "metric(\"loss\", 0.5, 1.0)",
-        ] {
-            assert_eq!(
-                checked(&format!("fn main() -> unit:\n    {call}\n")).status,
-                CheckStatus::Invalid,
-                "{call}"
-            );
-        }
-        for effect in ["assert_finite(p)", "metric(\"loss\", 0.5, 1)"] {
-            let result = checked(&format!(
-                "fn helper(p: Tensor[f32]) -> Tensor[f32]:\n    {effect}\n    return p * p\nfn loss(p: Tensor[f32]) -> Tensor[f32]:\n    return helper(p)\nfn main() -> unit:\n    print(value_and_grad(loss, tensor(1.0)))\n"
-            ));
-            assert_eq!(result.status, CheckStatus::Unsupported, "{effect}");
-        }
-    }
-
-    #[test]
-    fn assertions_accept_an_optional_string_message() {
-        let valid = checked(
-            "fn main() -> unit:\n    assert(true)\n    assert(true, \"training data must be nonempty\")\n",
-        );
-        assert_eq!(valid.status, CheckStatus::Verified);
-        for arguments in ["", "1", "true, 1", "true, \"message\", false"] {
-            let result = checked(&format!("fn main() -> unit:\n    assert({arguments})\n"));
-            assert_eq!(result.status, CheckStatus::Invalid, "{arguments}");
-        }
-    }
-
-    #[test]
-    fn axis_reductions_preserve_unreduced_shape_and_normalize_negative_axes() {
-        let result = checked(
-            "fn main() -> unit:\n    let x = zeros(2, 3, 4)\n    let a: Tensor[f32, 2, 4] = sum(x, 1)\n    let b: Tensor[f32, 2, 3] = mean(x, -1)\n    let c: Tensor[f32, 3, 4] = sum(x, 1 - 1)\n    let d: Tensor[f32] = sum(zeros(2), -1)\n    let e: Tensor[f32] = mean(x)\n    let f: Tensor[f32, 2, 3, 4] = softmax(x, -2)\n    let g: Tensor[f32, 2, 3, 4] = log_softmax(x, 2)\n",
-        );
-        assert_eq!(
-            result.status,
-            CheckStatus::Verified,
-            "{:?}",
-            result.diagnostics
-        );
-        let wrong =
-            checked("fn main() -> unit:\n    let x: Tensor[f32, 2, 3] = sum(zeros(2, 3, 4), 1)\n");
-        assert_eq!(wrong.status, CheckStatus::Invalid);
-    }
-
-    #[test]
-    fn reduction_axes_require_constant_in_bounds_integer_expressions() {
-        for operation in ["sum", "mean", "softmax", "log_softmax"] {
-            for (tensor, axis) in [
-                ("zeros(2, 3)", "2"),
-                ("zeros(2, 3)", "-3"),
-                ("tensor(1.0)", "0"),
-            ] {
-                let result = checked(&format!(
-                    "fn main() -> unit:\n    let x = {operation}({tensor}, {axis})\n"
-                ));
-                assert_eq!(
-                    result.status,
-                    CheckStatus::Invalid,
-                    "{operation} {tensor} {axis}"
-                );
-                assert!(result.diagnostics.iter().any(|d| d.code == "NR-SHAPE-001"));
-            }
-            let dynamic = checked(&format!(
-                "fn apply(axis: i64) -> unit:\n    let x = {operation}(zeros(2, 3), axis)\n"
-            ));
-            assert_eq!(dynamic.status, CheckStatus::Unsupported);
-            assert!(
-                dynamic
-                    .diagnostics
-                    .iter()
-                    .any(|d| d.code == "NR-UNSUPPORTED-015")
-            );
-            let bad_type = checked(&format!(
-                "fn main() -> unit:\n    let x = {operation}(zeros(2, 3), true)\n"
-            ));
-            assert_eq!(bad_type.status, CheckStatus::Invalid);
-        }
-    }
-
-    #[test]
-    fn axis_reduction_empty_contract_depends_only_on_selected_axis() {
-        let allowed = checked(
-            "fn main() -> unit:\n    let a: Tensor[f32, 2] = sum(zeros(2, 0), 1)\n    let b: Tensor[f32, 0] = mean(zeros(0, 2), 1)\n    let c: Tensor[f32, 0, 2] = softmax(zeros(0, 2), 1)\n    let d: Tensor[f32, 0, 2] = log_softmax(zeros(0, 2), -1)\n",
-        );
-        assert_eq!(
-            allowed.status,
-            CheckStatus::Verified,
-            "{:?}",
-            allowed.diagnostics
-        );
-        for operation in ["mean", "softmax", "log_softmax"] {
-            let invalid = checked(&format!(
-                "fn main() -> unit:\n    let x = {operation}(zeros(2, 0), 1)\n"
-            ));
-            assert_eq!(invalid.status, CheckStatus::Invalid);
-            let guarded = checked(&format!(
-                "fn apply(x: Tensor[f32, *, *]) -> unit:\n    let y = {operation}(x, 1)\n"
-            ));
-            assert_eq!(guarded.status, CheckStatus::Guarded);
-            assert!(
-                guarded
-                    .guards
-                    .iter()
-                    .any(|guard| guard.kind == "nonempty_reduction")
-            );
-            let called = checked(&format!(
-                "fn apply(x: Tensor[f32, *, *]) -> unit:\n    let y = {operation}(x, 1)\nfn main() -> unit:\n    apply(zeros(2, 0))\n"
-            ));
-            assert_eq!(called.status, CheckStatus::Invalid);
-        }
-    }
-
-    #[test]
-    fn classification_loss_using_log_softmax_is_differentiable() {
-        let result = checked(
-            "fn loss[B](weights: Tensor[f32, 2, 3], x: Tensor[f32, B, 2], targets: Tensor[f32, B, 3]) -> Tensor[f32]:\n    let logits = x @ weights\n    return -mean(sum(targets * log_softmax(logits, 1), -1))\nfn probabilities[B](weights: Tensor[f32, 2, 3], x: Tensor[f32, B, 2]) -> Tensor[f32]:\n    return sum(softmax(x @ weights, -1))\nfn main() -> unit:\n    let a = value_and_grad(loss, zeros(2, 3), zeros(4, 2), zeros(4, 3))\n    let b = value_and_grad(probabilities, zeros(2, 3), zeros(4, 2))\n",
-        );
-        assert_eq!(
-            result.status,
-            CheckStatus::Guarded,
-            "{:?}",
-            result.diagnostics
-        );
-        assert!(result.diagnostics.is_empty());
-    }
-
-    #[test]
-    fn axis_operations_reject_wrong_arity_and_non_tensor_inputs() {
-        for call in [
-            "sum()",
-            "sum(zeros(2), 0, 1)",
-            "mean()",
-            "mean(zeros(2), 0, 1)",
-            "softmax(zeros(2))",
-            "log_softmax(zeros(2))",
-            "softmax(zeros(2), 0, 1)",
-            "log_softmax(zeros(2), 0, 1)",
-            "sum(1.0, 0)",
-            "mean(1.0, 0)",
-            "softmax(1.0, 0)",
-            "log_softmax(1.0, 0)",
-        ] {
-            let result = checked(&format!("fn main() -> unit:\n    let x = {call}\n"));
-            assert_eq!(result.status, CheckStatus::Invalid, "{call}");
-        }
-    }
-
-    #[test]
-    fn repeated_helper_calls_do_not_expand_shape_obligations_exponentially() {
-        let mut source =
-            String::from("fn f0(x: Tensor[f32, *]) -> Tensor[f32]:\n    return mean(x)\n");
-        for index in 1..=24 {
-            let previous = index - 1;
-            source.push_str(&format!(
-                "fn f{index}(x: Tensor[f32, *]) -> Tensor[f32]:\n    let left = f{previous}(x)\n    return left + f{previous}(x)\n"
-            ));
-        }
-        let result = checked(&source);
-        assert_eq!(result.status, CheckStatus::Guarded);
-        assert_eq!(result.guards.len(), 49);
-        source.push_str("fn main() -> unit:\n    let invalid = f24(zeros(0))\n");
-        assert_eq!(checked(&source).status, CheckStatus::Invalid);
-    }
-
-    #[test]
-    fn expanded_collection_types_have_bounded_size_and_depth() {
-        for (kind, levels) in [("tuple", 20), ("list", 20), ("singleton", 80)] {
-            let mut source = String::from("fn main() -> unit:\n    let x0 = 0\n");
-            for index in 1..=levels {
-                let previous = index - 1;
-                let value = match kind {
-                    "tuple" => format!("(x{previous}, x{previous})"),
-                    "list" => format!("[x{previous}, x{previous}]"),
-                    _ => format!("(x{previous},)"),
-                };
-                source.push_str(&format!("    let x{index} = {value}\n"));
-            }
-            let result = checked(&source);
-            assert_eq!(result.status, CheckStatus::Unsupported, "{kind}");
-            assert!(
-                result
-                    .diagnostics
-                    .iter()
-                    .any(|d| d.code == "NR-UNSUPPORTED-016")
-            );
-        }
-        let mut source = String::from("fn main() -> unit:\n    let x0 = 0\n");
-        for index in 1..64 {
-            source.push_str(&format!("    let x{index} = (x{},)\n", index - 1));
-        }
-        assert_eq!(checked(&source).status, CheckStatus::Verified);
-    }
-
-    #[test]
-    fn symbolic_broadcast_expansion_is_bounded_before_diagnostics() {
-        let mut source = String::from("fn probe(x: Tensor[f32, *, *]) -> unit:\n    let a0 = x\n");
-        for index in 1..=16 {
-            let previous = index - 1;
-            source.push_str(&format!(
-                "    let a{index} = a{previous} + transpose(a{previous})\n"
-            ));
-        }
-        assert!(source.len() < 700);
-        let result = checked(&source);
-        assert_eq!(result.status, CheckStatus::Unsupported);
-        assert!(
-            result
-                .diagnostics
-                .iter()
-                .any(|d| d.code == "NR-UNSUPPORTED-018")
-        );
-        let encoded = serde_json::to_vec(&result).unwrap();
-        assert!(
-            encoded.len() < 128 * 1024,
-            "{} diagnostic bytes",
-            encoded.len()
-        );
-        assert!(
-            result
-                .guards
-                .iter()
-                .all(|guard| guard.requirement.len() < 16 * 1024)
-        );
-    }
-
-    #[test]
-    fn call_substitutions_cannot_expand_symbolic_shapes_past_the_budget() {
-        let mut source = String::from(
-            "fn reduce(x: Tensor[f32, *, *]) -> Tensor[f32]:\n    let a = x + transpose(x)\n    let b = a + transpose(a)\n    return mean(b + transpose(b))\nfn probe(x: Tensor[f32, *, *]) -> unit:\n    let a0 = x\n",
-        );
-        for index in 1..=7 {
-            let previous = index - 1;
-            source.push_str(&format!(
-                "    let a{index} = a{previous} + transpose(a{previous})\n"
-            ));
-        }
-        source.push_str("    let loss = reduce(a7)\n");
-        let result = checked(&source);
-        assert_eq!(result.status, CheckStatus::Unsupported);
-        assert!(
-            result
-                .diagnostics
-                .iter()
-                .any(|d| d.code == "NR-UNSUPPORTED-018")
-        );
-        assert!(serde_json::to_vec(&result).unwrap().len() < 128 * 1024);
-    }
-
-    #[test]
     fn weight_io_check_is_filesystem_free_and_preserves_prototype_shapes() {
         let valid = checked(
             "fn main() -> unit:\n    let original = (zeros(2, 1), tensor(1.0))\n    save_tensors(\"missing/weights.safetensors\", original)\n    let restored = load_tensors(\"absent.safetensors\", original)\n    let output = zeros(3, 2) @ restored[0] + restored[1]\n",
@@ -3340,12 +3146,16 @@ mod tests {
             "fn main() -> unit:\n    let restored = load_tensors(\"absent.safetensors\", zeros(2, 1))\n    let output = zeros(3, 4) @ restored\n",
         );
         assert_eq!(invalid.status, CheckStatus::Invalid);
-        for value in ["()", "[zeros(1)]", "(zeros(1), 1.0)", "(\"name\", ())"] {
+        for value in ["()", "[zeros(1)]", "(zeros(1), 1.0)"] {
             let result = checked(&format!(
                 "fn main() -> unit:\n    save_tensors(\"absent\", {value})\n"
             ));
             assert_eq!(result.status, CheckStatus::Invalid);
         }
+        let nested = checked(
+            "fn main() -> unit:\n    let p = ((zeros(1),),)\n    save_tensors(\"absent\", p)\n    let restored = load_tensors(\"absent\", p)\n    let weight: Tensor[f32, 1] = restored[0][0]\n",
+        );
+        assert_eq!(nested.status, CheckStatus::Verified);
     }
 
     #[test]
@@ -3722,5 +3532,657 @@ mod tests {
                 .iter()
                 .any(|d| d.code == "NR-UNSUPPORTED-013")
         );
+    }
+
+    #[test]
+    fn repeated_callee_obligations_remain_a_bounded_dag_with_callsite_guards() {
+        let mut source = String::new();
+        for index in 0..35 {
+            source.push_str(&format!(
+                "fn dag{index}(x: Tensor[f32, *]) -> unit:\n    dag{}(x)\n    dag{}(x)\n",
+                index + 1,
+                index + 1,
+            ));
+        }
+        source.push_str("fn dag35(x: Tensor[f32, *]) -> unit:\n    mean(x)\n");
+        let result = checked(&source);
+        assert_eq!(result.status, CheckStatus::Guarded);
+        assert!(result.diagnostics.is_empty());
+        assert_eq!(result.guards.len(), 71);
+        let first_calls: Vec<_> = result
+            .guards
+            .iter()
+            .filter(|guard| matches!(guard.span.line_start, 2 | 3))
+            .collect();
+        assert_eq!(first_calls.len(), 2, "both callsites retain their guards");
+
+        source.push_str("fn main() -> unit:\n    dag0(zeros(0))\n");
+        let invalid = checked(&source);
+        assert_eq!(invalid.status, CheckStatus::Invalid);
+        let mismatch = invalid
+            .diagnostics
+            .iter()
+            .find(|diagnostic| diagnostic.code == "NR-SHAPE-001")
+            .unwrap();
+        assert_eq!(mismatch.primary_span.as_ref().unwrap().line_start, 109);
+    }
+
+    #[test]
+    fn reused_broadcast_dimensions_stop_before_exponential_tree_expansion() {
+        let mut source = String::from(
+            "fn grow(x: Tensor[f32, *], y: Tensor[f32, *]) -> unit:\n    let a0 = x\n    let a1 = y\n",
+        );
+        for index in 2..40 {
+            source.push_str(&format!(
+                "    let a{index} = a{} + a{}\n",
+                index - 2,
+                index - 1,
+            ));
+        }
+        let result = checked(&source);
+        assert_eq!(result.status, CheckStatus::Unsupported);
+        assert!(result.diagnostics.iter().any(|diagnostic| {
+            diagnostic.code == "NR-UNSUPPORTED-015"
+                && diagnostic.message.contains("symbolic dimension")
+        }));
+        assert!(result.guards.len() < 40);
+    }
+
+    #[test]
+    fn overall_constraint_work_has_a_terminal_diagnostic() {
+        let mut source = String::from(
+            "fn f(x: Tensor[f32, *, *, *, *, *, *, *, *, *, *, *, *, *, *, *, *]) -> unit:\n",
+        );
+        // Each known-compatible matmul still performs constraint work. A cap on
+        // emitted guards alone would not bound this repeated proven work.
+        for _ in 0..(MAX_CONSTRAINT_WORK / 3 + 1) {
+            source.push_str("    zeros(1, 1) @ zeros(1, 1)\n");
+        }
+        let result = checked(&source);
+        assert_eq!(result.status, CheckStatus::Unsupported);
+        assert!(result.guards.is_empty());
+        assert_eq!(result.diagnostics.len(), 1);
+        assert!(result.diagnostics[0].message.contains("constraint work"));
+    }
+
+    #[test]
+    fn guard_record_limit_does_not_turn_incomplete_analysis_into_verified() {
+        let mut source = String::from("fn f(x: Tensor[f32, *]) -> unit:\n");
+        for _ in 0..=MAX_GUARDS {
+            source.push_str("    mean(x)\n");
+        }
+        let result = checked(&source);
+        assert_eq!(result.status, CheckStatus::Unsupported);
+        assert_eq!(result.guards.len(), MAX_GUARDS);
+        assert_eq!(result.diagnostics.len(), 1);
+        assert!(result.diagnostics[0].message.contains("guard count"));
+    }
+
+    #[test]
+    fn type_diagnostics_do_not_claim_a_device_before_session_selection() {
+        let result = checked(
+            "fn f(x: Tensor[f32, 2]) -> f32:\n    return x\nfn main() -> unit:\n    return\n",
+        );
+        assert_eq!(result.status, CheckStatus::Invalid);
+        let tensor = result
+            .diagnostics
+            .iter()
+            .filter_map(|diagnostic| diagnostic.actual.as_ref())
+            .find(|value| value["type"] == "Tensor")
+            .unwrap();
+        assert!(tensor.get("device").is_none());
+        assert_eq!(tensor["dtype"], "f32");
+    }
+
+    #[test]
+    fn diagnostic_limit_includes_the_terminal_analysis_record() {
+        let mut source = String::from("fn main() -> unit:\n");
+        for index in 0..200 {
+            source.push_str(&format!("    unknown{index}()\n"));
+        }
+        let result = checked(&source);
+        // Real errors retain Invalid precedence over the terminal Unsupported.
+        assert_eq!(result.status, CheckStatus::Invalid);
+        assert_eq!(result.diagnostics.len(), MAX_DIAGNOSTICS);
+        assert_eq!(
+            result.diagnostics.last().unwrap().code,
+            "NR-UNSUPPORTED-015"
+        );
+        assert!(
+            result
+                .diagnostics
+                .last()
+                .unwrap()
+                .message
+                .contains("64 records")
+        );
+    }
+
+    #[test]
+    fn reused_tuple_and_list_types_are_bounded_before_exponential_cloning() {
+        for (open, close) in [("(", ")"), ("[", "]")] {
+            let mut source = String::from("fn main() -> unit:\n    let a0 = 1\n");
+            for index in 1..40 {
+                source.push_str(&format!(
+                    "    let a{index} = {open}a{}, a{}{close}\n",
+                    index - 1,
+                    index - 1,
+                ));
+            }
+            let result = checked(&source);
+            assert_eq!(result.status, CheckStatus::Unsupported);
+            assert_eq!(result.diagnostics.len(), 1);
+            assert!(result.diagnostics[0].message.contains("static type tree"));
+        }
+    }
+
+    #[test]
+    fn alias_created_type_depth_is_bounded_even_with_shallow_ast_nodes() {
+        let mut source = String::from("fn main() -> unit:\n    let a0 = 1\n");
+        for index in 1..100 {
+            source.push_str(&format!("    let a{index} = (a{},)\n", index - 1));
+        }
+        let result = checked(&source);
+        assert_eq!(result.status, CheckStatus::Unsupported);
+        assert!(result.diagnostics[0].message.contains("depth 64"));
+    }
+
+    #[test]
+    fn repeated_environment_copies_consume_the_overall_static_work_budget() {
+        let mut source = String::from("fn main() -> unit:\n");
+        for index in 0..100 {
+            source.push_str(&format!("    let a{index} = zeros(1)\n"));
+        }
+        for _ in 0..1_000 {
+            source.push_str("    if true:\n        print(1)\n");
+        }
+        let result = checked(&source);
+        assert_eq!(result.status, CheckStatus::Unsupported);
+        assert_eq!(result.diagnostics.len(), 1);
+        assert!(result.diagnostics[0].message.contains("static type work"));
+    }
+
+    #[test]
+    fn user_facing_shape_names_preserve_internal_proof_identity() {
+        let first = Dim::Symbol("1::B".into());
+        let second = Dim::Symbol("2::B".into());
+        assert_eq!(first.description(), "B");
+        assert_eq!(second.description(), "B");
+        assert_ne!(first, second);
+        assert!(!same_dimension_factors(
+            std::slice::from_ref(&first),
+            std::slice::from_ref(&second)
+        ));
+        assert!(same_dimension_factors(
+            &[first.clone(), Dim::Known(2)],
+            &[Dim::Known(2), first]
+        ));
+        let checked = checked(
+            "fn f[B, C](x: Tensor[f32, B, C]) -> Tensor[f32, B, C]:\n    return x + transpose(x)\n",
+        );
+        assert_eq!(checked.status, CheckStatus::Guarded);
+        assert!(
+            checked
+                .guards
+                .iter()
+                .all(|guard| !guard.requirement.contains("::"))
+        );
+    }
+
+    #[test]
+    fn integer_tensor_contracts_keep_dtype_and_shape_bindings() {
+        let result = checked(
+            "fn same[N](ids: Tensor[i64, N]) -> Tensor[i64, N]:\n    return ids\nfn main() -> unit:\n    let ids: Tensor[i64, 3] = same(tensor_i64([1, 2, 3]))\n    let matrix: Tensor[i64, 1, 3] = reshape(ids, 1, 3)\n    let flipped: Tensor[i64, 3, 1] = transpose(matrix)\n    let constant: Tensor[i64, 3, 1] = stop_gradient(flipped)\n    let scalar: i64 = item(tensor_i64(7))\n",
+        );
+        assert_eq!(
+            result.status,
+            CheckStatus::Verified,
+            "{:?}",
+            result.diagnostics
+        );
+        for source in [
+            "let x = tensor_i64([1.0])",
+            "let x = tensor_i64([[1], [2, 3]])",
+            "let x: Tensor[i64, 2] = tensor([1, 2])",
+            "let x: Tensor[f32, 2] = tensor_i64([1, 2])",
+            "let x = softmax(tensor_i64([1, 2]), 0)",
+        ] {
+            assert_eq!(
+                checked(&format!("fn main() -> unit:\n    {source}\n")).status,
+                CheckStatus::Invalid,
+                "{source}"
+            );
+        }
+        let wrong = checked(
+            "fn same[N](x: Tensor[i64, N], y: Tensor[i64, N]) -> unit:\n    print(x)\nfn main() -> unit:\n    same(tensor_i64([1]), tensor_i64([1, 2]))\n",
+        );
+        assert_eq!(wrong.status, CheckStatus::Invalid);
+    }
+
+    #[test]
+    fn batched_matmul_and_transpose_prove_result_shapes() {
+        let result = checked(
+            "fn main() -> unit:\n    let a: Tensor[f32, 4, 2, 5] = zeros(4, 2, 3) @ zeros(3, 5)\n    let b: Tensor[f32, 7, 4, 2, 5] = zeros(7, 1, 2, 3) @ zeros(4, 3, 5)\n    let c: Tensor[f32, 7, 4, 5, 2] = transpose(b, -1, -2)\n",
+        );
+        assert_eq!(
+            result.status,
+            CheckStatus::Verified,
+            "{:?}",
+            result.diagnostics
+        );
+        for value in [
+            "zeros(4, 2, 3) @ zeros(5, 3, 2)",
+            "zeros(2, 3) @ zeros(2, 4)",
+            "transpose(zeros(2, 3, 4), 0, 3)",
+        ] {
+            assert_eq!(
+                checked(&format!("fn main() -> unit:\n    print({value})\n")).status,
+                CheckStatus::Invalid,
+                "{value}"
+            );
+        }
+    }
+
+    #[test]
+    fn embedding_classification_and_attention_have_shape_and_ad_contracts() {
+        let valid = checked(
+            "fn loss(p: ((str, Tensor[f32, 4, 3]), (str, Tensor[f32, 3])), ids: Tensor[i64, 2]) -> Tensor[f32]:\n    let logits = embedding(p[0][1], ids) + p[1][1]\n    return cross_entropy(logits, ids, -1)\nfn main() -> unit:\n    let p = ((\"embedding\", zeros(4, 3)), (\"bias\", zeros(3)))\n    let result = value_and_grad(loss, p, tensor_i64([0, 1]))\n    let attention: Tensor[f32, 2, 4, 5] = causal_attention(zeros(2, 4, 3), zeros(2, 4, 3), zeros(2, 4, 5))\n    let normalized: Tensor[f32, 2, 4, 5] = layer_norm(attention, 0.00001)\n",
+        );
+        assert_eq!(
+            valid.status,
+            CheckStatus::Guarded,
+            "{:?}",
+            valid.diagnostics
+        );
+        for call in [
+            "embedding(zeros(2), tensor_i64([1]))",
+            "embedding(zeros(2, 3), tensor([1.0]))",
+            "cross_entropy(zeros(2, 3), tensor_i64([1]))",
+            "cross_entropy(zeros(0, 3), tensor_i64([]))",
+            "cross_entropy(zeros(2, 0), tensor_i64([0, 0]))",
+            "layer_norm(tensor(1.0), 0.00001)",
+            "causal_attention(zeros(2, 4, 3), zeros(2, 4, 2), zeros(2, 4, 5))",
+            "causal_attention(zeros(2, 4, 3), zeros(2, 4, 3), zeros(1, 4, 5))",
+        ] {
+            assert_eq!(
+                checked(&format!("fn main() -> unit:\n    print({call})\n")).status,
+                CheckStatus::Invalid,
+                "{call}"
+            );
+        }
+        let scalar = checked(
+            "fn main() -> unit:\n    let loss: Tensor[f32] = cross_entropy(zeros(3), tensor_i64(1))\n",
+        );
+        assert_eq!(scalar.status, CheckStatus::Guarded);
+    }
+
+    #[test]
+    fn optimizer_state_and_checkpoints_preserve_named_parameter_tree_types() {
+        let valid = checked(
+            "fn main() -> unit:\n    let p = ((\"w\", randn(42, 2, 3)), (\"b\", zeros(3)))\n    let g = clip_grad_norm(p, 1.0)\n    let state = adamw_init(p)\n    let next = adamw(p, g, state, 0.001, 0.9, 0.999, 0.00000001, 0.01)\n    let model = sgd(next[0], g, 0.1)\n    let snapshot = (model, next[1], 12, 42, fingerprint(\"absent.txt\"), [true, \"v1\"], tensor_i64([1, 2]))\n    save_checkpoint(\"absent.bin\", snapshot)\n    let restored = load_checkpoint(\"absent.bin\", snapshot)\n    let w: Tensor[f32, 2, 3] = restored[0][0][1]\n    save_tensors(\"absent.safetensors\", model)\n",
+        );
+        assert_eq!(
+            valid.status,
+            CheckStatus::Guarded,
+            "{:?}",
+            valid.diagnostics
+        );
+        for call in [
+            "adamw_init(tensor_i64([1]))",
+            "adamw_init((\"name\", 1))",
+            "adamw(zeros(2), zeros(3), adamw_init(zeros(2)), 0.1, 0.9, 0.999, 0.00001, 0.0)",
+            "adamw(zeros(2), zeros(2), adamw_init(zeros(3)), 0.1, 0.9, 0.999, 0.00001, 0.0)",
+            "save_checkpoint(\"absent\", csv_batches(\"absent.csv\", \"x\", \"y\", 2))",
+        ] {
+            assert_eq!(
+                checked(&format!("fn main() -> unit:\n    let x = {call}\n")).status,
+                CheckStatus::Invalid,
+                "{call}"
+            );
+        }
+    }
+
+    #[test]
+    fn token_stream_shapes_are_explicit_and_text_effects_stay_outside_autodiff() {
+        let valid = checked(
+            "fn main() -> unit:\n    let sequence = 16\n    let batch = 2\n    let count: i64 = token_count(\"absent.txt\")\n    let tokens: Tensor[i64, *] = tokenize(\"hello\")\n    let text: str = decode_tokens(tokens)\n    let part = token_batch(\"absent.txt\", sequence, batch, 42, 0)\n    let x: Tensor[i64, 2, 16] = part[0]\n    let y: Tensor[i64, 2, 16] = part[1]\n    let cursor: i64 = part[2]\n",
+        );
+        assert_eq!(
+            valid.status,
+            CheckStatus::Verified,
+            "{:?}",
+            valid.diagnostics
+        );
+        assert_eq!(
+            checked("fn main() -> unit:\n    token_batch(\"absent\", 0, 2, 42, 0)\n").status,
+            CheckStatus::Invalid
+        );
+        for effect in [
+            "tokenize(\"hi\")",
+            "token_batch(\"absent\", 2, 2, 42, 0)",
+            "fingerprint(\"absent\")",
+            "randn(42, 2)",
+            "adamw_init(p)",
+            "save_checkpoint(\"absent\", p)",
+        ] {
+            let result = checked(&format!(
+                "fn loss(p: Tensor[f32, 2]) -> Tensor[f32]:\n    let side = {effect}\n    return sum(p)\nfn main() -> unit:\n    print(value_and_grad(loss, zeros(2)))\n"
+            ));
+            assert_eq!(result.status, CheckStatus::Unsupported, "{effect}");
+        }
+    }
+
+    #[test]
+    fn list_types_survive_branch_loop_and_nested_joins() {
+        for control in ["if true:", "for i in range(2):"] {
+            for (initial, assigned, invalid, valid) in [
+                ("[a]", "[b]", "xs + 1", "sum(xs[0])"),
+                ("([a],)", "([b],)", "xs[0] + 1", "sum(xs[0][0])"),
+                ("[[a]]", "[[b]]", "xs[0] + 1", "sum(xs[0][0])"),
+            ] {
+                let source = format!(
+                    "fn probe(a: Tensor[f32, *], b: Tensor[f32, *]) -> unit:\n    var xs = {initial}\n    {control}\n        xs = {assigned}\n    print({invalid})\n"
+                );
+                let result = checked(&source);
+                assert_eq!(result.status, CheckStatus::Invalid, "{source}");
+                assert!(
+                    result
+                        .diagnostics
+                        .iter()
+                        .any(|diagnostic| diagnostic.code == "NR-TYPE-001")
+                );
+                let result = checked(&source.replace(invalid, valid));
+                assert_eq!(result.status, CheckStatus::Guarded);
+                assert!(result.diagnostics.is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn homogeneous_list_indices_depend_on_type_not_literal_syntax() {
+        let result = checked(
+            "fn main() -> unit:\n    let xs = [1.0, 2.0]\n    let alias = xs\n    for i in range(2):\n        let a: f32 = alias[i]\n        let b: f32 = [1.0, 2.0][i]\n",
+        );
+        assert_eq!(result.status, CheckStatus::Verified);
+        for collection in ["[1, true]", "(1, 2)", "[]"] {
+            let result = checked(&format!(
+                "fn main() -> unit:\n    let xs = {collection}\n    for i in range(2):\n        print(xs[i])\n"
+            ));
+            assert_eq!(result.status, CheckStatus::Unsupported, "{collection}");
+        }
+    }
+
+    #[test]
+    fn immutable_scalar_constants_preserve_shapes_axes_and_index_checks() {
+        let result = checked(
+            "fn main() -> unit:\n    let width = 1 + 2\n    let axis = width - 2\n    let keep = not false\n    let x: Tensor[f32, 2, 3] = zeros(2, width)\n    let a: Tensor[f32, 2, 1] = mean(x, axis=axis, keepdims=keep)\n    let b: Tensor[f32, 2] = sum(x, axis, false)\n    let c: Tensor[f32, 6] = reshape(x, 2 * width)\n    let i = 0\n    let chosen: i64 = (1, true)[i]\n",
+        );
+        assert_eq!(
+            result.status,
+            CheckStatus::Verified,
+            "{:?}",
+            result.diagnostics
+        );
+        let invalid = checked(
+            "fn main() -> unit:\n    let width = 2\n    let x: Tensor[f32, 3] = zeros(width)\n",
+        );
+        assert_eq!(invalid.status, CheckStatus::Invalid);
+        let invalid = checked("fn main() -> unit:\n    let index = 2\n    print([1, 2][index])\n");
+        assert_eq!(invalid.status, CheckStatus::Invalid);
+        for declaration in ["var axis = 1", "var mutable = 1\n    let axis = mutable"] {
+            let result = checked(&format!(
+                "fn main() -> unit:\n    {declaration}\n    print(sum(zeros(2, 3), axis))\n"
+            ));
+            assert_eq!(result.status, CheckStatus::Unsupported);
+        }
+        let guarded = checked(
+            "fn main() -> unit:\n    let width = 9223372036854775807 + 1\n    print(zeros(width))\n",
+        );
+        assert_eq!(
+            guarded.status,
+            CheckStatus::Guarded,
+            "Overflow must not become a wrapped static dimension"
+        );
+    }
+
+    #[test]
+    fn keepdims_preserves_rank_and_requires_known_bool() {
+        let result = checked(
+            "fn main() -> unit:\n    let a: Tensor[f32, 2, 1] = sum(zeros(2, 0), axis=-1, keepdims=true)\n    let b: Tensor[f32, 1, 3] = mean(zeros(2, 3), keepdims=true, axis=0)\n    let c: Tensor[f32, 2] = mean(zeros(2, 3), 1, false)\n    let d: Tensor[f32, 2, 3] = softmax(zeros(2, 3), axis=1)\n",
+        );
+        assert_eq!(
+            result.status,
+            CheckStatus::Verified,
+            "{:?}",
+            result.diagnostics
+        );
+        let unknown =
+            checked("fn apply(keep: bool) -> unit:\n    print(mean(zeros(2, 3), 1, keep))\n");
+        assert_eq!(unknown.status, CheckStatus::Unsupported);
+        let empty = checked("fn main() -> unit:\n    print(mean(zeros(2, 0), 1, true))\n");
+        assert_eq!(empty.status, CheckStatus::Invalid);
+    }
+
+    #[test]
+    fn metric_and_finite_checks_have_types_and_transitive_effect_restrictions() {
+        let valid = checked(
+            "fn main() -> unit:\n    assert_finite((zeros(2), [1.0, 2]))\n    emit_metric(\"loss\", 0.5, 1)\n",
+        );
+        assert_eq!(valid.status, CheckStatus::Guarded);
+        for call in [
+            "assert_finite(true)",
+            "assert_finite((zeros(1), \"bad\"))",
+            "emit_metric(1, 0.5, 1)",
+            "emit_metric(\"loss\", tensor(0.5), 1)",
+            "emit_metric(\"loss\", 0.5, 1.0)",
+        ] {
+            assert_eq!(
+                checked(&format!("fn main() -> unit:\n    {call}\n")).status,
+                CheckStatus::Invalid,
+                "{call}"
+            );
+        }
+        for effect in ["assert_finite(p)", "emit_metric(\"loss\", 0.5, 1)"] {
+            let result = checked(&format!(
+                "fn helper(p: Tensor[f32]) -> Tensor[f32]:\n    {effect}\n    return p * p\nfn loss(p: Tensor[f32]) -> Tensor[f32]:\n    return helper(p)\nfn main() -> unit:\n    print(value_and_grad(loss, tensor(1.0)))\n"
+            ));
+            assert_eq!(result.status, CheckStatus::Unsupported, "{effect}");
+        }
+    }
+
+    #[test]
+    fn metric_value_constraints_are_reported_as_runtime_guards() {
+        for arguments in [
+            "\"loss\", 0.5, -1",
+            "\"   \", 0.5, 1",
+            "\"loss\", 1.0 / 0.0, 1",
+        ] {
+            let result = checked(&format!(
+                "fn main() -> unit:\n    emit_metric({arguments})\n"
+            ));
+            assert_eq!(result.status, CheckStatus::Guarded, "{arguments}");
+            assert!(result.guards.iter().any(|guard| {
+                guard.kind == "metric_values"
+                    && guard.requirement.contains("1024 UTF-8 bytes")
+                    && guard.requirement.contains("value is finite")
+                    && guard.requirement.contains("step is nonnegative")
+            }));
+        }
+    }
+
+    #[test]
+    fn assertions_accept_an_optional_string_message() {
+        let valid = checked(
+            "fn main() -> unit:\n    assert(true)\n    assert(true, \"training data must be nonempty\")\n",
+        );
+        assert_eq!(valid.status, CheckStatus::Verified);
+        for arguments in ["", "1", "true, 1", "true, \"message\", false"] {
+            let result = checked(&format!("fn main() -> unit:\n    assert({arguments})\n"));
+            assert_eq!(result.status, CheckStatus::Invalid, "{arguments}");
+        }
+    }
+
+    #[test]
+    fn axis_reductions_preserve_unreduced_shape_and_normalize_negative_axes() {
+        let result = checked(
+            "fn main() -> unit:\n    let x = zeros(2, 3, 4)\n    let a: Tensor[f32, 2, 4] = sum(x, 1)\n    let b: Tensor[f32, 2, 3] = mean(x, -1)\n    let c: Tensor[f32, 3, 4] = sum(x, 1 - 1)\n    let d: Tensor[f32] = sum(zeros(2), -1)\n    let e: Tensor[f32] = mean(x)\n    let f: Tensor[f32, 2, 3, 4] = softmax(x, -2)\n    let g: Tensor[f32, 2, 3, 4] = log_softmax(x, 2)\n",
+        );
+        assert_eq!(
+            result.status,
+            CheckStatus::Verified,
+            "{:?}",
+            result.diagnostics
+        );
+        let wrong =
+            checked("fn main() -> unit:\n    let x: Tensor[f32, 2, 3] = sum(zeros(2, 3, 4), 1)\n");
+        assert_eq!(wrong.status, CheckStatus::Invalid);
+    }
+
+    #[test]
+    fn reduction_axes_require_constant_in_bounds_integer_expressions() {
+        for operation in ["sum", "mean", "softmax", "log_softmax"] {
+            for (tensor, axis) in [
+                ("zeros(2, 3)", "2"),
+                ("zeros(2, 3)", "-3"),
+                ("tensor(1.0)", "0"),
+            ] {
+                let result = checked(&format!(
+                    "fn main() -> unit:\n    let x = {operation}({tensor}, {axis})\n"
+                ));
+                assert_eq!(
+                    result.status,
+                    CheckStatus::Invalid,
+                    "{operation} {tensor} {axis}"
+                );
+                assert!(result.diagnostics.iter().any(|d| d.code == "NR-SHAPE-001"));
+            }
+            let dynamic = checked(&format!(
+                "fn apply(axis: i64) -> unit:\n    let x = {operation}(zeros(2, 3), axis)\n"
+            ));
+            assert_eq!(dynamic.status, CheckStatus::Unsupported);
+            assert!(
+                dynamic
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.code == "NR-UNSUPPORTED-015")
+            );
+            let bad_type = checked(&format!(
+                "fn main() -> unit:\n    let x = {operation}(zeros(2, 3), true)\n"
+            ));
+            assert_eq!(bad_type.status, CheckStatus::Invalid);
+        }
+    }
+
+    #[test]
+    fn axis_reduction_empty_contract_depends_only_on_selected_axis() {
+        let allowed = checked(
+            "fn main() -> unit:\n    let a: Tensor[f32, 2] = sum(zeros(2, 0), 1)\n    let b: Tensor[f32, 0] = mean(zeros(0, 2), 1)\n    let c: Tensor[f32, 0, 2] = softmax(zeros(0, 2), 1)\n    let d: Tensor[f32, 0, 2] = log_softmax(zeros(0, 2), -1)\n",
+        );
+        assert_eq!(
+            allowed.status,
+            CheckStatus::Verified,
+            "{:?}",
+            allowed.diagnostics
+        );
+        for operation in ["mean", "softmax", "log_softmax"] {
+            let invalid = checked(&format!(
+                "fn main() -> unit:\n    let x = {operation}(zeros(2, 0), 1)\n"
+            ));
+            assert_eq!(invalid.status, CheckStatus::Invalid);
+            let guarded = checked(&format!(
+                "fn apply(x: Tensor[f32, *, *]) -> unit:\n    let y = {operation}(x, 1)\n"
+            ));
+            assert_eq!(guarded.status, CheckStatus::Guarded);
+            assert!(
+                guarded
+                    .guards
+                    .iter()
+                    .any(|guard| guard.kind == "nonempty_reduction")
+            );
+            let called = checked(&format!(
+                "fn apply(x: Tensor[f32, *, *]) -> unit:\n    let y = {operation}(x, 1)\nfn main() -> unit:\n    apply(zeros(2, 0))\n"
+            ));
+            assert_eq!(called.status, CheckStatus::Invalid);
+        }
+    }
+
+    #[test]
+    fn classification_loss_using_log_softmax_is_differentiable() {
+        let result = checked(
+            "fn loss[B](weights: Tensor[f32, 2, 3], x: Tensor[f32, B, 2], targets: Tensor[f32, B, 3]) -> Tensor[f32]:\n    let logits = x @ weights\n    return -mean(sum(targets * log_softmax(logits, 1), -1))\nfn probabilities[B](weights: Tensor[f32, 2, 3], x: Tensor[f32, B, 2]) -> Tensor[f32]:\n    return sum(softmax(x @ weights, -1))\nfn main() -> unit:\n    let a = value_and_grad(loss, zeros(2, 3), zeros(4, 2), zeros(4, 3))\n    let b = value_and_grad(probabilities, zeros(2, 3), zeros(4, 2))\n",
+        );
+        assert_eq!(
+            result.status,
+            CheckStatus::Guarded,
+            "{:?}",
+            result.diagnostics
+        );
+        assert!(result.diagnostics.is_empty());
+    }
+
+    #[test]
+    fn axis_operations_reject_wrong_arity_and_non_tensor_inputs() {
+        for call in [
+            "sum()",
+            "sum(zeros(2), 0, 1)",
+            "mean()",
+            "mean(zeros(2), 0, 1)",
+            "softmax(zeros(2))",
+            "log_softmax(zeros(2))",
+            "softmax(zeros(2), 0, 1)",
+            "log_softmax(zeros(2), 0, 1)",
+            "sum(1.0, 0)",
+            "mean(1.0, 0)",
+            "softmax(1.0, 0)",
+            "log_softmax(1.0, 0)",
+        ] {
+            let result = checked(&format!("fn main() -> unit:\n    let x = {call}\n"));
+            assert_eq!(result.status, CheckStatus::Invalid, "{call}");
+        }
+    }
+
+    #[test]
+    fn model_metric_function_remains_available_and_emission_is_distinct() {
+        let result = checked(
+            "fn metric() -> str:\n    return \"loss\"\nfn train() -> unit:\n    emit_metric(metric(), 0.5, 1)\nfn main() -> unit:\n    train()\n",
+        );
+        assert_eq!(
+            result.status,
+            CheckStatus::Guarded,
+            "{:?}",
+            result.diagnostics
+        );
+        assert!(!builtin("metric"));
+        assert!(builtin("emit_metric"));
+    }
+
+    #[test]
+    fn new_type_variants_and_optimizer_results_obey_target_resource_budgets() {
+        for scalar in ["zeros(1)", "tensor_i64([1])"] {
+            let mut code = format!("fn main() -> unit:\n    let p0 = {scalar}\n");
+            for index in 1..14 {
+                code.push_str(&format!(
+                    "    let p{index} = (p{}, p{})\n",
+                    index - 1,
+                    index - 1
+                ));
+            }
+            let result = checked(&code);
+            assert_eq!(result.status, CheckStatus::Unsupported);
+            assert_eq!(
+                result.diagnostics.last().unwrap().code,
+                "NR-UNSUPPORTED-015"
+            );
+        }
+        let mut code = String::from("fn main() -> unit:\n    let p0 = zeros(1)\n");
+        for index in 1..13 {
+            code.push_str(&format!(
+                "    let p{index} = (p{}, p{})\n",
+                index - 1,
+                index - 1
+            ));
+        }
+        code.push_str("    let state = adamw_init(p12)\n");
+        assert_eq!(checked(&code).status, CheckStatus::Unsupported);
     }
 }

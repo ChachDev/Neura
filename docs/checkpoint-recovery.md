@@ -249,7 +249,7 @@ partial observation, загружает последнее полное поко
 
 ```powershell
 $env:CARGO_TARGET_DIR = 'target/checkpoint-chat'
-C:/Users/Chach/.cargo/bin/cargo.exe test -p neura-cli --test checkpoint_recovery
+cargo test -p neura-cli --test checkpoint_recovery
 python scripts/verify_checkpoint_recovery.py --binary target/checkpoint-chat/debug/neura.exe --output research/results/checkpoint-journal/recovery-verifier.json
 ```
 

@@ -95,3 +95,16 @@ fn closed_stderr_does_not_panic_when_reporting_an_output_error() {
     drop(child.stderr.take().expect("piped stderr"));
     assert_eq!(child.wait().unwrap().code(), Some(2));
 }
+
+#[test]
+fn broken_metric_stderr_preserves_cli_io_exit_code() {
+    let fixture = Fixture::new(&format!(
+        "fn main() -> unit:\n    emit_metric(\"{}\", 0.5, 1)\n",
+        "x".repeat(512 * 1024)
+    ));
+    let mut child = fixture.spawn("run");
+    drop(child.stderr.take().expect("piped stderr"));
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+}

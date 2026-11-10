@@ -10,13 +10,16 @@ permissions:
 
 jobs:
   check:
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install pinned toolchain
@@ -29,10 +32,10 @@ jobs:
         run: cargo test --workspace --locked
       - name: Media capture state regressions
         run: node tests/media_capture_races.mjs
-      - name: Video track helper regressions
-        run: node tests/video_track_math.mjs
-      - name: Labeling configuration helpers
-        run: node tests/labeling_configuration_helpers.mjs
+      - name: Labeling configuration and video helpers
+        run: |
+          node tests/labeling_configuration_helpers.mjs
+          node tests/video_track_math.mjs
       - name: Data and annotation workflows
         shell: bash
         run: |
@@ -40,5 +43,10 @@ jobs:
           binary=target/debug/neura
           if [[ "$RUNNER_OS" == "Windows" ]]; then binary="$binary.exe"; fi
           python scripts/smoke.py --binary "$binary" --output target/neura-smoke.json
-          python scripts/verify_data_workflow.py --binary "$binary"
+          python scripts/verify_data_workflow.py --binary "$binary" --output target/data-workflow.json
           python scripts/verify_labeling_configuration.py --binary "$binary" --output target/labeling-configuration.json
+          python scripts/verify_numerics.py --binary "$binary" --output target/numerical-ci.json
+          python scripts/verify_accumulation.py --binary "$binary" --output target/accumulation-ci.json
+          python scripts/verify_text_resume.py --binary "$binary" --output target/text-resume-ci.json
+          python scripts/verify_checkpoint_recovery.py --binary "$binary" --output target/checkpoint-recovery-ci.json
+          python scripts/verify_custom_recovery.py --binary "$binary" --output target/custom-recovery-ci.json

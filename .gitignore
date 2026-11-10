@@ -4,4 +4,18 @@
 *.pyc
 **/.*.neura.lock
 /examples/data_training/model.safetensors
+/examples/training_state/training.nstate
 /examples/next_token/model.safetensors
+/examples/transformer_byte/model.safetensors
+/examples/transformer_byte/checkpoint.neura.json
+
+# Imported source archives and duplicate checkouts are not the active workspace.
+/Neura-main/
+/Neura-main*.zip
+/Neura-main*.zip.sha256
+/examples/gradient_accumulation/model.safetensors
+/examples/gradient_accumulation/training.nstate
+/examples/custom-training/classification/model.safetensors
+/examples/custom-training/classification/training.nstate
+/examples/custom-training/regression/model.safetensors
+/examples/custom-training/regression/training.nstate

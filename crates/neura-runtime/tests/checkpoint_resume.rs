@@ -8,7 +8,7 @@ static NEXT: AtomicU64 = AtomicU64::new(0);
 struct Fixture(PathBuf);
 impl Fixture {
     fn new() -> Self {
-        let p = std::env::temp_dir().join(format!(
+        let p = std::env::temp_dir().canonicalize().unwrap().join(format!(
             "neura-resume-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
@@ -28,7 +28,15 @@ impl Fixture {
 }
 impl Drop for Fixture {
     fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
+        let temporary = std::env::temp_dir().canonicalize().unwrap();
+        if self.0.parent() == Some(temporary.as_path())
+            && self
+                .0
+                .file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with("neura-resume-"))
+        {
+            let _ = fs::remove_dir_all(&self.0);
+        }
     }
 }
 fn program(steps: usize, load: bool, output: &str) -> String {

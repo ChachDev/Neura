@@ -39,9 +39,19 @@ def execute(binary, source, device):
                             capture_output=True, text=True, encoding='utf-8', timeout=120)
     if result.returncode:
         raise RuntimeError(f'{device} failed ({result.returncode}): {result.stderr}')
-    metrics = [json.loads(line) for line in result.stderr.splitlines() if line.strip()]
-    if any(row.get('message_type') != 'metric' for row in metrics):
-        raise AssertionError(f'Unexpected diagnostics: {metrics}')
+    events = [json.loads(line) for line in result.stderr.splitlines() if line.strip()]
+    if any(row.get('message_type') not in ('metric', 'execution_device') for row in events):
+        raise AssertionError(f'Unexpected diagnostics: {events}')
+    selections = [row['device'] for row in events if row.get('message_type') == 'execution_device']
+    if len(selections) != 1:
+        raise AssertionError('Explicit device selection must be reported exactly once')
+    selected = selections[0]
+    expected = 'cuda' if device.startswith('cuda:') else 'cpu'
+    if selected['selected'] != expected or selected.get('fallback_reason') is not None:
+        raise AssertionError(f'Unexpected device selection: {selected}')
+    if expected == 'cuda' and selected['ordinal'] != int(device.split(':')[1]):
+        raise AssertionError(f'Unexpected CUDA ordinal: {selected}')
+    metrics = [row for row in events if row.get('message_type') == 'metric']
     return result.stdout, metrics
 
 

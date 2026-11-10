@@ -8,10 +8,11 @@ Initialization, shapes, objective and recipe live in each `model.nr`.
 From the repository root, after the CPU build:
 
 ```powershell
-python examples/custom-training/train.py examples/custom-training/classification target/trainer-chat/first --neura target/trainer-chat/debug/neura.exe --epochs 1
-python examples/custom-training/train.py examples/custom-training/classification target/trainer-chat/second --neura target/trainer-chat/debug/neura.exe --epochs 1 --resume target/trainer-chat/first
-python examples/custom-training/train.py examples/custom-training/classification target/trainer-chat/full --neura target/trainer-chat/debug/neura.exe --verify
-& './target/trainer-chat/debug/neura.exe' run target/trainer-chat/full/predict.nr
+cargo build -p neura-cli --locked
+python examples/custom-training/train.py examples/custom-training/classification target/trainer-chat/first --neura target/debug/neura.exe --epochs 1
+python examples/custom-training/train.py examples/custom-training/classification target/trainer-chat/second --neura target/debug/neura.exe --epochs 1 --resume target/trainer-chat/first
+python examples/custom-training/train.py examples/custom-training/classification target/trainer-chat/full --neura target/debug/neura.exe --verify
+& './target/debug/neura.exe' run target/trainer-chat/full/predict.nr
 ```
 
 Use new output paths. Replace `classification` with `regression` for the other
@@ -44,5 +45,5 @@ epoch boundaries are saved. This is completed-run continuation, not a recovery
 journal, text-run integration, or a proof for arbitrary models.
 
 See [the full contract, limits and integration handoff](../../docs/custom-model-training.md)
-and run `python scripts/verify_custom_trainer.py --neura target/trainer-chat/debug/neura.exe`
+and run `python scripts/verify_custom_trainer.py --neura target/debug/neura.exe`
 for independent numerical and separate-process restart checks.

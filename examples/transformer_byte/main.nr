@@ -12,7 +12,7 @@ fn main() -> unit:
     let seed = 2026
     var cursor = 0
     let initial_loss = item(loss(p, probe[0], probe[1]))
-    metric("initial_probe_loss", initial_loss, step)
+    emit_metric("initial_probe_loss", initial_loss, step)
     for iteration in range(32):
         let (ids, labels, next_cursor) = token_batch("corpus.txt", 8, 2, seed + epoch, cursor)
         let (value, gradients) = value_and_grad(loss, p, ids, labels)
@@ -24,12 +24,12 @@ fn main() -> unit:
         if cursor >= sequences:
             cursor = 0
             epoch = epoch + 1
-        metric("train_loss_before_update", item(value), step)
+        emit_metric("train_loss_before_update", item(value), step)
     let final_loss = item(loss(p, probe[0], probe[1]))
     assert(final_loss < initial_loss, "The fixed training probe must improve")
     assert(optimizer[2] == step)
     assert_finite(p)
-    metric("probe_loss", final_loss, step)
+    emit_metric("probe_loss", final_loss, step)
     save_checkpoint("checkpoint.neura.json", (identity, p, optimizer, step, epoch, seed, cursor, initial_loss))
     save_tensors("model.safetensors", p)
     print("checkpoint step:", step, "epoch:", epoch, "cursor:", cursor)

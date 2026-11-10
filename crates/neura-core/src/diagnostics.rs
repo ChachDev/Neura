@@ -89,8 +89,26 @@ impl Source {
         let prefix = self.text[..boundary]
             .strip_prefix('\u{feff}')
             .unwrap_or(&self.text[..boundary]);
-        let line = prefix.bytes().filter(|b| *b == b'\n').count() + 1;
-        let column = prefix.rsplit('\n').next().unwrap_or("").chars().count() + 1;
+        // Match the lexer's universal-newline behavior. A CRLF pair counts as
+        // one break; a standalone CR is a break too, without changing byte spans.
+        let (mut line, mut column) = (1, 1);
+        let mut previous_cr = false;
+        for ch in prefix.chars() {
+            match ch {
+                '\r' => {
+                    line += 1;
+                    column = 1;
+                }
+                '\n' => {
+                    if !previous_cr {
+                        line += 1;
+                    }
+                    column = 1;
+                }
+                _ => column += 1,
+            }
+            previous_cr = ch == '\r';
+        }
         (line, column)
     }
     pub fn source_span(&self, span: Span) -> SourceSpan {
@@ -144,6 +162,25 @@ mod tests {
             source.sha256,
             Source::new("plain.nr", source.text.trim_start_matches('\u{feff}')).sha256
         );
+    }
+
+    #[test]
+    fn positions_match_lexer_newlines_for_cr_lf_crlf_unicode_and_bom() {
+        let text = "\u{feff}имя\r🧠\r\nx\ny\rz";
+        let source = Source::new("mixed.nr", text);
+        for (needle, expected) in [
+            ("имя", (1, 1)),
+            ("🧠", (2, 1)),
+            ("x", (3, 1)),
+            ("y", (4, 1)),
+            ("z", (5, 1)),
+        ] {
+            assert_eq!(source.position(text.find(needle).unwrap()), expected);
+        }
+        let emoji = text.find('🧠').unwrap();
+        assert_eq!(source.position(emoji + 4), (2, 2));
+        assert_eq!(source.source_span(Span::new(3, 9)).byte_end, 9);
+        assert_eq!(source.sha256, Source::new("same.nr", text).sha256);
     }
 
     #[test]

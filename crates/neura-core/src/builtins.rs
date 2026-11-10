@@ -4,10 +4,16 @@ pub fn is_builtin(name: &str) -> bool {
     allowed_in_grad(name)
         || matches!(
             name,
-            "print"
+            "dim"
+                | "grad_accum_init"
+                | "grad_accum_add"
+                | "grad_accum_mean"
+                | "save_state"
+                | "load_state"
+                | "print"
                 | "assert"
                 | "assert_finite"
-                | "metric"
+                | "emit_metric"
                 | "range"
                 | "item"
                 | "csv_batches"

@@ -556,13 +556,10 @@ impl<'a> Parser<'a> {
                 return Err(self.error("Expression chain exceeds the supported nesting limit."));
             }
             if minimum <= 13 && self.at(&TokenKind::LParen) {
-                if !matches!(left.kind, ExprKind::Name(_)) {
-                    return Err(self.unsupported("Only calls to named functions are supported."));
-                }
-                self.advance();
                 let ExprKind::Name(name) = &left.kind else {
-                    unreachable!("named callee checked above");
+                    return Err(self.unsupported("Only calls to named functions are supported."));
                 };
+                self.advance();
                 let args = self.call_arguments(name)?;
                 let close = self.expect(&TokenKind::RParen, "')' after call arguments")?;
                 let span = left.span.join(close.span);
@@ -877,40 +874,6 @@ fn infix(kind: &TokenKind) -> Option<(BinaryOp, u8, u8)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn reduction_keywords_normalize_to_positional_arguments() {
-        for expression in [
-            "mean(x, axis=1, keepdims=true)",
-            "mean(x, keepdims=true, axis=1)",
-            "mean(x, 1, keepdims=true)",
-        ] {
-            let expr = returned(expression);
-            let ExprKind::Call { args, .. } = expr.kind else {
-                panic!("call expected")
-            };
-            assert!(matches!(&args[0].kind, ExprKind::Name(name) if name == "x"));
-            assert!(matches!(args[1].kind, ExprKind::Int(1)));
-            assert!(matches!(args[2].kind, ExprKind::Bool(true)));
-        }
-    }
-
-    #[test]
-    fn reduction_keywords_reject_duplicates_missing_axes_and_bad_order() {
-        for expression in [
-            "mean(x, 1, axis=1)",
-            "mean(x, axis=1, axis=0)",
-            "mean(x, axis=1, true)",
-            "mean(x, keepdims=true)",
-            "mean(axis=1)",
-            "mean(x, axes=1)",
-            "softmax(x, axis=1, keepdims=true)",
-            "custom(x, axis=1)",
-        ] {
-            let source = Source::new("test.nr", format!("fn main() -> unit:\n    {expression}\n"));
-            assert!(parse(&source).is_err(), "{expression}");
-        }
-    }
 
     fn parsed(text: &str) -> Program {
         parse(&Source::new("test.nr", text)).unwrap()
@@ -1288,5 +1251,39 @@ mod tests {
         assert_eq!(errors[0].primary_span.as_ref().unwrap().line_start, 1);
         assert_eq!(errors[1].primary_span.as_ref().unwrap().line_start, 2);
         assert_eq!(errors[2].primary_span.as_ref().unwrap().line_start, 4);
+    }
+
+    #[test]
+    fn reduction_keywords_normalize_to_positional_arguments() {
+        for expression in [
+            "mean(x, axis=1, keepdims=true)",
+            "mean(x, keepdims=true, axis=1)",
+            "mean(x, 1, keepdims=true)",
+        ] {
+            let expr = returned(expression);
+            let ExprKind::Call { args, .. } = expr.kind else {
+                panic!("call expected")
+            };
+            assert!(matches!(&args[0].kind, ExprKind::Name(name) if name == "x"));
+            assert!(matches!(args[1].kind, ExprKind::Int(1)));
+            assert!(matches!(args[2].kind, ExprKind::Bool(true)));
+        }
+    }
+
+    #[test]
+    fn reduction_keywords_reject_duplicates_missing_axes_and_bad_order() {
+        for expression in [
+            "mean(x, 1, axis=1)",
+            "mean(x, axis=1, axis=0)",
+            "mean(x, axis=1, true)",
+            "mean(x, keepdims=true)",
+            "mean(axis=1)",
+            "mean(x, axes=1)",
+            "softmax(x, axis=1, keepdims=true)",
+            "custom(x, axis=1)",
+        ] {
+            let source = Source::new("test.nr", format!("fn main() -> unit:\n    {expression}\n"));
+            assert!(parse(&source).is_err(), "{expression}");
+        }
     }
 }

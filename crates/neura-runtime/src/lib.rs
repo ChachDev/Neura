@@ -1,70 +1,87 @@
-//! Interpreter with a CPU default and an optional, explicit CUDA device.
+//! Interpreter with CPU-compatible entry points and explicit device sessions.
 //!
 //! Resource budgets are conservative execution limits, not a process sandbox. All tensor
 //! values exposed to the language are immutable; differentiable calls use fresh leaves.
 mod checkpoint;
+mod device;
 mod interpreter;
 mod ml;
+mod optimizer;
 mod params;
+mod rng;
+mod state;
 mod tensor;
-mod training;
 
+pub use device::{
+    CUDA_COMPILED, DeviceInfo, DeviceRequest, ExecutionSession, inspect_device,
+    validate_device_info,
+};
 use neura_core::{Diagnostic, Source, ast::Program};
 
-/// An output event delivered immediately, including when execution later fails.
+/// Versioned stateless normal sampler. Native f64 transcendental implementations
+/// may differ across platforms; bitwise cross-platform identity is not promised.
+pub const RANDN_ALGORITHM: &str = rng::ALGORITHM;
+
+/// Immediately delivered output. Earlier events remain observable after a later failure.
 #[derive(Clone, Debug, PartialEq)]
 pub enum RuntimeEvent {
-    /// User output, including its terminating newline.
     Print { text: String },
-    /// A finite training measurement at a nonnegative step.
     Metric { name: String, value: f32, step: i64 },
 }
 
-/// Return an error to stop execution when an output consumer cannot accept an event.
+/// Return an error to stop when the consumer cannot accept an event.
 pub type RuntimeObserver<'a> = dyn FnMut(&RuntimeEvent) -> Result<(), String> + 'a;
 
-/// The requested execution device. CUDA requires the `cuda` Cargo feature and
-/// a working NVIDIA driver/runtime; a failed request never falls back to CPU.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum DeviceSpec {
-    #[default]
-    Cpu,
-    Cuda(usize),
-}
-
-/// Device selection and independent execution budgets for one invocation.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct RuntimeOptions {
-    pub limits: RuntimeLimits,
-    pub device: DeviceSpec,
-}
-
-/// Explicit execution budgets. Raising one budget does not disable the others.
-///
-/// Tensor totals count cumulative work, not live memory. Backend allocations are
-/// estimated conservatively; these limits are not a process memory sandbox.
+/// Optional per-tensor cap without changing the existing ExecutionLimits API.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct RuntimeLimits {
-    pub max_steps: u64,
+pub struct ExecutionOptions {
+    pub limits: ExecutionLimits,
     pub max_tensor_elements: usize,
-    pub max_total_tensor_elements: u64,
+}
+
+impl Default for ExecutionOptions {
+    fn default() -> Self {
+        Self {
+            limits: ExecutionLimits::default(),
+            max_tensor_elements: 4_194_304,
+        }
+    }
+}
+
+/// Conservative cumulative execution budgets, not measurements of live RAM.
+/// Per-tensor, native call-depth and captured-output bounds remain independent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ExecutionLimits {
+    /// Expression/statement/iteration charges and projected dataset cells.
+    pub max_steps: u64,
+    /// Cumulative logical tensor elements, with the existing factor of eight in AD.
+    /// Views and typed boundary copies are charged too; this is not peak memory.
+    pub max_total_elements: u64,
+    /// Cumulative M*K*N estimates, with the existing factor of three in AD.
     pub max_matmul_work: u64,
 }
 
-impl Default for RuntimeLimits {
+impl Default for ExecutionLimits {
     fn default() -> Self {
         Self {
             max_steps: 1_000_000,
-            max_tensor_elements: 4_194_304,
-            max_total_tensor_elements: 67_108_864,
+            max_total_elements: 67_108_864,
             max_matmul_work: 200_000_000,
         }
     }
 }
 
+/// Owned, row-major CPU f32 values crossing the typed call boundary.
+/// A scalar has an empty shape and exactly one value.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TensorData {
+    pub shape: Vec<usize>,
+    pub values: Vec<f32>,
+}
+
 /// Execute `fn main() -> unit`, capturing the program's `print` output.
 pub fn run(source: &Source, program: &Program) -> Result<String, Diagnostic> {
-    run_with_limits(source, program, RuntimeLimits::default())
+    run_with_limits(source, program, ExecutionLimits::default())
 }
 
 /// As `run`, with a bound on evaluated expressions, statements and loop iterations.
@@ -77,129 +94,60 @@ pub fn run_with_limit(
     run_with_limits(
         source,
         program,
-        RuntimeLimits {
+        ExecutionLimits {
             max_steps,
-            ..RuntimeLimits::default()
+            ..ExecutionLimits::default()
         },
     )
 }
 
-/// Execute with explicit cumulative work and tensor-size limits.
-/// Zero budgets are accepted here and prohibit the corresponding work; the CLI
-/// requires positive values to catch accidental configuration mistakes.
+/// As `run`, with independently selected cumulative step, element and matmul budgets.
+/// Callers must check the resolved program before execution, as with `run`.
 pub fn run_with_limits(
     source: &Source,
     program: &Program,
-    limits: RuntimeLimits,
+    limits: ExecutionLimits,
 ) -> Result<String, Diagnostic> {
-    run_with_options(
-        source,
-        program,
-        RuntimeOptions {
-            limits,
-            device: DeviceSpec::Cpu,
-        },
-        None,
-    )
+    ExecutionSession::new(DeviceRequest::Cpu)?.run(source, program, limits)
 }
 
-/// Execute with immediate output events while retaining the bounded captured output.
-/// Events already delivered remain available to the observer if execution fails.
-/// Consumers that stream events should not print the returned capture a second time.
+/// CPU execution with immediate events and the original bounded print capture.
+/// Consumers streaming Print events must not print the capture a second time.
 pub fn run_with_observer(
     source: &Source,
     program: &Program,
-    limits: RuntimeLimits,
+    limits: ExecutionLimits,
     observer: &mut RuntimeObserver<'_>,
 ) -> Result<String, Diagnostic> {
-    run_with_options(
-        source,
-        program,
-        RuntimeOptions {
-            limits,
-            device: DeviceSpec::Cpu,
-        },
-        Some(observer),
-    )
+    ExecutionSession::new(DeviceRequest::Cpu)?.run_with_observer(source, program, limits, observer)
 }
 
-/// Execute on the explicitly requested device, optionally streaming output.
-/// CPU remains the default of every older API. Device initialization happens
-/// before `main`, so an unavailable CUDA device cannot cause partial execution.
 pub fn run_with_options(
     source: &Source,
     program: &Program,
-    options: RuntimeOptions,
+    options: ExecutionOptions,
     observer: Option<&mut RuntimeObserver<'_>>,
 ) -> Result<String, Diagnostic> {
-    validate_resolved_imports(source, program)?;
-    let device = initialize_device(source, options.device)?;
-    let interpreter =
-        interpreter::Interpreter::new(source, program, options.limits).with_device(device);
-    match observer {
-        Some(observer) => interpreter.with_observer(observer).run(),
-        None => interpreter.run(),
-    }
+    ExecutionSession::new(DeviceRequest::Cpu)?.run_with_options(source, program, options, observer)
 }
 
-fn initialize_device(
+/// Call one resolved Neura function with an owned-copy tensor input and output.
+/// The caller checks the program; runtime function/operation guards still apply.
+/// Both boundary copies consume the cumulative element budget. Inputs and outputs
+/// must be finite CPU f32 tensors. Program I/O is permitted: this is not a sandbox.
+/// Program `print` output remains bounded and is not included in the returned data.
+pub fn call_tensor_function(
     source: &Source,
-    specification: DeviceSpec,
-) -> Result<candle_core::Device, Diagnostic> {
-    match specification {
-        DeviceSpec::Cpu => Ok(candle_core::Device::Cpu),
-        DeviceSpec::Cuda(ordinal) => {
-            #[cfg(feature = "cuda")]
-            {
-                initialize_cuda(source, ordinal, candle_core::Device::new_cuda)
-            }
-            #[cfg(not(feature = "cuda"))]
-            {
-                Err(Diagnostic::error(
-                    source,
-                    neura_core::Span::default(),
-                    "NR-DEVICE-001",
-                    "runtime",
-                    format!(
-                        "CUDA device {ordinal} was requested, but this build has no CUDA support; rebuild with --features cuda on a machine with the CUDA toolkit. Execution has not started"
-                    ),
-                ))
-            }
-        }
-    }
+    program: &Program,
+    name: &str,
+    input: &TensorData,
+    limits: ExecutionLimits,
+) -> Result<TensorData, Diagnostic> {
+    ExecutionSession::new(DeviceRequest::Cpu)?
+        .call_tensor_function(source, program, name, input, limits)
 }
 
-// cudarc dynamically loads the driver and BLAS libraries, and reports missing
-// libraries/symbols with a panic rather than its Result type. Contain that panic
-// at the device boundary without changing the embedding application's panic hook.
-#[cfg(any(feature = "cuda", test))]
-fn initialize_cuda(
-    source: &Source,
-    ordinal: usize,
-    initialize: impl FnOnce(usize) -> candle_core::Result<candle_core::Device> + std::panic::UnwindSafe,
-) -> Result<candle_core::Device, Diagnostic> {
-    let error = match std::panic::catch_unwind(|| initialize(ordinal)) {
-        Ok(Ok(device)) => return Ok(device),
-        Ok(Err(error)) => error.to_string(),
-        Err(payload) => payload
-            .downcast_ref::<String>()
-            .map(String::as_str)
-            .or_else(|| payload.downcast_ref::<&str>().copied())
-            .unwrap_or("CUDA backend initialization panicked")
-            .to_owned(),
-    };
-    Err(Diagnostic::error(
-        source,
-        neura_core::Span::default(),
-        "NR-DEVICE-002",
-        "runtime",
-        format!(
-            "Cannot initialize requested CUDA device {ordinal}: {error}; execution has not started"
-        ),
-    ))
-}
-
-fn validate_resolved_imports(source: &Source, program: &Program) -> Result<(), Diagnostic> {
+fn reject_imports(source: &Source, program: &Program) -> Result<(), Diagnostic> {
     if let Some(import) = program.imports.first() {
         return Err(Diagnostic::error(
             source,
@@ -210,43 +158,4 @@ fn validate_resolved_imports(source: &Source, program: &Program) -> Result<(), D
         ));
     }
     Ok(())
-}
-
-#[cfg(test)]
-mod device_initialization_tests {
-    use super::*;
-
-    #[test]
-    fn cuda_initialization_results_keep_device_specific_diagnostics() {
-        let source = Source::new("device.nr", "");
-        let device = initialize_cuda(&source, 7, |ordinal| {
-            assert_eq!(ordinal, 7);
-            Ok(candle_core::Device::Cpu)
-        })
-        .unwrap();
-        assert!(device.is_cpu());
-        let error = initialize_cuda(&source, 7, |_| {
-            Err(candle_core::Error::Msg("invalid device ordinal".to_owned()))
-        })
-        .unwrap_err();
-        assert_eq!(error.code, "NR-DEVICE-002");
-        assert!(error.message.contains("CUDA device 7"));
-        assert!(error.message.contains("invalid device ordinal"));
-        assert!(error.message.contains("execution has not started"));
-    }
-
-    #[test]
-    fn cuda_library_loading_panics_are_contained_at_the_device_boundary() {
-        let source = Source::new("device.nr", "");
-        let error =
-            initialize_cuda(&source, 0, |_| panic!("missing NVIDIA driver library")).unwrap_err();
-        assert_eq!(error.code, "NR-DEVICE-002");
-        assert!(error.message.contains("missing NVIDIA driver library"));
-        let error = initialize_cuda(&source, 0, |_| {
-            std::panic::panic_any(String::from("missing CUDA symbol"))
-        })
-        .unwrap_err();
-        assert_eq!(error.code, "NR-DEVICE-002");
-        assert!(error.message.contains("missing CUDA symbol"));
-    }
 }

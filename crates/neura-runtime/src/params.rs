@@ -79,6 +79,30 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
             "Weight payload exceeds the 64 MiB file budget",
         ));
     }
+    // Transfer explicitly at this I/O boundary. Candle's safetensors View
+    // unwraps a device-to-host copy internally; keeping only CPU tensors here
+    // lets a failed CUDA transfer return a diagnostic before touching the file.
+    let tensors: HashMap<_, _> = values
+        .iter()
+        .map(|(key, tensor)| {
+            let tensor = tensor.detach();
+            let host_source = if tensor.device().is_cpu() {
+                Ok(tensor)
+            } else {
+                tensor.contiguous()
+            };
+            host_source
+                .and_then(|tensor| tensor.to_device(&Device::Cpu))
+                .map(|tensor| (key.clone(), tensor))
+                .map_err(|problem| {
+                    error(
+                        path,
+                        "NR-PARAMS-001",
+                        format!("Weight transfer for serialization failed: {problem}"),
+                    )
+                })
+        })
+        .collect::<Result<_, _>>()?;
     let parent = path.parent().unwrap_or_else(|| Path::new("."));
     let name = path.file_name().ok_or_else(|| {
         io_error(
@@ -127,22 +151,6 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
     // The dependency atomically replaces this reserved path. Windows requires
     // the reservation handle to be closed before that replacement.
     drop(file);
-    let tensors: HashMap<_, _> = values
-        .iter()
-        .map(|(key, tensor)| {
-            tensor
-                .detach()
-                .to_device(&Device::Cpu)
-                .map(|tensor| (key.clone(), tensor))
-                .map_err(|problem| {
-                    error(
-                        path,
-                        "NR-PARAMS-001",
-                        format!("Cannot copy weights to CPU for serialization: {problem}"),
-                    )
-                })
-        })
-        .collect::<Result<_, _>>()?;
     // Candle's serializer sorts same-dtype keys; physical map insertion order is irrelevant.
     safetensors::save(&tensors, &temporary.path).map_err(|problem| {
         error(

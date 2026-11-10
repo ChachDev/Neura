@@ -10,9 +10,13 @@ impl Interpreter<'_, '_> {
         match name {
             "tensor_i64" => {
                 self.arity(name, args, 1, span)?;
-                let mut values = Vec::new();
-                let dims = self.integer_literal(&args[0], &mut values, span)?;
-                self.allocation(&dims, span)?;
+                let dims = self.integer_literal(&args[0], None, span)?;
+                let count = self.integer_allocation(&dims, span)?;
+                if !self.device.is_cpu() {
+                    self.integer_allocation(&dims, span)?;
+                }
+                let mut values = Vec::with_capacity(count);
+                self.integer_literal(&args[0], Some(&mut values), span)?;
                 Ok(Value::Tensor(self.backend(
                     span,
                     Tensor::from_vec(values, dims, &self.device),
@@ -20,7 +24,7 @@ impl Interpreter<'_, '_> {
             }
             "embedding" => {
                 self.arity(name, args, 2, span)?;
-                let weights = self.tensor_arg(&args[0], span)?;
+                let weights = self.float_tensor_arg(&args[0], span)?;
                 let ids = self.integer_tensor(&args[1], span)?;
                 if weights.rank() != 2 {
                     return Err(self.error(
@@ -32,7 +36,9 @@ impl Interpreter<'_, '_> {
                 let mut shape = ids.dims().to_vec();
                 shape.push(weights.dims()[1]);
                 self.allocation(&shape, span)?;
-                self.allocation(ids.dims(), span)?;
+                for _ in 0..if self.device.is_cpu() { 3 } else { 6 } {
+                    self.allocation(ids.dims(), span)?;
+                }
                 Ok(Value::Tensor(
                     self.backend(span, crate::ml::embedding(&weights, &ids))?,
                 ))
@@ -45,24 +51,33 @@ impl Interpreter<'_, '_> {
                         "cross_entropy expects logits, labels and optional ignore_index",
                     ));
                 }
-                let logits = self.tensor_arg(&args[0], span)?;
+                let logits = self.float_tensor_arg(&args[0], span)?;
                 let labels = self.integer_tensor(&args[1], span)?;
                 let ignore = match args.get(2) {
                     None => None,
                     Some(Value::Int(i)) => Some(*i),
                     Some(v) => return Err(self.type_error(span, "i64 ignore_index", v)),
                 };
-                for _ in 0..6 {
+                for _ in 0..18 {
                     self.allocation(logits.dims(), span)?;
                 }
                 for _ in 0..5 {
                     self.allocation(labels.dims(), span)?;
                 }
                 self.allocation(&[], span)?;
-                Ok(Value::Tensor(self.backend(
-                    span,
-                    crate::ml::cross_entropy(&logits, &labels, ignore),
-                )?))
+                let loss =
+                    self.backend(span, crate::ml::cross_entropy(&logits, &labels, ignore))?;
+                if !self.backend(span, loss.to_scalar::<f32>())?.is_finite() {
+                    return Err(self.error(
+                        span,
+                        "NR-LOSS-104",
+                        "Class cross entropy must be representable as finite f32",
+                    ));
+                }
+                if self.in_grad {
+                    self.checked_loss_gradient = true;
+                }
+                Ok(Value::Tensor(loss))
             }
             "layer_norm" => {
                 if !(1..=2).contains(&args.len()) {
@@ -72,7 +87,7 @@ impl Interpreter<'_, '_> {
                         "layer_norm expects a tensor and optional epsilon",
                     ));
                 }
-                let input = self.tensor_arg(&args[0], span)?;
+                let input = self.float_tensor_arg(&args[0], span)?;
                 let epsilon = match args.get(1) {
                     None => 1e-5,
                     Some(Value::Float(v)) => *v,
@@ -87,9 +102,9 @@ impl Interpreter<'_, '_> {
             }
             "causal_attention" => {
                 self.arity(name, args, 3, span)?;
-                let q = self.tensor_arg(&args[0], span)?;
-                let k = self.tensor_arg(&args[1], span)?;
-                let v = self.tensor_arg(&args[2], span)?;
+                let q = self.float_tensor_arg(&args[0], span)?;
+                let k = self.float_tensor_arg(&args[1], span)?;
+                let v = self.float_tensor_arg(&args[2], span)?;
                 let rank = q.rank();
                 if rank < 2
                     || k.dims() != q.dims()
@@ -104,6 +119,27 @@ impl Interpreter<'_, '_> {
                 }
                 let time = q.dims()[rank - 2];
                 let width = q.dims()[rank - 1];
+                if time == 0 || width == 0 {
+                    return Err(self.error(
+                        span,
+                        "NR-SHAPE-120",
+                        "causal_attention requires nonempty time and Q/K width axes",
+                    ));
+                }
+                let mut output = q.dims().to_vec();
+                output[rank - 1] = v.dims()[rank - 1];
+                if self.allocation(&output, span)? == 0 {
+                    // An empty outer batch (or value width) has no attention
+                    // rows. Do not materialize the otherwise nonempty T*T mask.
+                    return Ok(Value::Tensor(
+                        self.backend(span, Tensor::zeros(output, DType::F32, &self.device))?,
+                    ));
+                }
+                self.allocation(&[time, time], span)?;
+                if !self.device.is_cpu() {
+                    // The host mask Vec and its uploaded device copy coexist.
+                    self.allocation(&[time, time], span)?;
+                }
                 let batch = q.dims()[..rank - 2]
                     .iter()
                     .try_fold(1u64, |n, d| n.checked_mul(*d as u64))
@@ -123,9 +159,6 @@ impl Interpreter<'_, '_> {
                 for shape in [q.dims(), k.dims(), v.dims()] {
                     self.allocation(shape, span)?;
                 }
-                let mut output = q.dims().to_vec();
-                output[rank - 1] = v.dims()[rank - 1];
-                self.allocation(&output, span)?;
                 Ok(Value::Tensor(
                     self.backend(span, crate::ml::causal_attention(&q, &k, &v))?,
                 ))
@@ -134,7 +167,7 @@ impl Interpreter<'_, '_> {
         }
     }
 
-    fn integer_tensor(&self, value: &Value, span: Span) -> Result<Tensor, Diagnostic> {
+    pub(super) fn integer_tensor(&self, value: &Value, span: Span) -> Result<Tensor, Diagnostic> {
         match value {
             Value::Tensor(t) if t.dtype() == DType::I64 && t.device().same_device(&self.device) => {
                 Ok(t.clone())
@@ -143,13 +176,25 @@ impl Interpreter<'_, '_> {
         }
     }
 
+    pub(super) fn integer_allocation(
+        &mut self,
+        dims: &[usize],
+        span: Span,
+    ) -> Result<usize, Diagnostic> {
+        let count = self.allocation(dims, span)?;
+        self.allocation(dims, span)?;
+        Ok(count)
+    }
+
     fn integer_literal(
         &self,
         value: &Value,
-        data: &mut Vec<i64>,
+        mut data: Option<&mut Vec<i64>>,
         span: Span,
     ) -> Result<Vec<usize>, Diagnostic> {
-        if data.len() >= self.limits.max_tensor_elements
+        if data
+            .as_ref()
+            .is_some_and(|data| data.len() >= self.max_tensor_elements)
             && !matches!(value, Value::List(items) if items.is_empty())
         {
             return Err(self.error(
@@ -160,13 +205,15 @@ impl Interpreter<'_, '_> {
         }
         match value {
             Value::Int(i) => {
-                data.push(*i);
+                if let Some(data) = data {
+                    data.push(*i);
+                }
                 Ok(vec![])
             }
             Value::List(items) => {
                 let mut child = None;
-                for item in items {
-                    let dims = self.integer_literal(item, data, span)?;
+                for item in items.iter() {
+                    let dims = self.integer_literal(item, data.as_deref_mut(), span)?;
                     if child.as_ref().is_some_and(|previous| previous != &dims) {
                         return Err(self.error(
                             span,

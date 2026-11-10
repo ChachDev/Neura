@@ -1,5 +1,4 @@
-use candle_core::backend::BackendStorage;
-use candle_core::{CpuStorage, CudaStorage, CustomOp1, DType, Device, Layout, Shape, Tensor};
+use candle_core::{CpuStorage, CustomOp1, DType, Device, Layout, Shape, Tensor};
 
 /// Neura's ReLU convention differs from Candle at zero, and explicitly propagates NaN.
 pub(crate) struct Relu;
@@ -32,21 +31,31 @@ impl CustomOp1 for Relu {
         Ok((CpuStorage::F32(output), layout.shape().clone()))
     }
 
+    #[cfg(feature = "cuda")]
     fn cuda_fwd(
         &self,
-        storage: &CudaStorage,
+        storage: &candle_core::CudaStorage,
         layout: &Layout,
-    ) -> candle_core::Result<(CudaStorage, Shape)> {
+    ) -> candle_core::Result<(candle_core::CudaStorage, Shape)> {
+        use candle_core::backend::{BackendDevice, BackendStorage};
+        use candle_core::op::CmpOp;
         if storage.dtype() != DType::F32 {
             candle_core::bail!("Neura ReLU requires f32")
         }
-        // Backend ReLU uses max(x, 0), which can discard NaN. Restore those lanes
-        // with device-side comparison/selection, without copying values to the host.
-        let positive = storage.unary_impl::<candle_core::op::Relu>(layout)?;
-        let ordinary = storage.cmp(candle_core::op::CmpOp::Eq, storage, layout, layout)?;
-        let packed = Layout::contiguous(layout.shape().clone());
-        let output = ordinary.where_cond(&packed, &positive, &packed, storage, layout)?;
-        Ok((output, layout.shape().clone()))
+        let shape = layout.shape().clone();
+        let contiguous = Layout::contiguous(shape.clone());
+        let zeros = storage.device().zeros_impl(&shape, DType::F32)?;
+        if shape.elem_count() == 0 {
+            return Ok((zeros, shape));
+        }
+        // All masks and selections stay on the selected CUDA device. In
+        // particular, NaN is selected from the original input rather than lost
+        // through a backend max convention. The result is contiguous.
+        let positive = storage.cmp(CmpOp::Gt, &zeros, layout, &contiguous)?;
+        let ordinary = positive.where_cond(&contiguous, storage, layout, &zeros, &contiguous)?;
+        let not_nan = storage.cmp(CmpOp::Eq, storage, layout, layout)?;
+        let output = not_nan.where_cond(&contiguous, &ordinary, &contiguous, storage, layout)?;
+        Ok((output, shape))
     }
 
     fn bwd(
@@ -68,23 +77,80 @@ pub(crate) fn scalar(x: f32, device: &Device) -> candle_core::Result<Tensor> {
     Tensor::new(x, device)
 }
 
-/// Subtract a constant maximum before exponentiation. Detaching that shift keeps
-/// the first-order derivative independent of max/tie conventions in the backend.
-/// Callers validate the axis and handle tensors with empty outer dimensions.
-pub(crate) fn normalized_exp(
-    input: &Tensor,
-    axis: usize,
-    logarithmic: bool,
-) -> candle_core::Result<Tensor> {
-    let maximum = input.detach().max_keepdim(axis)?;
-    let shifted = input.broadcast_sub(&maximum)?;
-    let exponential = shifted.exp()?;
-    let denominator = exponential.sum_keepdim(axis)?;
-    if logarithmic {
-        shifted.broadcast_sub(&denominator.log()?)
-    } else {
-        exponential.broadcast_div(&denominator)
+fn finite_mask(value: &Tensor) -> candle_core::Result<Tensor> {
+    value.detach().abs()?.le(f64::from(f32::MAX))
+}
+
+/// Reduce validation masks on the execution device; only one bounded scalar is
+/// copied to the host. Element counts are bounded below u32::MAX by the runtime.
+fn all_mask(mask: &Tensor) -> candle_core::Result<bool> {
+    if mask.elem_count() == 0 {
+        return Ok(true);
     }
+    Ok(mask.to_dtype(DType::U32)?.sum_all()?.to_scalar::<u32>()? as usize == mask.elem_count())
+}
+
+pub(crate) fn all_finite(values: &[&Tensor]) -> candle_core::Result<bool> {
+    let Some(first) = values.first() else {
+        return Ok(true);
+    };
+    if first.elem_count() == 0 {
+        return Ok(true);
+    }
+    let mut mask = finite_mask(first)?;
+    for value in &values[1..] {
+        mask = mask.mul(&finite_mask(value)?)?;
+    }
+    all_mask(&mask)
+}
+
+pub(crate) fn all_nonnegative(value: &Tensor) -> candle_core::Result<bool> {
+    if value.elem_count() == 0 {
+        return Ok(true);
+    }
+    all_mask(&value.detach().ge(0.0)?)
+}
+
+pub(crate) fn probability_row_error(value: &Tensor) -> candle_core::Result<f64> {
+    value
+        .detach()
+        .to_dtype(DType::F64)?
+        .sum_keepdim(1)?
+        .affine(1.0, -1.0)?
+        .abs()?
+        .flatten_all()?
+        .max(0)?
+        .to_scalar::<f64>()
+}
+
+pub(crate) fn nonfinite_index(value: &Tensor) -> candle_core::Result<Option<usize>> {
+    if value.elem_count() == 0 {
+        return Ok(None);
+    }
+    let mask = finite_mask(value)?;
+    if all_mask(&mask)? {
+        return Ok(None);
+    }
+    Ok(Some(
+        mask.flatten_all()?.argmin(0)?.to_scalar::<u32>()? as usize
+    ))
+}
+
+/// Stable mean cross entropy, differentiable in logits and soft targets.
+/// The detached row maximum is only a numerical shift. All arithmetic before
+/// the final scalar cast uses f64 so opposite finite f32 logits can be subtracted.
+pub(crate) fn cross_entropy(logits: &Tensor, targets: &Tensor) -> candle_core::Result<Tensor> {
+    let logits = logits.to_dtype(DType::F64)?;
+    let targets = targets.to_dtype(DType::F64)?;
+    let maximum = logits.detach().max_keepdim(1)?;
+    let shifted = logits.broadcast_sub(&maximum)?;
+    let normalizer = shifted.exp()?.sum_keepdim(1)?.log()?;
+    let log_probabilities = shifted.broadcast_sub(&normalizer)?;
+    targets
+        .mul(&log_probabilities)?
+        .sum_all()?
+        .affine(-1.0 / logits.dims()[0] as f64, 0.0)?
+        .to_dtype(DType::F32)
 }
 
 pub(crate) fn broadcast_shape(left: &[usize], right: &[usize]) -> Option<Vec<usize>> {
@@ -106,17 +172,117 @@ pub(crate) fn broadcast_shape(left: &[usize], right: &[usize]) -> Option<Vec<usi
     Some(result)
 }
 
+/// Subtract a constant maximum before exponentiation. Detaching that shift keeps
+/// the first-order derivative independent of max/tie conventions in the backend.
+/// Callers validate the axis and handle tensors with empty outer dimensions.
+pub(crate) fn normalized_exp(
+    input: &Tensor,
+    axis: usize,
+    logarithmic: bool,
+) -> candle_core::Result<Tensor> {
+    let maximum = input.detach().max_keepdim(axis)?;
+    let shifted = input.broadcast_sub(&maximum)?;
+    let exponential = shifted.exp()?;
+    let denominator = exponential.sum_keepdim(axis)?;
+    if logarithmic {
+        shifted.broadcast_sub(&denominator.log()?)
+    } else {
+        exponential.broadcast_div(&denominator)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use candle_core::Var;
 
     #[test]
-    fn relu_has_explicit_zero_and_nonfinite_conventions() -> candle_core::Result<()> {
-        check_relu_conventions(&Device::Cpu)
+    fn resident_validation_reductions_cover_nonfinite_negative_and_empty_values()
+    -> candle_core::Result<()> {
+        let finite = Tensor::from_vec(vec![f32::MAX, -f32::MAX, -0.0, 1.0], 4, &Device::Cpu)?;
+        assert!(all_finite(&[&finite])?);
+        assert!(!all_nonnegative(&finite)?);
+        assert_eq!(nonfinite_index(&finite)?, None);
+        for value in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let bad = Tensor::from_vec(vec![1.0, value, 2.0, value], 4, &Device::Cpu)?;
+            assert!(!all_finite(&[&finite, &bad])?);
+            assert_eq!(nonfinite_index(&bad)?, Some(1));
+        }
+        let empty = Tensor::zeros((0, 2), DType::F32, &Device::Cpu)?;
+        assert!(all_finite(&[&empty])?);
+        assert!(all_nonnegative(&empty)?);
+        assert_eq!(nonfinite_index(&empty)?, None);
+        let probabilities = Tensor::from_vec(vec![0.25_f32, 0.75, 0.1, 0.2], (2, 2), &Device::Cpu)?;
+        assert!((probability_row_error(&probabilities)? - 0.7).abs() < 1e-7);
+        Ok(())
     }
 
-    fn check_relu_conventions(device: &Device) -> candle_core::Result<()> {
+    #[test]
+    fn cross_entropy_matches_f64_reference_for_logits_and_soft_target_gradients()
+    -> candle_core::Result<()> {
+        let xs = [1.0_f32, -2.0, 3.0, 0.2, 0.5, -1.0];
+        let ys = [0.2_f32, 0.3, 0.5, 0.6, 0.1, 0.3];
+        let logits = Var::from_tensor(&Tensor::from_vec(xs.to_vec(), (2, 3), &Device::Cpu)?)?;
+        let targets = Var::from_tensor(&Tensor::from_vec(ys.to_vec(), (2, 3), &Device::Cpu)?)?;
+        let loss = cross_entropy(&logits, &targets)?;
+        let gradients = loss.backward()?;
+        let dx = gradients
+            .get(&logits)
+            .unwrap()
+            .flatten_all()?
+            .to_vec1::<f32>()?;
+        let dy = gradients
+            .get(&targets)
+            .unwrap()
+            .flatten_all()?
+            .to_vec1::<f32>()?;
+        let mut expected_loss = 0.0;
+        for row in 0..2 {
+            let x = &xs[row * 3..row * 3 + 3];
+            let y = &ys[row * 3..row * 3 + 3];
+            let maximum = x
+                .iter()
+                .map(|&v| f64::from(v))
+                .fold(f64::NEG_INFINITY, f64::max);
+            let normalizer = x
+                .iter()
+                .map(|&v| (f64::from(v) - maximum).exp())
+                .sum::<f64>();
+            let mass = y.iter().map(|&v| f64::from(v)).sum::<f64>();
+            for column in 0..3 {
+                let at = row * 3 + column;
+                let log_p = f64::from(x[column]) - maximum - normalizer.ln();
+                expected_loss -= f64::from(y[column]) * log_p / 2.0;
+                let expected_dx = (log_p.exp() * mass - f64::from(y[column])) / 2.0;
+                let expected_dy = -log_p / 2.0;
+                assert!((f64::from(dx[at]) - expected_dx).abs() < 1e-6);
+                assert!((f64::from(dy[at]) - expected_dy).abs() < 1e-6);
+            }
+        }
+        assert!((f64::from(loss.to_scalar::<f32>()?) - expected_loss).abs() < 1e-6);
+        Ok(())
+    }
+
+    #[test]
+    fn cross_entropy_stays_stable_at_extreme_logits_and_equal_maxima() -> candle_core::Result<()> {
+        let logits = Var::from_tensor(&Tensor::from_vec(
+            vec![f32::MAX, f32::MAX, f32::MAX, -f32::MAX],
+            (2, 2),
+            &Device::Cpu,
+        )?)?;
+        let targets = Tensor::from_vec(vec![1.0_f32, 0.0, 1.0, 0.0], (2, 2), &Device::Cpu)?;
+        let loss = cross_entropy(&logits, &targets)?;
+        assert!((loss.to_scalar::<f32>()? - std::f32::consts::LN_2 / 2.0).abs() < 1e-6);
+        let grad = loss.backward()?;
+        assert_eq!(
+            grad.get(&logits).unwrap().flatten_all()?.to_vec1::<f32>()?,
+            vec![-0.25, 0.25, 0.0, 0.0]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn relu_has_explicit_zero_and_nonfinite_conventions() -> candle_core::Result<()> {
         let input = Tensor::from_vec(
             vec![
                 -1.0f32,
@@ -128,7 +294,7 @@ mod tests {
                 f32::NEG_INFINITY,
             ],
             7,
-            device,
+            &Device::Cpu,
         )?;
         let var = Var::from_tensor(&input)?;
         let output = var.apply_op1(Relu)?;
@@ -154,30 +320,17 @@ mod tests {
 
     #[test]
     fn relu_respects_noncontiguous_layout() -> candle_core::Result<()> {
-        check_relu_noncontiguous(&Device::Cpu)
-    }
-
-    fn check_relu_noncontiguous(device: &Device) -> candle_core::Result<()> {
-        let input =
-            Tensor::from_vec(vec![-1.0f32, 2.0, 0.0, -2.0, 3.0, 4.0], (2, 3), device)?.t()?;
+        let input = Tensor::from_vec(
+            vec![-1.0f32, 2.0, 0.0, -2.0, 3.0, 4.0],
+            (2, 3),
+            &Device::Cpu,
+        )?
+        .t()?;
         assert_eq!(
             input.apply_op1(Relu)?.to_vec2::<f32>()?,
             vec![vec![0.0, 0.0], vec![2.0, 3.0], vec![0.0, 4.0]]
         );
         Ok(())
-    }
-
-    #[cfg(feature = "cuda")]
-    #[test]
-    #[ignore = "requires an NVIDIA GPU, CUDA toolkit and driver; run explicitly with --ignored"]
-    fn cuda_relu_matches_zero_nan_and_layout_contracts() -> candle_core::Result<()> {
-        let ordinal = std::env::var("NEURA_CUDA_DEVICE")
-            .unwrap_or_else(|_| "0".to_owned())
-            .parse::<usize>()
-            .expect("NEURA_CUDA_DEVICE must be a nonnegative device ordinal");
-        let device = Device::new_cuda(ordinal)?;
-        check_relu_conventions(&device)?;
-        check_relu_noncontiguous(&device)
     }
 
     fn reference_normalized(

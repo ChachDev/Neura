@@ -2,6 +2,7 @@ use crate::diagnostics::{Diagnostic, Source, Span};
 
 const MAX_NESTING: usize = 128;
 const MAX_DIAGNOSTICS: usize = 64;
+const MAX_IDENTIFIER_BYTES: usize = 256;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum TokenKind {
@@ -360,6 +361,16 @@ impl<'a> Lexer<'a> {
             self.bump();
         }
         let text = &self.source.text[start..self.pos];
+        // Scan the complete identifier, but do not allocate its String or echo
+        // its spelling when it exceeds the source-token resource contract.
+        if text.len() > MAX_IDENTIFIER_BYTES {
+            self.error(
+                Span::new(start, self.pos),
+                "NR-UNSUPPORTED-016",
+                "Identifier exceeds the 256 UTF-8 byte limit.",
+            );
+            return;
+        }
         let kind = match text {
             "fn" => TokenKind::Fn,
             "from" => TokenKind::From,
@@ -533,6 +544,68 @@ mod tests {
             .into_iter()
             .map(|t| t.kind)
             .collect()
+    }
+
+    #[test]
+    fn identifiers_accept_exact_ascii_and_unicode_byte_boundaries() {
+        for name in ["a".repeat(256), format!("{}a", "界".repeat(85))] {
+            assert_eq!(name.len(), MAX_IDENTIFIER_BYTES);
+            let tokens = kinds(&name);
+            assert_eq!(tokens[0], TokenKind::Ident(name));
+        }
+    }
+
+    #[test]
+    fn overlong_identifiers_are_not_copied_into_tokens_or_diagnostics() {
+        for name in ["a".repeat(257), format!("{}ab", "界".repeat(85))] {
+            let errors = lex(&Source::new("identifier.nr", &name)).unwrap_err();
+            assert_eq!(errors.len(), 1);
+            let error = &errors[0];
+            assert_eq!(error.code, "NR-UNSUPPORTED-016");
+            assert_eq!(error.phase, "lex");
+            assert!(!error.message.contains(&name));
+            let span = error.primary_span.as_ref().unwrap();
+            assert_eq!((span.byte_start, span.byte_end), (0, name.len()));
+        }
+    }
+
+    #[test]
+    fn identifier_byte_limit_applies_to_function_shape_type_local_and_import_roles() {
+        let name = "B".repeat(MAX_IDENTIFIER_BYTES + 1);
+        for text in [
+            format!("fn {name}() -> unit:\n    return\n"),
+            format!("fn grow[{name}](x: Tensor[f32, {name}]) -> unit:\n    return\n"),
+            format!("fn grow(x: {name}) -> unit:\n    return\n"),
+            format!("fn main() -> unit:\n    let {name} = 1\n"),
+            format!("from {name} import value\n"),
+            format!("from tools import {name}\n"),
+            format!("from tools import value as {name}\n"),
+        ] {
+            let errors = lex(&Source::new("roles.nr", text)).unwrap_err();
+            assert!(!errors.is_empty());
+            assert!(
+                errors
+                    .iter()
+                    .all(|error| error.code == "NR-UNSUPPORTED-016")
+            );
+        }
+    }
+
+    #[test]
+    fn long_shape_identifier_alias_program_fails_before_static_type_cloning() {
+        let name = "B".repeat(65_536);
+        let mut text = format!("fn grow[{name}](x: Tensor[f32, {name}]) -> unit:\n");
+        for index in 0..2_000 {
+            text.push_str(&format!("    let y{index} = x\n"));
+        }
+        let errors = lex(&Source::new("large-shape.nr", text)).unwrap_err();
+        assert_eq!(errors.len(), 2);
+        assert!(
+            errors
+                .iter()
+                .all(|error| { error.code == "NR-UNSUPPORTED-016" && error.message.len() < 128 })
+        );
+        assert!(serde_json::to_string(&errors).unwrap().len() < 2_048);
     }
 
     #[test]
