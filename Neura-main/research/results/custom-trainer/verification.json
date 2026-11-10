@@ -1,0 +1,1404 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Deterministic CPU tanh MLP regression/classification, literal initialization, fixed CSV order, flushed epoch boundaries, native .nstate only. No crash recovery, text-run recovery, arbitrary-model effect proof, CUDA, speed or memory claim.",
+  "binary": {
+    "path": "target/trainer-chat/debug/neura.exe",
+    "sha256": "f7d5e508820d2729c26a3d0e453b37afac6001c28b8f30e2f3bfbf372e0588e2"
+  },
+  "source_sha256": {
+    "crates/neura-cli/src/project.rs": "fc3c32cf15fa984be2410680de5bfba56667fe87fb570ef840f77361118eb626",
+    "crates/neura-cli/templates/main.nr": "612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af",
+    "crates/neura-cli/templates/model.nr": "4105284499fffbcf846ed2ef4d7ecc892540a0768eab1ddddd8715e0ffb81cfc",
+    "crates/neura-cli/templates/predict.nr": "2349849052180b0b40b3a35829b6130a8d062f1335345d6d0da102befb00ed1d",
+    "crates/neura-cli/templates/README.md": "a9c90155676c46919831f5310036b2b38919947f4571115b10c09e72399262c6",
+    "crates/neura-cli/templates/train.csv": "dab313bf725467b3459ab5610939ec02ef8638e5ee6bb99b54a5c910878ac918",
+    "crates/neura-cli/templates/validation.csv": "05b5e9d02dc86d6df7911e7795fe326727db2e555c67f1c591997fda0105ed37",
+    "crates/neura-cli/tests/custom_trainer.rs": "9faccbe1c77f6e90d60304a1c7b0dd7639e427787976ef3c69ac0f28000f3adc",
+    "docs/custom-model-training.md": "941039d84c916fe857e051b0c6272a09ccee0ed201607dcf379459d105dfb5d6",
+    "examples/custom-training/classification/continue.nr": "4a8808129a3f35249c5de1358d7a2d572b7e802c5375467d01720bcfcdb504a9",
+    "examples/custom-training/classification/main.nr": "612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af",
+    "examples/custom-training/classification/model.nr": "5f6eeb733a170d686742b62b5800da0deade7df1212d57437dcaa2de150dd87a",
+    "examples/custom-training/classification/predict.nr": "fc3d71673f970c588b5a52a35426c6104d11a61d506d2043d3c7e3945e4740f3",
+    "examples/custom-training/classification/reference.nr": "d2270463543769c5d9614003bebd44de618d3e1901143873f9cee3e84f093170",
+    "examples/custom-training/classification/train.csv": "d9c5309d535b2d91183674d9aea4a4ebe43ac912d2356f67a093aa7f1eb09e7e",
+    "examples/custom-training/classification/train.nr": "468cfbb513ada98991d917734570a36d2a0a0724d03f565d02fa9d18156c9a2e",
+    "examples/custom-training/classification/validation.csv": "13faddfe3fedddaebf44570bb1022d5c2a921d8a6db6de0322f55c25b15e922b",
+    "examples/custom-training/README.md": "a12c8ad652d9b680c35b9a4e0d77f7dc93a13cafc9d3b4c930aee88dce1e25df",
+    "examples/custom-training/regression/continue.nr": "4a8808129a3f35249c5de1358d7a2d572b7e802c5375467d01720bcfcdb504a9",
+    "examples/custom-training/regression/main.nr": "612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af",
+    "examples/custom-training/regression/model.nr": "3044a8a5fde3fabf7122be3179c3d74ca1b44a9b0b75ba8766c80451787f4405",
+    "examples/custom-training/regression/predict.nr": "fc3d71673f970c588b5a52a35426c6104d11a61d506d2043d3c7e3945e4740f3",
+    "examples/custom-training/regression/reference.nr": "d2270463543769c5d9614003bebd44de618d3e1901143873f9cee3e84f093170",
+    "examples/custom-training/regression/train.csv": "eea6c7be90417d1feb612a8c7430a2fc2fe592de8c8c60b44e30b07c26bd28fe",
+    "examples/custom-training/regression/train.nr": "468cfbb513ada98991d917734570a36d2a0a0724d03f565d02fa9d18156c9a2e",
+    "examples/custom-training/regression/validation.csv": "b3adca86d6c7005dc4022b3990796eb4b3e57d78f7fe8abcabe8d25e52a77068",
+    "examples/custom-training/train.py": "2cba017f79cad4c34490d0f84da3a5e71ab529cce35e002d22395dc0f7342405",
+    "scripts/verify_custom_trainer.py": "ec86a6a34b0f01b53f3444bcd6f834426f1281cef8e66a7c266515c55d76db34"
+  },
+  "build_source_sha256": {
+    "start": {
+      "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+      "Cargo.toml": "6c96d238d704dd5e024a9826dbe096e04698f312f1e2a54e4b01ec95a6999df9",
+      "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+      "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+      "crates/neura-cli/src/checkpoint_journal.rs": "300df8b29991f8a9f8f7443bafd4749ae566f52fef042c03f915b5906389b56a",
+      "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+      "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+      "crates/neura-cli/src/main.rs": "c28517e016cf17358345caf56ae13e93667d6c6bfd64412b4a342adc57df25c0",
+      "crates/neura-cli/src/project.rs": "fc3c32cf15fa984be2410680de5bfba56667fe87fb570ef840f77361118eb626",
+      "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+      "crates/neura-cli/src/text_workflow.rs": "3021acc15673f362fa24b6941c97406f6d04d98bf61023e9d5f7e90c0e0b0b7b",
+      "crates/neura-cli/tests/checkpoint_recovery.rs": "27aba8a0c7e22350c4e6859da299c71f1f413215edaca1b1262b66db2614ad39",
+      "crates/neura-cli/tests/custom_trainer.rs": "9faccbe1c77f6e90d60304a1c7b0dd7639e427787976ef3c69ac0f28000f3adc",
+      "crates/neura-cli/tests/devices.rs": "ac4e8a8bf0c45635ed153b1f4d9802858dda11a79962d34e4be8ded1eac0d922",
+      "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+      "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+      "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+      "crates/neura-cli/tests/text_accumulation.rs": "a3f41c280970fb1432ab72a919d97e7ae094bafcf297e33feef85a4ade40d76b",
+      "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+      "crates/neura-cli/tests/text_resume.rs": "4d025af85b5163446ee782b84590c54483663e142ef3e64fa62d131bc357f9d6",
+      "crates/neura-cli/tests/text_workflow.rs": "1fe21ff228b908974c3ad4305d74fdd471b703f268499e867143bdeb385fbcd1",
+      "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+      "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+      "crates/neura-core/src/check.rs": "1dbe22de3fb998309fcaff51c3227a9c2cd2f761e1a3c4bbe6d7322967623601",
+      "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+      "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+      "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+      "crates/neura-core/src/modules.rs": "1901343d5a71254f9843f2e06f90929325c5e1e3206c9a6fdb4a12d28e0eb8eb",
+      "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+      "crates/neura-core/tests/gradient_accumulation.rs": "3fc44bf0fe87153db4b002a68fa4f3416de272f02afc85399beaf9667130cbfc",
+      "crates/neura-core/tests/training_ops.rs": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+      "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+      "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+      "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+      "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+      "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+      "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+      "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+      "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+      "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+      "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+      "crates/neura-runtime/Cargo.toml": "4bb3b333664042362053885737a36829e45e2c13a58a0f0020b7065d005bc387",
+      "crates/neura-runtime/src/device.rs": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+      "crates/neura-runtime/src/interpreter.rs": "92e4a1e9d8e1082171c6f6646ae54ee13f06808ff2bf7434d14eea3aeca58c1b",
+      "crates/neura-runtime/src/lib.rs": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+      "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+      "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+      "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+      "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+      "crates/neura-runtime/src/tensor.rs": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+      "crates/neura-runtime/src/training.rs": "39bf95bd1cd0270bcfefc8e248972db0cda5a38e16e8bf1c43557b15c8bd2f96",
+      "crates/neura-runtime/tests/accumulation.rs": "b646f14b5fe0d72525e70adcfdc0e37be33af888b11f6fdb85807f8c914caf5b",
+      "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+      "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+      "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+      "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+      "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+      "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+      "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+      "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+      "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+      "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+      "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb"
+    },
+    "end": {
+      "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+      "Cargo.toml": "6c96d238d704dd5e024a9826dbe096e04698f312f1e2a54e4b01ec95a6999df9",
+      "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+      "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+      "crates/neura-cli/src/checkpoint_journal.rs": "300df8b29991f8a9f8f7443bafd4749ae566f52fef042c03f915b5906389b56a",
+      "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+      "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+      "crates/neura-cli/src/main.rs": "c28517e016cf17358345caf56ae13e93667d6c6bfd64412b4a342adc57df25c0",
+      "crates/neura-cli/src/project.rs": "fc3c32cf15fa984be2410680de5bfba56667fe87fb570ef840f77361118eb626",
+      "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+      "crates/neura-cli/src/text_workflow.rs": "3021acc15673f362fa24b6941c97406f6d04d98bf61023e9d5f7e90c0e0b0b7b",
+      "crates/neura-cli/tests/checkpoint_recovery.rs": "27aba8a0c7e22350c4e6859da299c71f1f413215edaca1b1262b66db2614ad39",
+      "crates/neura-cli/tests/custom_trainer.rs": "9faccbe1c77f6e90d60304a1c7b0dd7639e427787976ef3c69ac0f28000f3adc",
+      "crates/neura-cli/tests/devices.rs": "ac4e8a8bf0c45635ed153b1f4d9802858dda11a79962d34e4be8ded1eac0d922",
+      "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+      "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+      "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+      "crates/neura-cli/tests/text_accumulation.rs": "a3f41c280970fb1432ab72a919d97e7ae094bafcf297e33feef85a4ade40d76b",
+      "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+      "crates/neura-cli/tests/text_resume.rs": "4d025af85b5163446ee782b84590c54483663e142ef3e64fa62d131bc357f9d6",
+      "crates/neura-cli/tests/text_workflow.rs": "1fe21ff228b908974c3ad4305d74fdd471b703f268499e867143bdeb385fbcd1",
+      "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+      "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+      "crates/neura-core/src/check.rs": "1dbe22de3fb998309fcaff51c3227a9c2cd2f761e1a3c4bbe6d7322967623601",
+      "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+      "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+      "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+      "crates/neura-core/src/modules.rs": "1901343d5a71254f9843f2e06f90929325c5e1e3206c9a6fdb4a12d28e0eb8eb",
+      "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+      "crates/neura-core/tests/gradient_accumulation.rs": "3fc44bf0fe87153db4b002a68fa4f3416de272f02afc85399beaf9667130cbfc",
+      "crates/neura-core/tests/training_ops.rs": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+      "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+      "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+      "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+      "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+      "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+      "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+      "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+      "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+      "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+      "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+      "crates/neura-runtime/Cargo.toml": "4bb3b333664042362053885737a36829e45e2c13a58a0f0020b7065d005bc387",
+      "crates/neura-runtime/src/device.rs": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+      "crates/neura-runtime/src/interpreter.rs": "92e4a1e9d8e1082171c6f6646ae54ee13f06808ff2bf7434d14eea3aeca58c1b",
+      "crates/neura-runtime/src/lib.rs": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+      "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+      "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+      "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+      "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+      "crates/neura-runtime/src/tensor.rs": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+      "crates/neura-runtime/src/training.rs": "39bf95bd1cd0270bcfefc8e248972db0cda5a38e16e8bf1c43557b15c8bd2f96",
+      "crates/neura-runtime/tests/accumulation.rs": "b646f14b5fe0d72525e70adcfdc0e37be33af888b11f6fdb85807f8c914caf5b",
+      "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+      "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+      "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+      "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+      "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+      "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+      "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+      "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+      "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+      "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+      "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb"
+    }
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.13.15"
+  },
+  "oracle": {
+    "dependencies": "Python standard library only; no Neura or tensor-library reference calls",
+    "numeric_atol": 4e-06,
+    "numeric_rtol": 4e-05,
+    "finite_difference_epsilon": 1e-05,
+    "chain_comparison": "Exact entire native state tree and f32 bits; inference safetensors bytes"
+  },
+  "assertions": [
+    {
+      "name": "both_models_and_scaffold_use_identical_reusable_trainer",
+      "status": "passed",
+      "trainer_sha256": "612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af"
+    },
+    {
+      "name": "regression_independent_forward_gradients_accumulation_and_optimizer_reference",
+      "status": "passed",
+      "parameter_count": 13,
+      "finite_difference_max_abs": 4.13927780940071e-11,
+      "max_absolute_errors": {
+        "prediction": 1.73943273118482e-08,
+        "loss": 2.2535279420310417e-07,
+        "gradient": 8.075673119112281e-08,
+        "micro_gradient": 8.579216137505341e-08,
+        "accumulated_gradient": 1.1920928955078125e-07,
+        "adamw_parameters": 0.0,
+        "adamw_first_moment": 7.450580596923828e-09,
+        "adamw_second_moment": 2.3283064365386963e-10,
+        "sgd_parameters": 0.0
+      },
+      "reference": "Explicit float64 dense tanh derivatives; f32 storage boundaries",
+      "microbatch_rows": [
+        4,
+        4
+      ],
+      "accumulated_rows": 8
+    },
+    {
+      "name": "regression_fresh_save_new_process_load_continue_matches_uninterrupted",
+      "status": "passed",
+      "segments": [
+        1,
+        1
+      ],
+      "total_epochs": 2,
+      "updates": 4,
+      "microbatch_rows": [
+        4,
+        4,
+        1
+      ],
+      "accumulation_window_rows": [
+        8,
+        1
+      ],
+      "native_state_sha256": "2e20ae9abe7aecb4dcf6408d247f93e456fa2d05a986519cd21e7e84215ae6dc",
+      "comparison": "Entire native JSON structure, i64 counters and exact f32 bits; inference bytes"
+    },
+    {
+      "name": "regression_actual_reusable_trainer_first_update_vs_independent_reference",
+      "status": "passed",
+      "max_absolute_errors": {
+        "parameters": 0.0,
+        "first_moment": 7.450580596923828e-09,
+        "second_moment": 2.3283064365386963e-10
+      },
+      "observation": {
+        "original_main_sha256": "612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af",
+        "observed_main_sha256": "8dbce8935fc6dcb809da612df84ff866c8f0436552c7173b79735441d5c2d8be",
+        "observation_sites": 2,
+        "scope": "Only local boolean and first-update save calls inserted; optimizer expressions unchanged"
+      }
+    },
+    {
+      "name": "regression_actual_first_resumed_update_vs_independent_reference",
+      "status": "passed",
+      "max_absolute_errors": {
+        "parameters": 0.0,
+        "first_moment": 7.450580596923828e-09,
+        "second_moment": 5.820766091346741e-11
+      },
+      "parent_optimizer_step": 2,
+      "next_optimizer_step": 3
+    },
+    {
+      "name": "regression_default_training_validation_and_separate_process_prediction",
+      "status": "passed",
+      "native_state_sha256": "11aa2645cbfa91de2ef4bf4ca33c618106cfc7f1305806789ff41a9f3ace5da5"
+    },
+    {
+      "name": "classification_independent_forward_gradients_accumulation_and_optimizer_reference",
+      "status": "passed",
+      "parameter_count": 22,
+      "finite_difference_max_abs": 1.6099996336116362e-11,
+      "max_absolute_errors": {
+        "prediction": 3.982820373504836e-08,
+        "loss": 1.0470840972054418e-08,
+        "gradient": 7.402447571580595e-09,
+        "micro_gradient": 1.0973084177412495e-08,
+        "accumulated_gradient": 7.450580596923828e-09,
+        "adamw_parameters": 0.0,
+        "adamw_first_moment": 9.313225746154785e-10,
+        "adamw_second_moment": 1.3642420526593924e-12,
+        "sgd_parameters": 0.0
+      },
+      "reference": "Explicit float64 dense tanh derivatives; f32 storage boundaries",
+      "microbatch_rows": [
+        4,
+        4
+      ],
+      "accumulated_rows": 8
+    },
+    {
+      "name": "classification_fresh_save_new_process_load_continue_matches_uninterrupted",
+      "status": "passed",
+      "segments": [
+        1,
+        1
+      ],
+      "total_epochs": 2,
+      "updates": 4,
+      "microbatch_rows": [
+        4,
+        4,
+        1
+      ],
+      "accumulation_window_rows": [
+        8,
+        1
+      ],
+      "native_state_sha256": "34ee398e3167271f8b79cf0854377f07d8a77ea4eaeee82a259571f1ee7be08f",
+      "comparison": "Entire native JSON structure, i64 counters and exact f32 bits; inference bytes"
+    },
+    {
+      "name": "classification_actual_reusable_trainer_first_update_vs_independent_reference",
+      "status": "passed",
+      "max_absolute_errors": {
+        "parameters": 0.0,
+        "first_moment": 9.313225746154785e-10,
+        "second_moment": 1.3642420526593924e-12
+      },
+      "observation": {
+        "original_main_sha256": "612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af",
+        "observed_main_sha256": "8dbce8935fc6dcb809da612df84ff866c8f0436552c7173b79735441d5c2d8be",
+        "observation_sites": 2,
+        "scope": "Only local boolean and first-update save calls inserted; optimizer expressions unchanged"
+      }
+    },
+    {
+      "name": "classification_actual_first_resumed_update_vs_independent_reference",
+      "status": "passed",
+      "max_absolute_errors": {
+        "parameters": 2.9802322387695312e-08,
+        "first_moment": 1.862645149230957e-09,
+        "second_moment": 1.4551915228366852e-11
+      },
+      "parent_optimizer_step": 2,
+      "next_optimizer_step": 3
+    },
+    {
+      "name": "classification_default_training_validation_and_separate_process_prediction",
+      "status": "passed",
+      "native_state_sha256": "934593ff46c7e026d35cedc6ab10f681805ae0e1a4551574bf4361e22fbb5dec"
+    },
+    {
+      "name": "native_state_version_structure_params_moments_and_saved_contract_rejected",
+      "status": "passed",
+      "diagnostics": {
+        "unknown-version": "NR-STATE-002",
+        "unknown-field": "NR-STATE-002",
+        "tuple-structure": "NR-STATE-003",
+        "parameter-shape": "NR-STATE-003",
+        "moment-shape": "NR-STATE-003",
+        "model-contract": "NR-RUNTIME-014",
+        "optimizer-kind": "NR-RUNTIME-014",
+        "batch-size": "NR-RUNTIME-014",
+        "learning-rate": "NR-RUNTIME-014",
+        "tiny-learning-rate-mismatch": "NR-RUNTIME-014"
+      },
+      "check": "New processes, no rejected-state overwrite"
+    },
+    {
+      "name": "changed_model_revision_rejects_old_native_state_in_new_process",
+      "status": "passed"
+    },
+    {
+      "name": "incompatible_parameter_shape_rejected_by_check_before_execution",
+      "status": "passed",
+      "diagnostics": [
+        "NR-SHAPE-001"
+      ]
+    },
+    {
+      "name": "regression_inventory_launcher_separate_process_chain_matches_continuous",
+      "status": "passed",
+      "inventory_files": [
+        "components/helper.nr",
+        "continue.nr",
+        "main.nr",
+        "model.nr",
+        "predict.nr",
+        "reference.nr",
+        "settings.json",
+        "train.csv",
+        "train.nr",
+        "validation.csv"
+      ],
+      "parent_unchanged": true,
+      "resumed_state_sha256": "2e20ae9abe7aecb4dcf6408d247f93e456fa2d05a986519cd21e7e84215ae6dc"
+    },
+    {
+      "name": "classification_inventory_launcher_separate_process_chain_matches_continuous",
+      "status": "passed",
+      "inventory_files": [
+        "components/helper.nr",
+        "continue.nr",
+        "main.nr",
+        "model.nr",
+        "predict.nr",
+        "reference.nr",
+        "settings.json",
+        "train.csv",
+        "train.nr",
+        "validation.csv"
+      ],
+      "parent_unchanged": true,
+      "resumed_state_sha256": "34ee398e3167271f8b79cf0854377f07d8a77ea4eaeee82a259571f1ee7be08f"
+    },
+    {
+      "name": "launcher_rejects_changed_model_trainer_data_settings_nested_source_and_contract_before_execution",
+      "status": "passed",
+      "rejections": {
+        "model": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run",
+        "trainer": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run",
+        "data": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run",
+        "settings": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run",
+        "nested-source": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run",
+        "extra-input": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run",
+        "contract": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run"
+      }
+    },
+    {
+      "name": "launcher_rejects_unknown_receipt_version_structure_duplicate_keys_and_changed_saved_artifacts",
+      "status": "passed",
+      "rejections": {
+        "version": "custom trainer: unknown receipt version/format",
+        "structure": "custom trainer: unknown receipt structure",
+        "inventory-structure": "custom trainer: invalid receipt input inventory",
+        "duplicate-key": "custom trainer: duplicate receipt key: version",
+        "state": "custom trainer: saved artifact hash mismatch: training.nstate",
+        "weights": "custom trainer: saved artifact hash mismatch: model.safetensors",
+        "driver": "custom trainer: saved invocation source hash mismatch"
+      }
+    },
+    {
+      "name": "launcher_rejects_changed_executable_and_launcher_before_execution",
+      "status": "passed"
+    },
+    {
+      "name": "new_check_run_and_predict_scaffold_commands_preserved_without_overwrite",
+      "status": "passed"
+    }
+  ],
+  "commands": [
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\regression-numeric\\numeric-probe.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\regression-segmented\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 1\noptimizer updates: 2\nsaved model: (Tensor(shape=[2, 3], values=[0.35010177, -0.5501017, 0.7501017, 0.45010176, 0.5498983, -0.24989827]), Tensor(shape=[3], values=[0.16004024, -0.259992, 0.10996201]), Tensor(shape=[3, 1], values=[0.55161834, -0.45819074, 0.25116262]), Tensor(shape=[1], values=[0.059433177]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\regression-segmented\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 3], values=[0.39457855, -0.59484714, 0.7949023, 0.4945839, 0.5051362, -0.20507894]), Tensor(shape=[3], values=[0.21512042, -0.31675246, 0.16543965]), Tensor(shape=[3, 1], values=[0.5983611, -0.5127681, 0.2973945]), Tensor(shape=[1], values=[0.115712605]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\regression-continuous\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 3], values=[0.39457855, -0.59484714, 0.7949023, 0.4945839, 0.5051362, -0.20507894]), Tensor(shape=[3], values=[0.21512042, -0.31675246, 0.16543965]), Tensor(shape=[3, 1], values=[0.5983611, -0.5127681, 0.2973945]), Tensor(shape=[1], values=[0.115712605]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\regression-observed\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 1\noptimizer updates: 2\nsaved model: (Tensor(shape=[2, 3], values=[0.35010177, -0.5501017, 0.7501017, 0.45010176, 0.5498983, -0.24989827]), Tensor(shape=[3], values=[0.16004024, -0.259992, 0.10996201]), Tensor(shape=[3, 1], values=[0.55161834, -0.45819074, 0.25116262]), Tensor(shape=[1], values=[0.059433177]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\regression-observed\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 3], values=[0.39457855, -0.59484714, 0.7949023, 0.4945839, 0.5051362, -0.20507894]), Tensor(shape=[3], values=[0.21512042, -0.31675246, 0.16543965]), Tensor(shape=[3, 1], values=[0.5983611, -0.5127681, 0.2973945]), Tensor(shape=[1], values=[0.115712605]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\regression-default\\main.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 200\noptimizer updates: 400\nsaved model: (Tensor(shape=[2, 3], values=[0.3123609, -0.8770712, 1.1939677, 0.51164365, -0.18338421, 0.2882982]), Tensor(shape=[3], values=[0.16396654, -0.5755155, -1.1558661]), Tensor(shape=[3, 1], values=[1.450771, -1.718065, 1.2425623]), Tensor(shape=[1], values=[0.39297238]))\nvalidation MSE: 0.0015535026\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\regression-default\\predict.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "loaded model predictions: Tensor(shape=[4, 1], values=[-1.8118109, -0.25265184, 1.2355994, 2.79668])\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\classification-numeric\\numeric-probe.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\classification-segmented\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 1\noptimizer updates: 2\nsaved model: (Tensor(shape=[2, 4], values=[0.24989827, -0.4498983, 0.6498983, -0.25010166, 0.45010173, 0.5499054, -0.24989831, -0.6498983]), Tensor(shape=[4], values=[0.08565097, -0.25515306, 0.10359004, 0.28735283]), Tensor(shape=[4, 2], values=[0.4802806, -0.18028061, -0.37782434, 0.27782434, 0.16044863, -0.46044862, 0.5813825, 0.11861751]), Tensor(shape=[2], values=[-0.011153207, 0.011153207]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\classification-segmented\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 4], values=[0.2061104, -0.41006258, 0.6064011, -0.2927194, 0.49364954, 0.5843865, -0.22179359, -0.60582983]), Tensor(shape=[4], values=[0.10799495, -0.3008879, 0.14522907, 0.31242552]), Tensor(shape=[4, 2], values=[0.49845433, -0.19845434, -0.38680077, 0.28680077, 0.13786736, -0.43786737, 0.5954926, 0.10450741]), Tensor(shape=[2], values=[0.018516677, -0.018516677]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\classification-continuous\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 4], values=[0.2061104, -0.41006258, 0.6064011, -0.2927194, 0.49364954, 0.5843865, -0.22179359, -0.60582983]), Tensor(shape=[4], values=[0.10799495, -0.3008879, 0.14522907, 0.31242552]), Tensor(shape=[4, 2], values=[0.49845433, -0.19845434, -0.38680077, 0.28680077, 0.13786736, -0.43786737, 0.5954926, 0.10450741]), Tensor(shape=[2], values=[0.018516677, -0.018516677]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\classification-observed\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 1\noptimizer updates: 2\nsaved model: (Tensor(shape=[2, 4], values=[0.24989827, -0.4498983, 0.6498983, -0.25010166, 0.45010173, 0.5499054, -0.24989831, -0.6498983]), Tensor(shape=[4], values=[0.08565097, -0.25515306, 0.10359004, 0.28735283]), Tensor(shape=[4, 2], values=[0.4802806, -0.18028061, -0.37782434, 0.27782434, 0.16044863, -0.46044862, 0.5813825, 0.11861751]), Tensor(shape=[2], values=[-0.011153207, 0.011153207]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\classification-observed\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 4], values=[0.2061104, -0.41006258, 0.6064011, -0.2927194, 0.49364954, 0.5843865, -0.22179359, -0.60582983]), Tensor(shape=[4], values=[0.10799495, -0.3008879, 0.14522907, 0.31242552]), Tensor(shape=[4, 2], values=[0.49845433, -0.19845434, -0.38680077, 0.28680077, 0.13786736, -0.43786737, 0.5954926, 0.10450741]), Tensor(shape=[2], values=[0.018516677, -0.018516677]))\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\classification-default\\main.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 200\noptimizer updates: 400\nsaved model: (Tensor(shape=[2, 4], values=[-2.7500217, -3.013989, 2.874056, -2.1960702, 3.0563588, 3.1944215, -2.8893478, 1.7092425]), Tensor(shape=[4], values=[1.0779387, -1.2392343, 1.0467099, 0.42753908]), Tensor(shape=[4, 2], values=[2.983249, -2.6832495, -2.0512912, 1.9512916, 1.1685607, -1.4685608, 0.8486331, -0.14863262]), Tensor(shape=[2], values=[-1.8410543, 1.8410543]))\nvalidation cross entropy: 0.01344431\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\classification-default\\predict.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "loaded model predictions: Tensor(shape=[4, 2], values=[3.499627, -2.978169, -1.2234545, 2.4211042, -2.4333498, 1.2435579, 3.3401842, -3.1900525])\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\unknown-version\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-STATE-002\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Cannot load state: Unsupported state version at line 3 column 17\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\unknown-version\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":887,\"byte_end\":991,\"line_start\":23,\"column_start\":21,\"line_end\":23,\"column_end\":125},\"actual\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\unknown-version\\\\training.nstate\"}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\unknown-field\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-STATE-002\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Cannot load state: unknown field `extra`, expected one of `format`, `version`, `payload` at line 171 column 10\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\unknown-field\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":887,\"byte_end\":991,\"line_start\":23,\"column_start\":21,\"line_end\":23,\"column_end\":125},\"actual\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\unknown-field\\\\training.nstate\"}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\tuple-structure\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-STATE-003\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Cannot load state: prototype mismatch: tuple length at line 165 column 5\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\tuple-structure\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":887,\"byte_end\":991,\"line_start\":23,\"column_start\":21,\"line_end\":23,\"column_end\":125},\"actual\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\tuple-structure\\\\training.nstate\"}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\parameter-shape\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-STATE-003\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Cannot load state: prototype mismatch: tensor shape at line 43 column 15\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\parameter-shape\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":887,\"byte_end\":991,\"line_start\":23,\"column_start\":21,\"line_end\":23,\"column_end\":125},\"actual\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\parameter-shape\\\\training.nstate\"}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\moment-shape\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-STATE-003\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Cannot load state: prototype mismatch: tensor shape at line 81 column 19\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\moment-shape\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":887,\"byte_end\":991,\"line_start\":23,\"column_start\":21,\"line_end\":23,\"column_end\":125},\"actual\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\moment-shape\\\\training.nstate\"}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\model-contract\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-014\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Assertion failed\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\model-contract\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":1159,\"byte_end\":1193,\"line_start\":27,\"column_start\":9,\"line_end\":27,\"column_end\":43}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\optimizer-kind\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-014\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Assertion failed\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\optimizer-kind\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":1202,\"byte_end\":1236,\"line_start\":28,\"column_start\":9,\"line_end\":28,\"column_end\":43}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\batch-size\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-014\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Assertion failed\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\batch-size\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":1436,\"byte_end\":1466,\"line_start\":34,\"column_start\":9,\"line_end\":34,\"column_end\":39}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\learning-rate\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-014\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Assertion failed\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\learning-rate\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":1394,\"byte_end\":1427,\"line_start\":33,\"column_start\":9,\"line_end\":33,\"column_end\":42}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\tiny-learning-rate-mismatch\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-014\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Assertion failed\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\tiny-learning-rate-mismatch\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":1394,\"byte_end\":1427,\"line_start\":33,\"column_start\":9,\"line_end\":33,\"column_end\":42}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\native-rejections\\changed-model-contract\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-014\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Assertion failed\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\changed-model-contract\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\",\"byte_start\":1159,\"byte_end\":1193,\"line_start\":27,\"column_start\":9,\"line_end\":27,\"column_end\":43}}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "check",
+        "${STAGE}\\native-rejections\\static-shape.nr",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-SHAPE-001\",\"phase\":\"check\",\"severity\":\"error\",\"message\":\"Tensor shape constraint is not satisfied: 3 == 4\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\static-shape.nr\",\"source_sha256\":\"71ed21c046c7b96c32e15f0f4634059dbe201a244a23fac9180afd7b033ef817\",\"byte_start\":313,\"byte_end\":379,\"line_start\":6,\"column_start\":30,\"line_end\":6,\"column_end\":96},\"expected\":{\"dimension\":3},\"actual\":{\"dimension\":4}}\n{\"diagnostics\":1,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([0::B, 1]) > 0\",\"span\":{\"byte_end\":200,\"byte_start\":157,\"column_end\":55,\"column_start\":12,\"line_end\":2,\"line_start\":2,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\native-rejections\\\\static-shape.nr\",\"source_sha256\":\"71ed21c046c7b96c32e15f0f4634059dbe201a244a23fac9180afd7b033ef817\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"invalid\"}\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\regression-one",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 1\noptimizer updates: 2\nsaved model: (Tensor(shape=[2, 3], values=[0.35010177, -0.5501017, 0.7501017, 0.45010176, 0.5498983, -0.24989827]), Tensor(shape=[3], values=[0.16004024, -0.259992, 0.10996201]), Tensor(shape=[3, 1], values=[0.55161834, -0.45819074, 0.25116262]), Tensor(shape=[1], values=[0.059433177]))\nCompleted run: ${STAGE}\\launcher\\regression-one\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\regression-two",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 3], values=[0.39457855, -0.59484714, 0.7949023, 0.4945839, 0.5051362, -0.20507894]), Tensor(shape=[3], values=[0.21512042, -0.31675246, 0.16543965]), Tensor(shape=[3, 1], values=[0.5983611, -0.5127681, 0.2973945]), Tensor(shape=[1], values=[0.115712605]))\nCompleted run: ${STAGE}\\launcher\\regression-two\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\regression-continuous",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "2"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 3], values=[0.39457855, -0.59484714, 0.7949023, 0.4945839, 0.5051362, -0.20507894]), Tensor(shape=[3], values=[0.21512042, -0.31675246, 0.16543965]), Tensor(shape=[3, 1], values=[0.5983611, -0.5127681, 0.2973945]), Tensor(shape=[1], values=[0.115712605]))\nCompleted run: ${STAGE}\\launcher\\regression-continuous\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\classification-source",
+        "${STAGE}\\launcher\\classification-one",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 1\noptimizer updates: 2\nsaved model: (Tensor(shape=[2, 4], values=[0.24989827, -0.4498983, 0.6498983, -0.25010166, 0.45010173, 0.5499054, -0.24989831, -0.6498983]), Tensor(shape=[4], values=[0.08565097, -0.25515306, 0.10359004, 0.28735283]), Tensor(shape=[4, 2], values=[0.4802806, -0.18028061, -0.37782434, 0.27782434, 0.16044863, -0.46044862, 0.5813825, 0.11861751]), Tensor(shape=[2], values=[-0.011153207, 0.011153207]))\nCompleted run: ${STAGE}\\launcher\\classification-one\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\classification-source",
+        "${STAGE}\\launcher\\classification-two",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\classification-one"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 4], values=[0.2061104, -0.41006258, 0.6064011, -0.2927194, 0.49364954, 0.5843865, -0.22179359, -0.60582983]), Tensor(shape=[4], values=[0.10799495, -0.3008879, 0.14522907, 0.31242552]), Tensor(shape=[4, 2], values=[0.49845433, -0.19845434, -0.38680077, 0.28680077, 0.13786736, -0.43786737, 0.5954926, 0.10450741]), Tensor(shape=[2], values=[0.018516677, -0.018516677]))\nCompleted run: ${STAGE}\\launcher\\classification-two\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\classification-source",
+        "${STAGE}\\launcher\\classification-continuous",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "2"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 2\noptimizer updates: 4\nsaved model: (Tensor(shape=[2, 4], values=[0.2061104, -0.41006258, 0.6064011, -0.2927194, 0.49364954, 0.5843865, -0.22179359, -0.60582983]), Tensor(shape=[4], values=[0.10799495, -0.3008879, 0.14522907, 0.31242552]), Tensor(shape=[4, 2], values=[0.49845433, -0.19845434, -0.38680077, 0.28680077, 0.13786736, -0.43786737, 0.5954926, 0.10450741]), Tensor(shape=[2], values=[0.018516677, -0.018516677]))\nCompleted run: ${STAGE}\\launcher\\classification-continuous\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\changed-source-model",
+        "${STAGE}\\launcher\\rejected-source-model",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\changed-source-trainer",
+        "${STAGE}\\launcher\\rejected-source-trainer",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\changed-source-data",
+        "${STAGE}\\launcher\\rejected-source-data",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\changed-source-settings",
+        "${STAGE}\\launcher\\rejected-source-settings",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\changed-source-nested-source",
+        "${STAGE}\\launcher\\rejected-source-nested-source",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\changed-source-extra-input",
+        "${STAGE}\\launcher\\rejected-source-extra-input",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\changed-source-contract",
+        "${STAGE}\\launcher\\rejected-source-contract",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: model/trainer/data/settings inventory changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-parent-version",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\changed-parent-version"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: unknown receipt version/format\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-parent-structure",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\changed-parent-structure"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: unknown receipt structure\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-parent-inventory-structure",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\changed-parent-inventory-structure"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: invalid receipt input inventory\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-parent-duplicate-key",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\changed-parent-duplicate-key"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: duplicate receipt key: version\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-parent-state",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\changed-parent-state"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: saved artifact hash mismatch: training.nstate\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-parent-weights",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\changed-parent-weights"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: saved artifact hash mismatch: model.safetensors\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-parent-driver",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\changed-parent-driver"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: saved invocation source hash mismatch\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${WORKSPACE}\\examples\\custom-training\\train.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-binary",
+        "--neura",
+        "${STAGE}\\launcher\\changed-neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: Neura executable or launcher changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "${STAGE}\\launcher\\changed-launcher.py",
+        "${STAGE}\\launcher\\regression-source",
+        "${STAGE}\\launcher\\rejected-launcher",
+        "--neura",
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "--epochs",
+        "1",
+        "--resume",
+        "${STAGE}\\launcher\\regression-one"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "custom trainer: Neura executable or launcher changed; start a fresh run\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "new",
+        "${STAGE}\\created-scaffold",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"files\":[\"main.nr\",\"model.nr\",\"train.csv\",\"validation.csv\",\"predict.nr\",\"README.md\"],\"message_type\":\"project_created\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\",\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "check",
+        "${STAGE}\\created-scaffold",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([9::B, 1]) > 0\",\"span\":{\"byte_end\":777,\"byte_start\":756,\"column_end\":33,\"column_start\":12,\"line_end\":22,\"line_start\":22,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\model.nr\",\"source_sha256\":\"4105284499fffbcf846ed2ef4d7ecc892540a0768eab1ddddd8715e0ffb81cfc\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?0\",\"span\":{\"byte_end\":1967,\"byte_start\":1938,\"column_end\":67,\"column_start\":38,\"line_end\":47,\"line_start\":47,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?1\",\"span\":{\"byte_end\":1967,\"byte_start\":1938,\"column_end\":67,\"column_start\":38,\"line_end\":47,\"line_start\":47,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?2, 1]) > 0\",\"span\":{\"byte_end\":1967,\"byte_start\":1938,\"column_end\":67,\"column_start\":38,\"line_end\":47,\"line_start\":47,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":2043,\"byte_start\":1994,\"column_end\":76,\"column_start\":27,\"line_end\":48,\"line_start\":48,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":2239,\"byte_start\":2211,\"column_end\":65,\"column_start\":37,\"line_end\":52,\"line_start\":52,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":2354,\"byte_start\":2287,\"column_end\":115,\"column_start\":48,\"line_end\":53,\"line_start\":53,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":2637,\"byte_start\":2609,\"column_end\":61,\"column_start\":33,\"line_end\":60,\"line_start\":60,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":2748,\"byte_start\":2681,\"column_end\":111,\"column_start\":44,\"line_end\":61,\"line_start\":61,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?3\",\"span\":{\"byte_end\":3620,\"byte_start\":3607,\"column_end\":34,\"column_start\":21,\"line_end\":82,\"line_start\":82,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?4\",\"span\":{\"byte_end\":3620,\"byte_start\":3607,\"column_end\":34,\"column_start\":21,\"line_end\":82,\"line_start\":82,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?5, 1]) > 0\",\"span\":{\"byte_end\":3620,\"byte_start\":3607,\"column_end\":34,\"column_start\":21,\"line_end\":82,\"line_start\":82,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?6\",\"span\":{\"byte_end\":3822,\"byte_start\":3799,\"column_end\":28,\"column_start\":5,\"line_end\":90,\"line_start\":90,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?7\",\"span\":{\"byte_end\":3822,\"byte_start\":3799,\"column_end\":28,\"column_start\":5,\"line_end\":90,\"line_start\":90,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?8, 1]) > 0\",\"span\":{\"byte_end\":3822,\"byte_start\":3799,\"column_end\":28,\"column_start\":5,\"line_end\":90,\"line_start\":90,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":3822,\"byte_start\":3799,\"column_end\":28,\"column_start\":5,\"line_end\":90,\"line_start\":90,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":3822,\"byte_start\":3799,\"column_end\":28,\"column_start\":5,\"line_end\":90,\"line_start\":90,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":3822,\"byte_start\":3799,\"column_end\":28,\"column_start\":5,\"line_end\":90,\"line_start\":90,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?9\",\"span\":{\"byte_end\":3835,\"byte_start\":3827,\"column_end\":13,\"column_start\":5,\"line_end\":91,\"line_start\":91,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?10\",\"span\":{\"byte_end\":3835,\"byte_start\":3827,\"column_end\":13,\"column_start\":5,\"line_end\":91,\"line_start\":91,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?11, 1]) > 0\",\"span\":{\"byte_end\":3835,\"byte_start\":3827,\"column_end\":13,\"column_start\":5,\"line_end\":91,\"line_start\":91,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold\\\\main.nr\",\"source_sha256\":\"612be400fc4d7d1229f01cfd0b9beb7f7f629aa7cc31c9bd62c12628adc646af\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\created-scaffold\\main.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 120\noptimizer updates: 360\nsaved model: (Tensor(shape=[2, 1], values=[2.0, 0.99999994]), Tensor(shape=[1], values=[0.5]))\nvalidation MSE: 0.0000000000000023684759\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "run",
+        "${STAGE}\\created-scaffold\\predict.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000"
+      ],
+      "exit_code": 0,
+      "stdout": "loaded model predictions: Tensor(shape=[2, 1], values=[0.25000006, 0.74999994])\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "arguments": [
+        "${WORKSPACE}\\target\\trainer-chat\\debug\\neura.exe",
+        "new",
+        "${STAGE}\\created-scaffold",
+        "--json"
+      ],
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-IO-003\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"cannot create project 'C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-verifier-_xdgaxyn\\\\created-scaffold': Невозможно создать файл, так как он уже существует. (os error 183); use a new directory inside an existing parent\",\"primary_span\":null}\n"
+    }
+  ],
+  "build_source_changed_during_verification": false,
+  "build_source_changed_paths": [],
+  "assertion_count": 20,
+  "generated_at_utc": "2026-11-10T07:04:36.266356+00:00"
+}

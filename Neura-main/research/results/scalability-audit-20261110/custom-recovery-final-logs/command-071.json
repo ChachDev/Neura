@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\rehashed-state-step",
+    "${STAGE}\\negative\\rehashed-state-step-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 1292,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"AdamW step does not match completed epochs and the deterministic data plan\",\"primary_span\":null}\n"
+}

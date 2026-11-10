@@ -1,0 +1,217 @@
+{
+  "assertion_count": 40,
+  "checks": [
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\first-update-journal\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\first-update-journal\\generations\\generation-000004\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\journal\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\journal\\generations\\generation-000004\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\mid-update-journal\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\mid-update-journal\\generations\\generation-000004\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\parent-journal\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\parent-journal\\generations\\generation-000001\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\resume-journal-2\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\resume-journal-2\\generations\\generation-000001\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\resume-journal-3\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\resume-journal-3\\generations\\generation-000001\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\resume-journal-4\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\resume-journal-4\\generations\\generation-000001\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "completed-run",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\regression\\recovered\\model-run.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\first-update-journal\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\first-update-journal\\generations\\generation-000004\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\journal\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\journal\\generations\\generation-000004\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\mid-update-journal\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\mid-update-journal\\generations\\generation-000004\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\parent-journal\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\parent-journal\\generations\\generation-000001\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\resume-journal-2\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\resume-journal-2\\generations\\generation-000001\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\resume-journal-3\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\resume-journal-3\\generations\\generation-000001\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "plan",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\resume-journal-4\\plan.json"
+    },
+    {
+      "passed": true,
+      "kind": "generation",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\resume-journal-4\\generations\\generation-000001\\checkpoint.json"
+    },
+    {
+      "passed": true,
+      "kind": "completed-run",
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-recovery-verify-ogb464oq\\classification\\recovered\\model-run.json"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "passed": true,
+      "kind": "plan-unknown-field"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "passed": true,
+      "kind": "plan-version"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "passed": true,
+      "kind": "plan-missing-override"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "passed": true,
+      "kind": "plan-fresh-override"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "passed": true,
+      "kind": "plan-rng"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "passed": true,
+      "kind": "mixed-payload"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "passed": true,
+      "kind": "missing-boundary"
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "passed": true,
+      "kind": "receipt-unknown-field"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "passed": true,
+      "kind": "text-sgd-compatible"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "passed": true,
+      "kind": "text-adamw-compatible"
+    }
+  ],
+  "validator": "PowerShell Test-Json",
+  "status": "passed"
+}

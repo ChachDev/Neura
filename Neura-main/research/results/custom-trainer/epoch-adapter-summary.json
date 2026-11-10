@@ -1,0 +1,55 @@
+{
+  "status": "passed",
+  "scope": "Additive one-epoch custom trainer adapter and model-hook static effect gate; no journal integration",
+  "binary_sha256": "bbfb8a0a873e9d99d32c92c8924d2b9ae211562cdd4eb6bbadb0e6599cfcb333",
+  "workspace_tests": {
+    "passed": 337,
+    "failed": 0,
+    "ignored": 0
+  },
+  "custom_trainer_tests": 14,
+  "independent_grouped_checks": 24,
+  "independent_process_commands": 97,
+  "same_binary_in_both_reports": true,
+  "source_changed_during_build_tests": false,
+  "source_changed_during_independent_proof": false,
+  "interfaces": {
+    "preserved": "fit(resume: bool, epochs: i64) -> unit; native training.nstate v1 payload unchanged",
+    "new": "fit_epoch(resume: bool) -> (completed_epochs, total_optimizer_updates, rows_per_epoch, pending_microbatches)",
+    "boundary_v1_examples": [
+      [
+        1,
+        2,
+        9,
+        0
+      ],
+      [
+        2,
+        4,
+        9,
+        0
+      ]
+    ],
+    "resume_counter_check": "step == completed_epochs * ceil(microbatches_per_epoch / accumulation_steps), checked before update/save even for zero epochs",
+    "effect_gate": "existing checker transitive differentiated subset, check-only unused sentinel probe; initialize/contract/recipe/columns/metric plus reachable helpers; no runtime probe execution"
+  },
+  "proof": [
+    "both model adapters match uninterrupted fit(false,2) full native state and inference bytes",
+    "consistent zero-epoch load/save is bitwise unchanged",
+    "inconsistent positive epochs/steps rejected before artifacts change",
+    "changed data update count rejected; full content identity still requires inventory launcher",
+    "I/O and RNG in each model hook rejected by check, run, and launcher before model artifacts",
+    "all previous numeric oracle, inventory, and six-file scaffold compatibility checks pass"
+  ],
+  "remaining": [
+    "M1.2 journal integration remains owned by recovery direction; R05/R06 not complete",
+    "No arbitrary-model semantics, mid-epoch, CUDA, speed or memory claim",
+    "Direct model-only inference entry is outside trainer static gate"
+  ],
+  "reports": {
+    "epoch-adapter-cpu-checks.json": "4b3cd81d184d0b6ef9a7ffa5f630f5f5e721e3503e183e29378904ccbb0c8d2d",
+    "epoch-adapter-verification.json": "41eb2cf795e5abd74ea0a31901f00750b7523444bab67a29a446f1886cad9cd4",
+    "epoch-adapter-build.log": "028ceccc7ba861a5e74eab40ded54c9bcb31a41b104c0cd4549434e8d611d0f1",
+    "epoch-adapter-workspace-tests.log": "8b0616cc6669ea2a74c26ba0dd6b8bbe03d41cd2ec7dfa201ce3792c6db866d5"
+  }
+}

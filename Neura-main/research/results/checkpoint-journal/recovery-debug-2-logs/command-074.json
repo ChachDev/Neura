@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\adamw-a3\\interrupted-journal-snapshot",
+    "${STAGE}\\adamw-a3\\interrupted-journal-snapshot\\forbidden-output",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 25556,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-105\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Recovery destination must be outside its checkpoint journal\",\"primary_span\":null}\n"
+}

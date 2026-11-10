@@ -1,0 +1,9 @@
+    Checking neura-core v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-core)
+    Checking neura-runtime v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-runtime)
+    Checking chunked_transfer v1.5.0
+   Compiling neura-cli v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-cli)
+    Checking httpdate v1.0.3
+    Checking ascii v1.1.0
+    Checking tiny_http v0.12.0
+    Checking neura-data v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-data)
+    Finished `dev` profile [unoptimized] target(s) in 22.46s

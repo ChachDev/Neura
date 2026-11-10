@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\checkpoint-completed_train_rows_this_run",
+    "${STAGE}\\negative\\checkpoint-completed_train_rows_this_run-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 23596,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+}

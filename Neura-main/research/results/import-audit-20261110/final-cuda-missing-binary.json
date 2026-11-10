@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "device": "cuda:0",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "binary": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\Neura-main\\target\\audit-transfer\\missing.exe",
+  "checks": [],
+  "error": "[WinError 2] Не удается найти указанный файл: 'C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\target\\\\audit-transfer\\\\missing.exe'"
+}

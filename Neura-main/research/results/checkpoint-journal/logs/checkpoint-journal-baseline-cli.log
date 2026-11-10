@@ -1,0 +1,5 @@
+   Compiling neura-cli v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-cli)
+error: failed to remove file `C:\Users\Chach\Documents\GitHub\Neura\target/checkpoint-chat\debug\neura.exe`
+
+Caused by:
+  Отказано в доступе. (os error 5)

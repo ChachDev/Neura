@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\regression\\journal",
+    "${STAGE}\\negative\\existing",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 25040,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-105\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Destination already exists: \\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-ogb464oq\\\\negative\\\\existing\",\"primary_span\":null}\n"
+}

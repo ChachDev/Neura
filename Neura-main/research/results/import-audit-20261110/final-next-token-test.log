@@ -1,0 +1,10 @@
+   Compiling neura-runtime v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-runtime)
+   Compiling neura-cli v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-cli)
+    Finished `test` profile [unoptimized] target(s) in 17.61s
+     Running tests\end_to_end.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\end_to_end-102536bc0225d5c1.exe)
+
+running 1 test
+test next_token_model_trains_and_predicts_in_a_fresh_process ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 2.65s
+

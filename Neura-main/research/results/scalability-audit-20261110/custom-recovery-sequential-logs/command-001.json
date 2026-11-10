@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "run",
+    "${STAGE}\\regression\\reference\\invoke.nr",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 26324,
+  "exit_code": 0,
+  "stdout": "completed epochs: 4\noptimizer updates: 8\nsaved model: (Tensor(shape=[2, 3], values=[0.4795563, -0.68156666, 0.8819172, 0.5799659, 0.4184431, -0.11800915]), Tensor(shape=[3], values=[0.26640576, -0.37842366, 0.20983787]), Tensor(shape=[3, 1], values=[0.68647283, -0.6083559, 0.3852586]), Tensor(shape=[1], values=[0.19526997]))\n",
+  "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+}

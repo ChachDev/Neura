@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "message_type": "cuda_toolchain_verification",
+  "generated_at_utc": "2026-11-09T22:47:56.093476Z",
+  "status": "passed",
+  "scope": "Artifact integrity and queried tool/device facts only; this report does not certify numerical correctness, performance, or portability to untested devices.",
+  "manifest": {
+    "url": "https://developer.download.nvidia.com/compute/cuda/redist/redistrib_13.2.1.json",
+    "local_path": "target/cuda-toolchain-research/redistrib_13.2.1.json",
+    "sha256": "673f05080692d3f9dd66f788c492bb2c8d06e96ae85c4bb7873715eaaaba5d49",
+    "size_bytes": 47531,
+    "release_label": "13.2.1",
+    "release_date": "2026-04-13",
+    "release_product": "cuda",
+    "remote_verification": {
+      "http_status": 200,
+      "sha256": "a4cd46534f04a2be56e57a0300012b584276e8783333663ee56c9e8457a02783",
+      "size_bytes": 51742,
+      "matches_local_bytes": false,
+      "matches_local_json": true,
+      "canonical_json_sha256": "c642b100209db7c37ef187c268d78e74d075893aaa4d70adbeae445f419a2633",
+      "note": "The local snapshot is reformatted JSON (CRLF and different indentation); parsed JSON is identical to the fresh official response. Raw file hashes are intentionally recorded separately."
+    },
+    "canonical_json_sha256": "c642b100209db7c37ef187c268d78e74d075893aaa4d70adbeae445f419a2633"
+  },
+  "package_count": 8,
+  "matching_package_count": 8,
+  "packages": [
+    {
+      "key": "cuda_nvcc",
+      "name": "CUDA NVCC",
+      "version": "13.2.78",
+      "platform": "windows-x86_64",
+      "license": "CUDA Toolkit",
+      "license_path": "cuda_nvcc/LICENSE.txt",
+      "relative_url": "cuda_nvcc/windows-x86_64/cuda_nvcc-windows-x86_64-13.2.78-archive.zip",
+      "download_url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/windows-x86_64/cuda_nvcc-windows-x86_64-13.2.78-archive.zip",
+      "archive_path": "target/cuda-toolchain/archives-13.2.1/cuda_nvcc.zip",
+      "expected_sha256": "da33f46a1a907a12abd0c192bbe907057b1e2269fdccfc778101fb02161e1c59",
+      "actual_sha256": "da33f46a1a907a12abd0c192bbe907057b1e2269fdccfc778101fb02161e1c59",
+      "sha256_matches": true,
+      "expected_size_bytes": 31257705,
+      "actual_size_bytes": 31257705,
+      "size_matches": true
+    },
+    {
+      "key": "cuda_cudart",
+      "name": "CUDA Runtime (cudart)",
+      "version": "13.2.75",
+      "platform": "windows-x86_64",
+      "license": "CUDA Toolkit",
+      "license_path": "cuda_cudart/LICENSE.txt",
+      "relative_url": "cuda_cudart/windows-x86_64/cuda_cudart-windows-x86_64-13.2.75-archive.zip",
+      "download_url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/windows-x86_64/cuda_cudart-windows-x86_64-13.2.75-archive.zip",
+      "archive_path": "target/cuda-toolchain/archives-13.2.1/cuda_cudart.zip",
+      "expected_sha256": "8c7f187543545cefdbf55f66ecb8c990e159e38a78694fda50e251fcb2f4fe5f",
+      "actual_sha256": "8c7f187543545cefdbf55f66ecb8c990e159e38a78694fda50e251fcb2f4fe5f",
+      "sha256_matches": true,
+      "expected_size_bytes": 3094062,
+      "actual_size_bytes": 3094062,
+      "size_matches": true
+    },
+    {
+      "key": "cuda_nvrtc",
+      "name": "CUDA NVRTC",
+      "version": "13.2.78",
+      "platform": "windows-x86_64",
+      "license": "CUDA Toolkit",
+      "license_path": "cuda_nvrtc/LICENSE.txt",
+      "relative_url": "cuda_nvrtc/windows-x86_64/cuda_nvrtc-windows-x86_64-13.2.78-archive.zip",
+      "download_url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvrtc/windows-x86_64/cuda_nvrtc-windows-x86_64-13.2.78-archive.zip",
+      "archive_path": "target/cuda-toolchain/archives-13.2.1/cuda_nvrtc.zip",
+      "expected_sha256": "579df19af628f849188b3198c185c4ada658e1681275a7895b208b2782eed33a",
+      "actual_sha256": "579df19af628f849188b3198c185c4ada658e1681275a7895b208b2782eed33a",
+      "sha256_matches": true,
+      "expected_size_bytes": 288196255,
+      "actual_size_bytes": 288196255,
+      "size_matches": true
+    },
+    {
+      "key": "libcublas",
+      "name": "CUDA cuBLAS",
+      "version": "13.4.0.1",
+      "platform": "windows-x86_64",
+      "license": "CUDA Toolkit",
+      "license_path": "libcublas/LICENSE.txt",
+      "relative_url": "libcublas/windows-x86_64/libcublas-windows-x86_64-13.4.0.1-archive.zip",
+      "download_url": "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.4.0.1-archive.zip",
+      "archive_path": "target/cuda-toolchain/archives-13.2.1/libcublas.zip",
+      "expected_sha256": "af2de4aab12ce773f934529877ae444452ddf9a5b1156aa2d7549f0ca39693ea",
+      "actual_sha256": "af2de4aab12ce773f934529877ae444452ddf9a5b1156aa2d7549f0ca39693ea",
+      "sha256_matches": true,
+      "expected_size_bytes": 388161049,
+      "actual_size_bytes": 388161049,
+      "size_matches": true
+    },
+    {
+      "key": "libcurand",
+      "name": "CUDA cuRAND",
+      "version": "10.4.2.55",
+      "platform": "windows-x86_64",
+      "license": "CUDA Toolkit",
+      "license_path": "libcurand/LICENSE.txt",
+      "relative_url": "libcurand/windows-x86_64/libcurand-windows-x86_64-10.4.2.55-archive.zip",
+      "download_url": "https://developer.download.nvidia.com/compute/cuda/redist/libcurand/windows-x86_64/libcurand-windows-x86_64-10.4.2.55-archive.zip",
+      "archive_path": "target/cuda-toolchain/archives-13.2.1/libcurand.zip",
+      "expected_sha256": "517a84d66efc79da6fc0ad37347a1d629b69e82df5f6c26af3969afdbc4e2bfd",
+      "actual_sha256": "517a84d66efc79da6fc0ad37347a1d629b69e82df5f6c26af3969afdbc4e2bfd",
+      "sha256_matches": true,
+      "expected_size_bytes": 55030405,
+      "actual_size_bytes": 55030405,
+      "size_matches": true
+    },
+    {
+      "key": "cuda_cccl",
+      "name": "CXX Core Compute Libraries",
+      "version": "13.2.75",
+      "platform": "windows-x86_64",
+      "license": "CUDA Toolkit",
+      "license_path": "cuda_cccl/LICENSE.txt",
+      "relative_url": "cuda_cccl/windows-x86_64/cuda_cccl-windows-x86_64-13.2.75-archive.zip",
+      "download_url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cccl/windows-x86_64/cuda_cccl-windows-x86_64-13.2.75-archive.zip",
+      "archive_path": "target/cuda-toolchain/archives-13.2.1/cuda_cccl.zip",
+      "expected_sha256": "4c799e2c502ccc9a712d90baa102d9a2f6c50d6303f9e07a227ef4756c4d0a6a",
+      "actual_sha256": "4c799e2c502ccc9a712d90baa102d9a2f6c50d6303f9e07a227ef4756c4d0a6a",
+      "sha256_matches": true,
+      "expected_size_bytes": 3519616,
+      "actual_size_bytes": 3519616,
+      "size_matches": true
+    },
+    {
+      "key": "cuda_crt",
+      "name": "CUDA CRT",
+      "version": "13.2.78",
+      "platform": "windows-x86_64",
+      "license": "CUDA Toolkit",
+      "license_path": "cuda_crt/LICENSE.txt",
+      "relative_url": "cuda_crt/windows-x86_64/cuda_crt-windows-x86_64-13.2.78-archive.zip",
+      "download_url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_crt/windows-x86_64/cuda_crt-windows-x86_64-13.2.78-archive.zip",
+      "archive_path": "target/cuda-toolchain/archives-13.2.1/cuda_crt.zip",
+      "expected_sha256": "0e19f9d23451d77e32794d53bb110a4eecb26d9542391dbb3f997a688c9ddecc",
+      "actual_sha256": "0e19f9d23451d77e32794d53bb110a4eecb26d9542391dbb3f997a688c9ddecc",
+      "sha256_matches": true,
+      "expected_size_bytes": 139371,
+      "actual_size_bytes": 139371,
+      "size_matches": true
+    },
+    {
+      "key": "libnvvm",
+      "name": "CUDA NVVM",
+      "version": "13.2.78",
+      "platform": "windows-x86_64",
+      "license": "CUDA Toolkit",
+      "license_path": "libnvvm/LICENSE.txt",
+      "relative_url": "libnvvm/windows-x86_64/libnvvm-windows-x86_64-13.2.78-archive.zip",
+      "download_url": "https://developer.download.nvidia.com/compute/cuda/redist/libnvvm/windows-x86_64/libnvvm-windows-x86_64-13.2.78-archive.zip",
+      "archive_path": "target/cuda-toolchain/archives-13.2.1/libnvvm.zip",
+      "expected_sha256": "2cbd83a3d8bd594cb53cb1b7d0e129b0931f21915aa61c71c7491374b23e9b62",
+      "actual_sha256": "2cbd83a3d8bd594cb53cb1b7d0e129b0931f21915aa61c71c7491374b23e9b62",
+      "sha256_matches": true,
+      "expected_size_bytes": 55236155,
+      "actual_size_bytes": 55236155,
+      "size_matches": true
+    }
+  ],
+  "tool_versions": {
+    "nvcc": {
+      "command": [
+        "python",
+        "target/cuda_env_command.py",
+        "nvcc",
+        "--version"
+      ],
+      "exit_code": 0,
+      "release": "13.2",
+      "version": "13.2.78",
+      "build": "cuda_13.2.r13.2/compiler.37668154_0"
+    },
+    "msvc": {
+      "command": [
+        "python",
+        "target/cuda_env_command.py",
+        "cl",
+        "/Bv"
+      ],
+      "exit_code": 2,
+      "compiler_version": "19.51.36260",
+      "target_architecture": "x64",
+      "vc_toolset_directory_version": "14.51.36231",
+      "component_versions": {
+        "cl.exe": "19.51.36260.0",
+        "c1.dll": "19.51.36260.0",
+        "c1xx.dll": "19.51.36260.0",
+        "c2.dll": "19.51.36260.0",
+        "link.exe": "14.51.36260.0",
+        "mspdb140.dll": "14.51.36260.0",
+        "clui.dll": "19.51.36260.0"
+      },
+      "note": "cl /Bv printed versions, then returned D8003 because no source filename was supplied; no compilation was requested."
+    },
+    "rustc": {
+      "command": [
+        "rustc",
+        "--version",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "binary": "rustc",
+      "commit_hash": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+      "commit_date": "2026-10-13",
+      "host": "x86_64-pc-windows-msvc",
+      "release": "1.99.1",
+      "llvm_version": "23.1.1"
+    },
+    "cargo": {
+      "command": [
+        "cargo",
+        "--version"
+      ],
+      "exit_code": 0,
+      "version": "1.99.1",
+      "commit": "5f94df478",
+      "commit_date": "2026-08-27"
+    }
+  },
+  "build_configuration": {
+    "helper_path": "target/cuda_env_command.py",
+    "helper_sha256": "9ee02777970c0e57092676d6dc965bb0db4a1163ecc34ffae9011b641875e593",
+    "toolkit_root": "target/cuda-toolchain/cuda-13.2.1",
+    "nvcc_prepend_flags": "-Xcompiler=/Zc:preprocessor -Xcompiler=/MD",
+    "nvcc_ccbin": "unset by helper",
+    "allow_unsupported_compiler_flag_present_in_helper": false,
+    "crt_flag": "/MD",
+    "configuration_scope": "Read from the child-process helper; no global environment changes or environment dump were performed."
+  },
+  "gpu_query": {
+    "command": [
+      "nvidia-smi",
+      "--query-gpu=index,name,driver_version,compute_cap,memory.total",
+      "--format=csv,noheader,nounits"
+    ],
+    "exit_code": 0,
+    "devices": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce GTX 1650 Ti",
+        "driver_version": "617.42",
+        "compute_capability": "7.5",
+        "total_memory_mib": 4096
+      }
+    ],
+    "scope": "Queried identity, driver, compute capability and total VRAM only; these observed devices do not restrict the runtime device API."
+  }
+}

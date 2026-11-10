@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\regression\\journal",
+    "${STAGE}\\regression\\recovered",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 26372,
+  "exit_code": 0,
+  "stdout": "{\"checkpoint_dir\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-ogb464oq\\\\regression\\\\journal\",\"contract\":{\"accumulation_steps\":2,\"batch\":4,\"columns\":[\"x1,x2\",\"y\"],\"default_epochs\":200,\"lr\":0.029999999329447746,\"metadata\":[1,2001,1,1,1,0],\"parameter_shapes\":[[2,3],[3],[3,1],[1]],\"parameters_are_tuple\":true,\"schema_version\":1,\"train_rows\":9,\"validation_cap\":0.009999999776482582},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"model_checkpoint_trained\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-ogb464oq\\\\regression\\\\recovered\",\"progress\":{\"completed_epochs\":4,\"device_override\":false,\"epochs_this_run\":4,\"parent_receipt_sha256\":null},\"recovered_epochs_this_run\":4,\"recovery_boundary\":\"completed-epoch-empty-accumulator-v1\"}\n",
+  "stderr": ""
+}

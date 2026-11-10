@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-09T20:29:50.361Z",
+  "status": "passed",
+  "method": "Actual HTML media functions executed with deterministic media, DOM and timer callbacks; no browser decoding claim.",
+  "source_html": {
+    "path": "crates/neura-cli/assets/label-studio.html",
+    "sha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c"
+  },
+  "test_file": {
+    "path": "tests/media_capture_races.mjs",
+    "sha256": "8294885b6354e682bf1fea5caa81a0bd61697da817151e91e614851eff469e62"
+  },
+  "count": 3,
+  "cases": [
+    {
+      "name": "seekCallbacksCannotPairOldTimeWithNewPixels",
+      "status": "passed"
+    },
+    {
+      "name": "unresolvedSeekCannotFallBackToRequestedTimeWithOldPixels",
+      "status": "passed"
+    },
+    {
+      "name": "navigationCancelsCaptureAndMakesQueuedWorkInert",
+      "status": "passed"
+    }
+  ]
+}

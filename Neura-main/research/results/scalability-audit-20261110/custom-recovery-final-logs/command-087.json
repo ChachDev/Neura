@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "model",
+    "train",
+    "${STAGE}\\regression\\detached-source",
+    "${STAGE}\\negative\\after-state-2-discarded",
+    "--epochs",
+    "4",
+    "--checkpoint-dir",
+    "${STAGE}\\negative\\after-state-2",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": "after-state:2",
+  "epoch_fault": null,
+  "process_id": 11288,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

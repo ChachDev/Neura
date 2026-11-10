@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "urn:neura:text-checkpoint-journal:1",
+  "title": "Neura immutable epoch checkpoint journal plan version 1",
+  "description": "Schema for plan.json. Runtime also verifies source/data/settings/state hashes, executable/device compatibility, lineage, and deterministic generated-trainer semantics. progress.completed_epochs is the target total, not the current committed epoch.",
+  "required": [
+    "schema_version",
+    "kind",
+    "boundary",
+    "data_order",
+    "rng",
+    "budget_policy",
+    "runtime_binary_sha256",
+    "device",
+    "device_sha256",
+    "limits",
+    "input_files",
+    "progress"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "neura-text-checkpoint-journal"
+    },
+    "boundary": {
+      "const": "completed-epoch-empty-accumulator-v1"
+    },
+    "data_order": {
+      "const": "train-csv-file-order-repeat-from-start-v1"
+    },
+    "rng": {
+      "const": "initialization-only-no-stochastic-training-v1"
+    },
+    "budget_policy": {
+      "const": "equal-share-per-requested-epoch-v1"
+    },
+    "runtime_binary_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "device": {
+      "$ref": "#/$defs/device"
+    },
+    "device_sha256": {
+      "$ref": "#/$defs/hash",
+      "description": "SHA-256 of compact serde_json serialization of the recorded device object; verified independently of JSON property ordering in plan.json."
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_steps",
+        "max_total_elements",
+        "max_matmul_work"
+      ],
+      "properties": {
+        "max_steps": {
+          "$ref": "#/$defs/budget"
+        },
+        "max_total_elements": {
+          "$ref": "#/$defs/budget"
+        },
+        "max_matmul_work": {
+          "$ref": "#/$defs/budget"
+        }
+      }
+    },
+    "input_files": {
+      "type": "object",
+      "minProperties": 7,
+      "maxProperties": 74,
+      "required": [
+        "manifest.json",
+        "settings.json",
+        "train.csv",
+        "validation.csv",
+        "test.csv",
+        "main.nr",
+        "training-control.nstate"
+      ],
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/hash"
+      },
+      "description": "Exact immutable input snapshot inventory, including every .nr source file and completed parent receipt files when resuming. Names are relative slash-separated paths. Runtime rejects symlinks, extra/missing files, and changed bytes."
+    },
+    "progress": {
+      "$ref": "#/$defs/progress"
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "selected",
+        "ordinal",
+        "fallback_reason",
+        "cuda_compiled",
+        "backend"
+      ],
+      "properties": {
+        "requested": {
+          "type": "string",
+          "maxLength": 15,
+          "pattern": "^(cpu|auto|cuda:(0|[1-9][0-9]*))$"
+        },
+        "selected": {
+          "enum": [
+            "cpu",
+            "cuda"
+          ]
+        },
+        "ordinal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "fallback_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "cuda_compiled": {
+          "type": "boolean"
+        },
+        "backend": {
+          "enum": [
+            "candle-cpu",
+            "candle-cuda"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ordinal": {
+                "type": "null"
+              },
+              "backend": {
+                "const": "candle-cpu"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ordinal": {
+                "type": "integer"
+              },
+              "backend": {
+                "const": "candle-cuda"
+              },
+              "cuda_compiled": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "const": "auto"
+              },
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fallback_reason": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "fallback_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "pattern": "^cuda:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "const": "cuda"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpoint_contract_version",
+        "epochs_this_run",
+        "completed_epochs",
+        "parent_run_id",
+        "parent_receipt_sha256",
+        "parent_device",
+        "device_override"
+      ],
+      "properties": {
+        "checkpoint_contract_version": {
+          "const": 1
+        },
+        "epochs_this_run": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "completed_epochs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "parent_run_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/hash"
+            }
+          ]
+        },
+        "parent_receipt_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/hash"
+            }
+          ]
+        },
+        "parent_device": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/device"
+            }
+          ]
+        },
+        "device_override": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "parent_run_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parent_receipt_sha256": {
+                "type": "null"
+              },
+              "parent_device": {
+                "type": "null"
+              },
+              "device_override": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "parent_receipt_sha256": {
+                "$ref": "#/$defs/hash"
+              },
+              "parent_device": {
+                "$ref": "#/$defs/device"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\rejections\\missing-native-state",
+    "${STAGE}\\rejections\\missing-native-state-output",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 25172,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 1: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+}

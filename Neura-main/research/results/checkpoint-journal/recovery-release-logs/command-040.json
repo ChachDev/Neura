@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\sgd-a3\\journal-chain",
+    "${STAGE}\\sgd-a3\\republished-complete",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 21640,
+  "exit_code": 0,
+  "stdout": "{\"checkpoint_dir\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\checkpoint-chat\\\\checkpoint-verify-6p83se_u\\\\sgd-a3\\\\journal-chain\",\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"device_override\":false,\"elapsed_ms\":27.847299999999997,\"message_type\":\"text_checkpoint_trained\",\"optimizer_state_saved\":false,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\checkpoint-chat\\\\checkpoint-verify-6p83se_u\\\\sgd-a3\\\\republished-complete\",\"program_edited\":false,\"progress\":{\"checkpoint_contract_version\":1,\"completed_epochs\":3,\"device_override\":false,\"epochs_this_run\":3,\"parent_device\":null,\"parent_receipt_sha256\":null,\"parent_run_id\":null},\"recovered_epochs_this_run\":3,\"recovery_boundary\":\"completed-epoch-empty-accumulator-v1\",\"run_id\":\"5e234d3aeadce7eed8811fad7a18d6ff03da0eca95f80fa323edd2c60febc8f9\",\"test_evaluated\":false,\"train\":{\"accuracy\":0.5384615384615384,\"confusion\":[[0,6],[0,7]],\"correct\":7,\"majority_accuracy\":0.5384615384615384,\"majority_correct\":7,\"rows\":13},\"training_elapsed_ms\":0.0,\"training_timing_scope\":\"synchronized_epoch_executions_excluding_checkpoint_io\",\"validation\":{\"accuracy\":0.5,\"confusion\":[[0,1],[0,1]],\"correct\":1,\"majority_accuracy\":0.5,\"majority_correct\":1,\"rows\":2}}\n",
+  "stderr": ""
+}

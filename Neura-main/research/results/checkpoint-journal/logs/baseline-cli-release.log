@@ -1,0 +1,122 @@
+   Compiling neura-cli v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-cli)
+    Finished `release` profile [optimized] target(s) in 6.72s
+     Running unittests src\main.rs (target/checkpoint-chat\release\deps\neura-a3b0aecdaa71026f.exe)
+
+running 10 tests
+test label_server::tests::byte_ranges_support_seek_suffix_and_reject_invalid_or_multiple_ranges ... ok
+test text_workflow::tests::receipt_metric_f64_values_round_trip_without_changing_the_digest ... ok
+test text_workflow::tests::argmax_is_finite_and_ties_keep_training_class_order ... ok
+test text_workflow::tests::inference_cannot_save_weights_through_a_helper ... ok
+test text_workflow::tests::generator_settings_reject_nonfinite_and_unbounded_inputs ... ok
+test text_workflow::tests::state_io_is_pinned_and_cannot_be_hidden_in_prediction_helpers ... ok
+test text_workflow::tests::generated_model_is_real_checked_neura_with_bounded_workflow_io ... ok
+test text_workflow::tests::failed_snapshot_points_to_prepared_code_only_when_its_bytes_still_match ... ok
+test text_workflow::tests::staged_publication_does_not_replace_a_concurrently_created_empty_directory ... ok
+test data_workflow::tests::proposal_buffer_refuses_the_first_over_budget_line_without_mutation ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\checkpoint_recovery.rs (target/checkpoint-chat\release\deps\checkpoint_recovery-57587fc7fd733bc9.exe)
+
+running 8 tests
+test unavailable_explicit_recovery_device_is_rejected_before_reading_journal ... ok
+test starting_a_journal_never_replaces_an_existing_directory_or_modifies_the_source ... ok
+test another_process_cannot_recover_a_journal_while_its_writer_lock_is_held ... ok
+test strict_journal_schema_and_pinned_code_data_settings_are_checked_before_publication ... ok
+test torn_or_corrupt_published_generation_is_refused_without_destroying_durable_checkpoint ... ok
+test resume_journal_preserves_parent_and_recovery_refuses_existing_or_nested_destination ... ok
+test incomplete_generation_is_never_applied_and_final_generation_needs_no_extra_update ... ok
+test adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.32s
+
+     Running tests\devices.rs (target/checkpoint-chat\release\deps\devices-1c4b60d32b582916.exe)
+
+running 4 tests
+test unavailable_strict_cuda_does_not_execute_user_program_or_publish_training ... ok
+test legacy_stdout_is_unchanged_and_explicit_device_report_is_separate_and_no_replace ... ok
+test doctor_describes_selection_and_auto_fallback_without_claiming_gpu_availability ... ok
+test text_run_records_actual_device_and_inference_defaults_to_saved_selection ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\end_to_end.rs (target/checkpoint-chat\release\deps\end_to_end-05a4745d57b1cb84.exe)
+
+running 18 tests
+test check_does_not_emit_program_stdout ... ok
+test missing_files_are_source_less_json_errors ... ok
+test mlp_gradients_match_an_independent_analytic_oracle ... ok
+test imported_check_errors_keep_the_original_file_hash_and_local_line ... ok
+test annotation_sources_hit_the_builder_budget_before_opening_later_files ... ok
+test check_json_is_structured_and_known_shape_error_never_runs ... ok
+test imported_runtime_errors_and_missing_modules_follow_json_stream_contract ... ok
+test dynamic_shapes_are_reported_and_enforced ... ok
+test hello_functions_and_tensor_forward_execute ... ok
+test native_unified_data_program_trains_the_same_model_from_three_formats ... ok
+test run_step_budget_is_explicit_and_validated ... ok
+test new_refuses_existing_files_and_directories_without_overwriting_them ... ok
+test unified_scan_preserves_values_and_partial_batches_for_all_table_adapters ... ok
+test one_input_imports_a_mixed_folder_and_inspection_does_not_fake_decoders ... ok
+test expanding_keyword_rules_refuse_the_budget_without_changing_the_project ... ok
+test new_project_checks_and_trains_with_spaces_and_unicode_in_its_path ... ok
+test scalar_and_mlp_training_complete_their_numeric_assertions ... ok
+test modular_mlp_matches_the_single_file_training_result ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests\output_io.rs (target/checkpoint-chat\release\deps\output_io-4195484c95b1f680.exe)
+
+running 3 tests
+test broken_check_stdout_is_an_io_error_with_a_json_diagnostic ... ok
+test broken_program_stdout_uses_the_same_io_error_contract ... ok
+test closed_stderr_does_not_panic_when_reporting_an_output_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\project_names.rs (target/checkpoint-chat\release\deps\project_names-75d2b612457a7a1f.exe)
+
+running 1 test
+test created_and_csv_imported_project_titles_fit_utf8_budget_for_valid_unicode_filenames ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\text_accumulation.rs (target/checkpoint-chat\release\deps\text_accumulation-a68cdfc304f44fd0.exe)
+
+running 3 tests
+test windows_larger_than_the_dataset_still_update_once_per_epoch ... ok
+test invalid_accumulation_refuses_publication_and_explicit_one_keeps_default_code ... ok
+test generated_microbatches_match_full_batches_including_both_epoch_tails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests\text_boundaries.rs (target/checkpoint-chat\release\deps\text_boundaries-2d7945a4a4554cdc.exe)
+
+running 4 tests
+test failed_training_cleans_its_stage_without_publishing_or_modifying_prepared_data ... ok
+test stale_csv_blocks_a_new_run_and_never_replaces_an_existing_destination ... ok
+test unused_training_class_and_reordered_target_superset_preserve_confirmed_sources ... ok
+test imported_forward_is_snapshotted_and_module_drift_is_rejected_before_evaluation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests\text_resume.rs (target/checkpoint-chat\release\deps\text_resume-19addab3ac2920b7.exe)
+
+running 5 tests
+test explicit_unavailable_resume_device_is_rejected_before_reading_parent ... ok
+test edited_programs_train_but_do_not_claim_generated_resume_contract ... ok
+test required_progress_fields_and_coherent_checkpoint_tampering_are_rejected ... ok
+test resume_failures_preserve_parent_and_never_publish_or_replace ... ok
+test both_generated_recipes_resume_exactly_after_flushed_epoch_tails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+     Running tests\text_workflow.rs (target/checkpoint-chat\release\deps\text_workflow-550c2d16b8bd219b.exe)
+
+running 4 tests
+test text_recipes_validate_options_and_keep_the_sgd_baseline_explicit ... ok
+test cumulative_work_limits_are_independent_and_existing_defaults_remain ... ok
+test text_suggest_cannot_publish_inside_its_saved_run_even_through_parent_aliases ... ok
+test prepared_text_runs_train_predict_and_import_reviewable_proposals ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+

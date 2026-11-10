@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "origin": "http://127.0.0.1:55820",
+  "method": "Actual installed-browser keyboard/pointer input, public configuration form controls, UI save/reload/download/import, and read-only DOM/API assertions. Initial proposal fixtures are seeded through the ordinary annotation API.",
+  "test_file": {
+    "path": "tests/label_studio_configuration.mjs",
+    "sha256": "f8301fc771210271cd97ec2a2e56b6f8345243a584cae5ccb6ca071378544c31"
+  },
+  "assertions": [
+    {
+      "name": "canceling configuration keeps an existing unsaved annotation and leaves server configuration untouched",
+      "status": "passed"
+    },
+    {
+      "name": "add Unicode class with default color/description and literal instructions; Apply stays local and global Save preserves annotation drafts",
+      "status": "passed"
+    },
+    {
+      "name": "new class labels an actual drawn image box using its persistent default color and survives save/reload",
+      "status": "passed",
+      "id": "0695d61d-67cd-4af3-b705-a2e9c375dcbf",
+      "label": "новый класс QA",
+      "color": "#25956b",
+      "target": {
+        "height": 0.27,
+        "kind": "box",
+        "width": 0.27,
+        "x": 0.15,
+        "y": 0.15
+      }
+    },
+    {
+      "name": "renaming a used class and atomic Undo preserve all statuses, ids, provenance, targets and explicit per-mark colors",
+      "status": "passed"
+    },
+    {
+      "name": "used-class deletion is blocked while a newly added unused class can be removed without changing marks",
+      "status": "passed"
+    },
+    {
+      "name": "class reordering persists and physical digit shortcuts follow new visible order without relabeling old annotations",
+      "status": "passed",
+      "order": [
+        "новый класс QA",
+        "переименован QA",
+        "beta"
+      ]
+    },
+    {
+      "name": "class default color edits affect future marks while explicit annotation colors and model provenance remain unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "per-modality tool profiles restrict new creation and keyboard shortcuts while existing boxes remain visible and editable",
+      "status": "passed"
+    },
+    {
+      "name": "settings inputs absorb annotation shortcuts and Cancel restores the unchanged configuration",
+      "status": "passed"
+    },
+    {
+      "name": "actual UI profile download contains configuration only; importing it stages reusable settings until Apply and Save",
+      "status": "passed",
+      "profile_download": {
+        "path": "target/audit-transfer/baseline-ui/configuration/configuration-profile-download-1794312543612/neura-labeling-profile.json",
+        "sha256": "62e648deea9428c978640ace69a00cfed30ffff031598bf8e4a2f8017a5df580"
+      },
+      "imported_class": "imported profile QA"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "target/audit-transfer/baseline-ui/configuration/configuration-qa-class-added.png",
+      "sha256": "57cec792a024cd5a09a0cedf13ff2cd2e12dc9090f371b603a27b4f0bd18e83f"
+    },
+    {
+      "path": "target/audit-transfer/baseline-ui/configuration/configuration-qa-new-class-labeled.png",
+      "sha256": "6fedb2eb6630014667bfc55c1362d5ea0987fd054fa474a185934683447d081c"
+    },
+    {
+      "path": "target/audit-transfer/baseline-ui/configuration/configuration-qa-used-class-renamed.png",
+      "sha256": "6bad1457a4efda80d8a314525495b2b35ba37268852f12fcd33e8dbf63f95754"
+    },
+    {
+      "path": "target/audit-transfer/baseline-ui/configuration/configuration-qa-restricted-tools-old-marks.png",
+      "sha256": "bf4de34d8017a8a1f4d8fd13c05294e594fd293e697bed5c1a6cad5f28a1df93"
+    },
+    {
+      "path": "target/audit-transfer/baseline-ui/configuration/configuration-qa-profile-imported.png",
+      "sha256": "452958429c8ce51400d6a4fbc8f95b67e239b8659ca07597ea0e25777626bf89"
+    }
+  ],
+  "source_html": {
+    "path": "crates/neura-cli/assets/label-studio.html",
+    "sha256": "93ec2fe9d430dc8cdc266b9ae933ef87409e123cd504bbbb5a817f0cc3c08ca5",
+    "bytes": 214276
+  },
+  "environment": {
+    "node": "v24.15.0",
+    "browser": "Chrome/156.0.8078.81"
+  },
+  "generated_at_utc": "2026-11-10T12:09:04.626Z",
+  "console_errors": [],
+  "network_errors": []
+}

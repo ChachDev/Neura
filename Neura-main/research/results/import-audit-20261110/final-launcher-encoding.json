@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "requested_python_stdout": "cp1252",
+  "unicode_destination": "обучение",
+  "exit_code": 0,
+  "utf8_output_decoded": true,
+  "receipt_created": true
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "status": "packaged_and_doctor_verified",
+  "generated_at_utc": "2026-11-09T22:59:45.797662+00:00",
+  "scope": "Neura CUDA release executable, official NVIDIA runtime DLLs and corresponding package licenses. No driver DLL or compiler is bundled.",
+  "source_redistribution_index": "https://developer.download.nvidia.com/compute/cuda/redist/redistrib_13.2.1.json",
+  "source_toolkit": "target/cuda-toolchain/cuda-13.2.1",
+  "bundle": "dist/cuda",
+  "executable": {
+    "path": "dist/cuda/neura.exe",
+    "kind": "executable",
+    "bytes": 49054720,
+    "sha256": "3f892177b74f07fe5a37a6659704a527a417604629dc16eb47a70ec2235ef180"
+  },
+  "files": [
+    {
+      "path": "dist/cuda/cublas64_13.dll",
+      "kind": "runtime_dll",
+      "package": "libcublas",
+      "bytes": 51572848,
+      "sha256": "537d278122e2621d7202653cf873a9b8b872fac37122cb9d36246ded33c53e03",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/bin/x64/cublas64_13.dll"
+    },
+    {
+      "path": "dist/cuda/cublasLt64_13.dll",
+      "kind": "runtime_dll",
+      "package": "libcublas",
+      "bytes": 455684208,
+      "sha256": "b37233a1e3516a41d27dcea49595fd1cbaff979b65c80da69935cb59d0d23f5b",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/bin/x64/cublasLt64_13.dll"
+    },
+    {
+      "path": "dist/cuda/curand64_10.dll",
+      "kind": "runtime_dll",
+      "package": "libcurand",
+      "bytes": 59178608,
+      "sha256": "65fa910b5f6f9cbe0ba954de597d67683ec22c91448d0a207c651748ffb935e0",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/bin/x64/curand64_10.dll"
+    },
+    {
+      "path": "dist/cuda/cudart64_13.dll",
+      "kind": "runtime_dll",
+      "package": "cuda_cudart",
+      "bytes": 555120,
+      "sha256": "cac649f5d659f89713ebc5d426573ca7cf873d57af7e40767b068fe3606120db",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/bin/x64/cudart64_13.dll"
+    },
+    {
+      "path": "dist/cuda/nvrtc64_130_0.dll",
+      "kind": "runtime_dll",
+      "package": "cuda_nvrtc",
+      "bytes": 94862960,
+      "sha256": "6623ef01a846a456f4a2b186722ade2ca4e72a95042f20acf5c58571d74a53c2",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/bin/x64/nvrtc64_130_0.dll"
+    },
+    {
+      "path": "dist/cuda/nvrtc-builtins64_132.dll",
+      "kind": "runtime_dll",
+      "package": "cuda_nvrtc",
+      "bytes": 4535408,
+      "sha256": "7186c6880fed2e136e3092df4396b743798aebe5320312162c13f6d111b6204b",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/bin/x64/nvrtc-builtins64_132.dll"
+    },
+    {
+      "path": "dist/cuda/licenses/cuda_cudart/LICENSE",
+      "kind": "license",
+      "package": "cuda_cudart",
+      "bytes": 68072,
+      "sha256": "0b7b3f1644af45c0e1279e995e5daa5b465997235c16bc86c83dcdf3c3b88b05",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/licenses/cuda_cudart/LICENSE"
+    },
+    {
+      "path": "dist/cuda/licenses/cuda_nvrtc/LICENSE",
+      "kind": "license",
+      "package": "cuda_nvrtc",
+      "bytes": 68072,
+      "sha256": "0b7b3f1644af45c0e1279e995e5daa5b465997235c16bc86c83dcdf3c3b88b05",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/licenses/cuda_nvrtc/LICENSE"
+    },
+    {
+      "path": "dist/cuda/licenses/libcublas/LICENSE",
+      "kind": "license",
+      "package": "libcublas",
+      "bytes": 68072,
+      "sha256": "0b7b3f1644af45c0e1279e995e5daa5b465997235c16bc86c83dcdf3c3b88b05",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/licenses/libcublas/LICENSE"
+    },
+    {
+      "path": "dist/cuda/licenses/libcurand/LICENSE",
+      "kind": "license",
+      "package": "libcurand",
+      "bytes": 68072,
+      "sha256": "0b7b3f1644af45c0e1279e995e5daa5b465997235c16bc86c83dcdf3c3b88b05",
+      "source_path": "target/cuda-toolchain/cuda-13.2.1/licenses/libcurand/LICENSE"
+    },
+    {
+      "path": "dist/cuda/neura.exe",
+      "kind": "executable",
+      "bytes": 49054720,
+      "sha256": "3f892177b74f07fe5a37a6659704a527a417604629dc16eb47a70ec2235ef180"
+    }
+  ],
+  "runtime_dll_count": 6,
+  "license_count": 4,
+  "total_bytes": 715716160,
+  "system_driver_requirement": "An independently installed compatible NVIDIA driver supplies nvcuda.dll.",
+  "doctor": {
+    "device": {
+      "backend": "candle-cuda",
+      "cuda_compiled": true,
+      "fallback_reason": null,
+      "ordinal": 0,
+      "requested": "cuda:0",
+      "selected": "cuda"
+    },
+    "message_type": "device_info",
+    "schema_version": 1
+  },
+  "doctor_environment": "Inherited ordinary process environment; no helper environment modifications in the probe."
+}

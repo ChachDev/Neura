@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "scope": "Synthetic demonstration, not a real-world NLP quality benchmark",
+  "binary_sha256": "a510fb9e79cf03cd5b2c6180f6620297db9e4ffd9f4dec67f300cbe386768591",
+  "path": "target/text-demo-20261110-a510fb9e",
+  "prepared": {
+    "classes": [
+      "возврат",
+      "доставка",
+      "доступ"
+    ],
+    "counts": {
+      "distinct_contents": 48,
+      "excluded_samples": 0,
+      "included_rows": 48,
+      "test_rows": 9,
+      "total_samples": 48,
+      "train_rows": 30,
+      "validation_rows": 9
+    },
+    "generation_settings": {
+      "batch": 16,
+      "epochs": 20,
+      "generated_program_sha256": "a9beda82cd117e046d7f6c65f34b0e468acc0391520e8cc30b5b16539b24aa5b",
+      "lr": 0.30000001192092896,
+      "preparation_binary_sha256": "a510fb9e79cf03cd5b2c6180f6620297db9e4ffd9f4dec67f300cbe386768591",
+      "schema_version": 1
+    },
+    "message_type": "text_prepared",
+    "path": "target/text-demo-20261110-a510fb9e/prepared",
+    "transform_version": "word-hash-l2-sha256-v1"
+  },
+  "trained": {
+    "classes": [
+      "возврат",
+      "доставка",
+      "доступ"
+    ],
+    "elapsed_ms": 54.2209,
+    "message_type": "text_trained",
+    "path": "target/text-demo-20261110-a510fb9e/run-001",
+    "program_edited": false,
+    "run_id": "ff201514af545fd8e000d08025aebd7f030c640e335fdf4b0209939e859d9fcd",
+    "test_evaluated": false,
+    "train": {
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          10
+        ]
+      ],
+      "correct": 30,
+      "majority_accuracy": 0.3333333333333333,
+      "majority_correct": 10,
+      "rows": 30
+    },
+    "validation": {
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          3
+        ]
+      ],
+      "correct": 9,
+      "majority_accuracy": 0.3333333333333333,
+      "majority_correct": 3,
+      "rows": 9
+    }
+  },
+  "evaluated": {
+    "classes": [
+      "возврат",
+      "доставка",
+      "доступ"
+    ],
+    "majority_class": "возврат",
+    "message_type": "text_evaluated",
+    "metrics": {
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          3
+        ]
+      ],
+      "correct": 9,
+      "majority_accuracy": 0.3333333333333333,
+      "majority_correct": 3,
+      "rows": 9
+    },
+    "path": "target/text-demo-20261110-a510fb9e/run-001",
+    "run_id": "ff201514af545fd8e000d08025aebd7f030c640e335fdf4b0209939e859d9fcd",
+    "scores_are_probabilities": false,
+    "split": "test"
+  },
+  "suggested": {
+    "imported": false,
+    "message_type": "text_suggested",
+    "path": "target/text-demo-20261110-a510fb9e/proposals.jsonl",
+    "proposed": 6,
+    "run_id": "ff201514af545fd8e000d08025aebd7f030c640e335fdf4b0209939e859d9fcd",
+    "scores_are_probabilities": false,
+    "skipped": 0
+  },
+  "imported": {
+    "accepted_automatically": 0,
+    "added": 6,
+    "message_type": "label_proposals_imported",
+    "schema_version": 1
+  },
+  "files": {
+    "target/text-demo-20261110-a510fb9e/.review.json.neura.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target/text-demo-20261110-a510fb9e/prepared/main.nr": "a9beda82cd117e046d7f6c65f34b0e468acc0391520e8cc30b5b16539b24aa5b",
+    "target/text-demo-20261110-a510fb9e/prepared/manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+    "target/text-demo-20261110-a510fb9e/prepared/README.md": "c36f4f251fba72fb83bc07ff98398775edd52c9d218f784cd50c89777df1048a",
+    "target/text-demo-20261110-a510fb9e/prepared/settings.json": "ced8830bfb883e0f3ca23c63606937db951731cf1fa5d1393907f38cf7c335be",
+    "target/text-demo-20261110-a510fb9e/prepared/test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+    "target/text-demo-20261110-a510fb9e/prepared/train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+    "target/text-demo-20261110-a510fb9e/prepared/validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef",
+    "target/text-demo-20261110-a510fb9e/proposals.jsonl": "c6fdb2228bbbfd5f116817ac076404d3c55db861493611a31b990fdd366b25ad",
+    "target/text-demo-20261110-a510fb9e/review.json": "def21dc9aed917d1a3606f297dc10d1b0fff1068a63d7e979bcd1859b52af8c7",
+    "target/text-demo-20261110-a510fb9e/run-001/main.nr": "a9beda82cd117e046d7f6c65f34b0e468acc0391520e8cc30b5b16539b24aa5b",
+    "target/text-demo-20261110-a510fb9e/run-001/manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+    "target/text-demo-20261110-a510fb9e/run-001/model.safetensors": "e1379405195683491aa235c8a8078d9a5dfcac679466c9e53773b031dd5f9b81",
+    "target/text-demo-20261110-a510fb9e/run-001/run.json": "efa3adbc4690bc64d79ed854c37551056a043e45dcbe4400b9b5caa19e8164b1",
+    "target/text-demo-20261110-a510fb9e/run-001/settings.json": "ced8830bfb883e0f3ca23c63606937db951731cf1fa5d1393907f38cf7c335be",
+    "target/text-demo-20261110-a510fb9e/run-001/test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+    "target/text-demo-20261110-a510fb9e/run-001/train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+    "target/text-demo-20261110-a510fb9e/run-001/validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef"
+  }
+}

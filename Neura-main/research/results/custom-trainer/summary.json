@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "scope": "M1.3 preparatory deterministic custom model/trainer CPU slice; R05/R06 not complete",
+  "binary_sha256": "f7d5e508820d2729c26a3d0e453b37afac6001c28b8f30e2f3bfbf372e0588e2",
+  "workspace_tests": {
+    "passed": 332,
+    "failed": 0,
+    "ignored": 0
+  },
+  "custom_trainer_tests": 9,
+  "independent_grouped_checks": 20,
+  "independent_process_commands": 55,
+  "same_binary_in_both_reports": true,
+  "source_changed_during_build_tests": false,
+  "source_changed_during_independent_proof": false,
+  "interface": {
+    "trainer": "main.nr: fit(resume: bool, epochs: i64) -> unit; verify() -> unit",
+    "native_state": "training.nstate, neura-state version 1",
+    "state_tuple": "(metadata, params, (m,v,step), completed_epochs, Tensor[f32,1](lr), batch_size, accumulation_steps)",
+    "supported_optimizer": "AdamW(0.9, 0.999, 1e-8, wd=0)",
+    "boundary": "completed full epochs with flushed accumulation; save at end of fit call",
+    "data_order": "fixed file row order; no RNG/shuffle",
+    "integration": "docs/custom-model-training.md, integration handoff"
+  },
+  "limitations": [
+    "No text-run integration or crash recovery journal",
+    "No mid-epoch/partial accumulation recovery",
+    "No arbitrary-model effect or semantic purity proof",
+    "No CUDA/speed/memory acceptance claim"
+  ],
+  "reports": {
+    "cpu-checks.json": "9211e734703997ed5156e062f7c65483b81b2736be538d96b0d39a20643604f4",
+    "verification.json": "e3641e4600eed064b7c77a6a882b9e816674a90807eeceac60436b8d2de15b00",
+    "build.log": "f1d0e587f4eaf9c5f6803d3e9210c0e1b536942252f03191c763f7b78b97cc4a",
+    "workspace-tests.log": "4253099a7022d9caeb9b3d0a2e2b76685695fc3bf7de996e7511cbe993af8737"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-10T06:01:38.401118+00:00",
+  "scope": "Owned working copies of the shipped thirteen-row CSV example: two epochs, microbatch4, accumulation3, four completed AdamW updates and actual prediction on CPU/CUDA. Execution example, not held-out model quality, general memory or throughput evidence.",
+  "directory": "target/gradient-accumulation-demo-20261110-18637cc8",
+  "binaries": [
+    {
+      "path": "dist/neura.exe",
+      "sha256": "18637cc84ff087ab08ce4a3d3c048db95f60c7aa3e964339bf5e757bfd5385b2"
+    },
+    {
+      "path": "dist/cuda/neura.exe",
+      "sha256": "5c25683249aea496c354007248c77d2a352578fdedad4eeb5af4363e6b2d6ffb"
+    }
+  ],
+  "runs": [
+    {
+      "device_request": "cpu",
+      "directory": "target/gradient-accumulation-demo-20261110-18637cc8/cpu",
+      "sources": {
+        "main.nr": "cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3",
+        "model.nr": "f77f01bccf5bf0a75b9dbdec9af107afb2f93a51a3937d5ab4cce1c9c6d0bd13",
+        "predict.nr": "a1159c6583ccf05abc50e177504a08f7e314be274837ffa73fccffc443ed9a63",
+        "train.csv": "02fed7bd27feb58dde0a447c45e93ad454cf66d64cc7ca9bb8d09ff506b1215a"
+      },
+      "commands": [
+        {
+          "action": "check",
+          "entry": "main.nr",
+          "exit_code": 0,
+          "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([2::B, 2]) > 0\",\"span\":{\"byte_end\":279,\"byte_start\":248,\"column_end\":43,\"column_start\":12,\"line_end\":5,\"line_start\":5,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\model.nr\",\"source_sha256\":\"f77f01bccf5bf0a75b9dbdec9af107afb2f93a51a3937d5ab4cce1c9c6d0bd13\"}},{\"kind\":\"probability_rows\",\"requirement\":\"cross_entropy logits are finite and target rows are finite nonnegative probabilities summing to one\",\"span\":{\"byte_end\":279,\"byte_start\":248,\"column_end\":43,\"column_start\":12,\"line_end\":5,\"line_start\":5,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\model.nr\",\"source_sha256\":\"f77f01bccf5bf0a75b9dbdec9af107afb2f93a51a3937d5ab4cce1c9c6d0bd13\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?0, 2]) > 0\",\"span\":{\"byte_end\":417,\"byte_start\":388,\"column_end\":67,\"column_start\":38,\"line_end\":12,\"line_start\":12,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"probability_rows\",\"requirement\":\"cross_entropy logits are finite and target rows are finite nonnegative probabilities summing to one\",\"span\":{\"byte_end\":417,\"byte_start\":388,\"column_end\":67,\"column_start\":38,\"line_end\":12,\"line_start\":12,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":493,\"byte_start\":444,\"column_end\":76,\"column_start\":27,\"line_end\":13,\"line_start\":13,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":627,\"byte_start\":599,\"column_end\":56,\"column_start\":28,\"line_end\":16,\"line_start\":16,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":706,\"byte_start\":675,\"column_end\":79,\"column_start\":48,\"line_end\":17,\"line_start\":17,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":939,\"byte_start\":911,\"column_end\":52,\"column_start\":24,\"line_end\":23,\"line_start\":23,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":1014,\"byte_start\":983,\"column_end\":75,\"column_start\":44,\"line_end\":24,\"line_start\":24,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cpu\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+          "stderr": ""
+        },
+        {
+          "action": "run",
+          "entry": "main.nr",
+          "exit_code": 0,
+          "stdout": "optimizer updates\n4\n",
+          "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 19.5312,
+            "limits": {
+              "max_matmul_work": 200000000,
+              "max_steps": 1000000,
+              "max_total_elements": 67108864
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          }
+        },
+        {
+          "action": "run",
+          "entry": "predict.nr",
+          "exit_code": 0,
+          "stdout": "Tensor(shape=[3, 2], values=[0.054943904, 0.01420752, -0.09875818, 0.014819995, -0.1262618, 0.17692906])\n",
+          "stderr": "{\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 0.33080000000000004,
+            "limits": {
+              "max_matmul_work": 200000000,
+              "max_steps": 1000000,
+              "max_total_elements": 67108864
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          }
+        }
+      ],
+      "optimizer_updates": 4,
+      "artifacts": {
+        "training.nstate": "2521d7c3127cd7dc88b22926d2e38f7c64014a89956c141a848362998ab16ca7",
+        "model.safetensors": "5ffc69a8a7f4b2aeb77587e0a8de4d43a0812bb923828ed40440c34d237b0440"
+      }
+    },
+    {
+      "device_request": "cuda:0",
+      "directory": "target/gradient-accumulation-demo-20261110-18637cc8/cuda-0",
+      "sources": {
+        "main.nr": "cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3",
+        "model.nr": "f77f01bccf5bf0a75b9dbdec9af107afb2f93a51a3937d5ab4cce1c9c6d0bd13",
+        "predict.nr": "a1159c6583ccf05abc50e177504a08f7e314be274837ffa73fccffc443ed9a63",
+        "train.csv": "02fed7bd27feb58dde0a447c45e93ad454cf66d64cc7ca9bb8d09ff506b1215a"
+      },
+      "commands": [
+        {
+          "action": "check",
+          "entry": "main.nr",
+          "exit_code": 0,
+          "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([2::B, 2]) > 0\",\"span\":{\"byte_end\":279,\"byte_start\":248,\"column_end\":43,\"column_start\":12,\"line_end\":5,\"line_start\":5,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\model.nr\",\"source_sha256\":\"f77f01bccf5bf0a75b9dbdec9af107afb2f93a51a3937d5ab4cce1c9c6d0bd13\"}},{\"kind\":\"probability_rows\",\"requirement\":\"cross_entropy logits are finite and target rows are finite nonnegative probabilities summing to one\",\"span\":{\"byte_end\":279,\"byte_start\":248,\"column_end\":43,\"column_start\":12,\"line_end\":5,\"line_start\":5,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\model.nr\",\"source_sha256\":\"f77f01bccf5bf0a75b9dbdec9af107afb2f93a51a3937d5ab4cce1c9c6d0bd13\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?0, 2]) > 0\",\"span\":{\"byte_end\":417,\"byte_start\":388,\"column_end\":67,\"column_start\":38,\"line_end\":12,\"line_start\":12,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"probability_rows\",\"requirement\":\"cross_entropy logits are finite and target rows are finite nonnegative probabilities summing to one\",\"span\":{\"byte_end\":417,\"byte_start\":388,\"column_end\":67,\"column_start\":38,\"line_end\":12,\"line_start\":12,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":493,\"byte_start\":444,\"column_end\":76,\"column_start\":27,\"line_end\":13,\"line_start\":13,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":627,\"byte_start\":599,\"column_end\":56,\"column_start\":28,\"line_end\":16,\"line_start\":16,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":706,\"byte_start\":675,\"column_end\":79,\"column_start\":48,\"line_end\":17,\"line_start\":17,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":939,\"byte_start\":911,\"column_end\":52,\"column_start\":24,\"line_end\":23,\"line_start\":23,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":1014,\"byte_start\":983,\"column_end\":75,\"column_start\":44,\"line_end\":24,\"line_start\":24,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\gradient-accumulation-demo-20261110-18637cc8\\\\cuda-0\\\\main.nr\",\"source_sha256\":\"cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+          "stderr": ""
+        },
+        {
+          "action": "run",
+          "entry": "main.nr",
+          "exit_code": 0,
+          "stdout": "optimizer updates\n4\n",
+          "stderr": "{\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 85.8112,
+            "limits": {
+              "max_matmul_work": 200000000,
+              "max_steps": 1000000,
+              "max_total_elements": 67108864
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          }
+        },
+        {
+          "action": "run",
+          "entry": "predict.nr",
+          "exit_code": 0,
+          "stdout": "Tensor(shape=[3, 2], values=[0.054943904, 0.01420752, -0.09875818, 0.014819995, -0.1262618, 0.17692906])\n",
+          "stderr": "{\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 22.7887,
+            "limits": {
+              "max_matmul_work": 200000000,
+              "max_steps": 1000000,
+              "max_total_elements": 67108864
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          }
+        }
+      ],
+      "optimizer_updates": 4,
+      "artifacts": {
+        "training.nstate": "2521d7c3127cd7dc88b22926d2e38f7c64014a89956c141a848362998ab16ca7",
+        "model.safetensors": "5ffc69a8a7f4b2aeb77587e0a8de4d43a0812bb923828ed40440c34d237b0440"
+      }
+    }
+  ],
+  "test_file": {
+    "path": "target/prepare_accumulation_demo.py",
+    "sha256": "c2aa031304ae73d563e33326719c1a23adde3122976ea880c6b9a79689712090"
+  },
+  "cpu_cuda_max_parameter_abs_difference": 0.0
+}

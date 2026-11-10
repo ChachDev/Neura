@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "model",
+    "train",
+    "${STAGE}\\regression\\detached-source",
+    "${STAGE}\\regression\\mid-update-discarded",
+    "--epochs",
+    "4",
+    "--checkpoint-dir",
+    "${STAGE}\\regression\\mid-update-journal",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": "after-generation:1",
+  "epoch_fault": null,
+  "process_id": 16832,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-101\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Отказано в доступе. (os error 5)\",\"primary_span\":null}\n"
+}

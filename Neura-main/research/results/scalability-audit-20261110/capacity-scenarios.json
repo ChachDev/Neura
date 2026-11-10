@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-10T08:19:16.866325+00:00",
+  "scope": "Arithmetic lower bounds only. No model training, throughput, allocation peak or hardware fit was measured.",
+  "units": {
+    "GB": 1000000000,
+    "GiB": 1073741824
+  },
+  "current_contract": {
+    "tensor_element_cap": 4194304,
+    "tensor_f32_byte_cap": 16777216,
+    "native_state_aggregate_tensor_element_cap": 4194304,
+    "native_state_file_byte_cap": 67108864,
+    "custom_adamw_parameter_upper_bound": 1398100,
+    "custom_parameter_leaf_upper_bound": 337,
+    "formula": "3*P+2 <= 4194304 and 3*L+13 <= 1024. Other limits can reject smaller models."
+  },
+  "scenarios": [
+    {
+      "parameters": 100000000,
+      "bf16_weights_only_bytes": 200000000,
+      "f32_adamw_weights_gradients_two_moments_bytes": 1600000000,
+      "mixed_bf16_weights_grads_f32_master_moments_bytes": 1600000000,
+      "mixed_bf16_weights_f32_grads_master_moments_bytes": 1800000000,
+      "additional_f32_accumulator_bytes_if_simultaneously_resident": 400000000,
+      "ideal_four_bit_weight_payload_only_bytes": 50000000,
+      "f32_adamw_logical_gib": 1.4901161193847656,
+      "supported_by_current_custom_model_contract": false
+    },
+    {
+      "parameters": 1000000000,
+      "bf16_weights_only_bytes": 2000000000,
+      "f32_adamw_weights_gradients_two_moments_bytes": 16000000000,
+      "mixed_bf16_weights_grads_f32_master_moments_bytes": 16000000000,
+      "mixed_bf16_weights_f32_grads_master_moments_bytes": 18000000000,
+      "additional_f32_accumulator_bytes_if_simultaneously_resident": 4000000000,
+      "ideal_four_bit_weight_payload_only_bytes": 500000000,
+      "f32_adamw_logical_gib": 14.901161193847656,
+      "supported_by_current_custom_model_contract": false
+    },
+    {
+      "parameters": 7000000000,
+      "bf16_weights_only_bytes": 14000000000,
+      "f32_adamw_weights_gradients_two_moments_bytes": 112000000000,
+      "mixed_bf16_weights_grads_f32_master_moments_bytes": 112000000000,
+      "mixed_bf16_weights_f32_grads_master_moments_bytes": 126000000000,
+      "additional_f32_accumulator_bytes_if_simultaneously_resident": 28000000000,
+      "ideal_four_bit_weight_payload_only_bytes": 3500000000,
+      "f32_adamw_logical_gib": 104.3081283569336,
+      "supported_by_current_custom_model_contract": false
+    },
+    {
+      "parameters": 70000000000,
+      "bf16_weights_only_bytes": 140000000000,
+      "f32_adamw_weights_gradients_two_moments_bytes": 1120000000000,
+      "mixed_bf16_weights_grads_f32_master_moments_bytes": 1120000000000,
+      "mixed_bf16_weights_f32_grads_master_moments_bytes": 1260000000000,
+      "additional_f32_accumulator_bytes_if_simultaneously_resident": 280000000000,
+      "ideal_four_bit_weight_payload_only_bytes": 35000000000,
+      "f32_adamw_logical_gib": 1043.081283569336,
+      "supported_by_current_custom_model_contract": false
+    },
+    {
+      "parameters": 1000000000000,
+      "bf16_weights_only_bytes": 2000000000000,
+      "f32_adamw_weights_gradients_two_moments_bytes": 16000000000000,
+      "mixed_bf16_weights_grads_f32_master_moments_bytes": 16000000000000,
+      "mixed_bf16_weights_f32_grads_master_moments_bytes": 18000000000000,
+      "additional_f32_accumulator_bytes_if_simultaneously_resident": 4000000000000,
+      "ideal_four_bit_weight_payload_only_bytes": 500000000000,
+      "f32_adamw_logical_gib": 14901.161193847656,
+      "supported_by_current_custom_model_contract": false
+    }
+  ],
+  "example_embedding": {
+    "shape": [
+      32000,
+      4096
+    ],
+    "elements": 131072000,
+    "f32_bytes": 524288000,
+    "fits_current_per_tensor_cap": false
+  },
+  "example_adapter": {
+    "base_parameters": 7000000000,
+    "trainable_adapter_parameters": 50000000,
+    "ideal_raw_four_bit_base_plus_f32_adamw_adapter_bytes": 4300000000,
+    "excluded": [
+      "quantization metadata",
+      "unquantized layers",
+      "activations",
+      "dequantization workspace",
+      "accumulation and optimizer temporaries"
+    ]
+  },
+  "excluded_from_all_peak_claims": [
+    "activations dependent on architecture/batch/sequence",
+    "allocator fragmentation/reserved storage",
+    "temporary old and new optimizer state",
+    "backend workspaces",
+    "communication/all-gather/reduce buffers",
+    "data buffers",
+    "host-device copies",
+    "serialization scratch"
+  ],
+  "precision_assumptions": "FP32 AdamW 4 bytes each for params, gradients, first moments and second moments. BF16 mixed master scheme explicitly includes 4-byte master params. Quantized base stays frozen and uses a distinct training contract.",
+  "distribution_assumptions": "DDP replicates state; these numbers must not be divided by replica count. Full state sharding divides only sharded persistent payload, not gathered groups, activations or buffers."
+}

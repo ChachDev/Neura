@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Existing release behavior only. No GPU, live-memory measurement, performance comparison or agent evaluation.",
+  "binary": {
+    "path": "dist/neura.exe",
+    "sha256": "483c915ac8a571fd5d79ec67b7ff5b0023af3defb6f81f3858c647d33fb088c9"
+  },
+  "test_file": {
+    "path": "research/direction_probe.py",
+    "sha256": "54fc9ece976a59a4719bbe2b23957def3bf8a52ae04c23edc6080b806d1cf430"
+  },
+  "source_sha256": {
+    "Cargo.lock": "8ee744d9d07033a42f78bcd3d0fbc02c007bbca5743ea240c977bb4d449817df",
+    "Cargo.toml": "4a96be43b53e211f71313076688d9cfcf4c9c576f75b85a1d7f318f73f69e579",
+    "crates/neura-core/src/check.rs": "993b3b1456b12dd4c09f08581b2d6d5eb4e85f1b05f7fd0d23e46ba3bdbd7434",
+    "crates/neura-runtime/src/interpreter.rs": "ed43c1c165b7482b7444cb041c0236bbfc1113adf6c7bf035e154236ad876e04",
+    "crates/neura-runtime/src/tensor.rs": "2af9bd3e42d4db5e73395cfbbf936e5522b83906c2b69788bb7b8404a0dade91",
+    "crates/neura-runtime/src/params.rs": "bbe4673a37cbe774f684b936d95942c67ca63c56e1a3d4805e2beb4b23e1d1f5",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8"
+  },
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cases": [
+    {
+      "name": "static_shape_error",
+      "status": "passed",
+      "program": "fn main() -> unit:\n    let x = tensor([[1.0, 2.0]])\n    let w = tensor([[1.0, 2.0]])\n    print(x @ w)\n",
+      "program_sha256": "2491934ee425591b05161fc9cfc281c88c2e1377a67f7ab624f8098172bf4b9a",
+      "command": [
+        "neura",
+        "check",
+        "${STAGE}/static_shape_error.nr",
+        "--json"
+      ],
+      "expected_exit_code": 1,
+      "exit_code": 1,
+      "invocation_latency_ms_not_benchmark": 445.476,
+      "stdout": [
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-SHAPE-001",
+          "phase": "check",
+          "severity": "error",
+          "message": "Tensor shape constraint is not satisfied: 2 == 1",
+          "primary_span": {
+            "path": "\\\\?\\${STAGE}\\static_shape_error.nr",
+            "source_sha256": "2491934ee425591b05161fc9cfc281c88c2e1377a67f7ab624f8098172bf4b9a",
+            "byte_start": 95,
+            "byte_end": 100,
+            "line_start": 4,
+            "column_start": 11,
+            "line_end": 4,
+            "column_end": 16
+          },
+          "expected": {
+            "dimension": 2
+          },
+          "actual": {
+            "dimension": 1
+          }
+        },
+        {
+          "diagnostics": 1,
+          "guards": [],
+          "message_type": "summary",
+          "schema_version": 1,
+          "status": "invalid"
+        }
+      ],
+      "stderr": []
+    },
+    {
+      "name": "check_without_source_io",
+      "status": "passed",
+      "program": "fn main() -> unit:\n    let data = data_batches(\"does-not-exist.csv\", \"x\", \"y\", 16)\n    print(\"CHECK_MUST_NOT_EXECUTE\")\n",
+      "program_sha256": "6cc8ebc479a1a28de224dcae9e367f06e415ae31d40c0ddf62a01eb7c3edd40e",
+      "command": [
+        "neura",
+        "check",
+        "${STAGE}/check_without_source_io.nr",
+        "--json"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "invocation_latency_ms_not_benchmark": 24.613,
+      "stdout": [
+        {
+          "diagnostics": 0,
+          "guards": [],
+          "message_type": "summary",
+          "schema_version": 1,
+          "status": "verified"
+        }
+      ],
+      "stderr": []
+    },
+    {
+      "name": "grad_effect_restriction",
+      "status": "passed",
+      "program": "fn loss(p: Tensor[f32, 1]) -> Tensor[f32]:\n    for step in range(1):\n        print(\"NO\")\n    return sum(p * p)\nfn main() -> unit:\n    let p = tensor([1.0])\n    print(value_and_grad(loss, p))\n",
+      "program_sha256": "b956cdbeb14b4735f6d48ce1d574c699a325423b02b9eecd135581bebd6d671f",
+      "command": [
+        "neura",
+        "check",
+        "${STAGE}/grad_effect_restriction.nr",
+        "--json"
+      ],
+      "expected_exit_code": 1,
+      "exit_code": 1,
+      "invocation_latency_ms_not_benchmark": 20.151,
+      "stdout": [
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-UNSUPPORTED-011",
+          "phase": "check",
+          "severity": "error",
+          "message": "Loops are outside the initial straight-line differentiable subset",
+          "primary_span": {
+            "path": "\\\\?\\${STAGE}\\grad_effect_restriction.nr",
+            "source_sha256": "b956cdbeb14b4735f6d48ce1d574c699a325423b02b9eecd135581bebd6d671f",
+            "byte_start": 47,
+            "byte_end": 88,
+            "line_start": 2,
+            "column_start": 5,
+            "line_end": 3,
+            "column_end": 20
+          }
+        },
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-UNSUPPORTED-012",
+          "phase": "check",
+          "severity": "error",
+          "message": "Call to range is not permitted inside a differentiated function",
+          "primary_span": {
+            "path": "\\\\?\\${STAGE}\\grad_effect_restriction.nr",
+            "source_sha256": "b956cdbeb14b4735f6d48ce1d574c699a325423b02b9eecd135581bebd6d671f",
+            "byte_start": 59,
+            "byte_end": 67,
+            "line_start": 2,
+            "column_start": 17,
+            "line_end": 2,
+            "column_end": 25
+          }
+        },
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-UNSUPPORTED-012",
+          "phase": "check",
+          "severity": "error",
+          "message": "Call to print is not permitted inside a differentiated function",
+          "primary_span": {
+            "path": "\\\\?\\${STAGE}\\grad_effect_restriction.nr",
+            "source_sha256": "b956cdbeb14b4735f6d48ce1d574c699a325423b02b9eecd135581bebd6d671f",
+            "byte_start": 77,
+            "byte_end": 88,
+            "line_start": 3,
+            "column_start": 9,
+            "line_end": 3,
+            "column_end": 20
+          }
+        },
+        {
+          "diagnostics": 3,
+          "guards": [],
+          "message_type": "summary",
+          "schema_version": 1,
+          "status": "unsupported"
+        }
+      ],
+      "stderr": []
+    },
+    {
+      "name": "rank_three_matmul",
+      "status": "passed",
+      "program": "fn main() -> unit:\n    let x = tensor([[[1.0, 2.0]]])\n    let w = tensor([[[1.0], [2.0]]])\n    print(x @ w)\n",
+      "program_sha256": "422bddefcef9d6ece66be9f5c6bfaf76f4930ecb255187bfec54bd5fa0ed6ef4",
+      "command": [
+        "neura",
+        "check",
+        "${STAGE}/rank_three_matmul.nr",
+        "--json"
+      ],
+      "expected_exit_code": 1,
+      "exit_code": 1,
+      "invocation_latency_ms_not_benchmark": 18.288,
+      "stdout": [
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-SHAPE-001",
+          "phase": "check",
+          "severity": "error",
+          "message": "Matrix multiplication requires two rank-two Tensors",
+          "primary_span": {
+            "path": "\\\\?\\${STAGE}\\rank_three_matmul.nr",
+            "source_sha256": "422bddefcef9d6ece66be9f5c6bfaf76f4930ecb255187bfec54bd5fa0ed6ef4",
+            "byte_start": 101,
+            "byte_end": 106,
+            "line_start": 4,
+            "column_start": 11,
+            "line_end": 4,
+            "column_end": 16
+          },
+          "expected": {
+            "ranks": [
+              2,
+              2
+            ]
+          },
+          "actual": {
+            "ranks": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "diagnostics": 1,
+          "guards": [],
+          "message_type": "summary",
+          "schema_version": 1,
+          "status": "invalid"
+        }
+      ],
+      "stderr": []
+    },
+    {
+      "name": "allocation_budget_control",
+      "status": "passed",
+      "program": "fn main() -> unit:\n    var x = zeros(128, 128)\n    for step in range(1100):\n        x = x + 0.0\n    assert(item(sum(x)) == 0.0)\n",
+      "program_sha256": "65166db2a90424343d68f5531e7157910926455882fb192641092da49718f90f",
+      "command": [
+        "neura",
+        "run",
+        "${STAGE}/allocation_budget_control.nr",
+        "--max-steps",
+        "1000000",
+        "--json"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "invocation_latency_ms_not_benchmark": 26.098,
+      "stdout": [],
+      "stderr": []
+    },
+    {
+      "name": "cumulative_allocation_not_live_memory",
+      "status": "passed",
+      "program": "fn main() -> unit:\n    var x = zeros(256, 256)\n    for step in range(1100):\n        x = x + 0.0\n    assert(item(sum(x)) == 0.0)\n",
+      "program_sha256": "888722da802358f7bbac5408aae07af45ecf177cb1c5d8b1173bf68573ba5b0a",
+      "command": [
+        "neura",
+        "run",
+        "${STAGE}/cumulative_allocation_not_live_memory.nr",
+        "--max-steps",
+        "1000000",
+        "--json"
+      ],
+      "expected_exit_code": 1,
+      "exit_code": 1,
+      "invocation_latency_ms_not_benchmark": 38.322,
+      "stdout": [],
+      "stderr": [
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-RUNTIME-003",
+          "phase": "runtime",
+          "severity": "error",
+          "message": "Cumulative tensor allocation budget exhausted",
+          "primary_span": {
+            "path": "\\\\?\\${STAGE}\\cumulative_allocation_not_live_memory.nr",
+            "source_sha256": "888722da802358f7bbac5408aae07af45ecf177cb1c5d8b1173bf68573ba5b0a",
+            "byte_start": 88,
+            "byte_end": 95,
+            "line_start": 4,
+            "column_start": 13,
+            "line_end": 4,
+            "column_end": 20
+          }
+        }
+      ]
+    }
+  ],
+  "generated_at_utc": "2026-11-09T21:04:56.057967+00:00",
+  "count": 6
+}

@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\classification\\journal",
+    "${STAGE}\\classification\\fourth-crash",
+    "--json"
+  ],
+  "fault": "before-run:4",
+  "epoch_fault": null,
+  "process_id": 24312,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

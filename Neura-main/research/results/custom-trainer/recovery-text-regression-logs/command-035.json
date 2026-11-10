@@ -1,0 +1,16 @@
+{
+  "arguments": [
+    "text",
+    "train",
+    "${STAGE}\\sgd-a3\\prepared",
+    "${STAGE}\\sgd-a3\\reference",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 23328,
+  "exit_code": 0,
+  "stdout": "{\"classes\":[\"amber\",\"violet\"],\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"device_override\":false,\"elapsed_ms\":26.977899999999998,\"message_type\":\"text_trained\",\"optimizer_state_saved\":false,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\checkpoint-chat\\\\checkpoint-verify-wkltnwgx\\\\sgd-a3\\\\reference\",\"program_edited\":false,\"progress\":{\"checkpoint_contract_version\":1,\"completed_epochs\":3,\"device_override\":false,\"epochs_this_run\":3,\"parent_device\":null,\"parent_receipt_sha256\":null,\"parent_run_id\":null},\"recorded_device\":null,\"run_id\":\"6f5af219d4ec9aef15ab68e961b263e1e5fe2a0a3b6c4cb851f1a6daf5f0b39e\",\"test_evaluated\":false,\"train\":{\"accuracy\":0.5384615384615384,\"confusion\":[[0,6],[0,7]],\"correct\":7,\"majority_accuracy\":0.5384615384615384,\"majority_correct\":7,\"rows\":13},\"training_elapsed_ms\":13.410200000000001,\"training_timing_scope\":\"synchronized_main_execution_excluding_device_initialization\",\"validation\":{\"accuracy\":0.5,\"confusion\":[[0,1],[0,1]],\"correct\":1,\"majority_accuracy\":0.5,\"majority_correct\":1,\"rows\":2}}\n",
+  "stderr": ""
+}

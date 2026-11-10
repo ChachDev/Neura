@@ -1,0 +1,83 @@
+   Compiling neura-core v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-core)
+   Compiling neura-data v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-data)
+   Compiling neura-runtime v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-runtime)
+   Compiling neura-cli v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-cli)
+    Finished `test` profile [unoptimized] target(s) in 8.03s
+     Running unittests src\main.rs (target/checkpoint-chat\debug\deps\neura-596c000f7d5bed6b.exe)
+
+running 10 tests
+test label_server::tests::byte_ranges_support_seek_suffix_and_reject_invalid_or_multiple_ranges ... ok
+test text_workflow::tests::argmax_is_finite_and_ties_keep_training_class_order ... ok
+test text_workflow::tests::generator_settings_reject_nonfinite_and_unbounded_inputs ... ok
+test text_workflow::tests::receipt_metric_f64_values_round_trip_without_changing_the_digest ... ok
+test text_workflow::tests::inference_cannot_save_weights_through_a_helper ... ok
+test text_workflow::tests::state_io_is_pinned_and_cannot_be_hidden_in_prediction_helpers ... ok
+test text_workflow::tests::generated_model_is_real_checked_neura_with_bounded_workflow_io ... ok
+test text_workflow::tests::staged_publication_does_not_replace_a_concurrently_created_empty_directory ... ok
+test text_workflow::tests::failed_snapshot_points_to_prepared_code_only_when_its_bytes_still_match ... ok
+test data_workflow::tests::proposal_buffer_refuses_the_first_over_budget_line_without_mutation ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests\checkpoint_recovery.rs (target/checkpoint-chat\debug\deps\checkpoint_recovery-87240025f0da4435.exe)
+
+running 8 tests
+test unavailable_explicit_recovery_device_is_rejected_before_reading_journal ... ok
+test starting_a_journal_never_replaces_an_existing_directory_or_modifies_the_source ... ok
+test another_process_cannot_recover_a_journal_while_its_writer_lock_is_held ... ok
+test strict_journal_schema_and_pinned_code_data_settings_are_checked_before_publication ... ok
+test torn_or_corrupt_published_generation_is_refused_without_destroying_durable_checkpoint ... ok
+test resume_journal_preserves_parent_and_recovery_refuses_existing_or_nested_destination ... ok
+test incomplete_generation_is_never_applied_and_final_generation_needs_no_extra_update ... ok
+test adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 55.88s
+
+     Running tests\custom_trainer.rs (target/checkpoint-chat\debug\deps\custom_trainer-23d811cf2e935b93.exe)
+
+running 7 tests
+test changed_model_contract_and_recipe_are_rejected_before_an_optimizer_update ... FAILED
+test invalid_native_versions_structure_and_parameter_shapes_preserve_existing_artifacts ... FAILED
+test independent_process_resume_and_zero_epoch_roundtrip_match_uninterrupted_training ... FAILED
+test scaffold_and_both_models_use_identical_importable_trainer_source ... FAILED
+test differentiated_model_effects_are_rejected_transitively_before_execution ... ok
+test incompatible_parameter_and_loss_shapes_fail_before_any_training_artifact_is_written ... ok
+test both_default_models_finish_their_validation_assertions_and_predict_in_a_new_process ... ok
+
+failures:
+
+---- changed_model_contract_and_recipe_are_rejected_before_an_optimizer_update stdout ----
+
+thread 'changed_model_contract_and_recipe_are_rejected_before_an_optimizer_update' (2028) panicked at crates\neura-cli\tests\custom_trainer.rs:98:5:
+\\?\C:\Users\Chach\Documents\GitHub\Neura\target\trainer-chat\custom-trainer-tests\22028-1794293875918375400-0\metadata-0 ["run", "test-entry.nr", "--json"]: stdout= stderr={"message_type":"diagnostic","schema_version":1,"code":"NR-UNSUPPORTED-001","phase":"parse","severity":"error","message":"The 'train' statement is outside the implemented language subset.","primary_span":{"path":"\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-trainer-tests\\22028-1794293875918375400-0\\metadata-0\\test-entry.nr","source_sha256":"38408bb460cc4b94606275cfd899c032b61b800b3928e7e47b0cd7f66f530d58","byte_start":47,"byte_end":52,"line_start":4,"column_start":5,"line_end":4,"column_end":10}}
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- invalid_native_versions_structure_and_parameter_shapes_preserve_existing_artifacts stdout ----
+
+thread 'invalid_native_versions_structure_and_parameter_shapes_preserve_existing_artifacts' (16584) panicked at crates\neura-cli\tests\custom_trainer.rs:98:5:
+\\?\C:\Users\Chach\Documents\GitHub\Neura\target\trainer-chat\custom-trainer-tests\22028-1794293875918451600-3\native-0 ["run", "test-entry.nr", "--json"]: stdout= stderr={"message_type":"diagnostic","schema_version":1,"code":"NR-UNSUPPORTED-001","phase":"parse","severity":"error","message":"The 'train' statement is outside the implemented language subset.","primary_span":{"path":"\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-trainer-tests\\22028-1794293875918451600-3\\native-0\\test-entry.nr","source_sha256":"38408bb460cc4b94606275cfd899c032b61b800b3928e7e47b0cd7f66f530d58","byte_start":47,"byte_end":52,"line_start":4,"column_start":5,"line_end":4,"column_end":10}}
+
+
+---- independent_process_resume_and_zero_epoch_roundtrip_match_uninterrupted_training stdout ----
+
+thread 'independent_process_resume_and_zero_epoch_roundtrip_match_uninterrupted_training' (20740) panicked at crates\neura-cli\tests\custom_trainer.rs:98:5:
+\\?\C:\Users\Chach\Documents\GitHub\Neura\target\trainer-chat\custom-trainer-tests\22028-1794293875918453900-4\0-resumed ["run", "test-entry.nr", "--json"]: stdout= stderr={"message_type":"diagnostic","schema_version":1,"code":"NR-UNSUPPORTED-001","phase":"parse","severity":"error","message":"The 'train' statement is outside the implemented language subset.","primary_span":{"path":"\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-trainer-tests\\22028-1794293875918453900-4\\0-resumed\\test-entry.nr","source_sha256":"38408bb460cc4b94606275cfd899c032b61b800b3928e7e47b0cd7f66f530d58","byte_start":47,"byte_end":52,"line_start":4,"column_start":5,"line_end":4,"column_end":10}}
+
+
+---- scaffold_and_both_models_use_identical_importable_trainer_source stdout ----
+
+thread 'scaffold_and_both_models_use_identical_importable_trainer_source' (19664) panicked at crates\neura-cli\tests\custom_trainer.rs:98:5:
+\\?\C:\Users\Chach\Documents\GitHub\Neura\target\trainer-chat\custom-trainer-tests\22028-1794293875918466900-6\моя модель ["run", "test-entry.nr", "--json"]: stdout= stderr={"message_type":"diagnostic","schema_version":1,"code":"NR-UNSUPPORTED-001","phase":"parse","severity":"error","message":"The 'train' statement is outside the implemented language subset.","primary_span":{"path":"\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\custom-trainer-tests\\22028-1794293875918466900-6\\моя модель\\test-entry.nr","source_sha256":"38408bb460cc4b94606275cfd899c032b61b800b3928e7e47b0cd7f66f530d58","byte_start":47,"byte_end":52,"line_start":4,"column_start":5,"line_end":4,"column_end":10}}
+
+
+
+failures:
+    changed_model_contract_and_recipe_are_rejected_before_an_optimizer_update
+    independent_process_resume_and_zero_epoch_roundtrip_match_uninterrupted_training
+    invalid_native_versions_structure_and_parameter_shapes_preserve_existing_artifacts
+    scaffold_and_both_models_use_identical_importable_trainer_source
+
+test result: FAILED. 3 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+error: test failed, to rerun pass `-p neura-cli --test custom_trainer`

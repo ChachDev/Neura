@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "binary_sha256": "74a171e9869df7869eb752dfb908e15d014a76b7b696e54578a304c708e49f89",
+  "test_file": {
+    "path": "scripts/verify_labeling_configuration.py",
+    "sha256": "5b9112f407b6a3d222cd19ecae5cc9c6e694865587f9b0657745ebc59708d5dd"
+  },
+  "assertions": [
+    {
+      "name": "legacy project without optional settings validates with mixed-status provenance fixtures",
+      "status": "passed"
+    },
+    {
+      "name": "configuration route keeps authentication, Host/Origin and version guards; ordinary annotation route rejects settings changes",
+      "status": "passed"
+    },
+    {
+      "name": "add class and bounded metadata/profile transaction persists; later GET works and old tracks/provenance remain unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "normal annotation save accepts the newly configured class without changing settings",
+      "status": "passed"
+    },
+    {
+      "name": "atomic rename across accepted/proposed/rejected records preserves every field except the intended class name",
+      "status": "passed"
+    },
+    {
+      "name": "removing a referenced class or submitting a partial invalid relabel leaves full project, disk hash and ETag unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "class reorder and unused-class removal persist without changing annotation identities; stale configuration conflicts do not write",
+      "status": "passed"
+    },
+    {
+      "name": "invalid metadata, UTF8 byte limits, duplicate/unsupported tools and unknown fields reject atomically",
+      "status": "passed",
+      "cases": [
+        "duplicate class",
+        "unknown class settings",
+        "duplicate class settings",
+        "invalid color",
+        "UTF8 instruction bytes",
+        "UTF8 description bytes",
+        "duplicate modality",
+        "empty tools",
+        "wrong modality tool",
+        "default not enabled",
+        "unknown settings field"
+      ]
+    },
+    {
+      "name": "both write routes preserve immutable text/media fingerprints, paths, provenance, ids and sample order",
+      "status": "passed",
+      "cases": [
+        "annotation:text",
+        "annotation:asset",
+        "annotation:sha256",
+        "annotation:source",
+        "annotation:id",
+        "annotation:order",
+        "configuration:text",
+        "configuration:asset",
+        "configuration:sha256",
+        "configuration:source",
+        "configuration:id",
+        "configuration:order"
+      ]
+    },
+    {
+      "name": "accepted-only JSONL retains its sample-row shape and exact renamed annotation metadata",
+      "status": "passed"
+    },
+    {
+      "name": "CLI exports a strict source-free reusable profile and refuses to overwrite an existing destination",
+      "status": "passed"
+    },
+    {
+      "name": "create and import-csv reuse classes/settings on new data without importing old samples, marks or dataset name",
+      "status": "passed"
+    },
+    {
+      "name": "conflicting configuration flags and source-bearing profiles reject before creating any output",
+      "status": "passed"
+    },
+    {
+      "name": "valid escaped profile above 512 KiB exports and creates new datasets without losing bounded UTF8 fields",
+      "status": "passed",
+      "encoded_profile_bytes": 1683493
+    }
+  ],
+  "served_html_sha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+  "generated_at_utc": "2026-11-09T22:40:09.199101+00:00"
+}

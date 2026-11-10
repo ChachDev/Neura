@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "model",
+    "train",
+    "${STAGE}\\regression\\detached-source",
+    "${STAGE}\\negative\\before-generation-1-discarded",
+    "--epochs",
+    "4",
+    "--checkpoint-dir",
+    "${STAGE}\\negative\\before-generation-1",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": "before-generation:1",
+  "epoch_fault": null,
+  "process_id": 27436,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

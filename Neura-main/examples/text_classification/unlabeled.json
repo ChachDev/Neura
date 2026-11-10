@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "name": "Новые обращения — искусственный пример",
+  "classes": [
+    "возврат",
+    "доставка",
+    "доступ"
+  ],
+  "samples": [
+    {
+      "id": "new-01",
+      "kind": "text",
+      "text": "Прошу вернуть деньги и оформить возврат оплаты",
+      "sha256": "b62e5888ae574b256248f839227034ae12319ef33a8ade213b0884be91edbb4a",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": []
+    },
+    {
+      "id": "new-02",
+      "kind": "text",
+      "text": "Когда курьер доставит заказ по моему адресу",
+      "sha256": "96620fb1c2c6629b93d7f8c63c5f94432a0cecbcb71453c7164569f0c4e705c5",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": []
+    },
+    {
+      "id": "new-03",
+      "kind": "text",
+      "text": "Помогите восстановить доступ забыт пароль",
+      "sha256": "7ee7216dd2e3087c0b1084e6055eade064cc5c437fc3481b82def808c303d83f",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": []
+    },
+    {
+      "id": "new-04",
+      "kind": "text",
+      "text": "Хочу возврат денег за товар",
+      "sha256": "79cfa24bf9a7cde3414b85b3799142cea01437d3449e5e72d9eecc0eab4d4d5b",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": []
+    },
+    {
+      "id": "new-05",
+      "kind": "text",
+      "text": "Уточните время доставки курьером",
+      "sha256": "a6666bc43c08d9ccecc1fe943452e7df47bc1d2680afbbe8db4b75021cbae218",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": []
+    },
+    {
+      "id": "new-06",
+      "kind": "text",
+      "text": "Не получается войти в аккаунт ошибка пароля",
+      "sha256": "b24f1c7b2dfe717acd7e0df5adc108bd717f2156e2f50193c1bd5cd92fceb1a5",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": []
+    }
+  ]
+}

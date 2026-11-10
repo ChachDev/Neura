@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\coherently-rehashed-model-revision",
+    "${STAGE}\\negative\\coherently-rehashed-model-revision-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 17476,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model declaration, native prototype, data or recorded contract disagree\",\"primary_span\":null}\n"
+}

@@ -1,0 +1,18 @@
+{
+  "arguments": [
+    "text",
+    "resume",
+    "${STAGE}\\adamw-a3\\parent-one",
+    "${STAGE}\\adamw-a3\\discarded-resume",
+    "--epochs",
+    "2",
+    "--checkpoint-dir",
+    "${STAGE}\\adamw-a3\\resume-journal",
+    "--json"
+  ],
+  "fault": "after-generation:1",
+  "process_id": 23304,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

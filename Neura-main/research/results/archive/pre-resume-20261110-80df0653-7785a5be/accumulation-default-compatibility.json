@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-10T01:44:44.794270+00:00",
+  "scope": "Two fixed CPU recipe runs compare the pre-accumulation audited executable with the new default accumulate=1 path; identical program/data/weights/state bytes. Receipt/settings metadata intentionally versioned; not a general all-program compatibility claim.",
+  "baseline_binary": {
+    "path": "target/technical-audit-baseline-20261110/neura-cpu-9e519f72.exe",
+    "sha256": "9e519f723e1fefa3caa5b5ff435c3d1d493400a25519e01ee12d038e0f07f8b2"
+  },
+  "binary": {
+    "path": "dist/neura.exe",
+    "sha256": "80df06532fccbd23f0dc0bd9ea544dacb9de44ea79f2835975de38e79f167aa0"
+  },
+  "test_file": {
+    "path": "target/verify_accumulation_default_compatibility.py",
+    "sha256": "6f43ebdb94594d3b337ed4859f3d4bcce74f608dea30544abe790a1e7447815b"
+  },
+  "checks": [
+    {
+      "recipe": "adamw",
+      "byte_identical": {
+        "main.nr": "43176e0fd9c60ffb9e5a3b5334d04ad3ccb2c357a097e98e5dc4fb6e022a995f",
+        "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+        "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef",
+        "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+        "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+        "model.safetensors": "c1c0aa0036409fd7571837a6a42727f9fb4436195ce55ed4dc64b19cbd97611b",
+        "optimizer.nstate": "8f515a6f8a6e3f884fbb6f0a6236c1c3f7452f36235436478fc53bcedc5c07a7"
+      },
+      "new_receipt_schema": 4,
+      "new_settings_schema": 3
+    },
+    {
+      "recipe": "sgd",
+      "byte_identical": {
+        "main.nr": "feb2e5dbe9a219a1be4019f3a3f2a08b56e4c6022fc3ef7a04e3c62386d6a8c1",
+        "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+        "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef",
+        "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+        "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+        "model.safetensors": "34e3e51bef42e7e30ba06c3d76606feaf921660a8bf1440aefffd5cff06c983f"
+      },
+      "new_receipt_schema": 4,
+      "new_settings_schema": 3
+    }
+  ],
+  "count": 2
+}

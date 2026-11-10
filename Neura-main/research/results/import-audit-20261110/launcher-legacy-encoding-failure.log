@@ -1,0 +1,34 @@
+Traceback (most recent call last):
+  File "C:\Users\mansu\OneDrive\\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\GitHub\Neura\Neura-main\scripts\verify_custom_trainer.py", line 821, in main
+    launcher_cases(h)
+    ~~~~~~~~~~~~~~^^^
+  File "C:\Users\mansu\OneDrive\\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\GitHub\Neura\Neura-main\scripts\verify_custom_trainer.py", line 652, in launcher_cases
+    h.launch(source, first, 1)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mansu\OneDrive\\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\GitHub\Neura\Neura-main\scripts\verify_custom_trainer.py", line 239, in launch
+    require(result.returncode in [0, 1, 2] and (result.returncode == 0) == success,
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            self.clean(f'Unexpected launcher exit {result.returncode}: {result.stdout}\n{result.stderr}'))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mansu\OneDrive\\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\GitHub\Neura\Neura-main\scripts\verify_custom_trainer.py", line 29, in require
+    raise AssertionError(message)
+AssertionError: Unexpected launcher exit 1: completed epochs: 1
+optimizer updates: 2
+saved model: (Tensor(shape=[2, 3], values=[0.35010177, -0.5501017, 0.7501017, 0.45010176, 0.5498983, -0.24989827]), Tensor(shape=[3], values=[0.16004024, -0.259992, 0.10996201]), Tensor(shape=[3, 1], values=[0.55161834, -0.45819074, 0.25116262]), Tensor(shape=[1], values=[0.059433177]))
+
+custom trainer: 'charmap' codec can't encode characters in position 39-47: character maps to <undefined>
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\mansu\OneDrive\\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\GitHub\Neura\Neura-main\scripts\verify_custom_trainer.py", line 843, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\mansu\OneDrive\\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b\GitHub\Neura\Neura-main\scripts\verify_custom_trainer.py", line 839, in main
+    print(f"{report['status'].upper()}: {report['assertion_count']} checks; {args.output}", flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mansu\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 43-51: character maps to <undefined>

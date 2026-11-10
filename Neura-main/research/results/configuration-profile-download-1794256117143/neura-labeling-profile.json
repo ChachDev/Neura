@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "name": "Dataset configuration QA",
+  "classes": [
+    "новый класс QA",
+    "переименован QA",
+    "проблема",
+    "вопрос"
+  ],
+  "labeling": {
+    "instructions": "Отмечайте только видимые объекты. <b>Это обычный текст</b>",
+    "class_settings": [
+      {
+        "label": "новый класс QA",
+        "color": "#8055aa",
+        "description": "Новый объект для проверки"
+      },
+      {
+        "label": "переименован QA",
+        "color": "#24788a"
+      },
+      {
+        "label": "проблема",
+        "color": "#a24d73"
+      },
+      {
+        "label": "вопрос",
+        "color": "#836144"
+      }
+    ],
+    "profiles": [
+      {
+        "kind": "image",
+        "tools": [
+          "class"
+        ],
+        "default_tool": "class"
+      },
+      {
+        "kind": "audio",
+        "tools": [
+          "class"
+        ],
+        "default_tool": "class"
+      }
+    ]
+  }
+}

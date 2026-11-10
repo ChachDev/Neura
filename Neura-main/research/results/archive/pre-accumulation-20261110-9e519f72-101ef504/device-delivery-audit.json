@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-09T23:48:22.575994+00:00",
+  "scope": "Integrity cross-check of final local CPU/CUDA sources, executable copies, reports, example states and packaged official runtime files; UI pixels and remote CI are not rerun by this audit",
+  "cpu_binary_sha256": "9e519f723e1fefa3caa5b5ff435c3d1d493400a25519e01ee12d038e0f07f8b2",
+  "cuda_binary_sha256": "101ef504569cc9a7e9bb9fe9f75ad87ad372abf908fc4db93bdabdda10d399be",
+  "source_file_count": 67,
+  "source_hashes_match": true,
+  "reports": [
+    {
+      "path": "research/results/device-release-checks.json",
+      "sha256": "d8c0c784cc6c336e54b2c0edef426397ef39497aff3eae9c4d13b1b449e8b564",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/cuda-release-checks.json",
+      "sha256": "21ccd8b297429cde8c821217c8a8ea01ffad1bd118d86f1ec37a69bddd998847",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/device-execution.json",
+      "sha256": "bb17779784681232f8ce9218e6067716be1659cafba7880743b524628f0ff0f6",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/device-execution-cpu.json",
+      "sha256": "bda7e556c2e75e4b78e71dc265d7394c662b774110abe22f22a3c990de896b81",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/neura-smoke.json",
+      "sha256": "572abe737a2fe3ccf93c783e321687aef7f135edcd064a6307055daaecb8dfa9",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/text-workflow.json",
+      "sha256": "586a5c6988c63fa210a93ec0f1a01737dd1275c79614b335bc8460b141bd0c9a",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/data-workflow.json",
+      "sha256": "a3c8705c7193355d7d9ebb167feb0346112e88cee4c0c473b45474a86ac349e7",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/labeling-configuration-workflow.json",
+      "sha256": "f7fced23a9acc3ea9f915cc29e790113d670365f851eeb2e6a82ddd5a30fd6a6",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/training-core.json",
+      "sha256": "7e9776ad73f79daae03b900645693d3b0a80dd38b7686fa6661f83ce460c3749",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/training-gpu-demo.json",
+      "sha256": "5de276c7649c28dc73bd6a36bb8cddb8b33855cc6f55efc8c575fc06378d9a5a",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/numerical-audit.json",
+      "sha256": "afcd06631428fcabec1becb6b1bfca80a7982bc141aa64c19f0df5088277673b",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/audit-regressions.json",
+      "sha256": "c0a9e52d00c59b2f19ef4ff058bd0a660db729e2cf6a5ff8e6e30936117d287b",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/cuda-toolchain.json",
+      "sha256": "eb92d62d430e8ba09e2c24c30e9dbfc309fc8921e0065c8af16c8d50c1390ec9",
+      "status": "passed"
+    },
+    {
+      "path": "research/results/cuda-windows-crt.json",
+      "sha256": "653e6facba0c70a573ca8e637d1f6ed62fc4e4a4fb604f15ffaa7b957df5990e",
+      "status": "passed"
+    }
+  ],
+  "bundle_manifest_sha256": "1679be9c733a2bb24bde49d754070fa3a7d3070c4961bc32337a6697482ad132",
+  "historical_benchmark": {
+    "path": "research/results/archive/technical-audit-20261110-e9cce9c6-3f892177/training-device-benchmark.json",
+    "sha256": "f944a700e6371d4602750162625fe5a7261f204efd8ebd31c75f5ed8416ccb27",
+    "scope": "Pre-audit binary; no post-audit training performance claim"
+  },
+  "unchanged_studio_html_sha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+  "ci": {
+    "path": ".github/workflows/cuda.yml",
+    "sha256": "544423f04d1e0b7a5fca7d5a2f76e0895a6b71aa1cf53c6d946615b27ce58e76",
+    "remote_execution": "not performed"
+  },
+  "historical_artifacts": "Older CPU proofs and live annotation projects retain their original binary identities; they are not asserted as new GPU results."
+}

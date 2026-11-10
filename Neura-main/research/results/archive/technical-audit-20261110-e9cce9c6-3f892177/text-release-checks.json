@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-09T21:29:30.573853+00:00",
+  "status": "passed",
+  "platform": "Windows x86_64 MSVC",
+  "source_sha256": {
+    "crates/neura-cli/src/data_workflow.rs": "f14817e43118fe581adf49feb7d68e98a77cb502c0018434d5c79536c1bbfd30",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "6ac326be4deccb176b913e534dd96835d9984df62c0bb311121c0dd6846fc7ad",
+    "crates/neura-cli/src/project.rs": "01556b77f3f5984c234c6fc8606380f05db095974397db990a6ba62585509536",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "3eb9d07dde1d30253ece9f55564c4710526f9154d85b42aa9b2271f7cc7637ac",
+    "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+    "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_workflow.rs": "7d2d3b24be9ff63c7214433f84fd4ba7e7ec98f558714597db957bb84d2bd0bb",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/check.rs": "993b3b1456b12dd4c09f08581b2d6d5eb4e85f1b05f7fd0d23e46ba3bdbd7434",
+    "crates/neura-core/src/diagnostics.rs": "262fcd3efca1c6aae746cc650c4fbc1e1330c9b7176d193f74826047863c1e17",
+    "crates/neura-core/src/lexer.rs": "edc5065a8e7aa0dd40b0d2c1371f2112e81dcde29cb5c017f1e5eed2f627a53e",
+    "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+    "crates/neura-core/src/modules.rs": "27444ec6143dbe740ed184b52f96293fa2aef44d42746bda4fc3fbeac1558ad1",
+    "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/src/interpreter.rs": "c622d237144edf0c990238e40891a4fd86de531192f7909b5bc548e8789f6443",
+    "crates/neura-runtime/src/lib.rs": "400c16667d89dfd670114da388adeb111dd60aefd4a69621df9cac88625b163b",
+    "crates/neura-runtime/src/params.rs": "bbe4673a37cbe774f684b936d95942c67ca63c56e1a3d4805e2beb4b23e1d1f5",
+    "crates/neura-runtime/src/tensor.rs": "2af9bd3e42d4db5e73395cfbbf936e5522b83906c2b69788bb7b8404a0dade91",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+    "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+    "crates/neura-runtime/tests/prediction.rs": "42e60697b14aaf00f343ddbcc9ae5898ac58253882f96277cdaf8ba0312059cc",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9"
+  },
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--quiet"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 46.273,
+      "stdout": "\nrunning 8 tests\n........\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s\n\n\nrunning 18 tests\n..................\ntest result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.06s\n\n\nrunning 3 tests\n...\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s\n\n\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.95s\n\n\nrunning 2 tests\n..\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.90s\n\n\nrunning 65 tests\n.................................................................\ntest result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s\n\n\nrunning 26 tests\n..........................\ntest result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\n\n\nrunning 15 tests\n...............\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s\n\n\nrunning 10 tests\n..........\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s\n\n\nrunning 9 tests\n.........\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.41s\n\n\nrunning 20 tests\n....................\ntest result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s\n\n\nrunning 6 tests\n......\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s\n\n\nrunning 11 tests\n...........\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s\n\n\nrunning 7 tests\n.......\ntest result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s\n\n\nrunning 9 tests\n.........\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n\nrunning 7 tests\n.......\ntest result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+      "stderr": "",
+      "passed_tests": 220
+    },
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.901,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 3.31,
+      "stdout": "",
+      "stderr": "    Checking neura-cli v0.1.0 (${WORKSPACE}\\crates\\neura-cli)\n    Finished `dev` profile [unoptimized] target(s) in 3.00s\n"
+    }
+  ]
+}

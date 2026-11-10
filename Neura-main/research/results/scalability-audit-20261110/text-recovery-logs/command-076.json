@@ -1,0 +1,18 @@
+{
+  "arguments": [
+    "text",
+    "train",
+    "${STAGE}\\adamw-a3\\prepared",
+    "${STAGE}\\rejections\\existing-output",
+    "--device",
+    "cpu",
+    "--checkpoint-dir",
+    "${STAGE}\\rejections\\existing-run-journal",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 23260,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-105\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Destination already exists: \\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\checkpoint-chat\\\\checkpoint-verify-iqirrdnc\\\\rejections\\\\existing-output\",\"primary_span\":null}\n"
+}

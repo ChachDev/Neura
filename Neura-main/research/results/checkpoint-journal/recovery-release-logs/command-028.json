@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\sgd-a1\\journal-chain",
+    "${STAGE}\\sgd-a1\\restarted-final",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 25444,
+  "exit_code": 0,
+  "stdout": "{\"checkpoint_dir\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\checkpoint-chat\\\\checkpoint-verify-6p83se_u\\\\sgd-a1\\\\journal-chain\",\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"device_override\":false,\"elapsed_ms\":27.3683,\"message_type\":\"text_checkpoint_trained\",\"optimizer_state_saved\":false,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\checkpoint-chat\\\\checkpoint-verify-6p83se_u\\\\sgd-a1\\\\restarted-final\",\"program_edited\":false,\"progress\":{\"checkpoint_contract_version\":1,\"completed_epochs\":3,\"device_override\":false,\"epochs_this_run\":3,\"parent_device\":null,\"parent_receipt_sha256\":null,\"parent_run_id\":null},\"recovered_epochs_this_run\":3,\"recovery_boundary\":\"completed-epoch-empty-accumulator-v1\",\"run_id\":\"197d5375e6ea808d9678ce0672ca59eaae96e8fcdf0c6d184133acb7b615e6fa\",\"test_evaluated\":false,\"train\":{\"accuracy\":0.5384615384615384,\"confusion\":[[0,6],[0,7]],\"correct\":7,\"majority_accuracy\":0.5384615384615384,\"majority_correct\":7,\"rows\":13},\"training_elapsed_ms\":0.0,\"training_timing_scope\":\"synchronized_epoch_executions_excluding_checkpoint_io\",\"validation\":{\"accuracy\":0.5,\"confusion\":[[0,1],[0,1]],\"correct\":1,\"majority_accuracy\":0.5,\"majority_correct\":1,\"rows\":2}}\n",
+  "stderr": ""
+}

@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\rehashed-state-nan",
+    "${STAGE}\\negative\\rehashed-state-nan-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 26072,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid native state \\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-ogb464oq\\\\negative\\\\rehashed-state-nan\\\\generations\\\\generation-000004\\\\training.nstate: Native state contains a nonfinite f32 at line 45 column 70\",\"primary_span\":null}\n"
+}

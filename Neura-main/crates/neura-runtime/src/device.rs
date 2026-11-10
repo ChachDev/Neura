@@ -1,0 +1,327 @@
+//! One explicit device selection per session; no fallback during execution.
+use crate::{
+    ExecutionLimits, ExecutionOptions, RuntimeObserver, TensorData, interpreter::Interpreter,
+    reject_imports,
+};
+use candle_core::Device;
+use neura_core::{Diagnostic, Source, ast::Program};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use std::{fmt, str::FromStr};
+
+pub const CUDA_COMPILED: bool = cfg!(feature = "cuda");
+const MAX_CUDA_ORDINAL: usize = i32::MAX as usize;
+const MAX_FALLBACK_BYTES: usize = 4096;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DeviceRequest {
+    #[default]
+    Cpu,
+    Auto,
+    Cuda {
+        ordinal: usize,
+    },
+}
+
+impl DeviceRequest {
+    pub fn parse(value: &str) -> Result<Self, Diagnostic> {
+        match value {
+            "cpu" => Ok(Self::Cpu),
+            "auto" => Ok(Self::Auto),
+            "cuda" => Ok(Self::Cuda { ordinal: 0 }),
+            _ => {
+                if let Some(number) = value.strip_prefix("cuda:")
+                    && !number.is_empty()
+                    && number.bytes().all(|byte| byte.is_ascii_digit())
+                    && let Ok(ordinal) = number.parse::<usize>()
+                    && ordinal <= MAX_CUDA_ORDINAL
+                {
+                    return Ok(Self::Cuda { ordinal });
+                }
+                Err(problem(
+                    "NR-DEVICE-001",
+                    "Device must be cpu, auto, cuda, or cuda:N with a nonnegative driver ordinal",
+                    json!({"requested":value}),
+                ))
+            }
+        }
+    }
+}
+impl FromStr for DeviceRequest {
+    type Err = Diagnostic;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::parse(value)
+    }
+}
+impl fmt::Display for DeviceRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Cpu => f.write_str("cpu"),
+            Self::Auto => f.write_str("auto"),
+            Self::Cuda { ordinal } => write!(f, "cuda:{ordinal}"),
+        }
+    }
+}
+
+/// Portable facts about this session, not an enumeration of every GPU or a
+/// hardware model claim. `cuda_compiled` describes the binary, not availability.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeviceInfo {
+    pub requested: String,
+    pub selected: String,
+    #[serde(deserialize_with = "required_option")]
+    pub ordinal: Option<usize>,
+    #[serde(deserialize_with = "required_option")]
+    pub fallback_reason: Option<String>,
+    pub cuda_compiled: bool,
+    pub backend: String,
+}
+
+fn required_option<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Option::<T>::deserialize(deserializer)
+}
+
+fn problem(code: &str, message: impl Into<String>, actual: serde_json::Value) -> Diagnostic {
+    let mut diagnostic = Diagnostic::external(code, "load", message);
+    diagnostic.actual = Some(actual);
+    diagnostic
+}
+
+/// Validate stored device metadata independently of the current machine/build.
+/// Selection for a new execution always happens through a new session instead.
+pub fn validate_device_info(info: &DeviceInfo) -> Result<(), Diagnostic> {
+    let invalid = || {
+        problem(
+            "NR-DEVICE-005",
+            "Device metadata is internally inconsistent",
+            json!({"device":info}),
+        )
+    };
+    let requested = DeviceRequest::parse(&info.requested).map_err(|_| invalid())?;
+    if requested.to_string() != info.requested {
+        return Err(invalid());
+    }
+    let selection_valid = match info.selected.as_str() {
+        "cpu" => info.backend == "candle-cpu" && info.ordinal.is_none(),
+        "cuda" => {
+            info.backend == "candle-cuda"
+                && info.cuda_compiled
+                && info
+                    .ordinal
+                    .is_some_and(|ordinal| ordinal <= MAX_CUDA_ORDINAL)
+        }
+        _ => false,
+    };
+    let request_valid = match requested {
+        DeviceRequest::Cpu => info.selected == "cpu" && info.fallback_reason.is_none(),
+        DeviceRequest::Cuda { ordinal } => {
+            info.selected == "cuda"
+                && info.ordinal == Some(ordinal)
+                && info.fallback_reason.is_none()
+        }
+        DeviceRequest::Auto if info.selected == "cuda" => {
+            info.ordinal == Some(0) && info.fallback_reason.is_none()
+        }
+        DeviceRequest::Auto => info
+            .fallback_reason
+            .as_ref()
+            .is_some_and(|reason| !reason.trim().is_empty() && reason.len() <= MAX_FALLBACK_BYTES),
+    };
+    if !selection_valid || !request_valid {
+        return Err(invalid());
+    }
+    Ok(())
+}
+
+/// Owns one Candle device/context, reused across runs and typed function calls.
+/// Each call gets a fresh execution budget; model tensors remain interpreter-
+/// local. A failed operation is returned, never retried on a different device.
+#[derive(Debug)]
+pub struct ExecutionSession {
+    device: Device,
+    info: DeviceInfo,
+}
+
+impl ExecutionSession {
+    pub fn new(request: DeviceRequest) -> Result<Self, Diagnostic> {
+        if let DeviceRequest::Cuda { ordinal } = request
+            && ordinal > MAX_CUDA_ORDINAL
+        {
+            return Err(problem(
+                "NR-DEVICE-001",
+                "CUDA ordinal exceeds the driver ordinal range",
+                json!({"requested":request.to_string()}),
+            ));
+        }
+        let (device, fallback_reason) = match request {
+            DeviceRequest::Cpu => (Device::Cpu, None),
+            DeviceRequest::Cuda { ordinal } => (initialize_cuda(ordinal)?, None),
+            DeviceRequest::Auto => match initialize_cuda(0) {
+                Ok(device) => (device, None),
+                Err(error) => (Device::Cpu, Some(bounded_reason(error.message.as_str()))),
+            },
+        };
+        let cuda = device.is_cuda();
+        let info = DeviceInfo {
+            requested: request.to_string(),
+            selected: if cuda { "cuda" } else { "cpu" }.into(),
+            ordinal: if cuda {
+                Some(match request {
+                    DeviceRequest::Cuda { ordinal } => ordinal,
+                    _ => 0,
+                })
+            } else {
+                None
+            },
+            fallback_reason,
+            cuda_compiled: CUDA_COMPILED,
+            backend: if cuda { "candle-cuda" } else { "candle-cpu" }.into(),
+        };
+        validate_device_info(&info)?;
+        Ok(Self { device, info })
+    }
+
+    pub fn info(&self) -> &DeviceInfo {
+        &self.info
+    }
+
+    pub fn synchronize(&self) -> Result<(), Diagnostic> {
+        self.device.synchronize().map_err(|error| {
+            problem(
+                "NR-DEVICE-004",
+                format!("Device synchronization failed: {error}"),
+                json!({"device":self.info}),
+            )
+        })
+    }
+
+    /// Execute a checked/resolved program on the selected device. Completion is
+    /// synchronized so asynchronous backend errors cannot become a success.
+    pub fn run(
+        &self,
+        source: &Source,
+        program: &Program,
+        limits: ExecutionLimits,
+    ) -> Result<String, Diagnostic> {
+        self.run_with_options(
+            source,
+            program,
+            ExecutionOptions {
+                limits,
+                ..ExecutionOptions::default()
+            },
+            None,
+        )
+    }
+
+    pub fn run_with_observer(
+        &self,
+        source: &Source,
+        program: &Program,
+        limits: ExecutionLimits,
+        observer: &mut RuntimeObserver<'_>,
+    ) -> Result<String, Diagnostic> {
+        self.run_with_options(
+            source,
+            program,
+            ExecutionOptions {
+                limits,
+                ..ExecutionOptions::default()
+            },
+            Some(observer),
+        )
+    }
+
+    /// Like run, with an independent tensor cap and an optional live output sink.
+    pub fn run_with_options(
+        &self,
+        source: &Source,
+        program: &Program,
+        options: ExecutionOptions,
+        observer: Option<&mut RuntimeObserver<'_>>,
+    ) -> Result<String, Diagnostic> {
+        reject_imports(source, program)?;
+        let runtime = Interpreter::with_device(source, program, options.limits, &self.device)
+            .with_tensor_limit(options.max_tensor_elements);
+        let result = match observer {
+            Some(observer) => runtime.with_observer(observer).run()?,
+            None => runtime.run()?,
+        };
+        self.synchronize()?;
+        Ok(result)
+    }
+
+    /// The public boundary remains owned CPU f32 input/output; transfer is
+    /// explicit inside the interpreter, with its normal copy/budget guards.
+    pub fn call_tensor_function(
+        &self,
+        source: &Source,
+        program: &Program,
+        name: &str,
+        input: &TensorData,
+        limits: ExecutionLimits,
+    ) -> Result<TensorData, Diagnostic> {
+        reject_imports(source, program)?;
+        let result = Interpreter::with_device(source, program, limits, &self.device)
+            .call_tensor(name, input)?;
+        self.synchronize()?;
+        Ok(result)
+    }
+}
+
+/// Inspect a requested selection once. Auto probes only ordinal zero; this API
+/// does not advertise enumeration or infer capabilities from machine names.
+pub fn inspect_device(request: DeviceRequest) -> Result<DeviceInfo, Diagnostic> {
+    Ok(ExecutionSession::new(request)?.info().clone())
+}
+
+fn bounded_reason(message: &str) -> String {
+    let mut end = message.len().min(MAX_FALLBACK_BYTES);
+    while !message.is_char_boundary(end) {
+        end -= 1;
+    }
+    message[..end].to_owned()
+}
+
+#[cfg(not(feature = "cuda"))]
+fn initialize_cuda(ordinal: usize) -> Result<Device, Diagnostic> {
+    Err(problem(
+        "NR-DEVICE-002",
+        "CUDA support is not compiled into this Neura build",
+        json!({"requested":format!("cuda:{ordinal}"),"cuda_compiled":false}),
+    ))
+}
+
+#[cfg(feature = "cuda")]
+fn initialize_cuda(ordinal: usize) -> Result<Device, Diagnostic> {
+    // Some backend initialization failures are panics rather than returned
+    // Candle errors. Never convert these into a silent strict-CUDA CPU run.
+    match std::panic::catch_unwind(|| Device::new_cuda(ordinal)) {
+        Ok(Ok(device)) => Ok(device),
+        Ok(Err(error)) => Err(problem(
+            "NR-DEVICE-003",
+            format!("Cannot initialize CUDA ordinal {ordinal}: {error}"),
+            json!({"requested":format!("cuda:{ordinal}"),"cuda_compiled":true}),
+        )),
+        Err(payload) => {
+            let reason = payload
+                .downcast_ref::<String>()
+                .map(String::as_str)
+                .or_else(|| payload.downcast_ref::<&str>().copied())
+                .unwrap_or("backend initialization panicked");
+            Err(problem(
+                "NR-DEVICE-003",
+                format!(
+                    "Cannot initialize CUDA ordinal {ordinal}: {}",
+                    bounded_reason(reason)
+                ),
+                json!({"requested":format!("cuda:{ordinal}"),"cuda_compiled":true}),
+            ))
+        }
+    }
+}

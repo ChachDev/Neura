@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "scope": "Ready-to-continue four-row CPU example, not a quality benchmark or full environment checkpoint",
+  "binary_sha256": "a2b412fafc51fc99e4939e396c33dd1d8a9e8090c439a4da7e1e2a023f4feb97",
+  "directory": "target/training-state-demo-20261110-a2b412fa",
+  "optimizer_step": 40,
+  "commands": [
+    {
+      "program": "main.nr",
+      "stdout": "optimizer step\n20\nloss on the four training rows\n0.29835957\n",
+      "state_sha256": "9b9df3d09a79ed1029001d2973dce9c4cffbc27199ce34e1fc729688f1729810"
+    },
+    {
+      "program": "continue.nr",
+      "stdout": "optimizer step\n40\nloss on the four training rows\n0.14706953\n",
+      "state_sha256": "64b9b255a865abd3797900ac9883853e92d436d2d6f3ac0a8633cf44672fc2ad"
+    }
+  ],
+  "files": {
+    "continue.nr": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+    "main.nr": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+    "model.nr": "9bdf23c4fa029c79582e3dd1718f27c54a69384866c042bccff01776c81f1b9d",
+    "neura.exe": "a2b412fafc51fc99e4939e396c33dd1d8a9e8090c439a4da7e1e2a023f4feb97",
+    "README.md": "9f29c46220fa3e9daf8604dd199a8f855f8dee7a5d5e8a725570afd988f7b80c",
+    "training.nstate": "64b9b255a865abd3797900ac9883853e92d436d2d6f3ac0a8633cf44672fc2ad"
+  }
+}

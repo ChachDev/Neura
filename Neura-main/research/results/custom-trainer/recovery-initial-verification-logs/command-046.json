@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\torn-checkpoint-json",
+    "${STAGE}\\negative\\torn-checkpoint-json-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 4808,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-102\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"key must be a string at line 1 column 2\",\"primary_span\":null}\n"
+}

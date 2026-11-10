@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-10T06:06:00.943703+00:00",
+  "scope": "Large staged product roadmap plus completed first slice M1.1: continuation of finished generated text runs in new snapshots, local Windows CPU/CUDA. Not completion of M1.2/M1.3 or the whole roadmap; not mid-run crash recovery, arbitrary edited-model resume, cross-device bitwise identity, large-LLM, security or performance proof.",
+  "roadmap": {
+    "path": "docs/development-roadmap.md",
+    "sha256": "28923ccad61934d2abc81bbc4ef5a2a19a4c372fbfa005e52c92f56ce97066cc",
+    "implemented_slice": "M1.1",
+    "next": [
+      "M1.2 durable epoch checkpoint journal and interruption recovery",
+      "M1.3 explicit custom-model/trainer contract",
+      "M2 data quality, lineage and review loop"
+    ],
+    "future": [
+      "M3 integer/token tensor operations and small attention model",
+      "M4 measured memory/state scaling, explicit mixed precision and LoRA",
+      "M5 agent protocol and human developer experience",
+      "M6 one end-to-end media training adapter",
+      "M7 distribution and independent pilots"
+    ]
+  },
+  "implemented": [
+    "text resume <parent> <new-run> --epochs N for unchanged versioned AdamW/SGD generated trainers",
+    "Exact code/data/settings inventory retained across segments; native pinned control file supplies additional epochs and resume mode",
+    "Parent run ID/raw receipt hash/device lineage and total completed epochs",
+    "Inherited actual device and work budgets with explicit overrides recorded",
+    "Validated control, state/moment shapes, finite/nonnegative values, integer optimizer step and bitwise state/weight agreement",
+    "New complete snapshot publication; parent and existing destination remain unchanged on failure"
+  ],
+  "additional_fix": {
+    "problem": "Fast JSON f64 parsing changed28/30 accuracy by one ULP, invalidating a just-written run receipt",
+    "change": "Enable pinned serde_json float_roundtrip; permanent unit and preserved old/new CLI counterexample",
+    "proof": {
+      "path": "research/results/receipt-roundtrip.json",
+      "sha256": "df6e9ec1eacb927f6718c912d88d40ffb741b69c352c995f3c442432b8e45774"
+    }
+  },
+  "versions": {
+    "text_run_schema": 5,
+    "settings_schema": 4,
+    "generated_trainer": 1,
+    "checkpoint_contract": 1
+  },
+  "binaries": {
+    "cpu": {
+      "path": "target/release/neura.exe",
+      "sha256": "18637cc84ff087ab08ce4a3d3c048db95f60c7aa3e964339bf5e757bfd5385b2"
+    },
+    "cuda": {
+      "path": "target/cuda/release/neura.exe",
+      "sha256": "5c25683249aea496c354007248c77d2a352578fdedad4eeb5af4363e6b2d6ffb"
+    }
+  },
+  "source_sha256": {
+    "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+    "Cargo.toml": "6c96d238d704dd5e024a9826dbe096e04698f312f1e2a54e4b01ec95a6999df9",
+    "crates/neura-cli/assets/label-studio.html": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+    "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "c28517e016cf17358345caf56ae13e93667d6c6bfd64412b4a342adc57df25c0",
+    "crates/neura-cli/src/project.rs": "01556b77f3f5984c234c6fc8606380f05db095974397db990a6ba62585509536",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "01de4e11348aadce02afa5d3613c5a3992754a2d01995bce5b8c712f803e34f2",
+    "crates/neura-cli/templates/main.nr": "6e8729f84b4a841851256332e19b943f0469351641a8ed510cd47a72e18cacbe",
+    "crates/neura-cli/templates/model.nr": "811a64b3138e160984447969c8924d41a7fee7bed575bd6380d3c00ee3a002d1",
+    "crates/neura-cli/templates/predict.nr": "48eb036f968d332c194639f87ef75ecfa494cf78a715f17f0b528589cb490363",
+    "crates/neura-cli/templates/README.md": "5d8977671f742685d6e04f7269d5eefb30d3480f58216732ccc649ce33c822fe",
+    "crates/neura-cli/templates/train.csv": "dab313bf725467b3459ab5610939ec02ef8638e5ee6bb99b54a5c910878ac918",
+    "crates/neura-cli/templates/validation.csv": "05b5e9d02dc86d6df7911e7795fe326727db2e555c67f1c591997fda0105ed37",
+    "crates/neura-cli/tests/devices.rs": "ac4e8a8bf0c45635ed153b1f4d9802858dda11a79962d34e4be8ded1eac0d922",
+    "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+    "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+    "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+    "crates/neura-cli/tests/text_accumulation.rs": "a3f41c280970fb1432ab72a919d97e7ae094bafcf297e33feef85a4ade40d76b",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_resume.rs": "4d025af85b5163446ee782b84590c54483663e142ef3e64fa62d131bc357f9d6",
+    "crates/neura-cli/tests/text_workflow.rs": "1fe21ff228b908974c3ad4305d74fdd471b703f268499e867143bdeb385fbcd1",
+    "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/check.rs": "1dbe22de3fb998309fcaff51c3227a9c2cd2f761e1a3c4bbe6d7322967623601",
+    "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+    "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+    "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+    "crates/neura-core/src/modules.rs": "1901343d5a71254f9843f2e06f90929325c5e1e3206c9a6fdb4a12d28e0eb8eb",
+    "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+    "crates/neura-core/tests/gradient_accumulation.rs": "3fc44bf0fe87153db4b002a68fa4f3416de272f02afc85399beaf9667130cbfc",
+    "crates/neura-core/tests/training_ops.rs": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+    "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/Cargo.toml": "4bb3b333664042362053885737a36829e45e2c13a58a0f0020b7065d005bc387",
+    "crates/neura-runtime/src/device.rs": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+    "crates/neura-runtime/src/interpreter.rs": "92e4a1e9d8e1082171c6f6646ae54ee13f06808ff2bf7434d14eea3aeca58c1b",
+    "crates/neura-runtime/src/lib.rs": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+    "crates/neura-runtime/src/tensor.rs": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+    "crates/neura-runtime/src/training.rs": "39bf95bd1cd0270bcfefc8e248972db0cda5a38e16e8bf1c43557b15c8bd2f96",
+    "crates/neura-runtime/tests/accumulation.rs": "b646f14b5fe0d72525e70adcfdc0e37be33af888b11f6fdb85807f8c914caf5b",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+    "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+    "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+    "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+    "examples/training_state/continue.nr": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+    "examples/training_state/main.nr": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+    "examples/training_state/model.nr": "9bdf23c4fa029c79582e3dd1718f27c54a69384866c042bccff01776c81f1b9d",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb",
+    "spec/text-run.schema.json": "3c99e1542496fefb73b3e3eff041acb062c5cfbbde653767373e6ff4234f0413"
+  },
+  "checks": {
+    "cpu_tests": 315,
+    "cuda_workspace_tests": 312,
+    "cuda_workspace_ignored": 5,
+    "explicit_gpu_tests": 5,
+    "format": true,
+    "strict_clippy_cpu_cuda": true,
+    "resume_assertions": 29,
+    "prior_math_case_device_checks": 20,
+    "accumulation_case_device_checks": 20,
+    "prior_negative_cli_checks": 17,
+    "legacy_cli": {
+      "cpu_device": 5,
+      "cuda_device": 7,
+      "smoke": 23,
+      "text": 22,
+      "data": 55,
+      "configuration": 14,
+      "training": 17
+    }
+  },
+  "evidence": {
+    "device-release-checks": {
+      "path": "research/results/device-release-checks.json",
+      "sha256": "727baa0b3403bdd958628b897d53a5b0de5148a18e349eb5163e386907a0f6f3"
+    },
+    "cuda-release-checks": {
+      "path": "research/results/cuda-release-checks.json",
+      "sha256": "53fcb1b1d9d314b41eea892ddba34c729d75bdab6564cb8d6e6877d36bb6c4f0"
+    },
+    "text-resume": {
+      "path": "research/results/text-resume.json",
+      "sha256": "6d984892529c579ada56fb6bfce425ed2d9e8c0b01af870a3e111a4379f0b6fc"
+    },
+    "text-resume-demo": {
+      "path": "research/results/text-resume-demo.json",
+      "sha256": "50a2aaeeb3cf6b196cbaf91e9efaace606b6089f6ffd7c0e4c6e5877632b4e68"
+    },
+    "receipt-roundtrip": {
+      "path": "research/results/receipt-roundtrip.json",
+      "sha256": "df6e9ec1eacb927f6718c912d88d40ffb741b69c352c995f3c442432b8e45774"
+    },
+    "numerical-audit": {
+      "path": "research/results/numerical-audit.json",
+      "sha256": "81bd85abd240e186dc7400702f9a71b19a03bfcdc386780958c7a4b5139339fe"
+    },
+    "accumulation-numerics": {
+      "path": "research/results/accumulation-numerics.json",
+      "sha256": "137cf3d918c3dbd9bcac0609a2facdc368a9643adecd1418ba59dfee860fc075"
+    },
+    "audit-regressions": {
+      "path": "research/results/audit-regressions.json",
+      "sha256": "0773c158261366d762a29f549f475537ec90c2dd6471dd08fcd2af3a81ff71c8"
+    },
+    "device-delivery-audit": {
+      "path": "research/results/device-delivery-audit.json",
+      "sha256": "c3e1732e8ab367472c2cb91a1f5ff8d1e073fb563daf5eeb77e32c456e5f96c6"
+    }
+  },
+  "contracts": {
+    "Cargo.toml": "6c96d238d704dd5e024a9826dbe096e04698f312f1e2a54e4b01ec95a6999df9",
+    "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+    "scripts/verify_text_resume.py": "7b907410ed168ff6df36d9dd71155578ccc8f87d5d0b5a6feb1e85c0ad642f6e",
+    "crates/neura-cli/tests/text_resume.rs": "4d025af85b5163446ee782b84590c54483663e142ef3e64fa62d131bc357f9d6",
+    "spec/text-run.schema.json": "3c99e1542496fefb73b3e3eff041acb062c5cfbbde653767373e6ff4234f0413",
+    ".github/workflows/ci.yml": "739279fa8a8af820393be0644fb6c2d1fff5b9b7bf06ad5d710cf396b01c4ad7",
+    ".github/workflows/cuda.yml": "39e5c51822b1cddc3b3b2dbffd59d1ca415c67757c9e80c237cfeddf2a9b639f"
+  },
+  "previous_delivery": {
+    "path": "research/results/archive/pre-resume-20261110-80df0653-7785a5be/accumulation-delivery.json",
+    "sha256": "1e9406779b4273724ad5f00db9974fd1b56c7b1da928b9eb8705ee0bd1469524"
+  },
+  "limits": "Resume is from completed epoch-boundary runs only. Edited programs can train/evaluate but receive progress=null and cannot automatically resume. Per-Tensor/state limits remain unchanged. Same-backend exactness is limited to the fixed tested recipes and configuration.",
+  "remote_ci_execution": "not performed; local validation recorded above; CI definitions include the new verifier",
+  "live_user_projects": "Existing annotation projects and pinned running servers were not replaced or migrated."
+}

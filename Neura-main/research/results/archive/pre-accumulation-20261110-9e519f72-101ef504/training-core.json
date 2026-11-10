@@ -1,0 +1,467 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-09T23:47:58.044684+00:00",
+  "status": "passed",
+  "scope": "Actual CLI CPU numerical correctness and explicit optimizer-state persistence; not a quality, performance, GPU or complete training-resume benchmark.",
+  "binary": {
+    "path": "dist/neura.exe",
+    "sha256": "9e519f723e1fefa3caa5b5ff435c3d1d493400a25519e01ee12d038e0f07f8b2"
+  },
+  "test_file": {
+    "path": "scripts/verify_training_core.py",
+    "sha256": "d4b33e4b543850cfc7d09f13266cbabd94eb839efd4d56da7b2079d857aeb807"
+  },
+  "source_sha256": {
+    "Cargo.toml": "4a96be43b53e211f71313076688d9cfcf4c9c576f75b85a1d7f318f73f69e579",
+    "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "c28517e016cf17358345caf56ae13e93667d6c6bfd64412b4a342adc57df25c0",
+    "crates/neura-cli/src/project.rs": "01556b77f3f5984c234c6fc8606380f05db095974397db990a6ba62585509536",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "2f951ef01acb6fb6bd74bf16ac27ef1e5426b194889cb99ecbb888e2defacf04",
+    "crates/neura-cli/tests/devices.rs": "8b1d0bf9ebc960c55c000f75c208509b3915a02139d1cfa91158feda3859f2d5",
+    "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+    "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+    "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_workflow.rs": "1fe21ff228b908974c3ad4305d74fdd471b703f268499e867143bdeb385fbcd1",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/check.rs": "b5dc866ad559766570224ff3233c6cb277bec2d4e28135c067b83622d3a5be31",
+    "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+    "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+    "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+    "crates/neura-core/src/modules.rs": "5a67471b66497f17d0c07522627ae9140404c84a10347971ecd4194778cb590e",
+    "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+    "crates/neura-core/tests/training_ops.rs": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/src/device.rs": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+    "crates/neura-runtime/src/interpreter.rs": "2609121958e5b9473ef4e68c195b2429133bd61cef249d30b991b3cac9cca775",
+    "crates/neura-runtime/src/lib.rs": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+    "crates/neura-runtime/src/tensor.rs": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+    "crates/neura-runtime/src/training.rs": "b95ab721b46279ee25af761f1dc3f43cb10f40f5fe00a37c3868c8369fd9e344",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+    "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+    "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+    "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+    "examples/training_state/continue.nr": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+    "examples/training_state/main.nr": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+    "examples/training_state/model.nr": "9bdf23c4fa029c79582e3dd1718f27c54a69384866c042bccff01776c81f1b9d"
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.13.15"
+  },
+  "assertions": [
+    {
+      "name": "seeded RNG matches independent SplitMix64/Box-Muller vectors, scalar/odd/empty shapes and stateless repeatability",
+      "status": "passed",
+      "algorithm": "splitmix64-box-muller-f64-v1",
+      "seed42": [
+        0.41471976041793823,
+        0.6526812314987183,
+        -0.8918862342834473,
+        1.3268336057662964,
+        1.72959303855896,
+        -1.883416771888733
+      ],
+      "max_abs_error": 0.0,
+      "cross_platform_bitwise_promised": false
+    },
+    {
+      "name": "negative dynamic random seed is rejected at the real runtime boundary",
+      "status": "passed"
+    },
+    {
+      "name": "cross entropy forward and both logits/soft-target gradients match stable independent f64 reference",
+      "status": "passed",
+      "max_abs_errors": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "actual CLI central differences validate every logit and probability-preserving soft-target directions",
+      "status": "passed",
+      "step": 0.02,
+      "derivative_count": 10,
+      "max_abs_error": 6.377696990966797e-06,
+      "tolerance": 6e-05
+    },
+    {
+      "name": "cross entropy is invariant to a large row shift and finite on extreme wrong-class logits",
+      "status": "passed",
+      "extreme_loss": 2000.0
+    },
+    {
+      "name": "invalid probability rows and nonfinite logits fail with source-bound diagnostics",
+      "status": "passed"
+    },
+    {
+      "name": "CE gradient overflow rejects selected soft targets while finite selected logits-only gradients remain valid",
+      "status": "passed"
+    },
+    {
+      "name": "AdamW default hyperparameters match independent multistep parameter and moment arithmetic",
+      "status": "passed",
+      "steps": 3,
+      "max_abs_error": 0.0
+    },
+    {
+      "name": "AdamW custom hyperparameters match independent multistep parameter and moment arithmetic",
+      "status": "passed",
+      "steps": 3,
+      "max_abs_error": 0.0
+    },
+    {
+      "name": "AdamW rejects invalid hyperparameters, negative/overflowing steps and negative second moments",
+      "status": "passed"
+    },
+    {
+      "name": "explicit parameters and AdamW state resume exactly across separate CLI processes",
+      "status": "passed",
+      "steps_before_save": 1,
+      "steps_after_resume": 3,
+      "state_file_sha256": "c3399b005baf46dffc2b32ef01980f3ee49580133c2c08a001fc8b799609ff05",
+      "complete_training_environment_checkpoint": false
+    },
+    {
+      "name": "checkpoint preserves signed zero, exact f32 bits and full-width i64 across processes",
+      "status": "passed"
+    },
+    {
+      "name": "strict malformed/nonfinite checkpoint and prototype mismatch rejection leave source files untouched",
+      "status": "passed"
+    },
+    {
+      "name": "randomness, optimizer mutation and state I/O are rejected transitively inside autodiff",
+      "status": "passed"
+    },
+    {
+      "name": "new default text recipe matches independent RNG42 initialization, analytic CE gradient and one AdamW update for all 771 parameters/moments",
+      "status": "passed",
+      "parameter_count": 771,
+      "max_abs_errors": [
+        0.0,
+        9.313225746154785e-10,
+        1.3642420526593924e-12
+      ],
+      "step": 1,
+      "initial_train_ce": 1.1138027906417847,
+      "one_update_train_ce": 1.030822992324829,
+      "train_accuracy": 0.9
+    },
+    {
+      "name": "longer default AdamW/CE training lowers loss and reports correct synthetic-fixture metrics",
+      "status": "passed",
+      "epochs": 20,
+      "initial_train_ce": 1.1138027906417847,
+      "final_train_ce": 0.08161953836679459,
+      "train_accuracy": 1.0,
+      "test_accuracy": 1.0,
+      "real_world_quality_claim": false
+    },
+    {
+      "name": "actual shipped main/continue examples run in fresh processes at steps 20/40 and update valid state with decreasing four-row loss",
+      "status": "passed",
+      "steps": [
+        20,
+        40
+      ],
+      "losses": [
+        0.29835957,
+        0.14706953
+      ],
+      "repository_examples_unchanged": true,
+      "synthetic_fixture_only": true
+    }
+  ],
+  "count": 17,
+  "commands": [
+    {
+      "probe": "probe-1.nr",
+      "source_sha256": "bfdc10927831d9ddada7a56e2af9413fbf77789b31f0ce723214ecb4ebb33a18",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-2.nr",
+      "source_sha256": "b3fbe33db46b53526943f46ecd47d50b1231f350d95eeae15bc632f8815c42e3",
+      "exit_code": 1,
+      "diagnostic_code": "NR-RANDOM-101"
+    },
+    {
+      "probe": "probe-3.nr",
+      "source_sha256": "bfcdedc08a6de7273534d73341359556da9ba2a1a2032c744127b790cf781aa0",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-4.nr",
+      "source_sha256": "4e1a5342b4891985ae4f10c6c4c8e34247506964c5962588abded156806c94e0",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-5.nr",
+      "source_sha256": "0469edf63150fb2fa148097b96be720923c168b0c5787e83a93c1e255191cd9e",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-6.nr",
+      "source_sha256": "48687321a9c98d0b1128ece1e435875b6b6b22ca8ababe40b37f5629e291f0a3",
+      "exit_code": 1,
+      "diagnostic_code": "NR-LOSS-103"
+    },
+    {
+      "probe": "probe-7.nr",
+      "source_sha256": "9c97a263d5ba37866342339cfced55f639d58cc3fd2a38c1a7d24fccefd3b276",
+      "exit_code": 1,
+      "diagnostic_code": "NR-LOSS-103"
+    },
+    {
+      "probe": "probe-8.nr",
+      "source_sha256": "8d68881a8ec23c4b06895872a1e5cc68f552853d442f90719bfeb615acbb610f",
+      "exit_code": 1,
+      "diagnostic_code": "NR-LOSS-102"
+    },
+    {
+      "probe": "probe-9.nr",
+      "source_sha256": "193ff973ccc5ca35bcecb6c98531e86d9198f0a166850d77663e1cd10b0494e1",
+      "exit_code": 1,
+      "diagnostic_code": "NR-LOSS-105"
+    },
+    {
+      "probe": "probe-10.nr",
+      "source_sha256": "813983c1f78c2dc8baf1f4bc60919aa9e3cc3230b710ae7fd6a24b7910327aac",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-11.nr",
+      "source_sha256": "d2ce033ff192b6d96e591fe5349f2d38d574784d136d5374f7eae21dd16157c2",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-12.nr",
+      "source_sha256": "c6bb51ac66c2d465bbf284b57116c3993b33fd42f620fa951259490f136d6792",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-13.nr",
+      "source_sha256": "f2529e72e7655c9bfa656647ce9cdba420d4f713598114e6bc9a64a8abbbcc0c",
+      "exit_code": 1,
+      "diagnostic_code": "NR-OPTIM-103"
+    },
+    {
+      "probe": "probe-14.nr",
+      "source_sha256": "5c2a61e96c886e05cc42fd9aa2d3eea168b283729e07fa55e188b9f517ae68d3",
+      "exit_code": 1,
+      "diagnostic_code": "NR-OPTIM-103"
+    },
+    {
+      "probe": "probe-15.nr",
+      "source_sha256": "ff19e5600956d5a230a7df9a4b080646c72e0a4ae3f8da6b663e7427404f99b9",
+      "exit_code": 1,
+      "diagnostic_code": "NR-OPTIM-103"
+    },
+    {
+      "probe": "probe-16.nr",
+      "source_sha256": "9c4948f1ee7ade4fb3f48496914212851f4e09d3b1c3db0734f024f85bdca984",
+      "exit_code": 1,
+      "diagnostic_code": "NR-OPTIM-102"
+    },
+    {
+      "probe": "probe-17.nr",
+      "source_sha256": "a22424dec937f9b109b629fd3dfeadd7cbbb15a69b532b2203c067c83133a336",
+      "exit_code": 1,
+      "diagnostic_code": "NR-OPTIM-102"
+    },
+    {
+      "probe": "probe-18.nr",
+      "source_sha256": "0fc13e762037c97beebc52bbb35f99127277efff27451e6e14495c40a5511655",
+      "exit_code": 1,
+      "diagnostic_code": "NR-OPTIM-102"
+    },
+    {
+      "probe": "probe-19.nr",
+      "source_sha256": "cd1c0003e58b38a06567c2a2f0a4e712431d0926527025b0fbb20b6c0bf5bcaf",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-20.nr",
+      "source_sha256": "30f8c372aca98aaa19601b41011bb2553d8163c92eef22aa94f9030efe49273d",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-21.nr",
+      "source_sha256": "25f59c76eab98946301fef8ffde35754f27473779f1d2ab6101a5eacf0dcd493",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-22.nr",
+      "source_sha256": "61c742b60281cc2dd1aea88396d5ff92e7f4f62ed9aab407cdfa525ad285e7e3",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-23.nr",
+      "source_sha256": "5d8a98658a6eddde81963b93aace9cb2f20c713a8f2b7fbc3d4746d07e949874",
+      "exit_code": 0,
+      "diagnostic_code": null
+    },
+    {
+      "probe": "probe-24.nr",
+      "source_sha256": "ca232c7866a31c21fabaa218f66cb26cde64fdb422b8fa4d5113964635df046d",
+      "exit_code": 1,
+      "diagnostic_code": "NR-STATE-002"
+    },
+    {
+      "probe": "probe-25.nr",
+      "source_sha256": "ca232c7866a31c21fabaa218f66cb26cde64fdb422b8fa4d5113964635df046d",
+      "exit_code": 1,
+      "diagnostic_code": "NR-STATE-002"
+    },
+    {
+      "probe": "probe-26.nr",
+      "source_sha256": "ca232c7866a31c21fabaa218f66cb26cde64fdb422b8fa4d5113964635df046d",
+      "exit_code": 1,
+      "diagnostic_code": "NR-STATE-003"
+    },
+    {
+      "probe": "probe-27.nr",
+      "source_sha256": "b7ab79f628b36bd72d5b8a27bdf66c160bdf527aa590baca5eee29006a78efbf",
+      "exit_code": 1,
+      "diagnostic_code": "NR-STATE-003"
+    },
+    {
+      "probe": "probe-28.nr",
+      "source_sha256": "bf1da112fc671d7cc22cf3129210743fe2f285d3d07748b774db7d1fce1674c2",
+      "exit_code": 1,
+      "diagnostic_code": "NR-UNSUPPORTED-012"
+    },
+    {
+      "probe": "probe-29.nr",
+      "source_sha256": "646e83ba84ccb7c643125ea94f1dad1abae7641ad11145b251e40f7cba294260",
+      "exit_code": 1,
+      "diagnostic_code": "NR-UNSUPPORTED-012"
+    },
+    {
+      "probe": "probe-30.nr",
+      "source_sha256": "4d886bdd7c40a2eb40365cf5fad4e542dfa8265538aa56e8f314e62be22d2bde",
+      "exit_code": 1,
+      "diagnostic_code": "NR-UNSUPPORTED-012"
+    },
+    {
+      "probe": "probe-31.nr",
+      "source_sha256": "f23d73df7d2fb96ae642f56a7ce5bf83f643e535d4c388aef8d4e2c2760a8eb1",
+      "exit_code": 1,
+      "diagnostic_code": "NR-UNSUPPORTED-012"
+    },
+    {
+      "probe": "probe-32.nr",
+      "source_sha256": "66e08c0c6844f3218e92e6694b459b529df09e62f9572fee94c650cf5661efba",
+      "exit_code": 1,
+      "diagnostic_code": "NR-UNSUPPORTED-012"
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\labeled.json",
+        "${PROBE}\\recipe-data",
+        "--epochs",
+        "1",
+        "--batch",
+        "64"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "train",
+        "${PROBE}\\recipe-data",
+        "${PROBE}\\recipe-run"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\labeled.json",
+        "${PROBE}\\long-data",
+        "--epochs",
+        "20",
+        "--batch",
+        "16"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "train",
+        "${PROBE}\\long-data",
+        "${PROBE}\\long-run"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "evaluate",
+        "${PROBE}\\long-run",
+        "--split",
+        "test"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "run",
+        "${PROBE}/shipped-example/main.nr"
+      ],
+      "source_sha256": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+      "exit_code": 0,
+      "optimizer_step": 20
+    },
+    {
+      "arguments": [
+        "run",
+        "${PROBE}/shipped-example/continue.nr"
+      ],
+      "source_sha256": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+      "exit_code": 0,
+      "optimizer_step": 40
+    }
+  ]
+}

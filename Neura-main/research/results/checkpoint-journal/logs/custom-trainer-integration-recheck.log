@@ -1,0 +1,17 @@
+   Compiling neura-cli v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-cli)
+    Finished `release` profile [optimized] target(s) in 1.86s
+     Running tests\custom_trainer.rs (target/checkpoint-chat\release\deps\custom_trainer-94517f59070b4593.exe)
+
+running 9 tests
+test a_tiny_learning_rate_mismatch_is_rejected_without_squared_difference_underflow ... ok
+test scaffold_and_both_models_use_identical_importable_trainer_source ... ok
+test differentiated_model_effects_are_rejected_transitively_before_execution ... ok
+test an_extra_model_contract_member_fails_static_validation_before_execution ... ok
+test incompatible_parameter_and_loss_shapes_fail_before_any_training_artifact_is_written ... ok
+test invalid_native_versions_structure_and_parameter_shapes_preserve_existing_artifacts ... ok
+test independent_process_resume_and_zero_epoch_roundtrip_match_uninterrupted_training ... ok
+test both_default_models_finish_their_validation_assertions_and_predict_in_a_new_process ... ok
+test changed_model_contract_and_recipe_are_rejected_before_an_optimizer_update ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+

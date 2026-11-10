@@ -1,0 +1,9 @@
+{
+  "status": "failed",
+  "device": "cuda:0",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "binary": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\Neura-main\\target\\audit-transfer\\final-checked-neura.exe",
+  "checks": [],
+  "binary_sha256": "166e793b265f72a35fe2b9bb951993b77aa112922ad454f18103a7aa6b74156a",
+  "error": "cuda:0 failed (1): {\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-DEVICE-002\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"CUDA support is not compiled into this Neura build\",\"primary_span\":null,\"actual\":{\"cuda_compiled\":false,\"requested\":\"cuda:0\"}}\n"
+}

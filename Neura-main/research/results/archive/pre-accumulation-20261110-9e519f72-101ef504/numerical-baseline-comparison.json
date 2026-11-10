@@ -1,0 +1,578 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-09T23:48:27.294021+00:00",
+  "scope": "Read-only comparison of saved pre-fix and final values for the same10 fixed mathematical cases on CPU and CUDA; no new execution and no claim about untested computations. Original baseline values are embedded so the comparison does not require a temporary artifact.",
+  "program_sha256": "b9a8587098042eae88fc52d8c7f9e2c47401270b18f7c17f0a3c83796ca0800c",
+  "program_identical": true,
+  "case_order_identical": true,
+  "case_device_count": 20,
+  "atol": 2e-05,
+  "rtol": 0.0001,
+  "baseline": {
+    "report_sha256": "fd527d742172e6ea92ae74ed096c2bcffb69601c17414b60625790b94904204d",
+    "runs": [
+      {
+        "device": "cpu",
+        "binary_sha256": "e9cce9c602728877c1ac4091a17e3eac417addddc52336940e2eed555181188b",
+        "checks": [
+          {
+            "case": "tanh_rational",
+            "loss": 0.06424085795879364,
+            "reference_loss": 0.06424086103100081,
+            "max_gradient_abs_error": 1.4098600967238362e-08,
+            "gradient": [
+              0.014608848839998245,
+              0.09850224107503891,
+              0.02798505127429962,
+              -0.004206325858831406,
+              0.05564643442630768,
+              0.09398015588521957
+            ],
+            "reference_gradient": [
+              0.014608852668546167,
+              0.09850222697643794,
+              0.027985049123879776,
+              -0.004206323974548232,
+              0.05564643121500067,
+              0.09398014729766756
+            ]
+          },
+          {
+            "case": "gram_shared_uses",
+            "loss": 1.3000001907348633,
+            "reference_loss": 1.3000000506639504,
+            "max_gradient_abs_error": 2.981647617694705e-08,
+            "gradient": [
+              -1.4000000953674316,
+              -1.4000000953674316,
+              -1.4000000953674316,
+              1.7999999523162842,
+              1.7999999523162842,
+              1.7999999523162842
+            ],
+            "reference_gradient": [
+              -1.400000095386211,
+              -1.400000095386211,
+              -1.4000000953640066,
+              1.7999999821327604,
+              1.799999982110556,
+              1.7999999821327604
+            ]
+          },
+          {
+            "case": "weighted_gram",
+            "loss": 0.7492499351501465,
+            "reference_loss": 0.7492500129491095,
+            "max_gradient_abs_error": 5.7822916121885726e-08,
+            "gradient": [
+              -0.07500001788139343,
+              -0.09749999642372131,
+              0.13499999046325684,
+              0.6799999475479126,
+              -0.4074999988079071,
+              0.17000000178813934
+            ],
+            "reference_gradient": [
+              -0.0750000223481706,
+              -0.09749999955177556,
+              0.1350000058852885,
+              0.6800000053708287,
+              -0.4075000013370466,
+              0.17000000133160495
+            ]
+          },
+          {
+            "case": "strided_reshape",
+            "loss": 1.2983334064483643,
+            "reference_loss": 1.298333363085986,
+            "max_gradient_abs_error": 1.4892933164478706e-08,
+            "gradient": [
+              -0.46666669845581055,
+              -0.2666666805744171,
+              0.36666667461395264,
+              0.5,
+              -0.4333333373069763,
+              -0.06666667014360428
+            ],
+            "reference_gradient": [
+              -0.4666666835628774,
+              -0.26666667064523253,
+              0.36666667461160424,
+              0.49999999255367905,
+              -0.433333337312991,
+              -0.06666666765298146
+            ]
+          },
+          {
+            "case": "strided_broadcast_division",
+            "loss": 1.1268808841705322,
+            "reference_loss": 1.1268809617958717,
+            "max_gradient_abs_error": 2.799579240653216e-08,
+            "gradient": [
+              0.1284477710723877,
+              0.492204874753952,
+              0.10330578684806824,
+              -0.10458114743232727,
+              0.3790261447429657,
+              0.41330257058143616
+            ],
+            "reference_gradient": [
+              0.12844779585519106,
+              0.4922048467581596,
+              0.10330577816519691,
+              -0.1045811668820562,
+              0.37902615558360603,
+              0.41330257201099835
+            ]
+          },
+          {
+            "case": "relu_rational",
+            "loss": 2.246615409851074,
+            "reference_loss": 2.2466153611274886,
+            "max_gradient_abs_error": 1.183732865062126e-07,
+            "gradient": [
+              0.0,
+              0.0,
+              0.13831061124801636,
+              -0.23420381546020508,
+              0.0,
+              1.4534025192260742
+            ],
+            "reference_gradient": [
+              0.0,
+              0.0,
+              0.1383105157071185,
+              -0.23420380230732005,
+              0.0,
+              1.4534024008527877
+            ]
+          },
+          {
+            "case": "empty_matmul",
+            "loss": 0.0,
+            "reference_loss": 0.0,
+            "max_gradient_abs_error": 0.0,
+            "gradient": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "reference_gradient": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "case": "scalar_broadcast",
+            "loss": 0.008857290260493755,
+            "reference_loss": 0.008857295659738737,
+            "max_gradient_abs_error": 1.6185597027582044e-08,
+            "gradient": [
+              -0.013763904571533203
+            ],
+            "reference_gradient": [
+              -0.01376392075713023
+            ]
+          },
+          {
+            "case": "ce_logits",
+            "loss": 1.5886329412460327,
+            "reference_loss": 1.588632965201715,
+            "max_gradient_abs_error": 1.32051454215798e-08,
+            "gradient": [
+              -0.05391135811805725,
+              -0.0366402305662632,
+              0.09055159240961075,
+              0.3012097477912903,
+              -0.3069921135902405,
+              0.005782346706837416
+            ],
+            "reference_gradient": [
+              -0.053911358333103,
+              -0.03664023180416365,
+              0.09055159013726664,
+              0.30120975380576454,
+              -0.30699210038509506,
+              0.005782346601534981
+            ]
+          },
+          {
+            "case": "ce_soft_targets",
+            "loss": 1.5886329412460327,
+            "reference_loss": 1.588632965201715,
+            "max_gradient_abs_error": 2.8891743997228048e-08,
+            "gradient": [
+              1.1920207738876343,
+              0.7420207262039185,
+              0.1920207440853119,
+              0.1766122281551361,
+              1.2266122102737427,
+              0.7766122221946716
+            ],
+            "reference_gradient": [
+              1.1920207729776422,
+              0.7420207550956625,
+              0.19202074317270498,
+              0.1766122273316739,
+              1.2266122094484189,
+              0.7766122139152286
+            ]
+          }
+        ]
+      },
+      {
+        "device": "cuda:0",
+        "binary_sha256": "3f892177b74f07fe5a37a6659704a527a417604629dc16eb47a70ec2235ef180",
+        "checks": [
+          {
+            "case": "tanh_rational",
+            "loss": 0.06424087285995483,
+            "reference_loss": 0.06424086103100081,
+            "max_gradient_abs_error": 1.4098600967238362e-08,
+            "gradient": [
+              0.014608848839998245,
+              0.09850224107503891,
+              0.027985047549009323,
+              -0.004206325858831406,
+              0.05564643442630768,
+              0.09398015588521957
+            ],
+            "reference_gradient": [
+              0.014608852668546167,
+              0.09850222697643794,
+              0.027985049123879776,
+              -0.004206323974548232,
+              0.05564643121500067,
+              0.09398014729766756
+            ]
+          },
+          {
+            "case": "gram_shared_uses",
+            "loss": 1.3000001907348633,
+            "reference_loss": 1.3000000506639504,
+            "max_gradient_abs_error": 1.1922806897324278e-07,
+            "gradient": [
+              -1.399999976158142,
+              -1.399999976158142,
+              -1.399999976158142,
+              1.7999999523162842,
+              1.7999999523162842,
+              1.7999999523162842
+            ],
+            "reference_gradient": [
+              -1.400000095386211,
+              -1.400000095386211,
+              -1.4000000953640066,
+              1.7999999821327604,
+              1.799999982110556,
+              1.7999999821327604
+            ]
+          },
+          {
+            "case": "weighted_gram",
+            "loss": 0.7492499351501465,
+            "reference_loss": 0.7492500129491095,
+            "max_gradient_abs_error": 5.7822916121885726e-08,
+            "gradient": [
+              -0.07500001788139343,
+              -0.09749999642372131,
+              0.13499999046325684,
+              0.6799999475479126,
+              -0.4074999988079071,
+              0.17000000178813934
+            ],
+            "reference_gradient": [
+              -0.0750000223481706,
+              -0.09749999955177556,
+              0.1350000058852885,
+              0.6800000053708287,
+              -0.4075000013370466,
+              0.17000000133160495
+            ]
+          },
+          {
+            "case": "strided_reshape",
+            "loss": 1.2983334064483643,
+            "reference_loss": 1.298333363085986,
+            "max_gradient_abs_error": 1.4892933164478706e-08,
+            "gradient": [
+              -0.46666669845581055,
+              -0.2666666805744171,
+              0.36666667461395264,
+              0.5,
+              -0.4333333373069763,
+              -0.06666667014360428
+            ],
+            "reference_gradient": [
+              -0.4666666835628774,
+              -0.26666667064523253,
+              0.36666667461160424,
+              0.49999999255367905,
+              -0.433333337312991,
+              -0.06666666765298146
+            ]
+          },
+          {
+            "case": "strided_broadcast_division",
+            "loss": 1.1268808841705322,
+            "reference_loss": 1.1268809617958717,
+            "max_gradient_abs_error": 2.799579240653216e-08,
+            "gradient": [
+              0.1284477710723877,
+              0.492204874753952,
+              0.10330578684806824,
+              -0.10458114743232727,
+              0.3790261447429657,
+              0.41330257058143616
+            ],
+            "reference_gradient": [
+              0.12844779585519106,
+              0.4922048467581596,
+              0.10330577816519691,
+              -0.1045811668820562,
+              0.37902615558360603,
+              0.41330257201099835
+            ]
+          },
+          {
+            "case": "relu_rational",
+            "loss": 2.246615409851074,
+            "reference_loss": 2.2466153611274886,
+            "max_gradient_abs_error": 1.183732865062126e-07,
+            "gradient": [
+              0.0,
+              0.0,
+              0.13831061124801636,
+              -0.23420381546020508,
+              0.0,
+              1.4534025192260742
+            ],
+            "reference_gradient": [
+              0.0,
+              0.0,
+              0.1383105157071185,
+              -0.23420380230732005,
+              0.0,
+              1.4534024008527877
+            ]
+          },
+          {
+            "case": "empty_matmul",
+            "loss": 0.0,
+            "reference_loss": 0.0,
+            "max_gradient_abs_error": 0.0,
+            "gradient": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "reference_gradient": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "case": "scalar_broadcast",
+            "loss": 0.008857257664203644,
+            "reference_loss": 0.008857295659738737,
+            "max_gradient_abs_error": 6.088908060912501e-08,
+            "gradient": [
+              -0.013763859868049622
+            ],
+            "reference_gradient": [
+              -0.01376392075713023
+            ]
+          },
+          {
+            "case": "ce_logits",
+            "loss": 1.5886329412460327,
+            "reference_loss": 1.588632965201715,
+            "max_gradient_abs_error": 1.32051454215798e-08,
+            "gradient": [
+              -0.05391135811805725,
+              -0.0366402305662632,
+              0.09055159240961075,
+              0.3012097477912903,
+              -0.3069921135902405,
+              0.005782346706837416
+            ],
+            "reference_gradient": [
+              -0.053911358333103,
+              -0.03664023180416365,
+              0.09055159013726664,
+              0.30120975380576454,
+              -0.30699210038509506,
+              0.005782346601534981
+            ]
+          },
+          {
+            "case": "ce_soft_targets",
+            "loss": 1.5886329412460327,
+            "reference_loss": 1.588632965201715,
+            "max_gradient_abs_error": 2.8891743997228048e-08,
+            "gradient": [
+              1.1920207738876343,
+              0.7420207262039185,
+              0.1920207440853119,
+              0.1766122281551361,
+              1.2266122102737427,
+              0.7766122221946716
+            ],
+            "reference_gradient": [
+              1.1920207729776422,
+              0.7420207550956625,
+              0.19202074317270498,
+              0.1766122273316739,
+              1.2266122094484189,
+              0.7766122139152286
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "final_report": {
+    "path": "research/results/numerical-audit.json",
+    "sha256": "afcd06631428fcabec1becb6b1bfca80a7982bc141aa64c19f0df5088277673b"
+  },
+  "comparisons": [
+    {
+      "device": "cpu",
+      "baseline_binary_sha256": "e9cce9c602728877c1ac4091a17e3eac417addddc52336940e2eed555181188b",
+      "final_binary_sha256": "9e519f723e1fefa3caa5b5ff435c3d1d493400a25519e01ee12d038e0f07f8b2",
+      "case_count": 10,
+      "max_loss_abs_difference": 0.0,
+      "max_gradient_abs_difference": 0.0,
+      "cases": [
+        {
+          "case": "tanh_rational",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "gram_shared_uses",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "weighted_gram",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "strided_reshape",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "strided_broadcast_division",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "relu_rational",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "empty_matmul",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "scalar_broadcast",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "ce_logits",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "ce_soft_targets",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        }
+      ]
+    },
+    {
+      "device": "cuda",
+      "baseline_binary_sha256": "3f892177b74f07fe5a37a6659704a527a417604629dc16eb47a70ec2235ef180",
+      "final_binary_sha256": "101ef504569cc9a7e9bb9fe9f75ad87ad372abf908fc4db93bdabdda10d399be",
+      "case_count": 10,
+      "max_loss_abs_difference": 0.0,
+      "max_gradient_abs_difference": 0.0,
+      "cases": [
+        {
+          "case": "tanh_rational",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "gram_shared_uses",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "weighted_gram",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "strided_reshape",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "strided_broadcast_division",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "relu_rational",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "empty_matmul",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "scalar_broadcast",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "ce_logits",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        },
+        {
+          "case": "ce_soft_targets",
+          "loss_abs_difference": 0.0,
+          "max_gradient_abs_difference": 0.0
+        }
+      ]
+    }
+  ],
+  "max_loss_abs_difference": 0.0,
+  "max_gradient_abs_difference": 0.0,
+  "all_observed_values_exactly_equal": true
+}

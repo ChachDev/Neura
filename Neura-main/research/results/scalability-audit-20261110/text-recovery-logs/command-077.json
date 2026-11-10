@@ -1,0 +1,18 @@
+{
+  "arguments": [
+    "text",
+    "train",
+    "${STAGE}\\adamw-a3\\prepared",
+    "${STAGE}\\rejections\\identical-journal-and-run",
+    "--device",
+    "cpu",
+    "--checkpoint-dir",
+    "${STAGE}\\rejections\\identical-journal-and-run",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 19948,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Checkpoint and run destinations must be disjoint\",\"primary_span\":null}\n"
+}

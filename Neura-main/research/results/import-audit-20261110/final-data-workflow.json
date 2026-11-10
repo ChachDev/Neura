@@ -1,0 +1,679 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "built binary data/weights/HTTP workflows",
+  "binary_sha256": "166e793b265f72a35fe2b9bb951993b77aa112922ad454f18103a7aa6b74156a",
+  "checks": [
+    {
+      "args": [
+        "new",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\моя модель",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"files\":[\"main.nr\",\"model.nr\",\"train.csv\",\"validation.csv\",\"predict.nr\",\"README.md\"],\"message_type\":\"project_created\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\",\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\моя модель",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([B, 1]) > 0\",\"span\":{\"byte_end\":777,\"byte_start\":756,\"column_end\":33,\"column_start\":12,\"line_end\":22,\"line_start\":22,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\model.nr\",\"source_sha256\":\"4105284499fffbcf846ed2ef4d7ecc892540a0768eab1ddddd8715e0ffb81cfc\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?0\",\"span\":{\"byte_end\":3511,\"byte_start\":3482,\"column_end\":67,\"column_start\":38,\"line_end\":78,\"line_start\":78,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?1\",\"span\":{\"byte_end\":3511,\"byte_start\":3482,\"column_end\":67,\"column_start\":38,\"line_end\":78,\"line_start\":78,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?3, 1]) > 0\",\"span\":{\"byte_end\":3511,\"byte_start\":3482,\"column_end\":67,\"column_start\":38,\"line_end\":78,\"line_start\":78,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":3587,\"byte_start\":3538,\"column_end\":76,\"column_start\":27,\"line_end\":79,\"line_start\":79,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":3817,\"byte_start\":3789,\"column_end\":65,\"column_start\":37,\"line_end\":84,\"line_start\":84,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":3932,\"byte_start\":3865,\"column_end\":115,\"column_start\":48,\"line_end\":85,\"line_start\":85,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":4215,\"byte_start\":4187,\"column_end\":61,\"column_start\":33,\"line_end\":92,\"line_start\":92,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":4326,\"byte_start\":4259,\"column_end\":111,\"column_start\":44,\"line_end\":93,\"line_start\":93,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?4\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?5\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?6, 1]) > 0\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?7\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?8\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?9, 1]) > 0\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?10\",\"span\":{\"byte_end\":5766,\"byte_start\":5753,\"column_end\":34,\"column_start\":21,\"line_end\":128,\"line_start\":128,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?11\",\"span\":{\"byte_end\":5766,\"byte_start\":5753,\"column_end\":34,\"column_start\":21,\"line_end\":128,\"line_start\":128,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?12, 1]) > 0\",\"span\":{\"byte_end\":5766,\"byte_start\":5753,\"column_end\":34,\"column_start\":21,\"line_end\":128,\"line_start\":128,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?13\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?14\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?15, 1]) > 0\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?16\",\"span\":{\"byte_end\":5981,\"byte_start\":5973,\"column_end\":13,\"column_start\":5,\"line_end\":137,\"line_start\":137,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?17\",\"span\":{\"byte_end\":5981,\"byte_start\":5973,\"column_end\":13,\"column_start\":5,\"line_end\":137,\"line_start\":137,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?18, 1]) > 0\",\"span\":{\"byte_end\":5981,\"byte_start\":5973,\"column_end\":13,\"column_start\":5,\"line_end\":137,\"line_start\":137,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\моя модель\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\моя модель"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 120\noptimizer updates: 360\nsaved model: (Tensor(shape=[2, 1], values=[2.0, 0.99999994]), Tensor(shape=[1], values=[0.5]))\nvalidation MSE: 0.0000000000000023684759\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\моя модель\\predict.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "loaded model predictions: Tensor(shape=[2, 1], values=[0.25000006, 0.74999994])\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "data",
+        "scan",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\моя модель\\train.csv",
+        "--features",
+        "x1,x2",
+        "--targets",
+        "y",
+        "--batch",
+        "4",
+        "--mode",
+        "stream",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"batches\":3,\"checksum\":4.5,\"elapsed_ms\":1.1036,\"format\":\"csv\",\"message_type\":\"data_scan\",\"mode\":\"stream\",\"peak_working_set_bytes\":9666560,\"rows\":9,\"schema_version\":1,\"stats\":{\"batch_capacity_elements\":12,\"batches_read\":3,\"bytes_consumed\":93,\"bytes_read\":93,\"numeric_values_copied\":27,\"peak_batch_rows\":4,\"rows_read\":9}}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "data",
+        "scan",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\моя модель\\train.csv",
+        "--features",
+        "x1,x2",
+        "--targets",
+        "y",
+        "--batch",
+        "4",
+        "--mode",
+        "eager",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"batches\":3,\"checksum\":4.5,\"elapsed_ms\":0.7857,\"format\":\"csv\",\"message_type\":\"data_scan\",\"mode\":\"eager\",\"peak_working_set_bytes\":9674752,\"rows\":9,\"schema_version\":1,\"stats\":{\"batch_capacity_elements\":12,\"batches_read\":3,\"bytes_consumed\":93,\"bytes_read\":93,\"numeric_values_copied\":27,\"peak_batch_rows\":4,\"rows_read\":9}}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "import-csv",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\tickets.csv",
+        "text",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\tickets.json",
+        "--classes",
+        "положительно,проблема,вопрос",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"message_type\":\"label_project_created\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\tickets.json\",\"row_limit\":500,\"samples\":4,\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "suggest",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\tickets.json",
+        "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\Neura-main\\examples\\labeling\\keywords.json",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"accepted_automatically\":0,\"added\":4,\"message_type\":\"label_proposals_imported\",\"origin\":\"rule\",\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "suggest",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\tickets.json",
+        "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\Neura-main\\examples\\labeling\\keywords.json",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"accepted_automatically\":0,\"added\":0,\"message_type\":\"label_proposals_imported\",\"origin\":\"rule\",\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "export",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\tickets.json",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\unreviewed.jsonl",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"accepted_only\":true,\"message_type\":\"label_exported\",\"path\":\"C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\unreviewed.jsonl\",\"samples\":0,\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "create",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\mixed.json",
+        "--classes",
+        "положительно,проблема,вопрос",
+        "--text",
+        "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\Neura-main\\examples\\labeling\\notes.txt",
+        "--image",
+        "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\Neura-main\\examples\\labeling\\parcel.svg",
+        "--video",
+        "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\Neura-main\\examples\\labeling\\flower.webm",
+        "--audio",
+        "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\Neura-main\\examples\\labeling\\tone.wav",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"message_type\":\"label_project_created\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\mixed.json\",\"samples\":4,\"schema_version\":1,\"sha256\":\"f2c76e8b95486990130ec40820e173811431d21805e2ccd0738b08fae32f04c0\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\mixed.json",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"message_type\":\"label_validation\",\"report\":{\"accepted\":0,\"audio_samples\":1,\"duplicate_content_groups\":[],\"image_samples\":1,\"proposed\":0,\"rejected\":0,\"samples\":4,\"text_samples\":1,\"video_samples\":1},\"schema_version\":1,\"sha256\":\"f2c76e8b95486990130ec40820e173811431d21805e2ccd0738b08fae32f04c0\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "import-proposals",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\mixed.json",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"accepted_automatically\":0,\"added\":4,\"message_type\":\"label_proposals_imported\",\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "export",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\mixed.json",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\pending-media.jsonl",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"accepted_only\":true,\"message_type\":\"label_exported\",\"path\":\"C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\pending-media.jsonl\",\"samples\":0,\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "import-proposals",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\mixed.json",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-006\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Proposal source fingerprint is stale\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"code\":\"NR-LABEL-006\",\"message\":\"Proposal source fingerprint is stale\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-audio-frame-box.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video frame box requires 0 <= time_ms <= 7 days and a positive normalized rectangle contained in [0,1]\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-fixture\",\"code\":\"NR-LABEL-001\",\"message\":\"Video frame box requires 0 <= time_ms <= 7 days and a positive normalized rectangle contained in [0,1]\",\"sample_id\":\"sample-0004\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-image-frame-box.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video frame box requires 0 <= time_ms <= 7 days and a positive normalized rectangle contained in [0,1]\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-fixture\",\"code\":\"NR-LABEL-001\",\"message\":\"Video frame box requires 0 <= time_ms <= 7 days and a positive normalized rectangle contained in [0,1]\",\"sample_id\":\"sample-0002\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-text-segment.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video or audio segment requires 0 <= start_ms < end_ms <= 7 days\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-fixture\",\"code\":\"NR-LABEL-001\",\"message\":\"Video or audio segment requires 0 <= start_ms < end_ms <= 7 days\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-frame-time-cap.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video frame box requires 0 <= time_ms <= 7 days and a positive normalized rectangle contained in [0,1]\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-fixture\",\"code\":\"NR-LABEL-001\",\"message\":\"Video frame box requires 0 <= time_ms <= 7 days and a positive normalized rectangle contained in [0,1]\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-frame-geometry.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video frame box requires 0 <= time_ms <= 7 days and a positive normalized rectangle contained in [0,1]\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-fixture\",\"code\":\"NR-LABEL-001\",\"message\":\"Video frame box requires 0 <= time_ms <= 7 days and a positive normalized rectangle contained in [0,1]\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-frame-negative-time.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-002\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid project JSON: invalid value: integer `-1`, expected u64 at line 1 column 2456\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"code\":\"NR-LABEL-002\",\"message\":\"Invalid project JSON: invalid value: integer `-1`, expected u64 at line 1 column 2456\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-frame-fractional-time.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-002\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid project JSON: invalid type: floating point `1.5`, expected u64 at line 1 column 2457\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"code\":\"NR-LABEL-002\",\"message\":\"Invalid project JSON: invalid type: floating point `1.5`, expected u64 at line 1 column 2457\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-audio-reversed.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video or audio segment requires 0 <= start_ms < end_ms <= 7 days\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-fixture\",\"code\":\"NR-LABEL-001\",\"message\":\"Video or audio segment requires 0 <= start_ms < end_ms <= 7 days\",\"sample_id\":\"sample-0004\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-audio-time-cap.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video or audio segment requires 0 <= start_ms < end_ms <= 7 days\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-fixture\",\"code\":\"NR-LABEL-001\",\"message\":\"Video or audio segment requires 0 <= start_ms < end_ms <= 7 days\",\"sample_id\":\"sample-0004\"}}\n"
+    },
+    {
+      "check": "media_target_validation",
+      "status": "passed",
+      "cases": [
+        "audio-frame-box",
+        "image-frame-box",
+        "text-segment",
+        "frame-time-cap",
+        "frame-geometry",
+        "frame-negative-time",
+        "frame-fractional-time",
+        "audio-reversed",
+        "audio-time-cap"
+      ],
+      "time_bound": "schema cap 7 days; backend does not decode media duration"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-on-audio.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0004\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-on-image.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0002\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-on-text.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-empty-period.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-time-cap.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-empty-keys.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-key-before-period.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-key-after-period.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-key-order.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-duplicate-time.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-box-outside.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-box-empty.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-too-many-keys.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"invalid-track\",\"code\":\"NR-LABEL-001\",\"message\":\"Video tracks require video, 0 <= start_ms < end_ms <= 7 days and 1..256 ordered unique keyframes inside [start_ms,end_ms], each with a positive normalized box\",\"sample_id\":\"sample-0003\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-negative-time.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-002\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid project JSON: invalid value: integer `-1`, expected u64 at line 1 column 2575\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"code\":\"NR-LABEL-002\",\"message\":\"Invalid project JSON: invalid value: integer `-1`, expected u64 at line 1 column 2575\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-fractional-key-time.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-002\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid project JSON: invalid type: floating point `750.5`, expected u64 at line 1 column 2509\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"code\":\"NR-LABEL-002\",\"message\":\"Invalid project JSON: invalid type: floating point `750.5`, expected u64 at line 1 column 2509\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-unknown-key-field.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-002\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid project JSON: unknown field `score`, expected one of `time_ms`, `x`, `y`, `width`, `height` at line 1 column 2519\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"code\":\"NR-LABEL-002\",\"message\":\"Invalid project JSON: unknown field `score`, expected one of `time_ms`, `x`, `y`, `width`, `height` at line 1 column 2519\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-track-missing-key-field.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-002\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid project JSON: missing field `height` at line 1 column 2492\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"code\":\"NR-LABEL-002\",\"message\":\"Invalid project JSON: missing field `height` at line 1 column 2492\"}}\n"
+    },
+    {
+      "check": "video_track_validation",
+      "status": "passed",
+      "cases": [
+        "track-on-audio",
+        "track-on-image",
+        "track-on-text",
+        "track-empty-period",
+        "track-time-cap",
+        "track-empty-keys",
+        "track-key-before-period",
+        "track-key-after-period",
+        "track-key-order",
+        "track-duplicate-time",
+        "track-box-outside",
+        "track-box-empty",
+        "track-too-many-keys",
+        "track-negative-time",
+        "track-fractional-key-time",
+        "track-unknown-key-field",
+        "track-missing-key-field"
+      ],
+      "contract": "video only; [start,end) visibility; inclusive endpoint anchors; <=256 ordered unique keyframes"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-color-0.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"model-1\",\"code\":\"NR-LABEL-001\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-color-1.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"model-1\",\"code\":\"NR-LABEL-001\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-color-2.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"model-1\",\"code\":\"NR-LABEL-001\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-color-3.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"model-1\",\"code\":\"NR-LABEL-001\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-color-4.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"model-1\",\"code\":\"NR-LABEL-001\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\invalid-color-5.json",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LABEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"primary_span\":null,\"expected\":{\"kind\":\"valid_annotation_project\"},\"actual\":{\"annotation_id\":\"model-1\",\"code\":\"NR-LABEL-001\",\"message\":\"Annotation color must be #RRGGBB with six ASCII hexadecimal digits\",\"sample_id\":\"sample-0001\"}}\n"
+    },
+    {
+      "check": "annotation_color_validation",
+      "status": "passed",
+      "invalid": [
+        "red",
+        "#abc",
+        "#12345G",
+        "#1234567",
+        " #123456",
+        "#１２３４５６"
+      ],
+      "format": "#RRGGBB ASCII hexadecimal"
+    },
+    {
+      "check": "annotation_color_http",
+      "status": "passed",
+      "color": "#aB36C0",
+      "checks": [
+        "mixed_case_preserved",
+        "model_proposal_metadata_unchanged",
+        "legacy_color_omitted",
+        "invalid_color_rejected_without_write"
+      ]
+    },
+    {
+      "check": "video_track_http",
+      "status": "passed",
+      "checks": [
+        "proposals_not_autoaccepted",
+        "invalid_target_no_write",
+        "accepted_model_metadata_preserved",
+        "inclusive_endpoint_anchor",
+        "same_id_human_correction",
+        "full_project_roundtrip"
+      ]
+    },
+    {
+      "check": "local_annotation_http",
+      "status": "passed",
+      "modalities": [
+        "text_utf8_span",
+        "image_box",
+        "video_segment",
+        "video_frame_box",
+        "video_track",
+        "audio_segment"
+      ],
+      "checks": [
+        "auth",
+        "host",
+        "origin",
+        "etag",
+        "immutable_sources",
+        "range_seek",
+        "audio_head_length",
+        "audio_mime_and_suffix_range",
+        "invalid_media_save_rejected",
+        "review_save_reload",
+        "stale_edit_rejected"
+      ]
+    },
+    {
+      "args": [
+        "label",
+        "export",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\mixed.json",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\accepted.jsonl",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"accepted_only\":true,\"message_type\":\"label_exported\",\"path\":\"C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-data-workflow-54r17uyx\\\\accepted.jsonl\",\"samples\":4,\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "label",
+        "validate",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-data-workflow-54r17uyx\\mixed.json",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"message_type\":\"label_validation\",\"report\":{\"accepted\":9,\"audio_samples\":1,\"duplicate_content_groups\":[],\"image_samples\":1,\"proposed\":1,\"rejected\":0,\"samples\":4,\"text_samples\":1,\"video_samples\":1},\"schema_version\":1,\"sha256\":\"e26b5814ca2dabf594e8f06d8de307995ab3fc4a7798fa5dc62b214d58efc492\"}\n",
+      "stderr": ""
+    }
+  ]
+}

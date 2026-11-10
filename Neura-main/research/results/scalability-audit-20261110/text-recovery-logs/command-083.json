@@ -1,0 +1,18 @@
+{
+  "arguments": [
+    "text",
+    "train",
+    "${STAGE}\\rejections\\empty-prepared",
+    "${STAGE}\\rejections\\empty-run",
+    "--device",
+    "cpu",
+    "--checkpoint-dir",
+    "${STAGE}\\rejections\\empty-journal",
+    "--json"
+  ],
+  "fault": "before-generation:1",
+  "process_id": 25076,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

@@ -1,0 +1,108 @@
+   Compiling neura-runtime v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-runtime)
+    Finished `test` profile [unoptimized] target(s) in 11.87s
+     Running unittests src\lib.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\neura_runtime-ff4869af9fe79b5b.exe)
+
+running 48 tests
+test checkpoint::tests::checkpoint_roundtrip_replacement_and_corruption ... ok
+test interpreter::tests::axis_reductions_normalization_and_cross_entropy_preserve_gradients ... ok
+test interpreter::tests::blocks_reassign_outer_vars_and_stop_on_return ... ok
+test interpreter::tests::constant_loss_returns_zero_and_explicit_stop_gradient_cuts_paths ... ok
+test interpreter::tests::depth_budgets_fit_a_small_windows_native_stack ... ok
+test interpreter::tests::differentiated_calls_reject_effects_and_tensor_output ... ok
+test interpreter::tests::differentiates_only_selected_argument_even_when_context_aliases_it ... ok
+test interpreter::tests::duplicate_parameter_positions_are_rejected_before_forward ... ok
+test interpreter::tests::empty_axes_have_explicit_reduction_and_normalization_contracts ... ok
+test interpreter::tests::flat_parameters_accumulate_shared_uses_and_return_unused_zeros ... ok
+test interpreter::tests::guards_and_resource_checks_precede_backend_calls ... ok
+test interpreter::tests::mse_rejects_target_broadcasting_and_matches_analytic_gradient ... ok
+test interpreter::tests::recursion_and_step_budgets_fail_with_diagnostics ... ok
+test interpreter::tests::repeated_gradient_results_have_no_ancestor_tapes ... ok
+test interpreter::tests::scalar_parameters_reduce_broadcast_gradients_to_rank_zero ... ok
+test interpreter::tests::sgd_preserves_old_values_and_discards_tape ... ok
+test interpreter::tests::symbol_bindings_are_per_call_and_return_contracts_are_checked ... ok
+test interpreter::tests::tensor_broadcast_and_shared_leaf_gradients ... ok
+test interpreter::tests::transpose_then_reshape_preserves_first_order_gradients ... ok
+test interpreter::tests::zero_contraction_and_empty_broadcast_have_defined_values ... ok
+test interpreter::text_ops::tests::permutation_visits_every_sample_once ... ok
+test interpreter::training::accumulation_tests::initial_first_blended_and_final_states_do_not_retain_any_gradient_tape ... ok
+test ml::tests::causal_attention_cannot_see_future ... ok
+test ml::tests::class_loss_matches_reference_and_mask_gradient ... ok
+test ml::tests::normalization_has_zero_mean_and_differentiates ... ok
+test ml::tests::repeated_embedding_ids_accumulate_gradients ... ok
+test optimizer::tests::resident_composition_matches_scalar_reference_across_saved_moment_rounding ... ok
+test rng::tests::normal_samples_match_independent_f64_box_muller_vectors ... ok
+test rng::tests::odd_and_empty_requests_have_no_hidden_spare_state ... ok
+test rng::tests::splitmix_words_are_fixed_independently_of_normal_sampling ... ok
+test state::tests::a_successful_save_atomically_replaces_old_state_and_failed_rename_cleans_temp ... ok
+test state::tests::concurrent_saves_publish_one_complete_payload_without_leaking_temporaries ... ok
+test state::tests::invalid_bit_lengths_characters_nonfinite_and_mismatched_shapes_are_rejected ... ok
+test state::tests::malformed_unknown_duplicate_incomplete_trailing_and_versions_are_rejected ... ok
+test state::tests::malicious_extra_arrays_and_nested_nodes_fail_at_the_prototype_boundary ... ok
+test state::tests::maximum_depth_and_leaf_count_are_supported_without_relaxing_the_limits ... ok
+test state::tests::oversized_file_is_rejected_before_deserializing_or_allocating_tensor_values ... ok
+test state::tests::preflight_limits_and_nonfinite_saves_preserve_the_previous_artifact ... ok
+test state::tests::prototype_matches_structure_and_shapes_but_not_integer_or_tensor_contents ... ok
+test state::tests::roundtrip_mixed_tree_preserves_all_f32_bits_and_i64_extremes ... ok
+test tensor::tests::cross_entropy_matches_f64_reference_for_logits_and_soft_target_gradients ... ok
+test tensor::tests::cross_entropy_stays_stable_at_extreme_logits_and_equal_maxima ... ok
+test tensor::tests::normalization_matches_independent_forward_and_gradient_references ... ok
+test tensor::tests::normalized_exp_is_stable_for_large_logits_and_singleton_axes ... ok
+test tensor::tests::relu_has_explicit_zero_and_nonfinite_conventions ... ok
+test tensor::tests::relu_respects_noncontiguous_layout ... ok
+test tensor::tests::resident_validation_reductions_cover_nonfinite_negative_and_empty_values ... ok
+test tensor::tests::zero_singleton_broadcast_keeps_empty_axis ... ok
+
+successes:
+
+successes:
+    checkpoint::tests::checkpoint_roundtrip_replacement_and_corruption
+    interpreter::tests::axis_reductions_normalization_and_cross_entropy_preserve_gradients
+    interpreter::tests::blocks_reassign_outer_vars_and_stop_on_return
+    interpreter::tests::constant_loss_returns_zero_and_explicit_stop_gradient_cuts_paths
+    interpreter::tests::depth_budgets_fit_a_small_windows_native_stack
+    interpreter::tests::differentiated_calls_reject_effects_and_tensor_output
+    interpreter::tests::differentiates_only_selected_argument_even_when_context_aliases_it
+    interpreter::tests::duplicate_parameter_positions_are_rejected_before_forward
+    interpreter::tests::empty_axes_have_explicit_reduction_and_normalization_contracts
+    interpreter::tests::flat_parameters_accumulate_shared_uses_and_return_unused_zeros
+    interpreter::tests::guards_and_resource_checks_precede_backend_calls
+    interpreter::tests::mse_rejects_target_broadcasting_and_matches_analytic_gradient
+    interpreter::tests::recursion_and_step_budgets_fail_with_diagnostics
+    interpreter::tests::repeated_gradient_results_have_no_ancestor_tapes
+    interpreter::tests::scalar_parameters_reduce_broadcast_gradients_to_rank_zero
+    interpreter::tests::sgd_preserves_old_values_and_discards_tape
+    interpreter::tests::symbol_bindings_are_per_call_and_return_contracts_are_checked
+    interpreter::tests::tensor_broadcast_and_shared_leaf_gradients
+    interpreter::tests::transpose_then_reshape_preserves_first_order_gradients
+    interpreter::tests::zero_contraction_and_empty_broadcast_have_defined_values
+    interpreter::text_ops::tests::permutation_visits_every_sample_once
+    interpreter::training::accumulation_tests::initial_first_blended_and_final_states_do_not_retain_any_gradient_tape
+    ml::tests::causal_attention_cannot_see_future
+    ml::tests::class_loss_matches_reference_and_mask_gradient
+    ml::tests::normalization_has_zero_mean_and_differentiates
+    ml::tests::repeated_embedding_ids_accumulate_gradients
+    optimizer::tests::resident_composition_matches_scalar_reference_across_saved_moment_rounding
+    rng::tests::normal_samples_match_independent_f64_box_muller_vectors
+    rng::tests::odd_and_empty_requests_have_no_hidden_spare_state
+    rng::tests::splitmix_words_are_fixed_independently_of_normal_sampling
+    state::tests::a_successful_save_atomically_replaces_old_state_and_failed_rename_cleans_temp
+    state::tests::concurrent_saves_publish_one_complete_payload_without_leaking_temporaries
+    state::tests::invalid_bit_lengths_characters_nonfinite_and_mismatched_shapes_are_rejected
+    state::tests::malformed_unknown_duplicate_incomplete_trailing_and_versions_are_rejected
+    state::tests::malicious_extra_arrays_and_nested_nodes_fail_at_the_prototype_boundary
+    state::tests::maximum_depth_and_leaf_count_are_supported_without_relaxing_the_limits
+    state::tests::oversized_file_is_rejected_before_deserializing_or_allocating_tensor_values
+    state::tests::preflight_limits_and_nonfinite_saves_preserve_the_previous_artifact
+    state::tests::prototype_matches_structure_and_shapes_but_not_integer_or_tensor_contents
+    state::tests::roundtrip_mixed_tree_preserves_all_f32_bits_and_i64_extremes
+    tensor::tests::cross_entropy_matches_f64_reference_for_logits_and_soft_target_gradients
+    tensor::tests::cross_entropy_stays_stable_at_extreme_logits_and_equal_maxima
+    tensor::tests::normalization_matches_independent_forward_and_gradient_references
+    tensor::tests::normalized_exp_is_stable_for_large_logits_and_singleton_axes
+    tensor::tests::relu_has_explicit_zero_and_nonfinite_conventions
+    tensor::tests::relu_respects_noncontiguous_layout
+    tensor::tests::resident_validation_reductions_cover_nonfinite_negative_and_empty_values
+    tensor::tests::zero_singleton_broadcast_keeps_empty_axis
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+

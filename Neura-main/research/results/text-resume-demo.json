@@ -1,0 +1,1455 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-10T06:01:38.168762+00:00",
+  "scope": "Owned saved text-run continuation example: fixed word-hash classification recipe, immutable parent, three epochs split1+1+1, same-backend exact comparison with continuous3 epochs on CPU/CUDA. Not recovery of an interrupted unpublished run, model quality, memory or throughput evidence.",
+  "directory": "target/text-resume-demo-20261110-18637cc8",
+  "binaries": [
+    {
+      "path": "dist/neura.exe",
+      "sha256": "18637cc84ff087ab08ce4a3d3c048db95f60c7aa3e964339bf5e757bfd5385b2"
+    },
+    {
+      "path": "dist/cuda/neura.exe",
+      "sha256": "5c25683249aea496c354007248c77d2a352578fdedad4eeb5af4363e6b2d6ffb"
+    }
+  ],
+  "runs": [
+    {
+      "device": "cpu",
+      "directory": "target/text-resume-demo-20261110-18637cc8/cpu",
+      "commands": [
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\neura.exe",
+            "text",
+            "prepare",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\labeled.json",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\prepared-one",
+            "--batch",
+            "4",
+            "--accumulate",
+            "3",
+            "--epochs",
+            "1",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "counts": {
+              "distinct_contents": 48,
+              "excluded_samples": 0,
+              "included_rows": 48,
+              "test_rows": 9,
+              "total_samples": 48,
+              "train_rows": 30,
+              "validation_rows": 9
+            },
+            "generation_settings": {
+              "accumulation_steps": 3,
+              "batch": 4,
+              "epochs": 1,
+              "generated_program_sha256": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+              "generated_trainer_version": 1,
+              "init_seed": 42,
+              "initialization_algorithm": "splitmix64-box-muller-f64-v1",
+              "lr": 0.029999999329447746,
+              "preparation_binary_sha256": "18637cc84ff087ab08ce4a3d3c048db95f60c7aa3e964339bf5e757bfd5385b2",
+              "recipe": "adamw",
+              "schema_version": 4
+            },
+            "message_type": "text_prepared",
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\prepared-one",
+            "transform_version": "word-hash-l2-sha256-v1"
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\neura.exe",
+            "text",
+            "prepare",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\labeled.json",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\prepared-three",
+            "--batch",
+            "4",
+            "--accumulate",
+            "3",
+            "--epochs",
+            "3",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "counts": {
+              "distinct_contents": 48,
+              "excluded_samples": 0,
+              "included_rows": 48,
+              "test_rows": 9,
+              "total_samples": 48,
+              "train_rows": 30,
+              "validation_rows": 9
+            },
+            "generation_settings": {
+              "accumulation_steps": 3,
+              "batch": 4,
+              "epochs": 3,
+              "generated_program_sha256": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+              "generated_trainer_version": 1,
+              "init_seed": 42,
+              "initialization_algorithm": "splitmix64-box-muller-f64-v1",
+              "lr": 0.029999999329447746,
+              "preparation_binary_sha256": "18637cc84ff087ab08ce4a3d3c048db95f60c7aa3e964339bf5e757bfd5385b2",
+              "recipe": "adamw",
+              "schema_version": 4
+            },
+            "message_type": "text_prepared",
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\prepared-three",
+            "transform_version": "word-hash-l2-sha256-v1"
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\neura.exe",
+            "text",
+            "train",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\prepared-one",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-1",
+            "--device",
+            "cpu",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_override": false,
+            "elapsed_ms": 30.5083,
+            "message_type": "text_trained",
+            "optimizer_state_saved": true,
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-1",
+            "program_edited": false,
+            "progress": {
+              "checkpoint_contract_version": 1,
+              "completed_epochs": 1,
+              "device_override": false,
+              "epochs_this_run": 1,
+              "parent_device": null,
+              "parent_receipt_sha256": null,
+              "parent_run_id": null
+            },
+            "recorded_device": null,
+            "run_id": "93ef424abef6ccc0fd665c534cdd502819936a1122418f9c3ffade72f3994e31",
+            "test_evaluated": false,
+            "train": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "correct": 30,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 10,
+              "rows": 30
+            },
+            "training_elapsed_ms": 9.299999999999999,
+            "training_timing_scope": "synchronized_main_execution_excluding_device_initialization",
+            "validation": {
+              "accuracy": 0.7777777777777778,
+              "confusion": [
+                [
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 7,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            }
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\neura.exe",
+            "text",
+            "resume",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-1",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-2",
+            "--epochs",
+            "1",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_override": false,
+            "elapsed_ms": 36.8695,
+            "message_type": "text_resumed",
+            "optimizer_state_saved": true,
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-2",
+            "program_edited": false,
+            "progress": {
+              "checkpoint_contract_version": 1,
+              "completed_epochs": 2,
+              "device_override": false,
+              "epochs_this_run": 1,
+              "parent_device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "parent_receipt_sha256": "94a0e806634c43c78820da8cddd638e6e1b9bb6ec8227ced78bb72b13900ce3b",
+              "parent_run_id": "93ef424abef6ccc0fd665c534cdd502819936a1122418f9c3ffade72f3994e31"
+            },
+            "recorded_device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "run_id": "fbd527b23e16c9dcb046da0fa0e8cde0759fc57adaa9c41594a13d2fe1b65a9a",
+            "test_evaluated": false,
+            "train": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "correct": 30,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 10,
+              "rows": 30
+            },
+            "training_elapsed_ms": 15.526299999999999,
+            "training_timing_scope": "synchronized_main_execution_excluding_device_initialization",
+            "validation": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 9,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            }
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\neura.exe",
+            "text",
+            "resume",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-2",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-3",
+            "--epochs",
+            "1",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_override": false,
+            "elapsed_ms": 39.3318,
+            "message_type": "text_resumed",
+            "optimizer_state_saved": true,
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-3",
+            "program_edited": false,
+            "progress": {
+              "checkpoint_contract_version": 1,
+              "completed_epochs": 3,
+              "device_override": false,
+              "epochs_this_run": 1,
+              "parent_device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "parent_receipt_sha256": "1bf1ec0110a0d5bda19f3035f9d27c163b065d3e384e0b6038c8b5faabc4c26e",
+              "parent_run_id": "fbd527b23e16c9dcb046da0fa0e8cde0759fc57adaa9c41594a13d2fe1b65a9a"
+            },
+            "recorded_device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "run_id": "fe46fa5dd418eb4108f83990383cf692a2a7c1371713c12ac3d2f1454edb8ea6",
+            "test_evaluated": false,
+            "train": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "correct": 30,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 10,
+              "rows": 30
+            },
+            "training_elapsed_ms": 16.7325,
+            "training_timing_scope": "synchronized_main_execution_excluding_device_initialization",
+            "validation": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 9,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            }
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\neura.exe",
+            "text",
+            "train",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\prepared-three",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\continuous",
+            "--device",
+            "cpu",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_override": false,
+            "elapsed_ms": 37.2052,
+            "message_type": "text_trained",
+            "optimizer_state_saved": true,
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\continuous",
+            "program_edited": false,
+            "progress": {
+              "checkpoint_contract_version": 1,
+              "completed_epochs": 3,
+              "device_override": false,
+              "epochs_this_run": 3,
+              "parent_device": null,
+              "parent_receipt_sha256": null,
+              "parent_run_id": null
+            },
+            "recorded_device": null,
+            "run_id": "657aef373b7d5235d16ca09a684050fd3938357d6e6f5cf144d111107afdcc17",
+            "test_evaluated": false,
+            "train": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "correct": 30,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 10,
+              "rows": 30
+            },
+            "training_elapsed_ms": 15.072099999999999,
+            "training_timing_scope": "synchronized_main_execution_excluding_device_initialization",
+            "validation": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 9,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            }
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\neura.exe",
+            "text",
+            "evaluate",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-3",
+            "--split",
+            "test",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_override": false,
+            "majority_class": "возврат",
+            "message_type": "text_evaluated",
+            "metrics": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 9,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            },
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-3",
+            "recorded_device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "run_id": "fe46fa5dd418eb4108f83990383cf692a2a7c1371713c12ac3d2f1454edb8ea6",
+            "scores_are_probabilities": false,
+            "split": "test"
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\neura.exe",
+            "text",
+            "suggest",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\epoch-3",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\unlabeled.json",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\proposals.jsonl",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_override": false,
+            "imported": false,
+            "message_type": "text_suggested",
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cpu\\proposals.jsonl",
+            "proposed": 6,
+            "recorded_device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "run_id": "fe46fa5dd418eb4108f83990383cf692a2a7c1371713c12ac3d2f1454edb8ea6",
+            "scores_are_probabilities": false,
+            "skipped": 0
+          }
+        }
+      ],
+      "chain": [
+        {
+          "path": "target/text-resume-demo-20261110-18637cc8/cpu/epoch-1",
+          "run_id": "93ef424abef6ccc0fd665c534cdd502819936a1122418f9c3ffade72f3994e31",
+          "receipt_sha256": "94a0e806634c43c78820da8cddd638e6e1b9bb6ec8227ced78bb72b13900ce3b",
+          "progress": {
+            "checkpoint_contract_version": 1,
+            "epochs_this_run": 1,
+            "completed_epochs": 1,
+            "parent_run_id": null,
+            "parent_receipt_sha256": null,
+            "parent_device": null,
+            "device_override": false
+          },
+          "files": {
+            "main.nr": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+            "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+            "model.safetensors": "3b9af81257a7a066030be9b13cf74ec3aae551b71981a01a9b929e3764c39fc2",
+            "optimizer.nstate": "3200468b823cc1408409904c52a8c1bf70875d7a23bc374e4f92f44828eef8fe",
+            "settings.json": "cc04cdcfc012ce984dd2481165f9016e13febdd2ee369e7a456f1ff145f5be06",
+            "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+            "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+            "training-control.nstate": "6e1749bc2df91c3a6ae7039cb5e88b933160f4fd6c20dabb89be467fb141680e",
+            "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef"
+          }
+        },
+        {
+          "path": "target/text-resume-demo-20261110-18637cc8/cpu/epoch-2",
+          "run_id": "fbd527b23e16c9dcb046da0fa0e8cde0759fc57adaa9c41594a13d2fe1b65a9a",
+          "receipt_sha256": "1bf1ec0110a0d5bda19f3035f9d27c163b065d3e384e0b6038c8b5faabc4c26e",
+          "progress": {
+            "checkpoint_contract_version": 1,
+            "epochs_this_run": 1,
+            "completed_epochs": 2,
+            "parent_run_id": "93ef424abef6ccc0fd665c534cdd502819936a1122418f9c3ffade72f3994e31",
+            "parent_receipt_sha256": "94a0e806634c43c78820da8cddd638e6e1b9bb6ec8227ced78bb72b13900ce3b",
+            "parent_device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": false,
+              "backend": "candle-cpu"
+            },
+            "device_override": false
+          },
+          "files": {
+            "main.nr": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+            "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+            "model.safetensors": "4929dfa24fe9e8b03d7da34b0a3f3f27f5f132912a0228bd4aaf54a57b0fe658",
+            "optimizer.nstate": "f187947e6da95be4562b4dad2d731944d0e8c5074e90b66a9cd12ff48f4da9ea",
+            "settings.json": "cc04cdcfc012ce984dd2481165f9016e13febdd2ee369e7a456f1ff145f5be06",
+            "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+            "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+            "training-control.nstate": "35a3c596fb1f45909211e4c93deccdd55c2cd78c2d702c35bfe803e29e98ed45",
+            "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef"
+          }
+        },
+        {
+          "path": "target/text-resume-demo-20261110-18637cc8/cpu/epoch-3",
+          "run_id": "fe46fa5dd418eb4108f83990383cf692a2a7c1371713c12ac3d2f1454edb8ea6",
+          "receipt_sha256": "1fa0118b9d90632305328590ff35b029c144f96dcb1ddc39ddca853dfefd431a",
+          "progress": {
+            "checkpoint_contract_version": 1,
+            "epochs_this_run": 1,
+            "completed_epochs": 3,
+            "parent_run_id": "fbd527b23e16c9dcb046da0fa0e8cde0759fc57adaa9c41594a13d2fe1b65a9a",
+            "parent_receipt_sha256": "1bf1ec0110a0d5bda19f3035f9d27c163b065d3e384e0b6038c8b5faabc4c26e",
+            "parent_device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": false,
+              "backend": "candle-cpu"
+            },
+            "device_override": false
+          },
+          "files": {
+            "main.nr": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+            "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+            "model.safetensors": "acd6142b1f8ce79e28ec41f79e3fe7690a5dbc4a62f1d3eb9206701ce8500db7",
+            "optimizer.nstate": "875edece18d4267c6af9e8a919bd21548f8e810912727e6355ecea44e178c23b",
+            "settings.json": "cc04cdcfc012ce984dd2481165f9016e13febdd2ee369e7a456f1ff145f5be06",
+            "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+            "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+            "training-control.nstate": "35a3c596fb1f45909211e4c93deccdd55c2cd78c2d702c35bfe803e29e98ed45",
+            "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef"
+          }
+        }
+      ],
+      "exact_same_backend_bytes": {
+        "model.safetensors": "acd6142b1f8ce79e28ec41f79e3fe7690a5dbc4a62f1d3eb9206701ce8500db7",
+        "optimizer.nstate": "875edece18d4267c6af9e8a919bd21548f8e810912727e6355ecea44e178c23b"
+      },
+      "evaluation_scope": "Fixed synthetic fixture; no held-out general quality claim."
+    },
+    {
+      "device": "cuda:0",
+      "directory": "target/text-resume-demo-20261110-18637cc8/cuda-0",
+      "commands": [
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\cuda\\neura.exe",
+            "text",
+            "prepare",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\labeled.json",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\prepared-one",
+            "--batch",
+            "4",
+            "--accumulate",
+            "3",
+            "--epochs",
+            "1",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "counts": {
+              "distinct_contents": 48,
+              "excluded_samples": 0,
+              "included_rows": 48,
+              "test_rows": 9,
+              "total_samples": 48,
+              "train_rows": 30,
+              "validation_rows": 9
+            },
+            "generation_settings": {
+              "accumulation_steps": 3,
+              "batch": 4,
+              "epochs": 1,
+              "generated_program_sha256": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+              "generated_trainer_version": 1,
+              "init_seed": 42,
+              "initialization_algorithm": "splitmix64-box-muller-f64-v1",
+              "lr": 0.029999999329447746,
+              "preparation_binary_sha256": "5c25683249aea496c354007248c77d2a352578fdedad4eeb5af4363e6b2d6ffb",
+              "recipe": "adamw",
+              "schema_version": 4
+            },
+            "message_type": "text_prepared",
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\prepared-one",
+            "transform_version": "word-hash-l2-sha256-v1"
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\cuda\\neura.exe",
+            "text",
+            "prepare",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\labeled.json",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\prepared-three",
+            "--batch",
+            "4",
+            "--accumulate",
+            "3",
+            "--epochs",
+            "3",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "counts": {
+              "distinct_contents": 48,
+              "excluded_samples": 0,
+              "included_rows": 48,
+              "test_rows": 9,
+              "total_samples": 48,
+              "train_rows": 30,
+              "validation_rows": 9
+            },
+            "generation_settings": {
+              "accumulation_steps": 3,
+              "batch": 4,
+              "epochs": 3,
+              "generated_program_sha256": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+              "generated_trainer_version": 1,
+              "init_seed": 42,
+              "initialization_algorithm": "splitmix64-box-muller-f64-v1",
+              "lr": 0.029999999329447746,
+              "preparation_binary_sha256": "5c25683249aea496c354007248c77d2a352578fdedad4eeb5af4363e6b2d6ffb",
+              "recipe": "adamw",
+              "schema_version": 4
+            },
+            "message_type": "text_prepared",
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\prepared-three",
+            "transform_version": "word-hash-l2-sha256-v1"
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\cuda\\neura.exe",
+            "text",
+            "train",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\prepared-one",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-1",
+            "--device",
+            "cuda:0",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_override": false,
+            "elapsed_ms": 167.1581,
+            "message_type": "text_trained",
+            "optimizer_state_saved": true,
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-1",
+            "program_edited": false,
+            "progress": {
+              "checkpoint_contract_version": 1,
+              "completed_epochs": 1,
+              "device_override": false,
+              "epochs_this_run": 1,
+              "parent_device": null,
+              "parent_receipt_sha256": null,
+              "parent_run_id": null
+            },
+            "recorded_device": null,
+            "run_id": "db377cd7662c3d8b943bf214f6aadec7fa01469691c4e805133fc54ade032ce7",
+            "test_evaluated": false,
+            "train": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "correct": 30,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 10,
+              "rows": 30
+            },
+            "training_elapsed_ms": 80.7245,
+            "training_timing_scope": "synchronized_main_execution_excluding_device_initialization",
+            "validation": {
+              "accuracy": 0.7777777777777778,
+              "confusion": [
+                [
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 7,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            }
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\cuda\\neura.exe",
+            "text",
+            "resume",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-1",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-2",
+            "--epochs",
+            "1",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_override": false,
+            "elapsed_ms": 153.028,
+            "message_type": "text_resumed",
+            "optimizer_state_saved": true,
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-2",
+            "program_edited": false,
+            "progress": {
+              "checkpoint_contract_version": 1,
+              "completed_epochs": 2,
+              "device_override": false,
+              "epochs_this_run": 1,
+              "parent_device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "parent_receipt_sha256": "886bdb7571f7a8d35877cbcd2086eb62f1ba6b68b98513be55c7f096bdda854a",
+              "parent_run_id": "db377cd7662c3d8b943bf214f6aadec7fa01469691c4e805133fc54ade032ce7"
+            },
+            "recorded_device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "run_id": "d715db678a0014a829e38689d0800e7cfde7bc3874052003ba7244751e5a321f",
+            "test_evaluated": false,
+            "train": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "correct": 30,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 10,
+              "rows": 30
+            },
+            "training_elapsed_ms": 67.9226,
+            "training_timing_scope": "synchronized_main_execution_excluding_device_initialization",
+            "validation": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 9,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            }
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\cuda\\neura.exe",
+            "text",
+            "resume",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-2",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-3",
+            "--epochs",
+            "1",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_override": false,
+            "elapsed_ms": 128.7481,
+            "message_type": "text_resumed",
+            "optimizer_state_saved": true,
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-3",
+            "program_edited": false,
+            "progress": {
+              "checkpoint_contract_version": 1,
+              "completed_epochs": 3,
+              "device_override": false,
+              "epochs_this_run": 1,
+              "parent_device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "parent_receipt_sha256": "4dee13ebc3b6232ccb5feb891c685b63da19605c20b3993837a938dfa2be1639",
+              "parent_run_id": "d715db678a0014a829e38689d0800e7cfde7bc3874052003ba7244751e5a321f"
+            },
+            "recorded_device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "run_id": "bf8541aaf3050a9d9e2b052b5688637b22c7a5f158decda42ec40721f96fee2a",
+            "test_evaluated": false,
+            "train": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "correct": 30,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 10,
+              "rows": 30
+            },
+            "training_elapsed_ms": 69.199,
+            "training_timing_scope": "synchronized_main_execution_excluding_device_initialization",
+            "validation": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 9,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            }
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\cuda\\neura.exe",
+            "text",
+            "train",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\prepared-three",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\continuous",
+            "--device",
+            "cuda:0",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_override": false,
+            "elapsed_ms": 311.6174,
+            "message_type": "text_trained",
+            "optimizer_state_saved": true,
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\continuous",
+            "program_edited": false,
+            "progress": {
+              "checkpoint_contract_version": 1,
+              "completed_epochs": 3,
+              "device_override": false,
+              "epochs_this_run": 3,
+              "parent_device": null,
+              "parent_receipt_sha256": null,
+              "parent_run_id": null
+            },
+            "recorded_device": null,
+            "run_id": "289d362a0cd40403b4707399559c19618dd194d306a55cdf498de01f2c2e3e87",
+            "test_evaluated": false,
+            "train": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "correct": 30,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 10,
+              "rows": 30
+            },
+            "training_elapsed_ms": 234.1484,
+            "training_timing_scope": "synchronized_main_execution_excluding_device_initialization",
+            "validation": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 9,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            }
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\cuda\\neura.exe",
+            "text",
+            "evaluate",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-3",
+            "--split",
+            "test",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "classes": [
+              "возврат",
+              "доставка",
+              "доступ"
+            ],
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_override": false,
+            "majority_class": "возврат",
+            "message_type": "text_evaluated",
+            "metrics": {
+              "accuracy": 1.0,
+              "confusion": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ],
+              "correct": 9,
+              "majority_accuracy": 0.3333333333333333,
+              "majority_correct": 3,
+              "rows": 9
+            },
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-3",
+            "recorded_device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "run_id": "bf8541aaf3050a9d9e2b052b5688637b22c7a5f158decda42ec40721f96fee2a",
+            "scores_are_probabilities": false,
+            "split": "test"
+          }
+        },
+        {
+          "arguments": [
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\dist\\cuda\\neura.exe",
+            "text",
+            "suggest",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\epoch-3",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\unlabeled.json",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\proposals.jsonl",
+            "--json"
+          ],
+          "exit_code": 0,
+          "output": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_override": false,
+            "imported": false,
+            "message_type": "text_suggested",
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\text-resume-demo-20261110-18637cc8\\cuda-0\\proposals.jsonl",
+            "proposed": 6,
+            "recorded_device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "run_id": "bf8541aaf3050a9d9e2b052b5688637b22c7a5f158decda42ec40721f96fee2a",
+            "scores_are_probabilities": false,
+            "skipped": 0
+          }
+        }
+      ],
+      "chain": [
+        {
+          "path": "target/text-resume-demo-20261110-18637cc8/cuda-0/epoch-1",
+          "run_id": "db377cd7662c3d8b943bf214f6aadec7fa01469691c4e805133fc54ade032ce7",
+          "receipt_sha256": "886bdb7571f7a8d35877cbcd2086eb62f1ba6b68b98513be55c7f096bdda854a",
+          "progress": {
+            "checkpoint_contract_version": 1,
+            "epochs_this_run": 1,
+            "completed_epochs": 1,
+            "parent_run_id": null,
+            "parent_receipt_sha256": null,
+            "parent_device": null,
+            "device_override": false
+          },
+          "files": {
+            "main.nr": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+            "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+            "model.safetensors": "3b9af81257a7a066030be9b13cf74ec3aae551b71981a01a9b929e3764c39fc2",
+            "optimizer.nstate": "4f8a5222a509e16e5dca9dbe9dd76f338cc3b376f0b3455a985269bdd3198449",
+            "settings.json": "26f5ac3f8e1ef0f668dbd846ae288dcabbd1c53b68b253a33af0f3fd681d82b1",
+            "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+            "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+            "training-control.nstate": "6e1749bc2df91c3a6ae7039cb5e88b933160f4fd6c20dabb89be467fb141680e",
+            "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef"
+          }
+        },
+        {
+          "path": "target/text-resume-demo-20261110-18637cc8/cuda-0/epoch-2",
+          "run_id": "d715db678a0014a829e38689d0800e7cfde7bc3874052003ba7244751e5a321f",
+          "receipt_sha256": "4dee13ebc3b6232ccb5feb891c685b63da19605c20b3993837a938dfa2be1639",
+          "progress": {
+            "checkpoint_contract_version": 1,
+            "epochs_this_run": 1,
+            "completed_epochs": 2,
+            "parent_run_id": "db377cd7662c3d8b943bf214f6aadec7fa01469691c4e805133fc54ade032ce7",
+            "parent_receipt_sha256": "886bdb7571f7a8d35877cbcd2086eb62f1ba6b68b98513be55c7f096bdda854a",
+            "parent_device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "device_override": false
+          },
+          "files": {
+            "main.nr": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+            "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+            "model.safetensors": "caa037c1aa8038e6949cde2a249e382ee606f6d895ea4d2888827b35a99e5fe6",
+            "optimizer.nstate": "3032094c6910ee5152f7191708675a709221159aa33160c6da33a4ca18e5cbd2",
+            "settings.json": "26f5ac3f8e1ef0f668dbd846ae288dcabbd1c53b68b253a33af0f3fd681d82b1",
+            "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+            "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+            "training-control.nstate": "35a3c596fb1f45909211e4c93deccdd55c2cd78c2d702c35bfe803e29e98ed45",
+            "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef"
+          }
+        },
+        {
+          "path": "target/text-resume-demo-20261110-18637cc8/cuda-0/epoch-3",
+          "run_id": "bf8541aaf3050a9d9e2b052b5688637b22c7a5f158decda42ec40721f96fee2a",
+          "receipt_sha256": "5424017d7ebb56e033c6e3fd8e8b13c783d7a089477828a6ab245d2579c9f5bc",
+          "progress": {
+            "checkpoint_contract_version": 1,
+            "epochs_this_run": 1,
+            "completed_epochs": 3,
+            "parent_run_id": "d715db678a0014a829e38689d0800e7cfde7bc3874052003ba7244751e5a321f",
+            "parent_receipt_sha256": "4dee13ebc3b6232ccb5feb891c685b63da19605c20b3993837a938dfa2be1639",
+            "parent_device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "device_override": false
+          },
+          "files": {
+            "main.nr": "a388ecd58b0df85921a6c7387e4b911edc69fcd91a1844310e79df681bb73524",
+            "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+            "model.safetensors": "bb59709134a0cfa00dc87163d2beb54e74e28724aacad9e977e278c06f92852e",
+            "optimizer.nstate": "51fb4889492628bc8bdb484d7b0baf23ac8b1ca0c36fb67315c669f39b20d91b",
+            "settings.json": "26f5ac3f8e1ef0f668dbd846ae288dcabbd1c53b68b253a33af0f3fd681d82b1",
+            "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+            "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+            "training-control.nstate": "35a3c596fb1f45909211e4c93deccdd55c2cd78c2d702c35bfe803e29e98ed45",
+            "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef"
+          }
+        }
+      ],
+      "exact_same_backend_bytes": {
+        "model.safetensors": "bb59709134a0cfa00dc87163d2beb54e74e28724aacad9e977e278c06f92852e",
+        "optimizer.nstate": "51fb4889492628bc8bdb484d7b0baf23ac8b1ca0c36fb67315c669f39b20d91b"
+      },
+      "evaluation_scope": "Fixed synthetic fixture; no held-out general quality claim."
+    }
+  ],
+  "test_file": {
+    "path": "target/prepare_text_resume_demo.py",
+    "sha256": "ed689962d85686505df73d757d3186feb161b035e11b52729bcf3150da59455f"
+  }
+}

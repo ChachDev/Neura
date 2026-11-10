@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "message_type": "cuda_windows_crt_verification",
+  "generated_at_utc": "2026-11-09T22:59:10.826806Z",
+  "status": "passed",
+  "scope": "Controlled same-source C++ driver-loader link and execution probe; production CLI/runtime rebuilding is verified separately by the parent pipeline.",
+  "diagnosis": {
+    "source": "CUDA13.2.1 cuda.lib is a static driver-loader C archive whose eight members request LIBCMT. cudarc dynamic-linking selects this archive; the fifteen Candle kernel objects already select MD_DynamicRelease.",
+    "cause_is_nvcc_device_link_or_libmoe_archive": false,
+    "baseline_map_already_has_no_libcmt_members": true,
+    "baseline_interpretation": "The baseline warning establishes conflicting default-library requests; it does not by itself establish that two CRT implementations were loaded into the executable.",
+    "selected_resolution": "Explicitly exclude the conflicting LIBCMT default request when linking an MSVC CUDA target that uses the dynamic CRT. This chooses the intended CRT; it does not ignore linker warnings or rewrite the NVIDIA archive."
+  },
+  "primary_sources": [
+    {
+      "title": "Microsoft LNK4098: dynamic CRT selection and /NODEFAULTLIB table",
+      "url": "https://learn.microsoft.com/en-us/cpp/error-messages/tool-errors/linker-tools-warning-lnk4098?view=msvc-170"
+    },
+    {
+      "title": "NVIDIA CUDA13.2 Update1 NVCC: Windows hybrid runtime and separate device-link options",
+      "url": "https://docs.nvidia.com/cuda/archive/13.2.1/cuda-compiler-driver-nvcc/index.html"
+    }
+  ],
+  "toolchain_report": {
+    "path": "research/results/cuda-toolchain.json",
+    "sha256": "eb92d62d430e8ba09e2c24c30e9dbfc309fc8921e0065c8af16c8d50c1390ec9",
+    "size_bytes": 10942
+  },
+  "probe_source": {
+    "path": "target/cuda-crt-probe/driver.cpp",
+    "sha256": "f00ce3ac83d5c1047f5e7e23b081445028bd644f2490bbe3fa12dae2bdd47ecf",
+    "size_bytes": 277,
+    "text": "#include <cuda.h>\n#include <stdio.h>\nint main() { int version=0; CUresult init=cuInit(0); CUresult get=cuDriverGetVersion(&version); printf(\"cuInit=%d cuDriverGetVersion=%d version=%d\\n\",(int)init,(int)get,version); return init==CUDA_SUCCESS && get==CUDA_SUCCESS ? 0 : 1; }\n"
+  },
+  "compiler_flags": [
+    "/nologo",
+    "/MD",
+    "/EHsc"
+  ],
+  "link_flags_common": [
+    "/LIBPATH:target/cuda-toolchain/cuda-13.2.1/lib/x64",
+    "cuda.lib",
+    "/VERBOSE:LIB",
+    "/MAP:<variant>.map",
+    "/OUT:<variant>.exe"
+  ],
+  "fixed_additional_link_flag": "/NODEFAULTLIB:LIBCMT",
+  "command_template": [
+    "python",
+    "target/cuda_env_command.py",
+    "cl.exe",
+    "/nologo",
+    "/MD",
+    "/EHsc",
+    "/Itarget/cuda-toolchain/cuda-13.2.1/include",
+    "target/cuda-crt-probe/driver.cpp",
+    "/Fo<variant>.obj",
+    "/link",
+    "/LIBPATH:target/cuda-toolchain/cuda-13.2.1/lib/x64",
+    "cuda.lib",
+    "/VERBOSE:LIB",
+    "/MAP:<variant>.map",
+    "/OUT:<variant>.exe",
+    "<fixed variant only: /NODEFAULTLIB:LIBCMT>"
+  ],
+  "command_path_note": "Probe commands used equivalent absolute workspace paths; this report normalizes them to relative paths and names variant-specific output placeholders.",
+  "driver_archive": {
+    "path": "target/cuda-toolchain/cuda-13.2.1/lib/x64/cuda.lib",
+    "sha256": "a1220b4d778dd916412e2b23593dd2b16e26b92c5dbaff99ec4297a7ef2d9753",
+    "size_bytes": 824626,
+    "members": [
+      "_out\\wddm2_amd64_release\\cuda_driverloader_generated_cuda_driverloader_cuda.obj",
+      "_out\\wddm2_amd64_release\\cuda_driverloader_generated_cuda_driverloader_cudaHidden.obj",
+      "_out\\wddm2_amd64_release\\cuda_driverloader_generated_cuda_driverloader_cudaProfiler.obj",
+      "_out\\wddm2_amd64_release\\cuda_driverloader_generated_cuda_driverloader_cudaGL.obj",
+      "_out\\wddm2_amd64_release\\cuda_driverloader_generated_cuda_driverloader_cudaD3D9.obj",
+      "_out\\wddm2_amd64_release\\cuda_driverloader_generated_cuda_driverloader_cudaD3D10.obj",
+      "_out\\wddm2_amd64_release\\cuda_driverloader_generated_cuda_driverloader_cudaD3D11.obj",
+      "_out\\wddm2_amd64_release\\cuda_driverloader_driverLoaderCore.obj"
+    ],
+    "default_libcmt_directive_count": 8,
+    "runtime_failifmismatch_present": false,
+    "directives": {
+      "path": "target/cuda-crt-probe/cuda.lib-directives.txt",
+      "sha256": "49b65a9f343fb9f3069062cb5f121f18bcab7d6c9b3f6b592954b86cfaec53ac",
+      "size_bytes": 1617
+    },
+    "member_list": {
+      "path": "target/cuda-crt-probe/cuda-lib-members.txt",
+      "sha256": "4fa1fafbc6dd22ec038d641c46327b8055292597619c203cf1bb929a4481a327",
+      "size_bytes": 788
+    }
+  },
+  "candle_kernel_archive": {
+    "member_count": 15,
+    "md_dynamic_release_directive_count": 15,
+    "libcmt_directive_count": 0,
+    "directives": {
+      "path": "target/cuda-crt-probe/libmoe-directives.txt",
+      "sha256": "acbe1ca60bf3e2fd7b6ed5f0d5460bf30785bbce9022dd6518a642de8acf52a7",
+      "size_bytes": 5747
+    },
+    "member_list": {
+      "path": "target/cuda-crt-probe/libmoe-members.txt",
+      "sha256": "2a0c6f384546b88d5d80c2bc6b66aafbaf8bebe1ef209953ba8ff85b54921949",
+      "size_bytes": 2168
+    }
+  },
+  "variants": [
+    {
+      "name": "default",
+      "compile_exit_code": 0,
+      "warning_lnk4098": true,
+      "libcmt_mentions_in_link_log": 7,
+      "link_map": {
+        "libcmt_mentions": 0,
+        "msvcrt_mentions": 123,
+        "ucrt_mentions": 63,
+        "vcruntime_mentions": 12
+      },
+      "run_exit_code": 0,
+      "run_stdout": "cuInit=0 cuDriverGetVersion=0 version=13040\r\n",
+      "artifacts": {
+        "link_log": {
+          "path": "target/cuda-crt-probe/driver-default-current-link.log",
+          "sha256": "ebf1dddaa279825ece7de09f9f20d31d267d531d298db1a6d9153317dfb01f68",
+          "size_bytes": 5737
+        },
+        "map": {
+          "path": "target/cuda-crt-probe/driver-default-current.map",
+          "sha256": "3267d86cc07993d39d0674b42b7f0c0b2ffa9e4c9671279a3cdc0ad944ba9d83",
+          "size_bytes": 199580
+        },
+        "run_output": {
+          "path": "target/cuda-crt-probe/driver-default-current-run.txt",
+          "sha256": "d817e04f6e2b6661154cbf9fde101819164ad53e2a11dc744449a951f4775332",
+          "size_bytes": 45
+        },
+        "executable": {
+          "path": "target/cuda-crt-probe/driver-default-current.exe",
+          "sha256": "5bd9501198bb64b81cd6e2c6aceee069fdc85076320a4bc1f0279858db1b18e9",
+          "size_bytes": 69120
+        }
+      }
+    },
+    {
+      "name": "explicit_dynamic_crt",
+      "compile_exit_code": 0,
+      "warning_lnk4098": false,
+      "libcmt_mentions_in_link_log": 0,
+      "link_map": {
+        "libcmt_mentions": 0,
+        "msvcrt_mentions": 123,
+        "ucrt_mentions": 63,
+        "vcruntime_mentions": 12
+      },
+      "run_exit_code": 0,
+      "run_stdout": "cuInit=0 cuDriverGetVersion=0 version=13040\r\n",
+      "artifacts": {
+        "link_log": {
+          "path": "target/cuda-crt-probe/driver-dynamic-link.log",
+          "sha256": "402e49a9ae5948c952b4c4ac821c1243a8a716c85994f7fec84ad63a51f750e5",
+          "size_bytes": 4787
+        },
+        "map": {
+          "path": "target/cuda-crt-probe/driver-dynamic.map",
+          "sha256": "6959c763eec0674c5e549e76d2e54f018f484747de9fc56da6776db3b4262efb",
+          "size_bytes": 199500
+        },
+        "run_output": {
+          "path": "target/cuda-crt-probe/driver-dynamic-run.txt",
+          "sha256": "d817e04f6e2b6661154cbf9fde101819164ad53e2a11dc744449a951f4775332",
+          "size_bytes": 45
+        },
+        "executable": {
+          "path": "target/cuda-crt-probe/driver-dynamic.exe",
+          "sha256": "d3cee734497290b150cbf9e7bdca6e83863344c4fb85fafa34e3007f821e084b",
+          "size_bytes": 69120
+        }
+      }
+    }
+  ],
+  "fixed_executable_dependencies": {
+    "names": [
+      "KERNEL32.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll"
+    ],
+    "probe": {
+      "path": "target/cuda-crt-probe/driver-dynamic-dependents.txt",
+      "sha256": "1229a723cb2eb973503b39b18ebd223145990faf2396f048508b39ee9422e208",
+      "size_bytes": 591
+    }
+  },
+  "checks": {
+    "same_probe_source_for_both_variants": true,
+    "default_reproduces_lnk4098": true,
+    "explicit_dynamic_selection_has_no_lnk4098": true,
+    "fixed_log_and_map_have_no_libcmt": true,
+    "fixed_map_has_msvcrt_and_ucrt": true,
+    "both_actual_driver_calls_succeed": true,
+    "kernel_archive_has_15_dynamic_crt_objects_and_no_libcmt": true,
+    "driver_archive_requests_libcmt_without_runtime_failifmismatch": true
+  },
+  "production_change": {
+    "files": [
+      {
+        "path": "crates/neura-cli/build.rs",
+        "sha256": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+        "size_bytes": 786
+      },
+      {
+        "path": "crates/neura-runtime/build.rs",
+        "sha256": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+        "size_bytes": 786
+      }
+    ],
+    "conditions": [
+      "CARGO_FEATURE_CUDA is present",
+      "CARGO_CFG_TARGET_ENV equals msvc",
+      "CARGO_CFG_TARGET_FEATURE does not contain crt-static"
+    ],
+    "emitted_link_argument": "/NODEFAULTLIB:LIBCMT",
+    "other_target_configurations": "No link argument is emitted.",
+    "no_archive_modification": true,
+    "no_nvcc_recompilation_required_by_this_link_fix": true
+  }
+}

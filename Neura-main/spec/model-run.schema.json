@@ -1,0 +1,449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neura:model-run:1",
+  "title": "Neura completed custom model run version 1",
+  "description": "Schema for model-run.json. This completed receipt is an inventory, not a journal by itself or a signed authenticity proof. Runtime also validates canonical trainer, full hashes, exact native AdamW state/weights/boundary and executable identity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "format",
+    "runtime_binary_sha256",
+    "device",
+    "limits",
+    "contract",
+    "source_files",
+    "files",
+    "progress",
+    "checkpoint_plan_sha256",
+    "program_stdout"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "format": {
+      "const": "neura-model-run"
+    },
+    "runtime_binary_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "device": {
+      "$ref": "#/$defs/device"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_steps",
+        "max_total_elements",
+        "max_matmul_work"
+      ],
+      "properties": {
+        "max_steps": {
+          "$ref": "#/$defs/budget"
+        },
+        "max_total_elements": {
+          "$ref": "#/$defs/budget"
+        },
+        "max_matmul_work": {
+          "$ref": "#/$defs/budget"
+        }
+      }
+    },
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "source_files": {
+      "type": "object",
+      "minProperties": 3,
+      "maxProperties": 74,
+      "required": [
+        "main.nr",
+        "model.nr",
+        "train.csv"
+      ],
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/hash"
+      },
+      "description": "Exact source snapshot, including unused .nr, data and settings files; generated adapters and runtime outputs are excluded. Runtime also verifies canonical main.nr and strict model declarations."
+    },
+    "files": {
+      "type": "object",
+      "minProperties": 11,
+      "maxProperties": 74,
+      "required": [
+        "main.nr",
+        "model.nr",
+        "train.csv",
+        "_model_probe.nr",
+        "_model_epoch.nr",
+        "_model-control.nstate",
+        "model-probe.nstate",
+        "model.safetensors",
+        "training.nstate",
+        "boundary.nstate",
+        "checkpoint.json"
+      ],
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/hash"
+      },
+      "description": "Exact completed snapshot inventory, excluding model-run.json itself. checkpoint.json is copied from the final committed generation; the separate journal remains the recovery root."
+    },
+    "progress": {
+      "$ref": "#/$defs/progress"
+    },
+    "checkpoint_plan_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "program_stdout": {
+      "type": "string",
+      "maxLength": 1048576
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "selected",
+        "ordinal",
+        "fallback_reason",
+        "cuda_compiled",
+        "backend"
+      ],
+      "properties": {
+        "requested": {
+          "type": "string",
+          "maxLength": 15,
+          "pattern": "^(cpu|auto|cuda:(0|[1-9][0-9]*))$"
+        },
+        "selected": {
+          "enum": [
+            "cpu",
+            "cuda"
+          ]
+        },
+        "ordinal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "fallback_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "cuda_compiled": {
+          "type": "boolean"
+        },
+        "backend": {
+          "enum": [
+            "candle-cpu",
+            "candle-cuda"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ordinal": {
+                "type": "null"
+              },
+              "backend": {
+                "const": "candle-cpu"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ordinal": {
+                "type": "integer"
+              },
+              "backend": {
+                "const": "candle-cuda"
+              },
+              "cuda_compiled": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "const": "auto"
+              },
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fallback_reason": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "fallback_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "pattern": "^cuda:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "const": "cuda"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "epochs_this_run",
+        "completed_epochs",
+        "parent_receipt_sha256",
+        "device_override"
+      ],
+      "properties": {
+        "epochs_this_run": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "completed_epochs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "parent_receipt_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/hash"
+            }
+          ]
+        },
+        "device_override": {
+          "type": "boolean",
+          "description": "Explicit backend/ordinal choice for completed-run resume; false for a fresh run. Recovery always uses the plan backend and ordinal."
+        }
+      },
+      "description": "Target epochs in a plan; actual completed epochs in a completed receipt. Runtime requires epochs_this_run <= completed_epochs, and binds the copied parent receipt when this is a resumed segment.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "parent_receipt_sha256": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "device_override": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "metadata",
+        "parameters_are_tuple",
+        "parameter_shapes",
+        "lr",
+        "batch",
+        "accumulation_steps",
+        "default_epochs",
+        "validation_cap",
+        "columns",
+        "train_rows"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "metadata": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": 1
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            },
+            {
+              "const": 1
+            },
+            {
+              "const": 1
+            },
+            {
+              "const": 0
+            }
+          ],
+          "items": false,
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "contract version, model id, revision, AdamW, file row order, no RNG"
+        },
+        "parameters_are_tuple": {
+          "type": "boolean"
+        },
+        "parameter_shapes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 337,
+          "items": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4194304
+            }
+          },
+          "description": "Ordered f32 parameter shapes. A scalar has shape []. Runtime additionally checks nonempty tensors and aggregate native element/leaf budgets."
+        },
+        "lr": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Positive finite f32, with representability and exact native bit equality additionally checked by runtime."
+        },
+        "batch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "accumulation_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "default_epochs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "validation_cap": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Positive finite f32, with representability and exact native bit equality additionally checked by runtime."
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "train_rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "parameters_are_tuple": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameter_shapes": {
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "Native probe-derived shape/recipe contract; model source and all data/settings remain separately pinned by full inventory. This is not a proof that a loss computes a mean."
+    }
+  }
+}

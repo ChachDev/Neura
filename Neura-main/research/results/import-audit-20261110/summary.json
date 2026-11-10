@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "status": "passed_with_explicit_environment_limits",
+  "original_archive_sha256": "891f3667394372d031d764359f3f5eb4d0572c99664e4ef9828aa705b99c4688",
+  "rust": {
+    "full_workspace_passed": 423,
+    "failed": 0,
+    "new_unique_tests_after_full_build": 5,
+    "unique_harness_successes": 428,
+    "unverified_windows_symlink_branches": 3,
+    "note": "Two symlink-only tests return early; one test skips only its alias branch. These are not verified behavior.",
+    "additional_runtime_unit_passed": 48,
+    "additional_next_token_cli_passed": 1,
+    "fmt": "passed",
+    "clippy_workspace_all_targets_deny_warnings": "passed"
+  },
+  "cpu_verifiers": [
+    {
+      "name": "smoke",
+      "passed": 27,
+      "report": "final-smoke.json"
+    },
+    {
+      "name": "data_workflow",
+      "passed": 55,
+      "report": "final-data-workflow.json"
+    },
+    {
+      "name": "configuration",
+      "passed": 14,
+      "report": "final-configuration.json"
+    },
+    {
+      "name": "numerics",
+      "passed": 10,
+      "report": "final-numerics.json"
+    },
+    {
+      "name": "training_core",
+      "passed": 17,
+      "report": "final-training-core.json"
+    },
+    {
+      "name": "accumulation",
+      "passed": 10,
+      "report": "final-accumulation.json"
+    },
+    {
+      "name": "device_execution",
+      "passed": 5,
+      "report": "final-device-execution.json"
+    },
+    {
+      "name": "text_workflow",
+      "passed": 22,
+      "report": "final-text-workflow.json"
+    },
+    {
+      "name": "text_resume",
+      "passed": 17,
+      "report": "final-text-resume.json"
+    },
+    {
+      "name": "custom_trainer",
+      "passed": 24,
+      "report": "final-custom-trainer-utf8.json"
+    },
+    {
+      "name": "checkpoint_recovery",
+      "passed": 47,
+      "report": "final-checkpoint-recovery-utf8.json"
+    },
+    {
+      "name": "custom_recovery",
+      "passed": 56,
+      "report": "final-custom-recovery-utf8.json"
+    }
+  ],
+  "ui": {
+    "suites": [
+      {
+        "suite": "browser",
+        "passed": 40,
+        "report": "final-ui/browser/report.json"
+      },
+      {
+        "suite": "configuration",
+        "passed": 10,
+        "report": "final-ui/configuration/report.json"
+      },
+      {
+        "suite": "keyboard",
+        "passed": 10,
+        "report": "final-ui/keyboard/report.json"
+      }
+    ],
+    "passed": 60,
+    "helper_cases": [
+      4,
+      3,
+      4
+    ],
+    "final_screenshots": 33,
+    "note": "UI acceptance preceded final attention/metric fixes; the UI sources did not change afterward."
+  },
+  "cpu_acceptance_binary_sha256": "166e793b265f72a35fe2b9bb951993b77aa112922ad454f18103a7aa6b74156a",
+  "ui_acceptance_binary_sha256": "8c69f149752e072afc6a6947a8006943b5e7cf00b69182c106db2bef0792fd1b",
+  "post_test_addition_binary_sha256": "fe3292d09307ff1c35dfc8e0bbecb5f136d974a5d386cc0a6ecd28820d9bb814",
+  "provenance_note": "Only four cfg(test) runtime tests and one CLI integration test were added after the full Rust build; implementation behavior was unchanged. Recompilation changed the binary identity. Reports retain the hash of the actual tested executable. The independent Python launcher was subsequently fixed and separately verified.",
+  "gpu": {
+    "exercised": false,
+    "cuda_build_exercised": false,
+    "reason": "No NVIDIA hardware access or CUDA toolkit on this host.",
+    "expected_failure_reports": [
+      "final-cuda-unavailable.json",
+      "final-cuda-missing-binary.json"
+    ],
+    "cpu_side_of_new_gate": "passed: gradients and 4+2 resume"
+  },
+  "transformer": {
+    "parameters": 4969,
+    "steps": [
+      0,
+      32,
+      48
+    ],
+    "training_probe_cross_entropy": [
+      5.8132500648498535,
+      1.0931942462921143,
+      0.6267859935760498
+    ],
+    "resume_32_plus_16_equals_48": true,
+    "held_out_quality_claim": false
+  },
+  "python_environment": {
+    "PYTHONUTF8": "1",
+    "PYTHONIOENCODING": "utf-8",
+    "launcher_also_tested_under_forced_cp1252": true
+  },
+  "screenshots": [
+    {
+      "phase": "baseline-ui",
+      "suite": "configuration",
+      "path": "baseline-ui/configuration/configuration-qa-class-added.png",
+      "sha256": "57cec792a024cd5a09a0cedf13ff2cd2e12dc9090f371b603a27b4f0bd18e83f"
+    },
+    {
+      "phase": "baseline-ui",
+      "suite": "configuration",
+      "path": "baseline-ui/configuration/configuration-qa-new-class-labeled.png",
+      "sha256": "6fedb2eb6630014667bfc55c1362d5ea0987fd054fa474a185934683447d081c"
+    },
+    {
+      "phase": "baseline-ui",
+      "suite": "configuration",
+      "path": "baseline-ui/configuration/configuration-qa-used-class-renamed.png",
+      "sha256": "6bad1457a4efda80d8a314525495b2b35ba37268852f12fcd33e8dbf63f95754"
+    },
+    {
+      "phase": "baseline-ui",
+      "suite": "configuration",
+      "path": "baseline-ui/configuration/configuration-qa-restricted-tools-old-marks.png",
+      "sha256": "bf4de34d8017a8a1f4d8fd13c05294e594fd293e697bed5c1a6cad5f28a1df93"
+    },
+    {
+      "phase": "baseline-ui",
+      "suite": "configuration",
+      "path": "baseline-ui/configuration/configuration-qa-profile-imported.png",
+      "sha256": "452958429c8ce51400d6a4fbc8f95b67e239b8659ca07597ea0e25777626bf89"
+    },
+    {
+      "phase": "baseline-ui",
+      "suite": "keyboard",
+      "path": "baseline-ui/keyboard/audio-b-held-preview.png",
+      "sha256": "a10894b0bfd0d3ddd44d51bce7af34d4b6464864c196ad46d6bdfa716aa09a18"
+    },
+    {
+      "phase": "baseline-ui",
+      "suite": "keyboard",
+      "path": "baseline-ui/keyboard/audio-b-released-range.png",
+      "sha256": "d166ff84287a27c96725c82f79f3f72022b6c57ce268a1641f6e12052f127149"
+    },
+    {
+      "phase": "baseline-ui",
+      "suite": "keyboard",
+      "path": "baseline-ui/keyboard/failure.png",
+      "sha256": "dcb4020e443dbd7cbd0c506a951d1306581628a68c018bcb98e6f0b122be7b21"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/startup-media-first.png",
+      "sha256": "ba4e147b3c758450634f7ab3cf89d5608abb1b1f481b789f7bce82da2b90ff6f"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/text-span.png",
+      "sha256": "a6b0b1c9f39de36197541ca65147be387bace5a40d8800be8e233b4a9657715c"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/image-box.png",
+      "sha256": "bf52cb6bb20f476a8418303df9e75eea684b9ee45f6da07cc0dcc4e3684428a5"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/image-card-class-edited.png",
+      "sha256": "2e3a3d69c920cf59ae584a9826d496370233d177ff8bcdc8e3d2d2d3560afa78"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/image-card-target-edited.png",
+      "sha256": "c5bf5c9b43f53d2f20d2704d66de2f8501f385e3b076629a66bbefd4c72ad112"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/image-card-invalid-error.png",
+      "sha256": "72b99b35de202d63aca72e87723c4c78a6ee1f4606fee155c4ecb771f7c341ee"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/image-linked-labels.png",
+      "sha256": "551828044a5f23f7854f215efe8002d44a214139fe48e25fe236424bd35e702c"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-direct-drag.png",
+      "sha256": "730ed17ec978ecb4a9ba59b2711df8e250612793e3ead1b5bf4b4b714f2bfdf2"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-segment.png",
+      "sha256": "e77c2b7798576b341b7b586b0a9f192b7046bc514a6a0bdd82cd7442d71f9c73"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-clear-boundaries.png",
+      "sha256": "1bc5f420ee6ec336a713021fae713cc4f3a2962f93f1e1b741b2ec0c8e8a0b66"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-frame-box.png",
+      "sha256": "b00d6aa565a146a923c3b2ab46179d54daa476a116f26ec1e45a6afa9fea337a"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-one-frame-summary.png",
+      "sha256": "3a3b491ac437173f14dcd2edc210be1e30610174eac82d55655451ddcdc15c2d"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/audio-segment.png",
+      "sha256": "b5b612747f9cd82720106f8ac52e3c82483ea11e68e65f20ffbf5e73c776f205"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-between-pts-box.png",
+      "sha256": "df2938725add0ebc43353a734d08199c2d66d91469ba55772478039bd661ede8"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/timeline-direct-create.png",
+      "sha256": "fcad0fe6342389f054176571c45c98b3ab4c2a7ec9f732c5c79f85e88e66a672"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/timeline-same-id-edit.png",
+      "sha256": "10648ebc7405292e49ad191d9f5135a85ecf3da229f8bd50cef6dfc59dc0ccc0"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/timeline-zoom-precision.png",
+      "sha256": "4e0b7ff7b0f5a7db0229eac24d4f42c796b6fea481b1ac899aa52e4841a48839"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/timeline-delete-undo.png",
+      "sha256": "cd7a946c0caeefe8222553a004da488d6415800625706252335cc97e8e074f21"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/timeline-deleted-reloaded.png",
+      "sha256": "1c2e0a4a9e488ba4b924c8cb980cd090b62a7d38232341d00d41602421174487"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-track-created.png",
+      "sha256": "db4b88696798839c64970db9bacc84dde99c184823d829efb3bc594f4a99c68f"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-track-playing.png",
+      "sha256": "0ba5da5b66e2698fb2b8bdd334267838535e268bff3932456187bbf6f6e8c1af"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-track-letterbox.png",
+      "sha256": "e9dccafbee795f1315da35ad2b069a73d43d9637e9581d3e4343f9cc6b7818da"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-track-exclusive-end.png",
+      "sha256": "121d743c1fada76533a98649ca0c47d5a3b2c9862ec698be36b7b2cec2f166ba"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-track-undo.png",
+      "sha256": "e25275d9f2aa159989464b2554a0fc290f0681d2a70638206c9a39c39ceb79cf"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "browser",
+      "path": "final-ui/browser/video-track-reloaded.png",
+      "sha256": "eac35094549fdddf96dd3ff0b7a1a7505cca06868878c5e66a06669a9e1da338"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "configuration",
+      "path": "final-ui/configuration/configuration-qa-class-added.png",
+      "sha256": "57cec792a024cd5a09a0cedf13ff2cd2e12dc9090f371b603a27b4f0bd18e83f"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "configuration",
+      "path": "final-ui/configuration/configuration-qa-new-class-labeled.png",
+      "sha256": "aaf5fe2ed3fdb99848b6ce62155fd7acb24d03a3ced54510f2c98a4e72ef5de1"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "configuration",
+      "path": "final-ui/configuration/configuration-qa-used-class-renamed.png",
+      "sha256": "6bad1457a4efda80d8a314525495b2b35ba37268852f12fcd33e8dbf63f95754"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "configuration",
+      "path": "final-ui/configuration/configuration-qa-restricted-tools-old-marks.png",
+      "sha256": "8c08561d3b0d87502b4181cf63e32bee1e0d09ca7b14cd603d6c01be4199b7ea"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "configuration",
+      "path": "final-ui/configuration/configuration-qa-profile-imported.png",
+      "sha256": "452958429c8ce51400d6a4fbc8f95b67e239b8659ca07597ea0e25777626bf89"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "keyboard",
+      "path": "final-ui/keyboard/audio-b-held-preview.png",
+      "sha256": "adfefdd5627d5495a0fc9d4acd211fd1f7e9a0776e39557bd338906ca5d5d74a"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "keyboard",
+      "path": "final-ui/keyboard/audio-b-released-range.png",
+      "sha256": "22323779726c3d6d3d0066715714adb90593d6b21a80ab583ccdca6a79af3838"
+    },
+    {
+      "phase": "final-ui",
+      "suite": "keyboard",
+      "path": "final-ui/keyboard/audio-mobile390-pointer-held.png",
+      "sha256": "a3af2f47d3546d2497ae2895fc95d11134c5bd06f8b0f72c2756bce8744f62f7"
+    }
+  ],
+  "paths_note": "Original reports retain observed absolute/runtime paths; screenshot paths in this index are relative to this directory. Temporary run directories and binaries are not packaged."
+}

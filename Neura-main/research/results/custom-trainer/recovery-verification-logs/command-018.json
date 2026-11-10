@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "model",
+    "train",
+    "${STAGE}\\regression\\detached-source",
+    "${STAGE}\\regression\\first-update-discarded",
+    "--epochs",
+    "4",
+    "--checkpoint-dir",
+    "${STAGE}\\regression\\first-update-journal",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": "after-update:1",
+  "process_id": 27064,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

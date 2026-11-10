@@ -1,0 +1,450 @@
+{
+  "binary_sha256": "166e793b265f72a35fe2b9bb951993b77aa112922ad454f18103a7aa6b74156a",
+  "device": "cpu",
+  "status": "passed",
+  "synthetic_training_probe_only": true,
+  "runs": [
+    {
+      "example": "transformer_byte",
+      "entry": "main.nr",
+      "stdout": "checkpoint step: 32 epoch: 1 cursor: 22\n",
+      "events": [
+        {
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": false,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        },
+        {
+          "message_type": "metric",
+          "name": "initial_probe_loss",
+          "schema_version": 1,
+          "step": 0,
+          "value": 5.8132500648498535
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 1,
+          "value": 5.989343166351318
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 2,
+          "value": 5.459606170654297
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 3,
+          "value": 5.087071895599365
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 4,
+          "value": 4.808671474456787
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 5,
+          "value": 4.564246654510498
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 6,
+          "value": 4.324913024902344
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 7,
+          "value": 4.062579154968262
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 8,
+          "value": 3.7423462867736816
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 9,
+          "value": 3.4572017192840576
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 10,
+          "value": 3.2442374229431152
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 11,
+          "value": 3.019850492477417
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 12,
+          "value": 2.8003134727478027
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 13,
+          "value": 2.6911184787750244
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 14,
+          "value": 2.5503039360046387
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 15,
+          "value": 2.315847635269165
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 16,
+          "value": 2.178161859512329
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 17,
+          "value": 2.0899250507354736
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 18,
+          "value": 2.0584211349487305
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 19,
+          "value": 1.9634389877319336
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 20,
+          "value": 1.9281388521194458
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 21,
+          "value": 1.8117114305496216
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 22,
+          "value": 1.7368335723876953
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 23,
+          "value": 1.8111687898635864
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 24,
+          "value": 1.4909782409667969
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 25,
+          "value": 1.3902628421783447
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 26,
+          "value": 1.626098871231079
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 27,
+          "value": 1.4672092199325562
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 28,
+          "value": 1.209177017211914
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 29,
+          "value": 1.2622928619384766
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 30,
+          "value": 1.4276713132858276
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 31,
+          "value": 1.1347274780273438
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 32,
+          "value": 0.9685238003730774
+        },
+        {
+          "message_type": "metric",
+          "name": "probe_loss",
+          "schema_version": 1,
+          "step": 32,
+          "value": 1.0931942462921143
+        }
+      ],
+      "source_sha256": "77e7ee90fd6d265f89a2b19a7e3ab17f37d31766567f95af930d307122bd5dce"
+    },
+    {
+      "example": "transformer_byte",
+      "entry": "resume.nr",
+      "stdout": "resumed checkpoint step: 32 epoch: 1 cursor: 22\ncheckpoint step: 48 epoch: 2 cursor: 12\n",
+      "events": [
+        {
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": false,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 33,
+          "value": 1.2399179935455322
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 34,
+          "value": 1.1239427328109741
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 35,
+          "value": 0.8518574833869934
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 36,
+          "value": 0.9004104137420654
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 37,
+          "value": 1.1336476802825928
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 38,
+          "value": 0.823997437953949
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 39,
+          "value": 0.7134972810745239
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 40,
+          "value": 0.9254248738288879
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 41,
+          "value": 0.8212416172027588
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 42,
+          "value": 0.6461117267608643
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 43,
+          "value": 0.7395268678665161
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 44,
+          "value": 0.5890385508537292
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 45,
+          "value": 0.6113710403442383
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 46,
+          "value": 0.8510286211967468
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 47,
+          "value": 0.569531261920929
+        },
+        {
+          "message_type": "metric",
+          "name": "train_loss_before_update",
+          "schema_version": 1,
+          "step": 48,
+          "value": 0.43619096279144287
+        },
+        {
+          "message_type": "metric",
+          "name": "probe_loss",
+          "schema_version": 1,
+          "step": 48,
+          "value": 0.6267859935760498
+        }
+      ],
+      "source_sha256": "c89813a414de5b803eb3eae5df4d9bca39f1a360221c941532fc59426d8c7198"
+    },
+    {
+      "example": "next_token",
+      "entry": "main.nr",
+      "stdout": "validation cross entropy: 0.015975982\nsaved next-token model\n",
+      "events": [
+        {
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": false,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "source_sha256": "5aca70b8c0da0abbb4abb0323bff1ddb54356fec857fa62fe9b1ab7e212f21cd"
+    },
+    {
+      "example": "next_token",
+      "entry": "predict.nr",
+      "stdout": "columns: <start>, hello, neura, <end>\nnext-token probabilities: Tensor(shape=[4, 4], values=[0.005282983, 0.9841509, 0.005282986, 0.005282986, 0.005282987, 0.005282987, 0.984151, 0.005282987, 0.005282987, 0.005282987, 0.005282987, 0.984151, 0.9841509, 0.005282983, 0.005282986, 0.005282986])\n",
+      "events": [
+        {
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": false,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "source_sha256": "607b090d22912a5107f1f6337f56d82352dbdfbb6752735c8fa9c3ed3c64465d"
+    }
+  ],
+  "checkpoint_step": 48,
+  "checkpoint_sha256": "ed00a6a1c21b007215ee4dd1a616a1bf18e460e9afd186f9c2262ae89e1295d5",
+  "weights_sha256": "59c9bf9c0a68f3b3b942c87608290661e97d97b4b4bd33f46396c7569c4752da",
+  "cuda_gate_cpu_probe": "loss 0.9336293\ngradient Tensor(shape=[3, 2], values=[0.045825817, 0.0001530163, 0.0, 0.0, 0.060675442, -0.058611903])\n",
+  "cuda_gate_cpu_resume_step": 6
+}

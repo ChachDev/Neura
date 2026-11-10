@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\rehashed-state-metadata",
+    "${STAGE}\\negative\\rehashed-state-metadata-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 27064,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Native training state metadata, epoch, or recipe differs from the recorded contract\",\"primary_span\":null}\n"
+}

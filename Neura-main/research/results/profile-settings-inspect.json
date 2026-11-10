@@ -1,0 +1,181 @@
+{
+  "at": "2026-11-09T20:29:42.063Z",
+  "source": "crates/neura-cli/assets/label-studio.html",
+  "sourceSha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+  "servedHtmlSha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+  "url": "http://127.0.0.1:56250/?build=c192a969b0f6",
+  "style": {
+    "name": "framed-sheet",
+    "seed": 943902234,
+    "redraw": false
+  },
+  "settings": {
+    "tabs": [
+      "classes",
+      "instructions",
+      "tools"
+    ],
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 768,
+        "height": 1024
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "views": 9,
+    "failures": 0
+  },
+  "workInstruction": {
+    "views": 3,
+    "failures": 0,
+    "actualInstructionFold": true,
+    "actualClassDescriptionTooltip": true
+  },
+  "reports": [
+    "profile-settings-classes-inspect.json",
+    "profile-settings-instructions-inspect.json",
+    "profile-settings-tools-inspect.json",
+    "profile-settings-work-inspect.json"
+  ],
+  "images": [
+    "profile-settings-classes.png",
+    "profile-settings-classes-tablet.png",
+    "profile-settings-classes-mobile.png",
+    "profile-settings-instructions.png",
+    "profile-settings-instructions-tablet.png",
+    "profile-settings-instructions-mobile.png",
+    "profile-settings-tools.png",
+    "profile-settings-tools-tablet.png",
+    "profile-settings-tools-mobile.png",
+    "profile-settings-work.png",
+    "profile-settings-work-tablet.png",
+    "profile-settings-work-mobile.png"
+  ],
+  "findings": [
+    {
+      "tab": "classes",
+      "level": "WARN",
+      "id": "no-poster",
+      "width": 1440,
+      "message": "1 clip(s) without a poster.",
+      "fix": "Give every clip a poster frame: in the study of 100 Sites of the Day only 31% had one, and the blank or grey boxes before the clips played were recorded as faults (references/imagery.md §11).",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "tab": "classes",
+      "level": "WARN",
+      "id": "many-h1",
+      "width": 1440,
+      "message": "2 h1 elements.",
+      "fix": "One h1 per page; section titles are h2.",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "tab": "classes",
+      "level": "WARN",
+      "id": "tiny-text",
+      "width": 1440,
+      "message": "54% of the text is under 13px.",
+      "fix": "Data and labels read at 13–14px; keep 11–12px for sublines and axis ticks.",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "tab": "instructions",
+      "level": "WARN",
+      "id": "no-poster",
+      "width": 1440,
+      "message": "1 clip(s) without a poster.",
+      "fix": "Give every clip a poster frame: in the study of 100 Sites of the Day only 31% had one, and the blank or grey boxes before the clips played were recorded as faults (references/imagery.md §11).",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "tab": "instructions",
+      "level": "WARN",
+      "id": "many-h1",
+      "width": 1440,
+      "message": "2 h1 elements.",
+      "fix": "One h1 per page; section titles are h2.",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "tab": "instructions",
+      "level": "WARN",
+      "id": "tiny-text",
+      "width": 1440,
+      "message": "52% of the text is under 13px.",
+      "fix": "Data and labels read at 13–14px; keep 11–12px for sublines and axis ticks.",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "tab": "tools",
+      "level": "WARN",
+      "id": "no-poster",
+      "width": 1440,
+      "message": "1 clip(s) without a poster.",
+      "fix": "Give every clip a poster frame: in the study of 100 Sites of the Day only 31% had one, and the blank or grey boxes before the clips played were recorded as faults (references/imagery.md §11).",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "tab": "tools",
+      "level": "WARN",
+      "id": "many-h1",
+      "width": 1440,
+      "message": "2 h1 elements.",
+      "fix": "One h1 per page; section titles are h2.",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "tab": "tools",
+      "level": "WARN",
+      "id": "tiny-text",
+      "width": 1440,
+      "message": "46% of the text is under 13px.",
+      "fix": "Data and labels read at 13–14px; keep 11–12px for sublines and axis ticks.",
+      "alsoAt": [
+        390
+      ]
+    }
+  ],
+  "critique": {
+    "question": "Какие классы, правила и инструменты нужны именно этому датасету?",
+    "hierarchy": "Основное содержимое модального окна — классы либо инструкция либо инструменты; Apply и Cancel остаются в закреплённом нижнем ряду.",
+    "edges": "Все поля и разделы используют согласованные внутренние края. Горизонтального overflow нет при ширинах 1440, 768 и 390.",
+    "color": "Цвет находится на классах и метках, основной Apply нейтральный. Сохранён прежний tinted frame.",
+    "facts": "Порядок классов задаёт клавиши 1–9; число использований считается по всем статусам; доступны существующие инструменты без обещаний AI или обучения. В визуальном fixture находятся 4 реальных типа данных.",
+    "phone": "Модальное окно умещается с внешним отступом 8px, тело прокручивается независимо, имя, вкладки и Apply доступны. Дополнительные описания свёрнуты.",
+    "work": "Инструкция читается через fold рядом с образцом, описание класса доступно в title реального класса и option."
+  },
+  "scope": "Only HTML implementation plus these requested verification artifacts. Browser changes were unsaved drafts; no userdata or QA API writes.",
+  "browserJobsClosed": true
+}

@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "model",
+    "train",
+    "${STAGE}\\regression\\detached-source",
+    "${STAGE}\\negative\\invalid-0",
+    "--epochs",
+    "0",
+    "--checkpoint-dir",
+    "${STAGE}\\negative\\invalid-0-journal",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 24364,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Requested/total epochs must be in 1..10000\",\"primary_span\":null}\n"
+}

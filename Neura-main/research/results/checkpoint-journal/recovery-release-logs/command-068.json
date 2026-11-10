@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\rejections\\rehashed-data-manifest-disagreement",
+    "${STAGE}\\rejections\\rehashed-data-manifest-disagreement-output",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 2420,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Dataset fingerprint mismatch: train.csv\",\"primary_span\":null}\n"
+}

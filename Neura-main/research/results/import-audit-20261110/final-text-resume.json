@@ -1,0 +1,1444 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Completed generated-baseline runs only; epoch-boundary continuation on each same backend. No crash recovery, generic edited-program resume, cross-device bitwise, quality or performance claim.",
+  "binaries": {
+    "cpu": {
+      "path": "target/audit-transfer/final-checked-neura.exe",
+      "sha256": "166e793b265f72a35fe2b9bb951993b77aa112922ad454f18103a7aa6b74156a"
+    }
+  },
+  "test_file": {
+    "path": "scripts/verify_text_resume.py",
+    "sha256": "7b907410ed168ff6df36d9dd71155578ccc8f87d5d0b5a6feb1e85c0ad642f6e"
+  },
+  "oracle_helpers": {
+    "scripts/verify_text_workflow.py": "c12fdd99f7928024f115715b693ca5d6c870d1c83b8365b119af511c3075c055"
+  },
+  "source_sha256": {
+    "Cargo.lock": "1ff9661cb541f93a73067eb0dab1167a026c9b69e08f0cc121797926c8ca2bbe",
+    "Cargo.toml": "6c96d238d704dd5e024a9826dbe096e04698f312f1e2a54e4b01ec95a6999df9",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+    "crates/neura-cli/src/checkpoint_journal.rs": "16d974c13fd74e3440ec7455852aad06c1046fcabdf3f886c7948074af1603be",
+    "crates/neura-cli/src/custom_model.rs": "42680c05db48154fb66479e088273ca6d8b7a432aa8db218c6fe650289858e70",
+    "crates/neura-cli/src/custom_model_state.rs": "27433d98a24eab1d8d60e117f202e19f4a16addb005dfda9b37a06ed684a3c6b",
+    "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "9edffe0f35ba2624053d470a44090b4ca40167b2a1663d7b9a0af6f873edb152",
+    "crates/neura-cli/src/project.rs": "fc3c32cf15fa984be2410680de5bfba56667fe87fb570ef840f77361118eb626",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "fc9058991c30e9db0521c68e036deeae37dea2a10296fa43f16c75af9b14afc7",
+    "crates/neura-cli/tests/checkpoint_recovery.rs": "27aba8a0c7e22350c4e6859da299c71f1f413215edaca1b1262b66db2614ad39",
+    "crates/neura-cli/tests/custom_recovery.rs": "ea2f9a70b5074bf4d7e50fdba157d617b00456ea6b6fa08a72ad815a3f3b43c4",
+    "crates/neura-cli/tests/custom_trainer.rs": "4906d91e805df9077353d515ea9854326429e2c78f361b0515e3846b43f9d4d4",
+    "crates/neura-cli/tests/devices.rs": "ac4e8a8bf0c45635ed153b1f4d9802858dda11a79962d34e4be8ded1eac0d922",
+    "crates/neura-cli/tests/end_to_end.rs": "9b5b55ebcb2df51fa70fea8683223ed5472a5d2e87ae1e4631c2efef843e8df7",
+    "crates/neura-cli/tests/output_io.rs": "0b88b8ba96723dc8093a29b1c4fe9c61cc46d1b96746ed3d8785ef637dc1f852",
+    "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+    "crates/neura-cli/tests/text_accumulation.rs": "a3f41c280970fb1432ab72a919d97e7ae094bafcf297e33feef85a4ade40d76b",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_resume.rs": "4d025af85b5163446ee782b84590c54483663e142ef3e64fa62d131bc357f9d6",
+    "crates/neura-cli/tests/text_workflow.rs": "648934ce510248e32d0e7388d8a3bac02ff0ef9ed30743643c5fd3fbadea2fb8",
+    "crates/neura-cli/tests/training_stream.rs": "cbdc19bd3776ef876645504792d96567303f3000aa8c1de1b35e7e21a4744079",
+    "crates/neura-cli/tests/transformer_example.rs": "4eea1ad480ead599dd32406d25cec100bfe5edff7526278c388b9c5ab94cfce9",
+    "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/builtins.rs": "6dcee6284b274a13f0240d0ddc97380ef9de087c0bc439ba7e6c6cd20c09d518",
+    "crates/neura-core/src/check.rs": "3e9cab0d6cd59bbd26a099191f1ce709191dadddc5735cb5ed634a582d39e89f",
+    "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+    "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+    "crates/neura-core/src/lib.rs": "cc5c897ca95a1b61b82391cd0aa2c31ccff0eb08ac103c7db3cdb66d2e3040c9",
+    "crates/neura-core/src/modules.rs": "ac1133ccc9e355008d423084a00f65c6b942b5f9297f2445305f7e07cbb8d79b",
+    "crates/neura-core/src/parser.rs": "ece258176695a6ccd0294fd8ceefe704009a3d39576ceff25de27e5f584e6ef0",
+    "crates/neura-core/tests/gradient_accumulation.rs": "3fc44bf0fe87153db4b002a68fa4f3416de272f02afc85399beaf9667130cbfc",
+    "crates/neura-core/tests/training_ops.rs": "063cce76e3bdc531aec7fa25103b2c6aeee7b15b32c3c00097faca5e03963186",
+    "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+    "crates/neura-data/src/annotations.rs": "9dc7452409a914e450dba7b2dfe24734351b807343485a9f03f26a5c2b4a855c",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/Cargo.toml": "c7537db0d705482a7405fd57c033312100f74fcb5a9c080e3c16b6434f077e58",
+    "crates/neura-runtime/src/checkpoint.rs": "8077fbb2846cb2e77224eadf293bbc8653903f4037873ba4a652e12c909fa409",
+    "crates/neura-runtime/src/device.rs": "515cd1bad18bb67aff31dcc926bd2174d601d0603a26d8f47852949503fc7f77",
+    "crates/neura-runtime/src/interpreter/checkpoint_ops.rs": "9ec3c25c4bcb9cf119f0c7f2337a1803ea624b71339a87c694adbfc0340e414b",
+    "crates/neura-runtime/src/interpreter/ml_ops.rs": "69fbbfae272e123483015d7c7050011b5ae5914a83490e7c29f00910cb4b425f",
+    "crates/neura-runtime/src/interpreter/observability.rs": "178d688688f7e27c7cc084322141736169ddd7ea983ab61c73508ecddff1e011",
+    "crates/neura-runtime/src/interpreter/parameter_tree.rs": "4c6bdafe6b602352edf9770aa37b2315a15dbae4c6683e25bd3650ae2e3cddfd",
+    "crates/neura-runtime/src/interpreter/text_ops.rs": "b7499c7d98da6caceb4843e02f5149817809f5073e7786eaddef5345a7d44c2e",
+    "crates/neura-runtime/src/interpreter.rs": "6213dbdd3d9003900a0d454b671b00fd5dd7c106128971ab673262a696b8c3eb",
+    "crates/neura-runtime/src/lib.rs": "5ac3a29c90186039572d02ef95c5df226cc6a6613af976b75a3196724a187a15",
+    "crates/neura-runtime/src/ml.rs": "36aa6cc72685f95e5ebfe5c474e4c4d13da25738ca714892e8b324559656c61d",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+    "crates/neura-runtime/src/tensor.rs": "27a70f84dde75cd2c6d4eb4ea95372e3ee77d5dc701dbdc875ccfd01a44d2c45",
+    "crates/neura-runtime/src/training.rs": "1b11c50de1fa360c1905c60b6346a3a327eb120ed0e4de44b596b15ab11876c8",
+    "crates/neura-runtime/tests/accumulation.rs": "b646f14b5fe0d72525e70adcfdc0e37be33af888b11f6fdb85807f8c914caf5b",
+    "crates/neura-runtime/tests/checkpoint_resume.rs": "435429d3f4b6c572f012b77e641e7ca8e98ec59d65466a63bdfb4a9895a17c48",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/ml_io_negative.rs": "77248c478d23bd490b706ff7f5abdd43c48534767a453b5d31c43ba7ffd812e3",
+    "crates/neura-runtime/tests/ml_numerics.rs": "0e75973a14a0a99169d657cc60377fe8ef8e3468da3c6f235e75a6689aa72357",
+    "crates/neura-runtime/tests/modules.rs": "d54ebeff31a1c6d3984f939f70371438a5a1810531adeb932067fa3681955abc",
+    "crates/neura-runtime/tests/params.rs": "c77f9260a106db70ed2189c64a10661d9ccb5a65a9651970c82b5ec1326c474a",
+    "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+    "crates/neura-runtime/tests/runtime_extensions.rs": "0a32d8581a3378442383d165281d844a1fab33acc5057ba8b1fc053459042372",
+    "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+    "crates/neura-runtime/tests/text_device_parity.rs": "513200a94b38d41d67cadd048621e0f10678edc51b51ab03adb7ab6e02292a69",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.14.2"
+  },
+  "oracle": {
+    "first_update_atol": 2e-06,
+    "first_update_rtol": 2e-05,
+    "chain_comparison": "Exact F32 safetensors/state bits and optimizer step, epoch2 and epoch3 separately",
+    "first_update": "Independent float64 linear CE/MSE derivatives and SGD/AdamW from manually decoded parent weights/state; observation inserted after actual generated update"
+  },
+  "cuda_status": "not_requested",
+  "assertions": [
+    {
+      "name": "adamw_accumulate_1_epoch_chain_bitexact",
+      "device": "cpu",
+      "status": "passed",
+      "compared_epochs": [
+        2,
+        3
+      ],
+      "train_rows": 13,
+      "microbatch_rows": [
+        4,
+        4,
+        4,
+        1
+      ],
+      "windows_per_epoch": 4,
+      "final_weights_sha256": "8f6e922925382de0d0f1519408232c563a8af97f2a2e6ff9726c52e53d66a595",
+      "final_state_sha256": "e90f0704b82cf2a3155ba5fc44c2009fb4a4fd4b09900764f87616908dafd2f1",
+      "lineage": [
+        {
+          "checkpoint_contract_version": 1,
+          "epochs_this_run": 1,
+          "completed_epochs": 2,
+          "parent_run_id": "c381b5c051458cf7b4c964a346bb97f94a37ef5f7a17d11f0a33d90c317a4102",
+          "parent_receipt_sha256": "9ba6ca815ce2b90b5efb18bc09120b68cf09219b9ca9119c9a35e13edc632416",
+          "parent_device": {
+            "requested": "cpu",
+            "selected": "cpu",
+            "ordinal": null,
+            "fallback_reason": null,
+            "cuda_compiled": false,
+            "backend": "candle-cpu"
+          },
+          "device_override": false
+        },
+        {
+          "checkpoint_contract_version": 1,
+          "epochs_this_run": 1,
+          "completed_epochs": 3,
+          "parent_run_id": "12137aa2c9fc4de6e78a9c108056321a12c3f61ff4677108770ea17846b2f78f",
+          "parent_receipt_sha256": "c7f4f0421c717c7836cb0ab8d87d8413333805032f65cce833940dabe2165ee3",
+          "parent_device": {
+            "requested": "cpu",
+            "selected": "cpu",
+            "ordinal": null,
+            "fallback_reason": null,
+            "cuda_compiled": false,
+            "backend": "candle-cpu"
+          },
+          "device_override": false
+        }
+      ]
+    },
+    {
+      "name": "adamw_accumulate_1_first_resumed_update_float64_oracle",
+      "device": "cpu",
+      "status": "passed",
+      "max_abs_errors": {
+        "parameters": 7.450580596923828e-09,
+        "first_moments": 9.313225746154785e-10,
+        "second_moments": 4.547473508864641e-13
+      },
+      "samples": 4,
+      "original_program_sha256": "8cc8b14d10308d569b837395c33aeab7f94c2fe42abeab527a65c9fc709d0239",
+      "observed_program_sha256": "f40149e47fd7de6a96fec0f01a6305f34d504156e6fa9fff99cbbb8cb2eac4b9",
+      "observation_sites": 1,
+      "observation_scope": "Added first-update save calls and a local boolean only; optimizer and gradient expressions unchanged"
+    },
+    {
+      "name": "adamw_accumulate_1_lineage_inherited_device_and_inference",
+      "device": "cpu",
+      "status": "passed",
+      "heldout_metrics": {
+        "rows": 2,
+        "correct": 1,
+        "accuracy": 0.5,
+        "majority_correct": 1,
+        "majority_accuracy": 0.5,
+        "confusion": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "proposals": 2,
+      "parent_and_child_immutable": true
+    },
+    {
+      "name": "adamw_accumulate_3_epoch_chain_bitexact",
+      "device": "cpu",
+      "status": "passed",
+      "compared_epochs": [
+        2,
+        3
+      ],
+      "train_rows": 13,
+      "microbatch_rows": [
+        4,
+        4,
+        4,
+        1
+      ],
+      "windows_per_epoch": 2,
+      "final_weights_sha256": "0b4412c0b638786f9a1b88f89571c641e350010f9ff1a485fee8638b0a1aae0b",
+      "final_state_sha256": "1ab17f909eb0f13a1b8a3db1e1de958a8712454099bbc769b913f247eced7a82",
+      "lineage": [
+        {
+          "checkpoint_contract_version": 1,
+          "epochs_this_run": 1,
+          "completed_epochs": 2,
+          "parent_run_id": "79df42c059e7442cb7ee65c69eebc0d5e84a747688e8b6497a1d550296e40b34",
+          "parent_receipt_sha256": "fcff32349ab4de0554dbbd05eb22e1eb29a6aca7657efe328a34427591f69db8",
+          "parent_device": {
+            "requested": "cpu",
+            "selected": "cpu",
+            "ordinal": null,
+            "fallback_reason": null,
+            "cuda_compiled": false,
+            "backend": "candle-cpu"
+          },
+          "device_override": false
+        },
+        {
+          "checkpoint_contract_version": 1,
+          "epochs_this_run": 1,
+          "completed_epochs": 3,
+          "parent_run_id": "954a7f6456c61c709995c607fb758f8dd704e3297a683b04cf82f649e97435a5",
+          "parent_receipt_sha256": "78d28939d6e6de37711b640103c77e1368d885bca8a462ed9eeed81cea08a455",
+          "parent_device": {
+            "requested": "cpu",
+            "selected": "cpu",
+            "ordinal": null,
+            "fallback_reason": null,
+            "cuda_compiled": false,
+            "backend": "candle-cpu"
+          },
+          "device_override": false
+        }
+      ]
+    },
+    {
+      "name": "adamw_accumulate_3_first_resumed_update_float64_oracle",
+      "device": "cpu",
+      "status": "passed",
+      "max_abs_errors": {
+        "parameters": 1.4901161193847656e-08,
+        "first_moments": 1.862645149230957e-09,
+        "second_moments": 4.85722573273506e-17
+      },
+      "samples": 12,
+      "original_program_sha256": "77368fe82838ff26aab9c151da84fde6a04f0c8d4312c0acbece30f781af15c9",
+      "observed_program_sha256": "2876e143b48d5bc9c340c9d384fe69783c3b8cc1d86be9fe942466ef786bf249",
+      "observation_sites": 2,
+      "observation_scope": "Added first-update save calls and a local boolean only; optimizer and gradient expressions unchanged"
+    },
+    {
+      "name": "adamw_accumulate_3_lineage_inherited_device_and_inference",
+      "device": "cpu",
+      "status": "passed",
+      "heldout_metrics": {
+        "rows": 2,
+        "correct": 1,
+        "accuracy": 0.5,
+        "majority_correct": 1,
+        "majority_accuracy": 0.5,
+        "confusion": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "proposals": 2,
+      "parent_and_child_immutable": true
+    },
+    {
+      "name": "sgd_accumulate_1_epoch_chain_bitexact",
+      "device": "cpu",
+      "status": "passed",
+      "compared_epochs": [
+        2,
+        3
+      ],
+      "train_rows": 13,
+      "microbatch_rows": [
+        4,
+        4,
+        4,
+        1
+      ],
+      "windows_per_epoch": 4,
+      "final_weights_sha256": "851fa2ab2267065a05bc4190764973ca044cbe382d88539f956e0d5a1d5bd7da",
+      "final_state_sha256": null,
+      "lineage": [
+        {
+          "checkpoint_contract_version": 1,
+          "epochs_this_run": 1,
+          "completed_epochs": 2,
+          "parent_run_id": "20270dd0ec512cfb0726625fb54f51b60636f7e75eadb6ec3dfa08a07c69fc8f",
+          "parent_receipt_sha256": "e2b5bcd2498302c3fba0e51c804c4bfe05d390a873f94b1d955e7238e6b74d76",
+          "parent_device": {
+            "requested": "cpu",
+            "selected": "cpu",
+            "ordinal": null,
+            "fallback_reason": null,
+            "cuda_compiled": false,
+            "backend": "candle-cpu"
+          },
+          "device_override": false
+        },
+        {
+          "checkpoint_contract_version": 1,
+          "epochs_this_run": 1,
+          "completed_epochs": 3,
+          "parent_run_id": "b581497bd93f4b75df8b342ef508ed7ed3373950c7b9a6709d784732153eeebc",
+          "parent_receipt_sha256": "3c9535c479f06f2b5c985c0b20e8f2e4d5cedcff416455b6d794b14276645c61",
+          "parent_device": {
+            "requested": "cpu",
+            "selected": "cpu",
+            "ordinal": null,
+            "fallback_reason": null,
+            "cuda_compiled": false,
+            "backend": "candle-cpu"
+          },
+          "device_override": false
+        }
+      ]
+    },
+    {
+      "name": "sgd_accumulate_1_first_resumed_update_float64_oracle",
+      "device": "cpu",
+      "status": "passed",
+      "max_abs_errors": {
+        "parameters": 3.725290298461914e-09
+      },
+      "samples": 4,
+      "original_program_sha256": "5c5e98d04e4409ca02649419b4b13e9d9f9fa66559b92953adc273610191c185",
+      "observed_program_sha256": "a14447206d20b924ff71874d4ab456cc095ec311dd5998542940fdbf24361c26",
+      "observation_sites": 1,
+      "observation_scope": "Added first-update save calls and a local boolean only; optimizer and gradient expressions unchanged"
+    },
+    {
+      "name": "sgd_accumulate_1_lineage_inherited_device_and_inference",
+      "device": "cpu",
+      "status": "passed",
+      "heldout_metrics": {
+        "rows": 2,
+        "correct": 1,
+        "accuracy": 0.5,
+        "majority_correct": 1,
+        "majority_accuracy": 0.5,
+        "confusion": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "proposals": 2,
+      "parent_and_child_immutable": true
+    },
+    {
+      "name": "sgd_accumulate_3_epoch_chain_bitexact",
+      "device": "cpu",
+      "status": "passed",
+      "compared_epochs": [
+        2,
+        3
+      ],
+      "train_rows": 13,
+      "microbatch_rows": [
+        4,
+        4,
+        4,
+        1
+      ],
+      "windows_per_epoch": 2,
+      "final_weights_sha256": "f11c58cee55b1e810b4d23c1aa0bd92d9520b6efddbc48d2e9300c4423c75b92",
+      "final_state_sha256": null,
+      "lineage": [
+        {
+          "checkpoint_contract_version": 1,
+          "epochs_this_run": 1,
+          "completed_epochs": 2,
+          "parent_run_id": "e38e5628415a3241fe1ca8a76fce8946c1b45fe7d23a344fc07b0774ab050518",
+          "parent_receipt_sha256": "7a8075b92ca56bb6d57a85466faba93bf3c2e8466006ea12f04012607da7a4c4",
+          "parent_device": {
+            "requested": "cpu",
+            "selected": "cpu",
+            "ordinal": null,
+            "fallback_reason": null,
+            "cuda_compiled": false,
+            "backend": "candle-cpu"
+          },
+          "device_override": false
+        },
+        {
+          "checkpoint_contract_version": 1,
+          "epochs_this_run": 1,
+          "completed_epochs": 3,
+          "parent_run_id": "93f1b8778ee109cc38b39ab8f18993402a113cb46f6afd78661f90c33c3a9824",
+          "parent_receipt_sha256": "f2f1ceb7d2beaed4c27e455802376db55e7df67eebce55f0632c1c5be5be1ac0",
+          "parent_device": {
+            "requested": "cpu",
+            "selected": "cpu",
+            "ordinal": null,
+            "fallback_reason": null,
+            "cuda_compiled": false,
+            "backend": "candle-cpu"
+          },
+          "device_override": false
+        }
+      ]
+    },
+    {
+      "name": "sgd_accumulate_3_first_resumed_update_float64_oracle",
+      "device": "cpu",
+      "status": "passed",
+      "max_abs_errors": {
+        "parameters": 3.637978807091713e-12
+      },
+      "samples": 12,
+      "original_program_sha256": "550147a5af629b20aa1c312be63b3fc5bf35a5b96e441dc80a79da698e3e4790",
+      "observed_program_sha256": "03c61af7149409dc01e29048aaae91e2bf7d225458ef22fdb525cee8b58189fb",
+      "observation_sites": 2,
+      "observation_scope": "Added first-update save calls and a local boolean only; optimizer and gradient expressions unchanged"
+    },
+    {
+      "name": "sgd_accumulate_3_lineage_inherited_device_and_inference",
+      "device": "cpu",
+      "status": "passed",
+      "heldout_metrics": {
+        "rows": 2,
+        "correct": 1,
+        "accuracy": 0.5,
+        "majority_correct": 1,
+        "majority_accuracy": 0.5,
+        "confusion": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "proposals": 2,
+      "parent_and_child_immutable": true
+    },
+    {
+      "name": "invalid_additional_and_total_epoch_counts_reject_before_publish",
+      "device": "cpu",
+      "status": "passed",
+      "counts": [
+        0,
+        -1,
+        10001,
+        10000
+      ]
+    },
+    {
+      "name": "existing_and_parent_nested_destinations_preserve_all_old_bytes",
+      "device": "cpu",
+      "status": "passed"
+    },
+    {
+      "name": "pinned_control_state_code_data_and_receipt_tampering_rejected",
+      "device": "cpu",
+      "status": "passed",
+      "diagnostics": {
+        "control": "NR-TEXT-107",
+        "state": "NR-TEXT-107",
+        "code": "NR-TEXT-107",
+        "data": "NR-TEXT-107",
+        "receipt": "NR-TEXT-111"
+      }
+    },
+    {
+      "name": "coherently_rehashed_controls_and_checkpoint_inconsistencies_still_rejected",
+      "device": "cpu",
+      "status": "passed",
+      "diagnostics": {
+        "mode": "NR-TEXT-113",
+        "epoch-count": "NR-TEXT-113",
+        "optimizer-step": "NR-TEXT-113",
+        "state-weights": "NR-TEXT-113"
+      }
+    },
+    {
+      "name": "edited_program_runs_but_does_not_claim_generic_resume",
+      "device": "cpu",
+      "status": "passed"
+    }
+  ],
+  "commands": [
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\adamw-a1\\prepared-1",
+        "--recipe",
+        "adamw",
+        "--epochs",
+        "1",
+        "--batch",
+        "4",
+        "--accumulate",
+        "1",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\adamw-a1\\prepared-1",
+        "${STAGE}\\cpu\\adamw-a1\\continuous-1",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\adamw-a1\\prepared-2",
+        "--recipe",
+        "adamw",
+        "--epochs",
+        "2",
+        "--batch",
+        "4",
+        "--accumulate",
+        "1",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\adamw-a1\\prepared-2",
+        "${STAGE}\\cpu\\adamw-a1\\continuous-2",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\adamw-a1\\prepared-3",
+        "--recipe",
+        "adamw",
+        "--epochs",
+        "3",
+        "--batch",
+        "4",
+        "--accumulate",
+        "1",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\adamw-a1\\prepared-3",
+        "${STAGE}\\cpu\\adamw-a1\\continuous-3",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a1\\continuous-1",
+        "${STAGE}\\cpu\\adamw-a1\\resumed-2",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a1\\resumed-2",
+        "${STAGE}\\cpu\\adamw-a1\\resumed-3",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "run",
+        "${STAGE}\\cpu\\adamw-a1\\observed-next-update\\main.nr",
+        "--device",
+        "cpu",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\cpu\\adamw-a1\\resumed-3",
+        "--split",
+        "test",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\cpu\\adamw-a1\\resumed-3",
+        "${STAGE}\\cpu\\unlabeled.json",
+        "${STAGE}\\cpu\\adamw-a1\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\adamw-a3\\prepared-1",
+        "--recipe",
+        "adamw",
+        "--epochs",
+        "1",
+        "--batch",
+        "4",
+        "--accumulate",
+        "3",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\adamw-a3\\prepared-1",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\adamw-a3\\prepared-2",
+        "--recipe",
+        "adamw",
+        "--epochs",
+        "2",
+        "--batch",
+        "4",
+        "--accumulate",
+        "3",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\adamw-a3\\prepared-2",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-2",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\adamw-a3\\prepared-3",
+        "--recipe",
+        "adamw",
+        "--epochs",
+        "3",
+        "--batch",
+        "4",
+        "--accumulate",
+        "3",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\adamw-a3\\prepared-3",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-3",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1",
+        "${STAGE}\\cpu\\adamw-a3\\resumed-2",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a3\\resumed-2",
+        "${STAGE}\\cpu\\adamw-a3\\resumed-3",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "run",
+        "${STAGE}\\cpu\\adamw-a3\\observed-next-update\\main.nr",
+        "--device",
+        "cpu",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\cpu\\adamw-a3\\resumed-3",
+        "--split",
+        "test",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\cpu\\adamw-a3\\resumed-3",
+        "${STAGE}\\cpu\\unlabeled.json",
+        "${STAGE}\\cpu\\adamw-a3\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\sgd-a1\\prepared-1",
+        "--recipe",
+        "sgd",
+        "--epochs",
+        "1",
+        "--batch",
+        "4",
+        "--accumulate",
+        "1",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\sgd-a1\\prepared-1",
+        "${STAGE}\\cpu\\sgd-a1\\continuous-1",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\sgd-a1\\prepared-2",
+        "--recipe",
+        "sgd",
+        "--epochs",
+        "2",
+        "--batch",
+        "4",
+        "--accumulate",
+        "1",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\sgd-a1\\prepared-2",
+        "${STAGE}\\cpu\\sgd-a1\\continuous-2",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\sgd-a1\\prepared-3",
+        "--recipe",
+        "sgd",
+        "--epochs",
+        "3",
+        "--batch",
+        "4",
+        "--accumulate",
+        "1",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\sgd-a1\\prepared-3",
+        "${STAGE}\\cpu\\sgd-a1\\continuous-3",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\sgd-a1\\continuous-1",
+        "${STAGE}\\cpu\\sgd-a1\\resumed-2",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\sgd-a1\\resumed-2",
+        "${STAGE}\\cpu\\sgd-a1\\resumed-3",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "run",
+        "${STAGE}\\cpu\\sgd-a1\\observed-next-update\\main.nr",
+        "--device",
+        "cpu",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\cpu\\sgd-a1\\resumed-3",
+        "--split",
+        "test",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\cpu\\sgd-a1\\resumed-3",
+        "${STAGE}\\cpu\\unlabeled.json",
+        "${STAGE}\\cpu\\sgd-a1\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\sgd-a3\\prepared-1",
+        "--recipe",
+        "sgd",
+        "--epochs",
+        "1",
+        "--batch",
+        "4",
+        "--accumulate",
+        "3",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\sgd-a3\\prepared-1",
+        "${STAGE}\\cpu\\sgd-a3\\continuous-1",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\sgd-a3\\prepared-2",
+        "--recipe",
+        "sgd",
+        "--epochs",
+        "2",
+        "--batch",
+        "4",
+        "--accumulate",
+        "3",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\sgd-a3\\prepared-2",
+        "${STAGE}\\cpu\\sgd-a3\\continuous-2",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\sgd-a3\\prepared-3",
+        "--recipe",
+        "sgd",
+        "--epochs",
+        "3",
+        "--batch",
+        "4",
+        "--accumulate",
+        "3",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\sgd-a3\\prepared-3",
+        "${STAGE}\\cpu\\sgd-a3\\continuous-3",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\sgd-a3\\continuous-1",
+        "${STAGE}\\cpu\\sgd-a3\\resumed-2",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\sgd-a3\\resumed-2",
+        "${STAGE}\\cpu\\sgd-a3\\resumed-3",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "run",
+        "${STAGE}\\cpu\\sgd-a3\\observed-next-update\\main.nr",
+        "--device",
+        "cpu",
+        "--max-steps",
+        "1000000",
+        "--max-total-elements",
+        "10000000",
+        "--max-matmul-work",
+        "10000000",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\cpu\\sgd-a3\\resumed-3",
+        "--split",
+        "test",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\cpu\\sgd-a3\\resumed-3",
+        "${STAGE}\\cpu\\unlabeled.json",
+        "${STAGE}\\cpu\\sgd-a3\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1",
+        "${STAGE}\\cpu\\rejections\\invalid-0",
+        "--epochs",
+        "0",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1",
+        "${STAGE}\\cpu\\rejections\\invalid--1",
+        "--epochs",
+        "-1",
+        "--json"
+      ],
+      "exit_code": 2
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1",
+        "${STAGE}\\cpu\\rejections\\invalid-10001",
+        "--epochs",
+        "10001",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1",
+        "${STAGE}\\cpu\\rejections\\invalid-10000",
+        "--epochs",
+        "10000",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1",
+        "${STAGE}\\cpu\\rejections\\existing",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1",
+        "${STAGE}\\cpu\\adamw-a3\\continuous-1\\new-child",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\tampered-control",
+        "${STAGE}\\cpu\\rejections\\tampered-control-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\tampered-state",
+        "${STAGE}\\cpu\\rejections\\tampered-state-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\tampered-code",
+        "${STAGE}\\cpu\\rejections\\tampered-code-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\tampered-data",
+        "${STAGE}\\cpu\\rejections\\tampered-data-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\tampered-receipt",
+        "${STAGE}\\cpu\\rejections\\tampered-receipt-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\resealed-mode",
+        "${STAGE}\\cpu\\rejections\\resealed-mode-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\resealed-epoch-count",
+        "${STAGE}\\cpu\\rejections\\resealed-epoch-count-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\resealed-optimizer-step",
+        "${STAGE}\\cpu\\rejections\\resealed-optimizer-step-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\resealed-state-weights",
+        "${STAGE}\\cpu\\rejections\\resealed-state-weights-output",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\cpu\\labels.json",
+        "${STAGE}\\cpu\\rejections\\edited-prepared",
+        "--recipe",
+        "adamw",
+        "--epochs",
+        "1",
+        "--batch",
+        "4",
+        "--accumulate",
+        "3",
+        "--lr",
+        "0.03",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\cpu\\rejections\\edited-prepared",
+        "${STAGE}\\cpu\\rejections\\edited-run",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "device": "cpu",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cpu\\rejections\\edited-run",
+        "${STAGE}\\cpu\\rejections\\edited-resume",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    }
+  ],
+  "assertion_count": 17,
+  "generated_at_utc": "2026-11-10T12:48:10.433500+00:00"
+}

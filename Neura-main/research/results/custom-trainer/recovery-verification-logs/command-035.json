@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\classification\\mid-update-journal",
+    "${STAGE}\\classification\\mid-update-crashed",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": "after-update:2",
+  "process_id": 24300,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

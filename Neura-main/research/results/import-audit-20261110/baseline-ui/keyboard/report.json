@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "origin": "http://127.0.0.1:50071",
+  "method": "Installed browser with trusted CDP keyboard/pointer events, actual media playback, UI save/reload and read-only DOM/API assertions; no direct annotation mutator calls.",
+  "test_file": {
+    "path": "tests/label_studio_keyboard.mjs",
+    "sha256": "0a0129d1b6be660f339baf99cf152a02dc37e3f5147cdae060001e475db6000c"
+  },
+  "assertions": [
+    {
+      "name": "audio physical B grows preview on actual playback; repeats yield one chosen-class/current-color accepted human range",
+      "status": "passed",
+      "target": {
+        "kind": "segment",
+        "start_ms": 308,
+        "end_ms": 771
+      },
+      "repeat_keydowns": 2,
+      "physical_code_with_non_latin_key": "KeyB"
+    },
+    {
+      "name": "held range supports Undo/Redo and UI save survives actual reload unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "focused input/select/contenteditable and open dialog prevent keyboard range creation",
+      "status": "passed",
+      "guarded_contexts": [
+        "input",
+        "select",
+        "contenteditable",
+        "dialog"
+      ]
+    },
+    {
+      "name": "Escape cancels held range and restores selected range and exact original fields",
+      "status": "passed"
+    },
+    {
+      "name": "window blur event cancels held range and restores an unsaved I/O draft",
+      "status": "passed",
+      "blur_method": "Dispatched window blur event; headless Chrome does not expose native OS focus transitions."
+    },
+    {
+      "name": "real media seek cancels held range without changing selected range or annotations",
+      "status": "passed"
+    },
+    {
+      "name": "navigation while B is held creates no old-sample or destination annotation on release",
+      "status": "passed"
+    },
+    {
+      "name": "video B is inert in object mode and creates a segment only in explicit segment mode",
+      "status": "passed"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "target/audit-transfer/baseline-ui/keyboard/audio-b-held-preview.png",
+      "sha256": "a10894b0bfd0d3ddd44d51bce7af34d4b6464864c196ad46d6bdfa716aa09a18"
+    },
+    {
+      "path": "target/audit-transfer/baseline-ui/keyboard/audio-b-released-range.png",
+      "sha256": "d166ff84287a27c96725c82f79f3f72022b6c57ce268a1641f6e12052f127149"
+    },
+    {
+      "path": "target/audit-transfer/baseline-ui/keyboard/failure.png",
+      "sha256": "dcb4020e443dbd7cbd0c506a951d1306581628a68c018bcb98e6f0b122be7b21"
+    }
+  ],
+  "source_html": {
+    "path": "crates/neura-cli/assets/label-studio.html",
+    "sha256": "93ec2fe9d430dc8cdc266b9ae933ef87409e123cd504bbbb5a817f0cc3c08ca5",
+    "bytes": 214276
+  },
+  "environment": {
+    "node": "v24.15.0",
+    "browser": "Chrome/156.0.8078.81"
+  },
+  "error": "Expected values to be strictly equal:\n\n610 !== 390\n",
+  "generated_at_utc": "2026-11-10T12:10:27.720Z",
+  "count": 8,
+  "console_errors": []
+}

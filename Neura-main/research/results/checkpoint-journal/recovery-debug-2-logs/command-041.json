@@ -1,0 +1,24 @@
+{
+  "arguments": [
+    "text",
+    "prepare",
+    "${STAGE}\\labels.json",
+    "${STAGE}\\sgd-a3\\prepared-one",
+    "--recipe",
+    "sgd",
+    "--epochs",
+    "1",
+    "--batch",
+    "4",
+    "--accumulate",
+    "3",
+    "--lr",
+    "0.03",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 25564,
+  "exit_code": 0,
+  "stdout": "{\"classes\":[\"amber\",\"violet\"],\"counts\":{\"distinct_contents\":17,\"excluded_samples\":0,\"included_rows\":17,\"test_rows\":2,\"total_samples\":17,\"train_rows\":13,\"validation_rows\":2},\"generation_settings\":{\"accumulation_steps\":3,\"batch\":4,\"epochs\":1,\"generated_program_sha256\":\"550147a5af629b20aa1c312be63b3fc5bf35a5b96e441dc80a79da698e3e4790\",\"generated_trainer_version\":1,\"init_seed\":42,\"initialization_algorithm\":\"zeros-v1\",\"lr\":0.029999999329447746,\"preparation_binary_sha256\":\"bb53faca4bd65ecf637729d5945deb11597d75db823be439e342e39f839dd4ab\",\"recipe\":\"sgd\",\"schema_version\":4},\"message_type\":\"text_prepared\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\checkpoint-chat\\\\checkpoint-verify-2qrjns6k\\\\sgd-a3\\\\prepared-one\",\"transform_version\":\"word-hash-l2-sha256-v1\"}\n",
+  "stderr": ""
+}

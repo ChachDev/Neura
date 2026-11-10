@@ -1,0 +1,19 @@
+{
+  "arguments": [
+    "model",
+    "resume",
+    "${STAGE}\\classification\\parent-one",
+    "${STAGE}\\classification\\resume-crash-2",
+    "--epochs",
+    "1",
+    "--checkpoint-dir",
+    "${STAGE}\\classification\\resume-journal-2",
+    "--json"
+  ],
+  "fault": "after-generation:1",
+  "epoch_fault": null,
+  "process_id": 13836,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

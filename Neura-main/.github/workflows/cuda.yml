@@ -1,0 +1,56 @@
+name: CUDA correctness
+
+# Requires a maintained self-hosted Linux runner with an NVIDIA GPU, matching
+# driver/runtime, nvcc, a supported host compiler, Rust and Python 3 installed.
+# This workflow never substitutes CPU success for a missing CUDA device.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cuda:
+    runs-on: [self-hosted, linux, x64, cuda]
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CUDAFORGE_THREADS: "2"
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check toolchain and actual hardware
+        run: |
+          rustup component add rustfmt clippy
+          rustc --version
+          nvcc --version
+          nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv
+      - name: Check formatting and CUDA compilation
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --features cuda --locked -- -D warnings
+      - name: Run CPU contracts and explicitly requested CUDA tests
+        run: |
+          cargo test --workspace --features cuda --locked
+          cargo test -p neura-runtime --features cuda --locked --test cuda_parity -- --ignored --test-threads=1
+          cargo test -p neura-runtime --features cuda --locked --test scalar_budget -- --ignored --test-threads=1
+          cargo test -p neura-runtime --features cuda --locked --test accumulation -- --ignored --test-threads=1
+          cargo test -p neura-runtime --features cuda --locked --test text_device_parity -- --ignored --test-threads=1
+      - name: Verify actual CLI training and artifacts
+        run: |
+          cargo build --release --features cuda --locked
+          python3 scripts/verify_device_execution.py --binary target/release/neura --require-cuda --output target/cuda-ci/device-execution.json
+          python3 scripts/verify_numerics.py --binary target/release/neura --require-cuda --output target/cuda-ci/numerics.json
+          python3 scripts/verify_accumulation.py --binary target/release/neura --require-cuda --output target/cuda-ci/accumulation.json
+          python3 scripts/verify_text_resume.py --binary target/release/neura --require-cuda --output target/cuda-ci/text-resume.json
+          python3 scripts/verify_cuda.py --binary target/release/neura --device cuda:0 --output target/cuda-ci/transformer.json
+      - name: Save evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cuda-correctness-evidence
+          path: target/cuda-ci/
+          if-no-files-found: warn

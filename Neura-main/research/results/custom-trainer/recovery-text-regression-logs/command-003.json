@@ -1,0 +1,18 @@
+{
+  "arguments": [
+    "text",
+    "train",
+    "${STAGE}\\adamw-a1\\prepared",
+    "${STAGE}\\adamw-a1\\discarded-first-run",
+    "--device",
+    "cpu",
+    "--checkpoint-dir",
+    "${STAGE}\\adamw-a1\\journal-chain",
+    "--json"
+  ],
+  "fault": "before-generation:2",
+  "process_id": 21184,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

@@ -1,0 +1,1277 @@
+   Compiling neura-core v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-core)
+   Compiling neura-runtime v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-runtime)
+   Compiling neura-cli v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-cli)
+   Compiling neura-data v0.1.0 (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\Neura-main\crates\neura-data)
+    Finished `test` profile [unoptimized] target(s) in 1m 57s
+     Running unittests src\main.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\neura-5c25e305fc2e7704.exe)
+
+running 17 tests
+test data_workflow::tests::proposal_buffer_refuses_the_first_over_budget_line_without_mutation ... ok
+test label_server::tests::byte_ranges_support_seek_suffix_and_reject_invalid_or_multiple_ranges ... ok
+test text_workflow::custom_model::state::tests::native_decoder_rejects_ambiguous_or_incompatible_nodes ... ok
+test text_workflow::custom_model::state::tests::probe_requires_initial_adamw_tree_and_supported_envelope ... ok
+test text_workflow::custom_model::state::tests::recipe_contract_bounds_and_update_plan_are_checked ... ok
+test text_workflow::custom_model::state::tests::safetensors_rejects_unknown_duplicate_and_invalid_header_data ... ok
+test text_workflow::custom_model::state::tests::training_state_requires_exact_weights_moments_and_boundary ... ok
+test text_workflow::tests::argmax_is_finite_and_ties_keep_training_class_order ... ok
+test text_workflow::tests::directory_publication_waits_for_a_short_lived_windows_reader ... ok
+test text_workflow::tests::failed_snapshot_points_to_prepared_code_only_when_its_bytes_still_match ... ok
+test text_workflow::tests::generated_model_is_real_checked_neura_with_bounded_workflow_io ... ok
+test text_workflow::tests::generator_settings_reject_nonfinite_and_unbounded_inputs ... ok
+test text_workflow::tests::inference_cannot_save_weights_through_a_helper ... ok
+test text_workflow::tests::persistent_windows_sharing_failure_returns_without_publishing_or_losing_source ... ok
+test text_workflow::tests::receipt_metric_f64_values_round_trip_without_changing_the_digest ... ok
+test text_workflow::tests::staged_publication_does_not_replace_a_concurrently_created_empty_directory ... ok
+test text_workflow::tests::state_io_is_pinned_and_cannot_be_hidden_in_prediction_helpers ... ok
+
+successes:
+
+successes:
+    data_workflow::tests::proposal_buffer_refuses_the_first_over_budget_line_without_mutation
+    label_server::tests::byte_ranges_support_seek_suffix_and_reject_invalid_or_multiple_ranges
+    text_workflow::custom_model::state::tests::native_decoder_rejects_ambiguous_or_incompatible_nodes
+    text_workflow::custom_model::state::tests::probe_requires_initial_adamw_tree_and_supported_envelope
+    text_workflow::custom_model::state::tests::recipe_contract_bounds_and_update_plan_are_checked
+    text_workflow::custom_model::state::tests::safetensors_rejects_unknown_duplicate_and_invalid_header_data
+    text_workflow::custom_model::state::tests::training_state_requires_exact_weights_moments_and_boundary
+    text_workflow::tests::argmax_is_finite_and_ties_keep_training_class_order
+    text_workflow::tests::directory_publication_waits_for_a_short_lived_windows_reader
+    text_workflow::tests::failed_snapshot_points_to_prepared_code_only_when_its_bytes_still_match
+    text_workflow::tests::generated_model_is_real_checked_neura_with_bounded_workflow_io
+    text_workflow::tests::generator_settings_reject_nonfinite_and_unbounded_inputs
+    text_workflow::tests::inference_cannot_save_weights_through_a_helper
+    text_workflow::tests::persistent_windows_sharing_failure_returns_without_publishing_or_losing_source
+    text_workflow::tests::receipt_metric_f64_values_round_trip_without_changing_the_digest
+    text_workflow::tests::staged_publication_does_not_replace_a_concurrently_created_empty_directory
+    text_workflow::tests::state_io_is_pinned_and_cannot_be_hidden_in_prediction_helpers
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running tests\checkpoint_recovery.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\checkpoint_recovery-0cdd73e548c0da61.exe)
+
+running 8 tests
+test adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss ... ok
+test another_process_cannot_recover_a_journal_while_its_writer_lock_is_held ... ok
+test incomplete_generation_is_never_applied_and_final_generation_needs_no_extra_update ... ok
+test resume_journal_preserves_parent_and_recovery_refuses_existing_or_nested_destination ... ok
+test starting_a_journal_never_replaces_an_existing_directory_or_modifies_the_source ... ok
+test strict_journal_schema_and_pinned_code_data_settings_are_checked_before_publication ... ok
+test torn_or_corrupt_published_generation_is_refused_without_destroying_durable_checkpoint ... ok
+test unavailable_explicit_recovery_device_is_rejected_before_reading_journal ... ok
+
+successes:
+
+successes:
+    adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss
+    another_process_cannot_recover_a_journal_while_its_writer_lock_is_held
+    incomplete_generation_is_never_applied_and_final_generation_needs_no_extra_update
+    resume_journal_preserves_parent_and_recovery_refuses_existing_or_nested_destination
+    starting_a_journal_never_replaces_an_existing_directory_or_modifies_the_source
+    strict_journal_schema_and_pinned_code_data_settings_are_checked_before_publication
+    torn_or_corrupt_published_generation_is_refused_without_destroying_durable_checkpoint
+    unavailable_explicit_recovery_device_is_rejected_before_reading_journal
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 215.36s
+
+     Running tests\custom_recovery.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\custom_recovery-256a8ed62a0b5c68.exe)
+
+running 11 tests
+test both_models_recover_across_four_new_processes_and_match_direct_uninterrupted_training ... ok
+test changed_inventory_and_unknown_or_incompatible_plan_are_refused_without_mutation ... ok
+test completed_run_resume_chain_uses_native_state_and_preserves_all_parents ... ok
+test custom_entry_rejects_model_effects_shapes_and_changed_trainer_before_publication ... ok
+test custom_recovery_uses_the_same_exclusive_process_writer_lock ... ok
+test deliberate_exit_during_first_epoch_restarts_literal_initialization_without_a_generation ... ok
+test deliberate_process_exit_after_a_real_update_discards_the_incomplete_epoch ... ok
+test epoch_zero_and_unpublished_states_never_replace_a_completed_generation ... ok
+test native_payload_and_checkpoint_corruption_are_rejected_even_when_rehashed ... ok
+test strict_completed_parent_receipt_and_inventory_are_checked_before_resume_publication ... ok
+test zero_epochs_device_errors_and_overlapping_destinations_do_not_publish ... ok
+
+successes:
+
+successes:
+    both_models_recover_across_four_new_processes_and_match_direct_uninterrupted_training
+    changed_inventory_and_unknown_or_incompatible_plan_are_refused_without_mutation
+    completed_run_resume_chain_uses_native_state_and_preserves_all_parents
+    custom_entry_rejects_model_effects_shapes_and_changed_trainer_before_publication
+    custom_recovery_uses_the_same_exclusive_process_writer_lock
+    deliberate_exit_during_first_epoch_restarts_literal_initialization_without_a_generation
+    deliberate_process_exit_after_a_real_update_discards_the_incomplete_epoch
+    epoch_zero_and_unpublished_states_never_replace_a_completed_generation
+    native_payload_and_checkpoint_corruption_are_rejected_even_when_rehashed
+    strict_completed_parent_receipt_and_inventory_are_checked_before_resume_publication
+    zero_epochs_device_errors_and_overlapping_destinations_do_not_publish
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 229.66s
+
+     Running tests\custom_trainer.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\custom_trainer-04d45f030769ac7f.exe)
+
+running 14 tests
+test a_tiny_learning_rate_mismatch_is_rejected_without_squared_difference_underflow ... ok
+test all_model_hooks_reject_transitive_io_and_rng_before_any_execution ... ok
+test an_extra_model_contract_member_fails_static_validation_before_execution ... ok
+test both_default_models_finish_their_validation_assertions_and_predict_in_a_new_process ... ok
+test changed_model_contract_and_recipe_are_rejected_before_an_optimizer_update ... ok
+test differentiated_model_effects_are_rejected_transitively_before_execution ... ok
+test epoch_adapter_flushes_exact_and_partial_accumulation_windows_for_different_batch_sizes ... ok
+test incompatible_parameter_and_loss_shapes_fail_before_any_training_artifact_is_written ... ok
+test inconsistent_epoch_or_optimizer_counters_are_rejected_even_for_zero_epoch_resume ... ok
+test independent_process_resume_and_zero_epoch_roundtrip_match_uninterrupted_training ... ok
+test invalid_native_versions_structure_and_parameter_shapes_preserve_existing_artifacts ... ok
+test mutable_model_configuration_is_rejected_before_training ... ok
+test scaffold_and_both_models_use_identical_importable_trainer_source ... ok
+test single_epoch_adapter_reports_a_flushed_boundary_and_matches_uninterrupted_training ... ok
+
+successes:
+
+successes:
+    a_tiny_learning_rate_mismatch_is_rejected_without_squared_difference_underflow
+    all_model_hooks_reject_transitive_io_and_rng_before_any_execution
+    an_extra_model_contract_member_fails_static_validation_before_execution
+    both_default_models_finish_their_validation_assertions_and_predict_in_a_new_process
+    changed_model_contract_and_recipe_are_rejected_before_an_optimizer_update
+    differentiated_model_effects_are_rejected_transitively_before_execution
+    epoch_adapter_flushes_exact_and_partial_accumulation_windows_for_different_batch_sizes
+    incompatible_parameter_and_loss_shapes_fail_before_any_training_artifact_is_written
+    inconsistent_epoch_or_optimizer_counters_are_rejected_even_for_zero_epoch_resume
+    independent_process_resume_and_zero_epoch_roundtrip_match_uninterrupted_training
+    invalid_native_versions_structure_and_parameter_shapes_preserve_existing_artifacts
+    mutable_model_configuration_is_rejected_before_training
+    scaffold_and_both_models_use_identical_importable_trainer_source
+    single_epoch_adapter_reports_a_flushed_boundary_and_matches_uninterrupted_training
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.69s
+
+     Running tests\devices.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\devices-d61e772dab15e6b9.exe)
+
+running 4 tests
+test doctor_describes_selection_and_auto_fallback_without_claiming_gpu_availability ... ok
+test legacy_stdout_is_unchanged_and_explicit_device_report_is_separate_and_no_replace ... ok
+test text_run_records_actual_device_and_inference_defaults_to_saved_selection ... ok
+test unavailable_strict_cuda_does_not_execute_user_program_or_publish_training ... ok
+
+successes:
+
+successes:
+    doctor_describes_selection_and_auto_fallback_without_claiming_gpu_availability
+    legacy_stdout_is_unchanged_and_explicit_device_report_is_separate_and_no_replace
+    text_run_records_actual_device_and_inference_defaults_to_saved_selection
+    unavailable_strict_cuda_does_not_execute_user_program_or_publish_training
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.27s
+
+     Running tests\end_to_end.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\end_to_end-102536bc0225d5c1.exe)
+
+running 18 tests
+test annotation_sources_hit_the_builder_budget_before_opening_later_files ... ok
+test check_does_not_emit_program_stdout ... ok
+test check_json_is_structured_and_known_shape_error_never_runs ... ok
+test dynamic_shapes_are_reported_and_enforced ... ok
+test expanding_keyword_rules_refuse_the_budget_without_changing_the_project ... ok
+test hello_functions_and_tensor_forward_execute ... ok
+test imported_check_errors_keep_the_original_file_hash_and_local_line ... ok
+test imported_runtime_errors_and_missing_modules_follow_json_stream_contract ... ok
+test missing_files_are_source_less_json_errors ... ok
+test mlp_gradients_match_an_independent_analytic_oracle ... ok
+test modular_mlp_matches_the_single_file_training_result ... ok
+test native_unified_data_program_trains_the_same_model_from_three_formats ... ok
+test new_project_checks_and_trains_with_spaces_and_unicode_in_its_path ... ok
+test new_refuses_existing_files_and_directories_without_overwriting_them ... ok
+test one_input_imports_a_mixed_folder_and_inspection_does_not_fake_decoders ... ok
+test run_step_budget_is_explicit_and_validated ... ok
+test scalar_and_mlp_training_complete_their_numeric_assertions ... ok
+test unified_scan_preserves_values_and_partial_batches_for_all_table_adapters ... ok
+
+successes:
+
+successes:
+    annotation_sources_hit_the_builder_budget_before_opening_later_files
+    check_does_not_emit_program_stdout
+    check_json_is_structured_and_known_shape_error_never_runs
+    dynamic_shapes_are_reported_and_enforced
+    expanding_keyword_rules_refuse_the_budget_without_changing_the_project
+    hello_functions_and_tensor_forward_execute
+    imported_check_errors_keep_the_original_file_hash_and_local_line
+    imported_runtime_errors_and_missing_modules_follow_json_stream_contract
+    missing_files_are_source_less_json_errors
+    mlp_gradients_match_an_independent_analytic_oracle
+    modular_mlp_matches_the_single_file_training_result
+    native_unified_data_program_trains_the_same_model_from_three_formats
+    new_project_checks_and_trains_with_spaces_and_unicode_in_its_path
+    new_refuses_existing_files_and_directories_without_overwriting_them
+    one_input_imports_a_mixed_folder_and_inspection_does_not_fake_decoders
+    run_step_budget_is_explicit_and_validated
+    scalar_and_mlp_training_complete_their_numeric_assertions
+    unified_scan_preserves_values_and_partial_batches_for_all_table_adapters
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.01s
+
+     Running tests\output_io.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\output_io-9c506216ab96ba4a.exe)
+
+running 4 tests
+test broken_check_stdout_is_an_io_error_with_a_json_diagnostic ... ok
+test broken_metric_stderr_preserves_cli_io_exit_code ... ok
+test broken_program_stdout_uses_the_same_io_error_contract ... ok
+test closed_stderr_does_not_panic_when_reporting_an_output_error ... ok
+
+successes:
+
+successes:
+    broken_check_stdout_is_an_io_error_with_a_json_diagnostic
+    broken_metric_stderr_preserves_cli_io_exit_code
+    broken_program_stdout_uses_the_same_io_error_contract
+    closed_stderr_does_not_panic_when_reporting_an_output_error
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+     Running tests\project_names.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\project_names-5b119676ccc12d3b.exe)
+
+running 1 test
+test created_and_csv_imported_project_titles_fit_utf8_budget_for_valid_unicode_filenames ... ok
+
+successes:
+
+successes:
+    created_and_csv_imported_project_titles_fit_utf8_budget_for_valid_unicode_filenames
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests\text_accumulation.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\text_accumulation-40a865d21de4ad7d.exe)
+
+running 3 tests
+test generated_microbatches_match_full_batches_including_both_epoch_tails ... ok
+test invalid_accumulation_refuses_publication_and_explicit_one_keeps_default_code ... ok
+test windows_larger_than_the_dataset_still_update_once_per_epoch ... ok
+
+successes:
+
+successes:
+    generated_microbatches_match_full_batches_including_both_epoch_tails
+    invalid_accumulation_refuses_publication_and_explicit_one_keeps_default_code
+    windows_larger_than_the_dataset_still_update_once_per_epoch
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.94s
+
+     Running tests\text_boundaries.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\text_boundaries-11b8078b1cc12785.exe)
+
+running 4 tests
+test failed_training_cleans_its_stage_without_publishing_or_modifying_prepared_data ... ok
+test imported_forward_is_snapshotted_and_module_drift_is_rejected_before_evaluation ... ok
+test stale_csv_blocks_a_new_run_and_never_replaces_an_existing_destination ... ok
+test unused_training_class_and_reordered_target_superset_preserve_confirmed_sources ... ok
+
+successes:
+
+successes:
+    failed_training_cleans_its_stage_without_publishing_or_modifying_prepared_data
+    imported_forward_is_snapshotted_and_module_drift_is_rejected_before_evaluation
+    stale_csv_blocks_a_new_run_and_never_replaces_an_existing_destination
+    unused_training_class_and_reordered_target_superset_preserve_confirmed_sources
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.71s
+
+     Running tests\text_resume.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\text_resume-cbf02a1624da57bb.exe)
+
+running 5 tests
+test both_generated_recipes_resume_exactly_after_flushed_epoch_tails ... ok
+test edited_programs_train_but_do_not_claim_generated_resume_contract ... ok
+test explicit_unavailable_resume_device_is_rejected_before_reading_parent ... ok
+test required_progress_fields_and_coherent_checkpoint_tampering_are_rejected ... ok
+test resume_failures_preserve_parent_and_never_publish_or_replace ... ok
+
+successes:
+
+successes:
+    both_generated_recipes_resume_exactly_after_flushed_epoch_tails
+    edited_programs_train_but_do_not_claim_generated_resume_contract
+    explicit_unavailable_resume_device_is_rejected_before_reading_parent
+    required_progress_fields_and_coherent_checkpoint_tampering_are_rejected
+    resume_failures_preserve_parent_and_never_publish_or_replace
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.99s
+
+     Running tests\text_workflow.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\text_workflow-4ca72abdc2ec2bc0.exe)
+
+running 4 tests
+test cumulative_work_limits_are_independent_and_existing_defaults_remain ... ok
+test prepared_text_runs_train_predict_and_import_reviewable_proposals ... ok
+test text_recipes_validate_options_and_keep_the_sgd_baseline_explicit ... ok
+test text_suggest_cannot_publish_inside_its_saved_run_even_through_parent_aliases ... ok
+
+successes:
+
+---- text_suggest_cannot_publish_inside_its_saved_run_even_through_parent_aliases stdout ----
+Skipping only the symlink-alias variant: Windows ERROR_PRIVILEGE_NOT_HELD (1314); direct/nested path guards remain checked. Symlink behavior is not validated on this host: Клиент не обладает требуемыми правами. (os error 1314)
+
+
+successes:
+    cumulative_work_limits_are_independent_and_existing_defaults_remain
+    prepared_text_runs_train_predict_and_import_reviewable_proposals
+    text_recipes_validate_options_and_keep_the_sgd_baseline_explicit
+    text_suggest_cannot_publish_inside_its_saved_run_even_through_parent_aliases
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.49s
+
+     Running tests\training_stream.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\training_stream-ad98440db34fc867.exe)
+
+running 4 tests
+test human_shape_guards_show_original_file_and_line ... ok
+test metric_function_remains_callable_and_success_report_records_actual_limits ... ok
+test progress_and_metrics_survive_runtime_error_without_publishing_success_report ... ok
+test tensor_budget_and_total_alias_do_not_bypass_other_limits ... ok
+
+successes:
+
+successes:
+    human_shape_guards_show_original_file_and_line
+    metric_function_remains_callable_and_success_report_records_actual_limits
+    progress_and_metrics_survive_runtime_error_without_publishing_success_report
+    tensor_budget_and_total_alias_do_not_bypass_other_limits
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests\transformer_example.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\transformer_example-5a9576ae605e6e92.exe)
+
+running 1 test
+test byte_transformer_trains_and_fresh_process_resume_matches_continuous_training ... ok
+
+successes:
+
+successes:
+    byte_transformer_trains_and_fresh_process_resume_matches_continuous_training
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+
+     Running unittests src\lib.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\neura_core-3dee677618bf7fe5.exe)
+
+running 105 tests
+test check::tests::alias_created_type_depth_is_bounded_even_with_shallow_ast_nodes ... ok
+test check::tests::assertions_accept_an_optional_string_message ... ok
+test check::tests::axis_operations_reject_wrong_arity_and_non_tensor_inputs ... ok
+test check::tests::axis_reduction_empty_contract_depends_only_on_selected_axis ... ok
+test check::tests::axis_reductions_preserve_unreduced_shape_and_normalize_negative_axes ... ok
+test check::tests::batched_matmul_and_transpose_prove_result_shapes ... ok
+test check::tests::callee_shape_preconditions_are_checked_with_actual_arguments ... ok
+test check::tests::classification_loss_using_log_softmax_is_differentiable ... ok
+test check::tests::csv_column_and_batch_contracts_and_grad_effects_are_checked ... ok
+test check::tests::csv_dataset_check_is_filesystem_free_and_tracks_literal_widths ... ok
+test check::tests::dataset_argument_obligations_retain_selected_widths ... ok
+test check::tests::deep_acyclic_function_graphs_fail_without_overflowing_the_checker_stack ... ok
+test check::tests::diagnostic_limit_includes_the_terminal_analysis_record ... ok
+test check::tests::differentiated_functions_cannot_read_or_write_weights_transitively ... ok
+test check::tests::embedding_classification_and_attention_have_shape_and_ad_contracts ... ok
+test check::tests::errors_have_structured_types_and_source_spans ... ok
+test check::tests::gradients_require_scalar_loss_and_transitive_purity ... ok
+test check::tests::guard_record_limit_does_not_turn_incomplete_analysis_into_verified ... ok
+test check::tests::homogeneous_list_indices_depend_on_type_not_literal_syntax ... ok
+test check::tests::immutable_scalar_constants_preserve_shapes_axes_and_index_checks ... ok
+test check::tests::independent_unknown_dimensions_need_a_guard ... ok
+test check::tests::inferred_mutable_shapes_are_fixed_but_explicit_wildcards_can_change ... ok
+test check::tests::integer_tensor_contracts_keep_dtype_and_shape_bindings ... ok
+test check::tests::item_and_control_flow_are_rejected_inside_gradients ... ok
+test check::tests::keepdims_preserves_rank_and_requires_known_bool ... ok
+test check::tests::known_matrix_shapes_are_proven_and_mismatches_rejected ... ok
+test check::tests::list_types_survive_branch_loop_and_nested_joins ... ok
+test check::tests::loop_analysis_accounts_for_later_iterations ... ok
+test check::tests::metric_and_finite_checks_have_types_and_transitive_effect_restrictions ... ok
+test check::tests::metric_value_constraints_are_reported_as_runtime_guards ... ok
+test check::tests::model_metric_function_remains_available_and_emission_is_distinct ... ok
+test check::tests::mutation_does_not_preserve_stale_dynamic_shape_identity ... ok
+test check::tests::named_binders_are_scoped_and_checked_at_calls ... ok
+test check::tests::new_type_variants_and_optimizer_results_obey_target_resource_budgets ... ok
+test check::tests::optimizer_state_and_checkpoints_preserve_named_parameter_tree_types ... ok
+test check::tests::overall_constraint_work_has_a_terminal_diagnostic ... ok
+test check::tests::reduction_axes_require_constant_in_bounds_integer_expressions ... ok
+test check::tests::repeated_callee_obligations_remain_a_bounded_dag_with_callsite_guards ... ok
+test check::tests::repeated_environment_copies_consume_the_overall_static_work_budget ... ok
+test check::tests::reused_broadcast_dimensions_stop_before_exponential_tree_expansion ... ok
+test check::tests::reused_tuple_and_list_types_are_bounded_before_exponential_cloning ... ok
+test check::tests::scalar_reshape_and_explicit_numeric_conversion ... ok
+test check::tests::scalar_user_function_arguments_and_loop_indices_are_typed ... ok
+test check::tests::tensor_literals_are_rectangular_and_mse_does_not_broadcast ... ok
+test check::tests::token_stream_shapes_are_explicit_and_text_effects_stay_outside_autodiff ... ok
+test check::tests::type_diagnostics_do_not_claim_a_device_before_session_selection ... ok
+test check::tests::unified_data_reads_are_rejected_through_differentiated_helpers ... ok
+test check::tests::unified_data_rejects_bad_selectors_arity_and_argument_types ... ok
+test check::tests::unified_data_widths_are_proven_without_reading_any_source_format ... ok
+test check::tests::user_facing_shape_names_preserve_internal_proof_identity ... ok
+test check::tests::validates_dead_branches_and_return_paths ... ok
+test check::tests::weight_io_check_is_filesystem_free_and_preserves_prototype_shapes ... ok
+test check::tests::zero_broadcast_and_empty_reduction_contracts ... ok
+test diagnostics::tests::bom_is_in_byte_offsets_and_hash_but_not_display_columns ... ok
+test diagnostics::tests::bundle_boundaries_empty_files_and_nested_bundles_are_unambiguous ... ok
+test diagnostics::tests::bundled_spans_keep_original_utf8_offsets_hashes_and_lines ... ok
+test diagnostics::tests::positions_match_lexer_newlines_for_cr_lf_crlf_unicode_and_bom ... ok
+test diagnostics::tests::source_spans_use_utf8_bytes_and_unicode_scalar_columns ... ok
+test lexer::tests::blank_comments_and_continuations_do_not_change_indentation ... ok
+test lexer::tests::crlf_bom_unicode_and_no_final_newline_preserve_bytes ... ok
+test lexer::tests::identifier_byte_limit_applies_to_function_shape_type_local_and_import_roles ... ok
+test lexer::tests::identifiers_accept_exact_ascii_and_unicode_byte_boundaries ... ok
+test lexer::tests::long_shape_identifier_alias_program_fails_before_static_type_cloning ... ok
+test lexer::tests::malformed_indentation_tabs_and_delimiters_are_diagnostics ... ok
+test lexer::tests::module_dots_do_not_change_float_literal_tokenization ... ok
+test lexer::tests::overlong_identifiers_are_not_copied_into_tokens_or_diagnostics ... ok
+test lexer::tests::scientific_numbers_and_escapes_are_lexed ... ok
+test modules::tests::cached_diamond_subtrees_cannot_bypass_import_depth_limits ... ok
+test modules::tests::canonical_containment_and_identifier_validation_reject_escape ... ok
+test modules::tests::cycles_missing_files_exports_reexports_and_duplicate_aliases_are_errors ... ok
+test modules::tests::file_and_import_depth_limits_are_diagnostic ... ok
+test modules::tests::imported_bare_cr_spans_retain_real_source_hash_bytes_and_lines ... ok
+test modules::tests::imported_gradient_function_and_transitive_helpers_are_rewritten ... ok
+test modules::tests::imported_losses_keep_axis_operations_as_builtins ... ok
+test modules::tests::imported_symbolic_guards_use_source_names_and_original_spans ... ok
+test modules::tests::imported_training_modules_share_the_new_builtin_registry ... ok
+test modules::tests::imports_aliases_and_diamond_dependencies_have_one_function_copy ... ok
+test modules::tests::loader_rewrite_and_rebase_fit_a_one_mib_stack_at_allowed_import_depth ... ok
+test modules::tests::missing_root_and_invalid_utf8_do_not_fabricate_spans ... ok
+test modules::tests::module_count_and_total_source_byte_budgets_are_enforced ... ok
+test modules::tests::nested_modules_resolve_relative_to_the_importing_file ... ok
+test modules::tests::parse_and_type_diagnostics_keep_real_file_bytes_and_hashes ... ok
+test modules::tests::private_helpers_and_imported_main_are_namespaced ... ok
+test modules::tests::rewriting_respects_parameters_locals_initializers_and_block_scopes ... ok
+test modules::tests::symlink_to_a_file_outside_the_entry_directory_is_rejected ... ok
+test modules::tests::unknown_module_references_cannot_capture_root_functions ... ok
+test parser::tests::deep_input_is_rejected_without_stack_overflow ... ok
+test parser::tests::duplicate_import_aliases_remain_available_to_semantic_validation ... ok
+test parser::tests::errors_recover_at_independent_top_level_functions ... ok
+test parser::tests::explicit_imports_can_surround_function_declarations ... ok
+test parser::tests::imports_inside_functions_and_implicit_namespaces_are_unsupported ... ok
+test parser::tests::malformed_import_module_names_and_aliases_are_syntax_errors ... ok
+test parser::tests::malformed_token_sequences_never_panic_and_report_valid_spans ... ok
+test parser::tests::parenthesized_imports_allow_comments_multiline_and_trailing_comma ... ok
+test parser::tests::precedence_associativity_calls_and_indexing ... ok
+test parser::tests::recovery_retains_diagnostics_at_later_imports_and_functions ... ok
+test parser::tests::reduction_keywords_normalize_to_positional_arguments ... ok
+test parser::tests::reduction_keywords_reject_duplicates_missing_axes_and_bad_order ... ok
+test parser::tests::shipped_programs_are_valid_syntax_even_when_their_shapes_are_invalid ... ok
+test parser::tests::signed_i64_boundaries_are_not_rounded ... ok
+test parser::tests::tuple_and_list_shapes_remain_distinct ... ok
+test parser::tests::tuple_patterns_training_loop_and_nested_blocks ... ok
+test parser::tests::typed_function_shape_parameters_and_tensor_types ... ok
+test parser::tests::unicode_spans_cover_the_original_expression ... ok
+test parser::tests::unsupported_constructs_have_an_explicit_status_code ... ok
+
+successes:
+
+---- modules::tests::symlink_to_a_file_outside_the_entry_directory_is_rejected stdout ----
+NOT VERIFIED: symlink containment requires Windows symlink privilege (error 1314): Клиент не обладает требуемыми правами. (os error 1314)
+
+
+successes:
+    check::tests::alias_created_type_depth_is_bounded_even_with_shallow_ast_nodes
+    check::tests::assertions_accept_an_optional_string_message
+    check::tests::axis_operations_reject_wrong_arity_and_non_tensor_inputs
+    check::tests::axis_reduction_empty_contract_depends_only_on_selected_axis
+    check::tests::axis_reductions_preserve_unreduced_shape_and_normalize_negative_axes
+    check::tests::batched_matmul_and_transpose_prove_result_shapes
+    check::tests::callee_shape_preconditions_are_checked_with_actual_arguments
+    check::tests::classification_loss_using_log_softmax_is_differentiable
+    check::tests::csv_column_and_batch_contracts_and_grad_effects_are_checked
+    check::tests::csv_dataset_check_is_filesystem_free_and_tracks_literal_widths
+    check::tests::dataset_argument_obligations_retain_selected_widths
+    check::tests::deep_acyclic_function_graphs_fail_without_overflowing_the_checker_stack
+    check::tests::diagnostic_limit_includes_the_terminal_analysis_record
+    check::tests::differentiated_functions_cannot_read_or_write_weights_transitively
+    check::tests::embedding_classification_and_attention_have_shape_and_ad_contracts
+    check::tests::errors_have_structured_types_and_source_spans
+    check::tests::gradients_require_scalar_loss_and_transitive_purity
+    check::tests::guard_record_limit_does_not_turn_incomplete_analysis_into_verified
+    check::tests::homogeneous_list_indices_depend_on_type_not_literal_syntax
+    check::tests::immutable_scalar_constants_preserve_shapes_axes_and_index_checks
+    check::tests::independent_unknown_dimensions_need_a_guard
+    check::tests::inferred_mutable_shapes_are_fixed_but_explicit_wildcards_can_change
+    check::tests::integer_tensor_contracts_keep_dtype_and_shape_bindings
+    check::tests::item_and_control_flow_are_rejected_inside_gradients
+    check::tests::keepdims_preserves_rank_and_requires_known_bool
+    check::tests::known_matrix_shapes_are_proven_and_mismatches_rejected
+    check::tests::list_types_survive_branch_loop_and_nested_joins
+    check::tests::loop_analysis_accounts_for_later_iterations
+    check::tests::metric_and_finite_checks_have_types_and_transitive_effect_restrictions
+    check::tests::metric_value_constraints_are_reported_as_runtime_guards
+    check::tests::model_metric_function_remains_available_and_emission_is_distinct
+    check::tests::mutation_does_not_preserve_stale_dynamic_shape_identity
+    check::tests::named_binders_are_scoped_and_checked_at_calls
+    check::tests::new_type_variants_and_optimizer_results_obey_target_resource_budgets
+    check::tests::optimizer_state_and_checkpoints_preserve_named_parameter_tree_types
+    check::tests::overall_constraint_work_has_a_terminal_diagnostic
+    check::tests::reduction_axes_require_constant_in_bounds_integer_expressions
+    check::tests::repeated_callee_obligations_remain_a_bounded_dag_with_callsite_guards
+    check::tests::repeated_environment_copies_consume_the_overall_static_work_budget
+    check::tests::reused_broadcast_dimensions_stop_before_exponential_tree_expansion
+    check::tests::reused_tuple_and_list_types_are_bounded_before_exponential_cloning
+    check::tests::scalar_reshape_and_explicit_numeric_conversion
+    check::tests::scalar_user_function_arguments_and_loop_indices_are_typed
+    check::tests::tensor_literals_are_rectangular_and_mse_does_not_broadcast
+    check::tests::token_stream_shapes_are_explicit_and_text_effects_stay_outside_autodiff
+    check::tests::type_diagnostics_do_not_claim_a_device_before_session_selection
+    check::tests::unified_data_reads_are_rejected_through_differentiated_helpers
+    check::tests::unified_data_rejects_bad_selectors_arity_and_argument_types
+    check::tests::unified_data_widths_are_proven_without_reading_any_source_format
+    check::tests::user_facing_shape_names_preserve_internal_proof_identity
+    check::tests::validates_dead_branches_and_return_paths
+    check::tests::weight_io_check_is_filesystem_free_and_preserves_prototype_shapes
+    check::tests::zero_broadcast_and_empty_reduction_contracts
+    diagnostics::tests::bom_is_in_byte_offsets_and_hash_but_not_display_columns
+    diagnostics::tests::bundle_boundaries_empty_files_and_nested_bundles_are_unambiguous
+    diagnostics::tests::bundled_spans_keep_original_utf8_offsets_hashes_and_lines
+    diagnostics::tests::positions_match_lexer_newlines_for_cr_lf_crlf_unicode_and_bom
+    diagnostics::tests::source_spans_use_utf8_bytes_and_unicode_scalar_columns
+    lexer::tests::blank_comments_and_continuations_do_not_change_indentation
+    lexer::tests::crlf_bom_unicode_and_no_final_newline_preserve_bytes
+    lexer::tests::identifier_byte_limit_applies_to_function_shape_type_local_and_import_roles
+    lexer::tests::identifiers_accept_exact_ascii_and_unicode_byte_boundaries
+    lexer::tests::long_shape_identifier_alias_program_fails_before_static_type_cloning
+    lexer::tests::malformed_indentation_tabs_and_delimiters_are_diagnostics
+    lexer::tests::module_dots_do_not_change_float_literal_tokenization
+    lexer::tests::overlong_identifiers_are_not_copied_into_tokens_or_diagnostics
+    lexer::tests::scientific_numbers_and_escapes_are_lexed
+    modules::tests::cached_diamond_subtrees_cannot_bypass_import_depth_limits
+    modules::tests::canonical_containment_and_identifier_validation_reject_escape
+    modules::tests::cycles_missing_files_exports_reexports_and_duplicate_aliases_are_errors
+    modules::tests::file_and_import_depth_limits_are_diagnostic
+    modules::tests::imported_bare_cr_spans_retain_real_source_hash_bytes_and_lines
+    modules::tests::imported_gradient_function_and_transitive_helpers_are_rewritten
+    modules::tests::imported_losses_keep_axis_operations_as_builtins
+    modules::tests::imported_symbolic_guards_use_source_names_and_original_spans
+    modules::tests::imported_training_modules_share_the_new_builtin_registry
+    modules::tests::imports_aliases_and_diamond_dependencies_have_one_function_copy
+    modules::tests::loader_rewrite_and_rebase_fit_a_one_mib_stack_at_allowed_import_depth
+    modules::tests::missing_root_and_invalid_utf8_do_not_fabricate_spans
+    modules::tests::module_count_and_total_source_byte_budgets_are_enforced
+    modules::tests::nested_modules_resolve_relative_to_the_importing_file
+    modules::tests::parse_and_type_diagnostics_keep_real_file_bytes_and_hashes
+    modules::tests::private_helpers_and_imported_main_are_namespaced
+    modules::tests::rewriting_respects_parameters_locals_initializers_and_block_scopes
+    modules::tests::symlink_to_a_file_outside_the_entry_directory_is_rejected
+    modules::tests::unknown_module_references_cannot_capture_root_functions
+    parser::tests::deep_input_is_rejected_without_stack_overflow
+    parser::tests::duplicate_import_aliases_remain_available_to_semantic_validation
+    parser::tests::errors_recover_at_independent_top_level_functions
+    parser::tests::explicit_imports_can_surround_function_declarations
+    parser::tests::imports_inside_functions_and_implicit_namespaces_are_unsupported
+    parser::tests::malformed_import_module_names_and_aliases_are_syntax_errors
+    parser::tests::malformed_token_sequences_never_panic_and_report_valid_spans
+    parser::tests::parenthesized_imports_allow_comments_multiline_and_trailing_comma
+    parser::tests::precedence_associativity_calls_and_indexing
+    parser::tests::recovery_retains_diagnostics_at_later_imports_and_functions
+    parser::tests::reduction_keywords_normalize_to_positional_arguments
+    parser::tests::reduction_keywords_reject_duplicates_missing_axes_and_bad_order
+    parser::tests::shipped_programs_are_valid_syntax_even_when_their_shapes_are_invalid
+    parser::tests::signed_i64_boundaries_are_not_rounded
+    parser::tests::tuple_and_list_shapes_remain_distinct
+    parser::tests::tuple_patterns_training_loop_and_nested_blocks
+    parser::tests::typed_function_shape_parameters_and_tensor_types
+    parser::tests::unicode_spans_cover_the_original_expression
+    parser::tests::unsupported_constructs_have_an_explicit_status_code
+
+test result: ok. 105 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.83s
+
+     Running tests\gradient_accumulation.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\gradient_accumulation-09f885848e12ba65.exe)
+
+running 7 tests
+test accumulator_arity_structure_counts_and_exact_shapes_are_checked ... ok
+test accumulator_state_preserves_scalar_empty_and_flat_tuple_tensor_types ... ok
+test dataset_tail_size_and_weighted_gradient_types_are_filesystem_free ... ok
+test imported_accumulator_calls_resolve_and_new_builtin_aliases_are_reserved ... ok
+test metadata_and_accumulator_calls_are_forbidden_through_differentiated_helpers ... ok
+test symbolic_accumulator_shapes_become_exact_callsite_constraints ... ok
+test tensor_axis_metadata_has_an_integer_type_and_validates_rank_without_execution ... ok
+
+successes:
+
+successes:
+    accumulator_arity_structure_counts_and_exact_shapes_are_checked
+    accumulator_state_preserves_scalar_empty_and_flat_tuple_tensor_types
+    dataset_tail_size_and_weighted_gradient_types_are_filesystem_free
+    imported_accumulator_calls_resolve_and_new_builtin_aliases_are_reserved
+    metadata_and_accumulator_calls_are_forbidden_through_differentiated_helpers
+    symbolic_accumulator_shapes_become_exact_callsite_constraints
+    tensor_axis_metadata_has_an_integer_type_and_validates_rank_without_execution
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\training_ops.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\training_ops-bbd2393dad1b9e81.exe)
+
+running 9 tests
+test adamw_rejects_broadcast_gradients_malformed_moments_and_wrong_hyperparameter_types ... ok
+test adamw_state_is_an_ordinary_tuple_and_both_call_forms_preserve_parameter_shapes ... ok
+test checkpoint_tree_depth_and_leaf_limits_match_the_runtime_boundary ... ok
+test cross_entropy_requires_exact_nonempty_rank_two_shapes_and_preserves_soft_target_gradients ... ok
+test imported_functions_keep_builtin_calls_and_cannot_shadow_new_operation_names ... ok
+test nested_checkpoint_types_are_preserved_without_touching_missing_files ... ok
+test random_optimizer_and_checkpoint_effects_are_rejected_through_differentiated_helpers ... ok
+test recursive_adamw_parameter_groups_preserve_nested_moment_types ... ok
+test seeded_random_shapes_and_scalar_seed_contract_are_checked_without_execution ... ok
+
+successes:
+
+successes:
+    adamw_rejects_broadcast_gradients_malformed_moments_and_wrong_hyperparameter_types
+    adamw_state_is_an_ordinary_tuple_and_both_call_forms_preserve_parameter_shapes
+    checkpoint_tree_depth_and_leaf_limits_match_the_runtime_boundary
+    cross_entropy_requires_exact_nonempty_rank_two_shapes_and_preserves_soft_target_gradients
+    imported_functions_keep_builtin_calls_and_cannot_shadow_new_operation_names
+    nested_checkpoint_types_are_preserved_without_touching_missing_files
+    random_optimizer_and_checkpoint_effects_are_rejected_through_differentiated_helpers
+    recursive_adamw_parameter_groups_preserve_nested_moment_types
+    seeded_random_shapes_and_scalar_seed_contract_are_checked_without_execution
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running unittests src\lib.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\neura_data-22c43b0ca2a5b23e.exe)
+
+running 27 tests
+test annotations::tests::annotation_color_rejects_noncanonical_css_and_unicode_with_annotation_context ... ok
+test annotations::tests::authoring_palette_never_invalidates_existing_targets_or_proposals ... ok
+test annotations::tests::class_add_reorder_and_unused_delete_are_bounded_and_transactional ... ok
+test annotations::tests::concurrent_neura_writers_cannot_both_commit_the_same_project_hash ... ok
+test annotations::tests::configuration_enforces_utf8_byte_budgets_color_and_declared_unique_class_settings ... ok
+test annotations::tests::explicit_configuration_edits_allow_metadata_but_freeze_every_source_field_and_order ... ok
+test annotations::tests::frame_box_geometry_and_temporal_ranges_are_strict_and_keep_existing_tolerance ... ok
+test annotations::tests::legacy_projects_and_optional_configuration_have_stable_canonical_roundtrips ... ok
+test annotations::tests::media_proposals_roundtrip_without_promotion_or_embedded_media_and_reject_stale_hashes ... ok
+test annotations::tests::modality_coordinates_labels_duplicates_and_immutable_sources_are_checked ... ok
+test annotations::tests::modality_profiles_require_unique_applicable_tools_and_a_member_default ... ok
+test annotations::tests::occupied_project_lock_refuses_writes_and_reopens_after_handle_drop ... ok
+test annotations::tests::optional_annotation_color_preserves_legacy_json_and_exact_hex_case ... ok
+test annotations::tests::optional_configuration_fields_reject_explicit_null_without_rejecting_omission ... ok
+test annotations::tests::portable_profile_exports_only_reusable_configuration_and_rejects_embedded_sources ... ok
+test annotations::tests::proposal_color_survives_review_and_export_without_changing_provenance ... ok
+test annotations::tests::proposals_remain_unaccepted_and_conflicting_ids_are_transactional ... ok
+test annotations::tests::save_refuses_existing_files_and_stale_edits_and_preserves_last_complete_project ... ok
+test annotations::tests::symlink_manifest_edits_share_target_lock_keep_link_and_use_physical_assets ... ok
+test annotations::tests::target_modalities_include_audio_segments_and_video_frame_boxes_in_version_one ... ok
+test annotations::tests::taxonomy_rename_is_atomic_across_statuses_and_preserves_provenance_and_targets ... ok
+test annotations::tests::text_spans_use_utf8_bytes_and_reject_split_codepoints_and_stale_sources ... ok
+test annotations::tests::video_track_curve_holds_and_interpolates_without_assumed_frame_rate ... ok
+test annotations::tests::video_track_geometry_is_finite_positive_and_contained_with_existing_tolerance ... ok
+test annotations::tests::video_track_keyframe_budgets_apply_per_track_and_across_all_statuses ... ok
+test annotations::tests::video_track_proposals_review_roundtrip_and_export_keep_complete_target_and_color ... ok
+test annotations::tests::video_tracks_are_video_only_with_ordered_anchors_in_inclusive_period ... ok
+
+successes:
+
+---- annotations::tests::symlink_manifest_edits_share_target_lock_keep_link_and_use_physical_assets stdout ----
+Skipping this symlink-only test: Windows ERROR_PRIVILEGE_NOT_HELD (1314). Symlink locking/assets behavior is not validated on this host: Клиент не обладает требуемыми правами. (os error 1314)
+
+
+successes:
+    annotations::tests::annotation_color_rejects_noncanonical_css_and_unicode_with_annotation_context
+    annotations::tests::authoring_palette_never_invalidates_existing_targets_or_proposals
+    annotations::tests::class_add_reorder_and_unused_delete_are_bounded_and_transactional
+    annotations::tests::concurrent_neura_writers_cannot_both_commit_the_same_project_hash
+    annotations::tests::configuration_enforces_utf8_byte_budgets_color_and_declared_unique_class_settings
+    annotations::tests::explicit_configuration_edits_allow_metadata_but_freeze_every_source_field_and_order
+    annotations::tests::frame_box_geometry_and_temporal_ranges_are_strict_and_keep_existing_tolerance
+    annotations::tests::legacy_projects_and_optional_configuration_have_stable_canonical_roundtrips
+    annotations::tests::media_proposals_roundtrip_without_promotion_or_embedded_media_and_reject_stale_hashes
+    annotations::tests::modality_coordinates_labels_duplicates_and_immutable_sources_are_checked
+    annotations::tests::modality_profiles_require_unique_applicable_tools_and_a_member_default
+    annotations::tests::occupied_project_lock_refuses_writes_and_reopens_after_handle_drop
+    annotations::tests::optional_annotation_color_preserves_legacy_json_and_exact_hex_case
+    annotations::tests::optional_configuration_fields_reject_explicit_null_without_rejecting_omission
+    annotations::tests::portable_profile_exports_only_reusable_configuration_and_rejects_embedded_sources
+    annotations::tests::proposal_color_survives_review_and_export_without_changing_provenance
+    annotations::tests::proposals_remain_unaccepted_and_conflicting_ids_are_transactional
+    annotations::tests::save_refuses_existing_files_and_stale_edits_and_preserves_last_complete_project
+    annotations::tests::symlink_manifest_edits_share_target_lock_keep_link_and_use_physical_assets
+    annotations::tests::target_modalities_include_audio_segments_and_video_frame_boxes_in_version_one
+    annotations::tests::taxonomy_rename_is_atomic_across_statuses_and_preserves_provenance_and_targets
+    annotations::tests::text_spans_use_utf8_bytes_and_reject_split_codepoints_and_stale_sources
+    annotations::tests::video_track_curve_holds_and_interpolates_without_assumed_frame_rate
+    annotations::tests::video_track_geometry_is_finite_positive_and_contained_with_existing_tolerance
+    annotations::tests::video_track_keyframe_budgets_apply_per_track_and_across_all_statuses
+    annotations::tests::video_track_proposals_review_roundtrip_and_export_keep_complete_target_and_color
+    annotations::tests::video_tracks_are_video_only_with_ordered_anchors_in_inclusive_period
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests\csv_stream.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\csv_stream-302ca7c50c3b860c.exe)
+
+running 15 tests
+test boundaries_blank_lines_and_header_only_files_are_handled ... ok
+test bounded_fields_records_and_column_counts_apply_before_decoding ... ok
+test csv_writer_roundtrip_preserves_quoted_text_and_unicode ... ok
+test error_serialization_preserves_the_public_flat_context ... ok
+test failed_reader_requires_rewind_and_revalidates_changed_files ... ok
+test headers_selections_and_configuration_are_validated ... ok
+test invalid_utf8_in_unselected_columns_is_rejected ... ok
+test malformed_quotes_and_record_width_are_rejected_with_context ... ok
+test numeric_failures_are_finite_f32_only_and_never_silently_skip_rows ... ok
+test open_decodes_only_header_and_defers_bad_data ... ok
+test quoted_unicode_bom_crlf_and_embedded_newlines_are_decoded ... ok
+test requested_order_overlap_and_partial_batches_are_preserved ... ok
+test streaming_scan_keeps_fixed_batch_payload_and_exact_row_copy_counts ... ok
+test text_and_preview_cumulative_byte_limits_are_enforced ... ok
+test text_import_and_preview_are_bounded_without_numeric_conversion ... ok
+
+successes:
+
+---- streaming_scan_keeps_fixed_batch_payload_and_exact_row_copy_counts stdout ----
+streamed 100000 rows / 788 batches / 300000 numeric copies in 169.3959ms; payload cap 1524 bytes
+
+
+successes:
+    boundaries_blank_lines_and_header_only_files_are_handled
+    bounded_fields_records_and_column_counts_apply_before_decoding
+    csv_writer_roundtrip_preserves_quoted_text_and_unicode
+    error_serialization_preserves_the_public_flat_context
+    failed_reader_requires_rewind_and_revalidates_changed_files
+    headers_selections_and_configuration_are_validated
+    invalid_utf8_in_unselected_columns_is_rejected
+    malformed_quotes_and_record_width_are_rejected_with_context
+    numeric_failures_are_finite_f32_only_and_never_silently_skip_rows
+    open_decodes_only_header_and_defers_bad_data
+    quoted_unicode_bom_crlf_and_embedded_newlines_are_decoded
+    requested_order_overlap_and_partial_batches_are_preserved
+    streaming_scan_keeps_fixed_batch_payload_and_exact_row_copy_counts
+    text_and_preview_cumulative_byte_limits_are_enforced
+    text_import_and_preview_are_bounded_without_numeric_conversion
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests\source_stream.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\source_stream-1dfbb44fd1122c3d.exe)
+
+running 10 tests
+test content_detection_is_bounded_unambiguous_and_extensions_are_authoritative ... ok
+test csv_tsv_jsonl_have_equal_projection_partial_batches_and_reiteration ... ok
+test failed_jsonl_rewind_reopens_and_revalidates_without_retaining_file ... ok
+test ignored_jsonl_metadata_still_enforces_depth_bytes_syntax_and_top_level_duplicates ... ok
+test jsonl_bom_unicode_crlf_and_direct_f32_rounding_match_delimited_values ... ok
+test jsonl_rejects_duplicate_keys_types_blank_lines_and_schema_drift_locally ... ok
+test jsonl_rejects_utf8_oversized_lines_fields_and_invalid_config_before_io ... ok
+test large_jsonl_stream_keeps_fixed_batch_payload_and_reports_exact_copies ... ok
+test tsv_preserves_quotes_bom_unicode_and_crlf_under_existing_limits ... ok
+test unselected_string_null_boolean_and_nested_metadata_match_csv_projection ... ok
+
+successes:
+
+successes:
+    content_detection_is_bounded_unambiguous_and_extensions_are_authoritative
+    csv_tsv_jsonl_have_equal_projection_partial_batches_and_reiteration
+    failed_jsonl_rewind_reopens_and_revalidates_without_retaining_file
+    ignored_jsonl_metadata_still_enforces_depth_bytes_syntax_and_top_level_duplicates
+    jsonl_bom_unicode_crlf_and_direct_f32_rounding_match_delimited_values
+    jsonl_rejects_duplicate_keys_types_blank_lines_and_schema_drift_locally
+    jsonl_rejects_utf8_oversized_lines_fields_and_invalid_config_before_io
+    large_jsonl_stream_keeps_fixed_batch_payload_and_reports_exact_copies
+    tsv_preserves_quotes_bom_unicode_and_crlf_under_existing_limits
+    unselected_string_null_boolean_and_nested_metadata_match_csv_projection
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running tests\text_prepare.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\text_prepare-eed8356aaa321828.exe)
+
+running 9 tests
+test baseline_is_training_only_even_when_held_out_duplicates_reverse_the_full_dataset_majority ... ok
+test csv_features_targets_hashes_and_row_references_roundtrip ... ok
+test identical_contents_never_leak_and_conflicting_accepted_classes_are_an_error ... ok
+test insufficient_groups_and_invalid_inputs_fail_without_choosing_or_dropping_labels ... ok
+test manifest_rejects_unknown_transform_tampered_references_leakage_counts_and_baseline ... ok
+test only_one_accepted_whole_text_class_is_eligible_and_media_never_opens ... ok
+test output_limit_is_enforced_before_accumulating_an_oversized_csv ... ok
+test preparation_is_order_independent_and_provenance_hash_names_canonical_project_bytes ... ok
+test unicode_tokenization_hash_buckets_and_l2_are_an_explicit_stable_transform ... ok
+
+successes:
+
+successes:
+    baseline_is_training_only_even_when_held_out_duplicates_reverse_the_full_dataset_majority
+    csv_features_targets_hashes_and_row_references_roundtrip
+    identical_contents_never_leak_and_conflicting_accepted_classes_are_an_error
+    insufficient_groups_and_invalid_inputs_fail_without_choosing_or_dropping_labels
+    manifest_rejects_unknown_transform_tampered_references_leakage_counts_and_baseline
+    only_one_accepted_whole_text_class_is_eligible_and_media_never_opens
+    output_limit_is_enforced_before_accumulating_an_oversized_csv
+    preparation_is_order_independent_and_provenance_hash_names_canonical_project_bytes
+    unicode_tokenization_hash_buckets_and_l2_are_an_explicit_stable_transform
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.17s
+
+     Running unittests src\lib.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\neura_runtime-ff4869af9fe79b5b.exe)
+
+running 44 tests
+test checkpoint::tests::checkpoint_roundtrip_replacement_and_corruption ... ok
+test interpreter::tests::blocks_reassign_outer_vars_and_stop_on_return ... ok
+test interpreter::tests::constant_loss_returns_zero_and_explicit_stop_gradient_cuts_paths ... ok
+test interpreter::tests::depth_budgets_fit_a_small_windows_native_stack ... ok
+test interpreter::tests::differentiated_calls_reject_effects_and_tensor_output ... ok
+test interpreter::tests::differentiates_only_selected_argument_even_when_context_aliases_it ... ok
+test interpreter::tests::duplicate_parameter_positions_are_rejected_before_forward ... ok
+test interpreter::tests::flat_parameters_accumulate_shared_uses_and_return_unused_zeros ... ok
+test interpreter::tests::guards_and_resource_checks_precede_backend_calls ... ok
+test interpreter::tests::mse_rejects_target_broadcasting_and_matches_analytic_gradient ... ok
+test interpreter::tests::recursion_and_step_budgets_fail_with_diagnostics ... ok
+test interpreter::tests::repeated_gradient_results_have_no_ancestor_tapes ... ok
+test interpreter::tests::scalar_parameters_reduce_broadcast_gradients_to_rank_zero ... ok
+test interpreter::tests::sgd_preserves_old_values_and_discards_tape ... ok
+test interpreter::tests::symbol_bindings_are_per_call_and_return_contracts_are_checked ... ok
+test interpreter::tests::tensor_broadcast_and_shared_leaf_gradients ... ok
+test interpreter::tests::transpose_then_reshape_preserves_first_order_gradients ... ok
+test interpreter::tests::zero_contraction_and_empty_broadcast_have_defined_values ... ok
+test interpreter::text_ops::tests::permutation_visits_every_sample_once ... ok
+test interpreter::training::accumulation_tests::initial_first_blended_and_final_states_do_not_retain_any_gradient_tape ... ok
+test ml::tests::causal_attention_cannot_see_future ... ok
+test ml::tests::class_loss_matches_reference_and_mask_gradient ... ok
+test ml::tests::normalization_has_zero_mean_and_differentiates ... ok
+test ml::tests::repeated_embedding_ids_accumulate_gradients ... ok
+test optimizer::tests::resident_composition_matches_scalar_reference_across_saved_moment_rounding ... ok
+test rng::tests::normal_samples_match_independent_f64_box_muller_vectors ... ok
+test rng::tests::odd_and_empty_requests_have_no_hidden_spare_state ... ok
+test rng::tests::splitmix_words_are_fixed_independently_of_normal_sampling ... ok
+test state::tests::a_successful_save_atomically_replaces_old_state_and_failed_rename_cleans_temp ... ok
+test state::tests::concurrent_saves_publish_one_complete_payload_without_leaking_temporaries ... ok
+test state::tests::invalid_bit_lengths_characters_nonfinite_and_mismatched_shapes_are_rejected ... ok
+test state::tests::malformed_unknown_duplicate_incomplete_trailing_and_versions_are_rejected ... ok
+test state::tests::malicious_extra_arrays_and_nested_nodes_fail_at_the_prototype_boundary ... ok
+test state::tests::maximum_depth_and_leaf_count_are_supported_without_relaxing_the_limits ... ok
+test state::tests::oversized_file_is_rejected_before_deserializing_or_allocating_tensor_values ... ok
+test state::tests::preflight_limits_and_nonfinite_saves_preserve_the_previous_artifact ... ok
+test state::tests::prototype_matches_structure_and_shapes_but_not_integer_or_tensor_contents ... ok
+test state::tests::roundtrip_mixed_tree_preserves_all_f32_bits_and_i64_extremes ... ok
+test tensor::tests::cross_entropy_matches_f64_reference_for_logits_and_soft_target_gradients ... ok
+test tensor::tests::cross_entropy_stays_stable_at_extreme_logits_and_equal_maxima ... ok
+test tensor::tests::relu_has_explicit_zero_and_nonfinite_conventions ... ok
+test tensor::tests::relu_respects_noncontiguous_layout ... ok
+test tensor::tests::resident_validation_reductions_cover_nonfinite_negative_and_empty_values ... ok
+test tensor::tests::zero_singleton_broadcast_keeps_empty_axis ... ok
+
+successes:
+
+successes:
+    checkpoint::tests::checkpoint_roundtrip_replacement_and_corruption
+    interpreter::tests::blocks_reassign_outer_vars_and_stop_on_return
+    interpreter::tests::constant_loss_returns_zero_and_explicit_stop_gradient_cuts_paths
+    interpreter::tests::depth_budgets_fit_a_small_windows_native_stack
+    interpreter::tests::differentiated_calls_reject_effects_and_tensor_output
+    interpreter::tests::differentiates_only_selected_argument_even_when_context_aliases_it
+    interpreter::tests::duplicate_parameter_positions_are_rejected_before_forward
+    interpreter::tests::flat_parameters_accumulate_shared_uses_and_return_unused_zeros
+    interpreter::tests::guards_and_resource_checks_precede_backend_calls
+    interpreter::tests::mse_rejects_target_broadcasting_and_matches_analytic_gradient
+    interpreter::tests::recursion_and_step_budgets_fail_with_diagnostics
+    interpreter::tests::repeated_gradient_results_have_no_ancestor_tapes
+    interpreter::tests::scalar_parameters_reduce_broadcast_gradients_to_rank_zero
+    interpreter::tests::sgd_preserves_old_values_and_discards_tape
+    interpreter::tests::symbol_bindings_are_per_call_and_return_contracts_are_checked
+    interpreter::tests::tensor_broadcast_and_shared_leaf_gradients
+    interpreter::tests::transpose_then_reshape_preserves_first_order_gradients
+    interpreter::tests::zero_contraction_and_empty_broadcast_have_defined_values
+    interpreter::text_ops::tests::permutation_visits_every_sample_once
+    interpreter::training::accumulation_tests::initial_first_blended_and_final_states_do_not_retain_any_gradient_tape
+    ml::tests::causal_attention_cannot_see_future
+    ml::tests::class_loss_matches_reference_and_mask_gradient
+    ml::tests::normalization_has_zero_mean_and_differentiates
+    ml::tests::repeated_embedding_ids_accumulate_gradients
+    optimizer::tests::resident_composition_matches_scalar_reference_across_saved_moment_rounding
+    rng::tests::normal_samples_match_independent_f64_box_muller_vectors
+    rng::tests::odd_and_empty_requests_have_no_hidden_spare_state
+    rng::tests::splitmix_words_are_fixed_independently_of_normal_sampling
+    state::tests::a_successful_save_atomically_replaces_old_state_and_failed_rename_cleans_temp
+    state::tests::concurrent_saves_publish_one_complete_payload_without_leaking_temporaries
+    state::tests::invalid_bit_lengths_characters_nonfinite_and_mismatched_shapes_are_rejected
+    state::tests::malformed_unknown_duplicate_incomplete_trailing_and_versions_are_rejected
+    state::tests::malicious_extra_arrays_and_nested_nodes_fail_at_the_prototype_boundary
+    state::tests::maximum_depth_and_leaf_count_are_supported_without_relaxing_the_limits
+    state::tests::oversized_file_is_rejected_before_deserializing_or_allocating_tensor_values
+    state::tests::preflight_limits_and_nonfinite_saves_preserve_the_previous_artifact
+    state::tests::prototype_matches_structure_and_shapes_but_not_integer_or_tensor_contents
+    state::tests::roundtrip_mixed_tree_preserves_all_f32_bits_and_i64_extremes
+    tensor::tests::cross_entropy_matches_f64_reference_for_logits_and_soft_target_gradients
+    tensor::tests::cross_entropy_stays_stable_at_extreme_logits_and_equal_maxima
+    tensor::tests::relu_has_explicit_zero_and_nonfinite_conventions
+    tensor::tests::relu_respects_noncontiguous_layout
+    tensor::tests::resident_validation_reductions_cover_nonfinite_negative_and_empty_values
+    tensor::tests::zero_singleton_broadcast_keeps_empty_axis
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests\accumulation.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\accumulation-2afa6a059bd27e9e.exe)
+
+running 8 tests
+test all_new_operations_are_rejected_transitively_before_grad_execution ... ok
+test cumulative_budget_covers_initialization_validation_and_each_blend_before_backend_work ... ok
+test dim_reads_real_metadata_including_tail_and_zero_axes_without_tensor_allocation ... ok
+test init_reads_only_prototype_shapes_and_empty_leaves_need_no_reduction ... ok
+test malformed_counts_structures_and_nonfinite_values_fail_at_original_call ... ok
+test strided_gradients_and_each_add_f32_rounding_follow_independent_expected_values ... ok
+test uneven_microbatches_match_full_batch_ce_mse_and_one_optimizer_step ... ok
+test weighted_tuple_mean_preserves_inputs_and_avoids_weighted_sum_overflow ... ok
+
+successes:
+
+successes:
+    all_new_operations_are_rejected_transitively_before_grad_execution
+    cumulative_budget_covers_initialization_validation_and_each_blend_before_backend_work
+    dim_reads_real_metadata_including_tail_and_zero_axes_without_tensor_allocation
+    init_reads_only_prototype_shapes_and_empty_leaves_need_no_reduction
+    malformed_counts_structures_and_nonfinite_values_fail_at_original_call
+    strided_gradients_and_each_add_f32_rounding_follow_independent_expected_values
+    uneven_microbatches_match_full_batch_ce_mse_and_one_optimizer_step
+    weighted_tuple_mean_preserves_inputs_and_avoids_weighted_sum_overflow
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\checkpoint_resume.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\checkpoint_resume-4c5fb3d74f6735a5.exe)
+
+running 3 tests
+test byte_tokenizer_roundtrips_utf8_and_batches_mask_tail ... ok
+test corrupt_checkpoint_and_failed_save_leave_previous_file_intact ... ok
+test split_resume_matches_continuous_parameters_optimizer_rng_cursor_and_next_batch ... ok
+
+successes:
+
+successes:
+    byte_tokenizer_roundtrips_utf8_and_batches_mask_tail
+    corrupt_checkpoint_and_failed_save_leave_previous_file_intact
+    split_resume_matches_continuous_parameters_optimizer_rng_cursor_and_next_batch
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests\csv_data.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\csv_data-b7e6d5cf0f8258ba.exe)
+
+running 6 tests
+test csv_header_validation_is_runtime_io ... ok
+test csv_parse_errors_include_data_coordinates_and_the_nr_creation_span ... ok
+test dataset_values_are_reiterable_through_function_arguments ... ok
+test imported_dataset_paths_are_relative_to_the_declaring_source ... ok
+test learns_external_csv_over_one_hundred_epochs_including_partial_batches ... ok
+test streaming_selected_values_are_charged_to_the_step_budget ... ok
+
+successes:
+
+successes:
+    csv_header_validation_is_runtime_io
+    csv_parse_errors_include_data_coordinates_and_the_nr_creation_span
+    dataset_values_are_reiterable_through_function_arguments
+    imported_dataset_paths_are_relative_to_the_declaring_source
+    learns_external_csv_over_one_hundred_epochs_including_partial_batches
+    streaming_selected_values_are_charged_to_the_step_budget
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests\cuda_parity.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\cuda_parity-d29d2544e4d64901.exe)
+
+running 1 test
+test parity_fixtures_check_and_execute_on_cpu ... ok
+
+successes:
+
+successes:
+    parity_fixtures_check_and_execute_on_cpu
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\device_sessions.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\device_sessions-c5e6076f1ccd9e8f.exe)
+
+running 5 tests
+test cpu_only_build_has_explicit_auto_reason_and_never_silently_accepts_strict_cuda ... ok
+test cpu_selection_is_no_probe_and_metadata_is_strict_portable_json ... ok
+test device_requests_are_explicit_canonical_and_reject_malformed_ordinals ... ok
+test malformed_device_metadata_cannot_claim_a_different_backend_or_silent_fallback ... ok
+test session_reuses_selection_but_function_calls_have_fresh_budgets_and_owned_cpu_values ... ok
+
+successes:
+
+successes:
+    cpu_only_build_has_explicit_auto_reason_and_never_silently_accepts_strict_cuda
+    cpu_selection_is_no_probe_and_metadata_is_strict_portable_json
+    device_requests_are_explicit_canonical_and_reject_malformed_ordinals
+    malformed_device_metadata_cannot_claim_a_different_backend_or_silent_fallback
+    session_reuses_selection_but_function_calls_have_fresh_budgets_and_owned_cpu_values
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\ml_io_negative.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\ml_io_negative-5e610a5d71068a77.exe)
+
+running 5 tests
+test byte_tokenizer_roundtrips_unicode_and_rejects_invalid_utf8_and_ids ... ok
+test checkpoint_load_reserves_output_budget_before_opening_the_file ... ok
+test checkpoint_version_truncation_checksum_dtype_shape_and_hex_are_checked ... ok
+test failed_checkpoint_save_preserves_previous_state_and_fingerprint_identity ... ok
+test token_batches_are_replayable_padded_and_reject_invalid_cursors ... ok
+
+successes:
+
+successes:
+    byte_tokenizer_roundtrips_unicode_and_rejects_invalid_utf8_and_ids
+    checkpoint_load_reserves_output_budget_before_opening_the_file
+    checkpoint_version_truncation_checksum_dtype_shape_and_hex_are_checked
+    failed_checkpoint_save_preserves_previous_state_and_fingerprint_identity
+    token_batches_are_replayable_padded_and_reject_invalid_cursors
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests\ml_numerics.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\ml_numerics-2db0255065d592f1.exe)
+
+running 8 tests
+test attention_all_query_key_value_gradients_match_finite_differences ... ok
+test attention_mask_counts_towards_the_cumulative_budget ... ok
+test batched_broadcast_matmul_gradients_sum_over_repeated_batches ... ok
+test cross_entropy_gradients_and_ignored_rows_match_finite_differences ... ok
+test empty_attention_batches_skip_the_mask_and_preserve_zero_gradients ... ok
+test ignored_nonfinite_logits_do_not_contaminate_loss_or_gradients ... ok
+test layer_norm_all_input_gradients_match_finite_differences ... ok
+test ml_value_contracts_fail_with_diagnostics ... ok
+
+successes:
+
+successes:
+    attention_all_query_key_value_gradients_match_finite_differences
+    attention_mask_counts_towards_the_cumulative_budget
+    batched_broadcast_matmul_gradients_sum_over_repeated_batches
+    cross_entropy_gradients_and_ignored_rows_match_finite_differences
+    empty_attention_batches_skip_the_mask_and_preserve_zero_gradients
+    ignored_nonfinite_logits_do_not_contaminate_loss_or_gradients
+    layer_norm_all_input_gradients_match_finite_differences
+    ml_value_contracts_fail_with_diagnostics
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\modules.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\modules-ca986a78d01795fe.exe)
+
+running 11 tests
+test a_local_value_shadowing_an_import_cannot_be_called_or_differentiated ... ok
+test imported_function_diagnostics_hide_internal_symbol_names ... ok
+test imported_gradient_alias_differentiates_only_the_selected_argument ... ok
+test imported_input_contract_error_stays_at_the_call_site ... ok
+test imported_loss_and_forward_support_parameter_tuple_gradients ... ok
+test imported_return_contract_error_points_to_its_declaration ... ok
+test imported_runtime_operation_error_keeps_original_utf8_crlf_span ... ok
+test local_values_shadow_builtins_intrinsics_and_named_gradient_targets ... ok
+test parameter_local_initializer_and_block_scopes_preserve_import_shadowing ... ok
+test public_single_source_apis_reject_unresolved_imports ... ok
+test same_private_function_and_shape_parameter_names_are_module_local ... ok
+
+successes:
+
+successes:
+    a_local_value_shadowing_an_import_cannot_be_called_or_differentiated
+    imported_function_diagnostics_hide_internal_symbol_names
+    imported_gradient_alias_differentiates_only_the_selected_argument
+    imported_input_contract_error_stays_at_the_call_site
+    imported_loss_and_forward_support_parameter_tuple_gradients
+    imported_return_contract_error_points_to_its_declaration
+    imported_runtime_operation_error_keeps_original_utf8_crlf_span
+    local_values_shadow_builtins_intrinsics_and_named_gradient_targets
+    parameter_local_initializer_and_block_scopes_preserve_import_shadowing
+    public_single_source_apis_reject_unresolved_imports
+    same_private_function_and_shape_parameter_names_are_module_local
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests\params.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\params-3495ef43666de960.exe)
+
+running 8 tests
+test imported_weight_paths_follow_the_operation_source_and_gradients_can_use_loaded_weights ... ok
+test io_errors_keep_source_coordinates_and_failed_save_preserves_existing_weights ... ok
+test malformed_dtype_offsets_and_oversized_files_are_bounded_errors ... ok
+test named_weight_trees_restore_by_identity_after_same_shape_reordering ... ok
+test prototype_kind_shape_and_exact_key_mismatches_are_rejected ... ok
+test repeated_save_replaces_atomically_and_is_deterministic ... ok
+test runtime_defensively_rejects_weight_io_in_grad_without_type_check ... ok
+test tensor_scalar_empty_and_flat_tuple_roundtrip_preserve_prototypes ... ok
+
+successes:
+
+successes:
+    imported_weight_paths_follow_the_operation_source_and_gradients_can_use_loaded_weights
+    io_errors_keep_source_coordinates_and_failed_save_preserves_existing_weights
+    malformed_dtype_offsets_and_oversized_files_are_bounded_errors
+    named_weight_trees_restore_by_identity_after_same_shape_reordering
+    prototype_kind_shape_and_exact_key_mismatches_are_rejected
+    repeated_save_replaces_atomically_and_is_deterministic
+    runtime_defensively_rejects_weight_io_in_grad_without_type_check
+    tensor_scalar_empty_and_flat_tuple_roundtrip_preserve_prototypes
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests\prediction.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\prediction-c83d8a50e5b115b6.exe)
+
+running 9 tests
+test applies_function_input_and_return_guards_and_requires_tensor_output ... ok
+test both_boundary_copies_are_charged_and_no_import_or_function_is_silently_ignored ... ok
+test boundary_preserves_scalar_and_noncontiguous_row_major_output ... ok
+test calls_actual_neura_forward_with_dynamic_batch_and_owned_values ... ok
+test cumulative_elements_and_matmul_budgets_can_be_raised_independently ... ok
+test malformed_tensor_data_is_rejected_before_copying_values ... ok
+test prediction_loads_actual_weights_relative_to_source_in_fresh_calls ... ok
+test rejects_nonfinite_boundary_values_without_changing_language_ieee_semantics ... ok
+test typed_calls_enforce_step_and_matmul_budgets ... ok
+
+successes:
+
+successes:
+    applies_function_input_and_return_guards_and_requires_tensor_output
+    both_boundary_copies_are_charged_and_no_import_or_function_is_silently_ignored
+    boundary_preserves_scalar_and_noncontiguous_row_major_output
+    calls_actual_neura_forward_with_dynamic_batch_and_owned_values
+    cumulative_elements_and_matmul_budgets_can_be_raised_independently
+    malformed_tensor_data_is_rejected_before_copying_values
+    prediction_loads_actual_weights_relative_to_source_in_fresh_calls
+    rejects_nonfinite_boundary_values_without_changing_language_ieee_semantics
+    typed_calls_enforce_step_and_matmul_budgets
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\runtime_extensions.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\runtime_extensions-b902b3aa7bf94925.exe)
+
+running 11 tests
+test budget_diagnostics_report_usage_and_relevant_cli_flags ... ok
+test explicit_finite_checks_leave_legacy_ieee_training_behavior_intact ... ok
+test finite_checks_report_nested_path_and_first_tensor_element ... ok
+test invalid_metrics_do_not_emit_an_event ... ok
+test keepdims_preserves_shape_broadcast_gradients_and_empty_axes ... ok
+test list_assignments_preserve_every_element_and_nested_length_without_checker ... ok
+test observers_fail_cleanly_and_do_not_emit_over_budget_output ... ok
+test observers_keep_prints_and_metrics_before_a_later_failure ... ok
+test optimizer_state_and_gradient_clipping_are_explicit_and_immutable ... ok
+test options_tensor_cap_preserves_legacy_execution_limits_api ... ok
+test recursive_named_parameters_keep_structure_through_autodiff_and_sgd ... ok
+
+successes:
+
+successes:
+    budget_diagnostics_report_usage_and_relevant_cli_flags
+    explicit_finite_checks_leave_legacy_ieee_training_behavior_intact
+    finite_checks_report_nested_path_and_first_tensor_element
+    invalid_metrics_do_not_emit_an_event
+    keepdims_preserves_shape_broadcast_gradients_and_empty_axes
+    list_assignments_preserve_every_element_and_nested_length_without_checker
+    observers_fail_cleanly_and_do_not_emit_over_budget_output
+    observers_keep_prints_and_metrics_before_a_later_failure
+    optimizer_state_and_gradient_clipping_are_explicit_and_immutable
+    options_tensor_cap_preserves_legacy_execution_limits_api
+    recursive_named_parameters_keep_structure_through_autodiff_and_sgd
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\scalar_budget.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\scalar_budget-d8e303531e9963ff.exe)
+
+running 2 tests
+test empty_broadcasts_cannot_bypass_the_scalar_allocation_budget ... ok
+test scalar_lifting_is_charged_for_both_operand_orders ... ok
+
+successes:
+
+successes:
+    empty_broadcasts_cannot_bypass_the_scalar_allocation_budget
+    scalar_lifting_is_charged_for_both_operand_orders
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\text_device_parity.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\text_device_parity-87a2250b8282d746.exe)
+
+running 1 test
+test training_and_checkpoint_parity_fixture_runs_on_cpu ... ok
+
+successes:
+
+successes:
+    training_and_checkpoint_parity_fixture_runs_on_cpu
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\training_core.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\training_core-68cca6df4290d005.exe)
+
+running 10 tests
+test adamw_bias_correction_decay_and_old_values_are_explicit ... ok
+test adamw_rejects_bad_states_hyperparameters_and_unrepresentable_outputs ... ok
+test adamw_state_roundtrip_resumes_exactly_across_fresh_interpreters ... ok
+test checked_ce_gradients_reject_soft_target_overflow_without_changing_legacy_ieee ... ok
+test cross_entropy_differentiates_logits_and_soft_targets_through_named_functions ... ok
+test cross_entropy_validates_distribution_shapes_and_finite_range ... ok
+test new_effects_are_rejected_transitively_before_execution_when_checker_is_bypassed ... ok
+test seeded_randn_is_explicit_repeatable_and_supports_scalar_and_empty_shapes ... ok
+test state_output_budget_is_reserved_before_file_io_and_charged_exactly_twice ... ok
+test state_type_bounds_and_nonfinite_failures_do_not_create_files ... ok
+
+successes:
+
+successes:
+    adamw_bias_correction_decay_and_old_values_are_explicit
+    adamw_rejects_bad_states_hyperparameters_and_unrepresentable_outputs
+    adamw_state_roundtrip_resumes_exactly_across_fresh_interpreters
+    checked_ce_gradients_reject_soft_target_overflow_without_changing_legacy_ieee
+    cross_entropy_differentiates_logits_and_soft_targets_through_named_functions
+    cross_entropy_validates_distribution_shapes_and_finite_range
+    new_effects_are_rejected_transitively_before_execution_when_checker_is_bypassed
+    seeded_randn_is_explicit_repeatable_and_supports_scalar_and_empty_shapes
+    state_output_budget_is_reserved_before_file_io_and_charged_exactly_twice
+    state_type_bounds_and_nonfinite_failures_do_not_create_files
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\unified_data.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\unified_data-6c3941fffee79be6.exe)
+
+running 7 tests
+test csv_batches_remains_a_comma_reader_instead_of_silently_switching_formats ... ok
+test data_io_is_rejected_before_opening_files_even_when_the_checker_is_bypassed ... ok
+test every_format_charges_projected_numeric_cells_to_the_step_budget ... ok
+test one_native_training_program_learns_all_formats_with_tail_batches_and_fresh_epochs ... ok
+test projected_column_order_and_shared_tail_dimension_match_across_formats ... ok
+test unified_batch_allocation_limit_is_enforced_before_reading_the_source ... ok
+test unified_reader_uses_the_imported_callsite_directory_and_reports_its_exact_span ... ok
+
+successes:
+
+successes:
+    csv_batches_remains_a_comma_reader_instead_of_silently_switching_formats
+    data_io_is_rejected_before_opening_files_even_when_the_checker_is_bypassed
+    every_format_charges_projected_numeric_cells_to_the_step_budget
+    one_native_training_program_learns_all_formats_with_tail_batches_and_fresh_epochs
+    projected_column_order_and_shared_tail_dimension_match_across_formats
+    unified_batch_allocation_limit_is_enforced_before_reading_the_source
+    unified_reader_uses_the_imported_callsite_directory_and_reports_its_exact_span
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests\value_resources.rs (C:\Users\mansu\OneDrive\Документы\GitHub\Neura\target\correct-build\debug\deps\value_resources-4e28c69ddf031b36.exe)
+
+running 4 tests
+test captured_output_counts_utf8_spaces_and_newline_at_the_exact_boundary ... ok
+test linear_nested_values_have_a_native_stack_depth_limit ... ok
+test logical_list_expansion_consumes_work_before_repeated_value_clones ... ok
+test shared_values_preserve_rebinding_indexing_destructuring_and_output ... ok
+
+successes:
+
+successes:
+    captured_output_counts_utf8_spaces_and_newline_at_the_exact_boundary
+    linear_nested_values_have_a_native_stack_depth_limit
+    logical_list_expansion_consumes_work_before_repeated_value_clones
+    shared_values_preserve_rebinding_indexing_destructuring_and_output
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests neura_core
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests neura_data
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests neura_runtime
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

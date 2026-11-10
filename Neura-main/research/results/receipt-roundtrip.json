@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-10T06:01:38.576408+00:00",
+  "scope": "Focused fixed CPU recipe: own completed SGD run with28/30 training accuracy fails its immediate receipt identity check before the exact serde_json float_roundtrip parser, and succeeds after. New permanent Rust unit pins the one-ULP28/30 serialization counterexample. Not a general serialization/soundness proof.",
+  "test_file": {
+    "path": "target/verify_receipt_roundtrip_fix.py",
+    "sha256": "3197a0681ec91d0b205ce9d9ec349ba05235df4ab158c8bb3d974ea208551444"
+  },
+  "checks": [
+    {
+      "label": "before",
+      "binary": {
+        "path": "target/technical-audit-baseline-20261110/neura-cpu-80df0653.exe",
+        "sha256": "80df06532fccbd23f0dc0bd9ea544dacb9de44ea79f2835975de38e79f167aa0"
+      },
+      "train_accuracy": 0.9333333333333333,
+      "receipt_sha256": "4655e9956cab610dee475e2592541bd6244a354366708f4fba618fcdfb1c900f",
+      "receipt_unchanged": true,
+      "evaluate_exit_code": 1,
+      "evaluate_stdout": "",
+      "evaluate_stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-111\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unsupported, incompatible or modified run receipt\",\"primary_span\":null}\n",
+      "setup_commands": [
+        {
+          "arguments": [
+            "text",
+            "prepare",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\labeled.json",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\receipt-roundtrip-4genayhz\\before-data",
+            "--recipe",
+            "sgd",
+            "--batch",
+            "4",
+            "--epochs",
+            "1"
+          ],
+          "exit_code": 0,
+          "stdout": "{\"classes\":[\"возврат\",\"доставка\",\"доступ\"],\"counts\":{\"distinct_contents\":48,\"excluded_samples\":0,\"included_rows\":48,\"test_rows\":9,\"total_samples\":48,\"train_rows\":30,\"validation_rows\":9},\"generation_settings\":{\"accumulation_steps\":1,\"batch\":4,\"epochs\":1,\"generated_program_sha256\":\"94662ffcf938dc23589f010e00cba636fa5d514fb37308cf1c5ffea0f6fcb7b2\",\"init_seed\":42,\"initialization_algorithm\":\"zeros-v1\",\"lr\":0.30000001192092896,\"preparation_binary_sha256\":\"80df06532fccbd23f0dc0bd9ea544dacb9de44ea79f2835975de38e79f167aa0\",\"recipe\":\"sgd\",\"schema_version\":3},\"message_type\":\"text_prepared\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\receipt-roundtrip-4genayhz\\\\before-data\",\"transform_version\":\"word-hash-l2-sha256-v1\"}\n",
+          "stderr": ""
+        },
+        {
+          "arguments": [
+            "text",
+            "train",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\receipt-roundtrip-4genayhz\\before-data",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\receipt-roundtrip-4genayhz\\before-run"
+          ],
+          "exit_code": 0,
+          "stdout": "{\"classes\":[\"возврат\",\"доставка\",\"доступ\"],\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"elapsed_ms\":19.0782,\"message_type\":\"text_trained\",\"optimizer_state_saved\":false,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\receipt-roundtrip-4genayhz\\\\before-run\",\"program_edited\":false,\"run_id\":\"289fae9a7ac831b7d262e14c6e959db04621293d39bdb0d2702d84f361bcd0ee\",\"test_evaluated\":false,\"train\":{\"accuracy\":0.9333333333333333,\"confusion\":[[10,0,0],[1,9,0],[1,0,9]],\"correct\":28,\"majority_accuracy\":0.3333333333333333,\"majority_correct\":10,\"rows\":30},\"training_elapsed_ms\":8.412700000000001,\"training_timing_scope\":\"synchronized_main_execution_excluding_device_initialization\",\"validation\":{\"accuracy\":0.6666666666666666,\"confusion\":[[3,0,0],[3,0,0],[0,0,3]],\"correct\":6,\"majority_accuracy\":0.3333333333333333,\"majority_correct\":3,\"rows\":9}}\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "label": "after",
+      "binary": {
+        "path": "dist/neura.exe",
+        "sha256": "18637cc84ff087ab08ce4a3d3c048db95f60c7aa3e964339bf5e757bfd5385b2"
+      },
+      "train_accuracy": 0.9333333333333333,
+      "receipt_sha256": "4ba82e02b9df6f67dcd83b90225d214884892963b3f0e0cc92705a958c152c39",
+      "receipt_unchanged": true,
+      "evaluate_exit_code": 0,
+      "evaluate_stdout": "{\"classes\":[\"возврат\",\"доставка\",\"доступ\"],\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"device_override\":false,\"majority_class\":\"возврат\",\"message_type\":\"text_evaluated\",\"metrics\":{\"accuracy\":0.6666666666666666,\"confusion\":[[3,0,0],[3,0,0],[0,0,3]],\"correct\":6,\"majority_accuracy\":0.3333333333333333,\"majority_correct\":3,\"rows\":9},\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\receipt-roundtrip-4genayhz\\\\after-run\",\"recorded_device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"run_id\":\"3b820f85615a9a130674326124ca9986a397b8744156012fbb68f6d72c5e2ebf\",\"scores_are_probabilities\":false,\"split\":\"test\"}\n",
+      "evaluate_stderr": "",
+      "setup_commands": [
+        {
+          "arguments": [
+            "text",
+            "prepare",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\examples\\text_classification\\labeled.json",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\receipt-roundtrip-4genayhz\\after-data",
+            "--recipe",
+            "sgd",
+            "--batch",
+            "4",
+            "--epochs",
+            "1"
+          ],
+          "exit_code": 0,
+          "stdout": "{\"classes\":[\"возврат\",\"доставка\",\"доступ\"],\"counts\":{\"distinct_contents\":48,\"excluded_samples\":0,\"included_rows\":48,\"test_rows\":9,\"total_samples\":48,\"train_rows\":30,\"validation_rows\":9},\"generation_settings\":{\"accumulation_steps\":1,\"batch\":4,\"epochs\":1,\"generated_program_sha256\":\"ff015eb807e416dd04b73d941f97db3cf2a09f6d1224215f5a462b66d292907f\",\"generated_trainer_version\":1,\"init_seed\":42,\"initialization_algorithm\":\"zeros-v1\",\"lr\":0.30000001192092896,\"preparation_binary_sha256\":\"18637cc84ff087ab08ce4a3d3c048db95f60c7aa3e964339bf5e757bfd5385b2\",\"recipe\":\"sgd\",\"schema_version\":4},\"message_type\":\"text_prepared\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\receipt-roundtrip-4genayhz\\\\after-data\",\"transform_version\":\"word-hash-l2-sha256-v1\"}\n",
+          "stderr": ""
+        },
+        {
+          "arguments": [
+            "text",
+            "train",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\receipt-roundtrip-4genayhz\\after-data",
+            "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\receipt-roundtrip-4genayhz\\after-run"
+          ],
+          "exit_code": 0,
+          "stdout": "{\"classes\":[\"возврат\",\"доставка\",\"доступ\"],\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"device_override\":false,\"elapsed_ms\":30.211399999999998,\"message_type\":\"text_trained\",\"optimizer_state_saved\":false,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\receipt-roundtrip-4genayhz\\\\after-run\",\"program_edited\":false,\"progress\":{\"checkpoint_contract_version\":1,\"completed_epochs\":1,\"device_override\":false,\"epochs_this_run\":1,\"parent_device\":null,\"parent_receipt_sha256\":null,\"parent_run_id\":null},\"recorded_device\":null,\"run_id\":\"3b820f85615a9a130674326124ca9986a397b8744156012fbb68f6d72c5e2ebf\",\"test_evaluated\":false,\"train\":{\"accuracy\":0.9333333333333333,\"confusion\":[[10,0,0],[1,9,0],[1,0,9]],\"correct\":28,\"majority_accuracy\":0.3333333333333333,\"majority_correct\":10,\"rows\":30},\"training_elapsed_ms\":10.1915,\"training_timing_scope\":\"synchronized_main_execution_excluding_device_initialization\",\"validation\":{\"accuracy\":0.6666666666666666,\"confusion\":[[3,0,0],[3,0,0],[0,0,3]],\"correct\":6,\"majority_accuracy\":0.3333333333333333,\"majority_correct\":3,\"rows\":9}}\n",
+          "stderr": ""
+        }
+      ]
+    }
+  ],
+  "count": 2
+}

@@ -1,0 +1,663 @@
+{
+  "original_archive_sha256": "891f3667394372d031d764359f3f5eb4d0572c99664e4ef9828aa705b99c4688",
+  "original_file_count": 2633,
+  "modified": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "before_sha256": "bb281904780a8747af42e8790dcd6e425cc8e8bafeb4253b6d3d4c3f64a4d267",
+      "after_sha256": "91a02e35dff80680cf6d5d809add11230acf2f14391e5b4462a971b69ee5eacb"
+    },
+    {
+      "path": ".github/workflows/cuda.yml",
+      "before_sha256": "39e5c51822b1cddc3b3b2dbffd59d1ca415c67757c9e80c237cfeddf2a9b639f",
+      "after_sha256": "bb9e055d7f09476ed2ad90eadae016d1381571b72378ed6ca8f103d1b4e24468"
+    },
+    {
+      "path": ".gitignore",
+      "before_sha256": "74fd79959a93d9bf019c4e3a958979801889c09fc25a8ec809329dd079941eca",
+      "after_sha256": "2ea8a0584946b8a6194b4c3382fc831b14e2673cfbf27e1bd6dc99d9475db710"
+    },
+    {
+      "path": "Cargo.lock",
+      "before_sha256": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+      "after_sha256": "1ff9661cb541f93a73067eb0dab1167a026c9b69e08f0cc121797926c8ca2bbe"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "b1f2c4cbcfa0a737c10cfad25ec105fac6bbf60f1abcb4d274b2308667364757",
+      "after_sha256": "64c5bd41f84aafd4ea03e8a18a16044992d10daf38b9874db66d5d7f890e0daf"
+    },
+    {
+      "path": "crates/neura-cli/assets/label-studio.html",
+      "before_sha256": "93ec2fe9d430dc8cdc266b9ae933ef87409e123cd504bbbb5a817f0cc3c08ca5",
+      "after_sha256": "f04a2f4c09cb0b64cd675c9f2f503d6c01f4f90fa0f84f308388b11fc0e8530f"
+    },
+    {
+      "path": "crates/neura-cli/src/main.rs",
+      "before_sha256": "451289057d3a56615c29b8a009023dd2d305c71ed2e93daca1f90f6a2a8d2e45",
+      "after_sha256": "9edffe0f35ba2624053d470a44090b4ca40167b2a1663d7b9a0af6f873edb152"
+    },
+    {
+      "path": "crates/neura-cli/tests/end_to_end.rs",
+      "before_sha256": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+      "after_sha256": "9b5b55ebcb2df51fa70fea8683223ed5472a5d2e87ae1e4631c2efef843e8df7"
+    },
+    {
+      "path": "crates/neura-cli/tests/output_io.rs",
+      "before_sha256": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+      "after_sha256": "0b88b8ba96723dc8093a29b1c4fe9c61cc46d1b96746ed3d8785ef637dc1f852"
+    },
+    {
+      "path": "crates/neura-cli/tests/text_workflow.rs",
+      "before_sha256": "1fe21ff228b908974c3ad4305d74fdd471b703f268499e867143bdeb385fbcd1",
+      "after_sha256": "648934ce510248e32d0e7388d8a3bac02ff0ef9ed30743643c5fd3fbadea2fb8"
+    },
+    {
+      "path": "crates/neura-core/src/check.rs",
+      "before_sha256": "1dbe22de3fb998309fcaff51c3227a9c2cd2f761e1a3c4bbe6d7322967623601",
+      "after_sha256": "3e9cab0d6cd59bbd26a099191f1ce709191dadddc5735cb5ed634a582d39e89f"
+    },
+    {
+      "path": "crates/neura-core/src/lib.rs",
+      "before_sha256": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+      "after_sha256": "cc5c897ca95a1b61b82391cd0aa2c31ccff0eb08ac103c7db3cdb66d2e3040c9"
+    },
+    {
+      "path": "crates/neura-core/src/modules.rs",
+      "before_sha256": "1901343d5a71254f9843f2e06f90929325c5e1e3206c9a6fdb4a12d28e0eb8eb",
+      "after_sha256": "ac1133ccc9e355008d423084a00f65c6b942b5f9297f2445305f7e07cbb8d79b"
+    },
+    {
+      "path": "crates/neura-core/src/parser.rs",
+      "before_sha256": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+      "after_sha256": "ece258176695a6ccd0294fd8ceefe704009a3d39576ceff25de27e5f584e6ef0"
+    },
+    {
+      "path": "crates/neura-core/tests/training_ops.rs",
+      "before_sha256": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+      "after_sha256": "063cce76e3bdc531aec7fa25103b2c6aeee7b15b32c3c00097faca5e03963186"
+    },
+    {
+      "path": "crates/neura-data/src/annotations.rs",
+      "before_sha256": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+      "after_sha256": "9dc7452409a914e450dba7b2dfe24734351b807343485a9f03f26a5c2b4a855c"
+    },
+    {
+      "path": "crates/neura-runtime/Cargo.toml",
+      "before_sha256": "4bb3b333664042362053885737a36829e45e2c13a58a0f0020b7065d005bc387",
+      "after_sha256": "c7537db0d705482a7405fd57c033312100f74fcb5a9c080e3c16b6434f077e58"
+    },
+    {
+      "path": "crates/neura-runtime/src/device.rs",
+      "before_sha256": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+      "after_sha256": "515cd1bad18bb67aff31dcc926bd2174d601d0603a26d8f47852949503fc7f77"
+    },
+    {
+      "path": "crates/neura-runtime/src/interpreter.rs",
+      "before_sha256": "92e4a1e9d8e1082171c6f6646ae54ee13f06808ff2bf7434d14eea3aeca58c1b",
+      "after_sha256": "6213dbdd3d9003900a0d454b671b00fd5dd7c106128971ab673262a696b8c3eb"
+    },
+    {
+      "path": "crates/neura-runtime/src/lib.rs",
+      "before_sha256": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+      "after_sha256": "5ac3a29c90186039572d02ef95c5df226cc6a6613af976b75a3196724a187a15"
+    },
+    {
+      "path": "crates/neura-runtime/src/tensor.rs",
+      "before_sha256": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+      "after_sha256": "27a70f84dde75cd2c6d4eb4ea95372e3ee77d5dc701dbdc875ccfd01a44d2c45"
+    },
+    {
+      "path": "crates/neura-runtime/src/training.rs",
+      "before_sha256": "39bf95bd1cd0270bcfefc8e248972db0cda5a38e16e8bf1c43557b15c8bd2f96",
+      "after_sha256": "1b11c50de1fa360c1905c60b6346a3a327eb120ed0e4de44b596b15ab11876c8"
+    },
+    {
+      "path": "crates/neura-runtime/tests/modules.rs",
+      "before_sha256": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+      "after_sha256": "d54ebeff31a1c6d3984f939f70371438a5a1810531adeb932067fa3681955abc"
+    },
+    {
+      "path": "crates/neura-runtime/tests/params.rs",
+      "before_sha256": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+      "after_sha256": "c77f9260a106db70ed2189c64a10661d9ccb5a65a9651970c82b5ec1326c474a"
+    },
+    {
+      "path": "docs/implementation.md",
+      "before_sha256": "dc95f4354e16ab23ad3bc437099c21fbcc2a0ae478597d03bebeb0361ff46baa",
+      "after_sha256": "a6edc34de9e0abc67409e0dc4721d36b44df30787665b6b94d352bfd63857a38"
+    },
+    {
+      "path": "docs/text-classification.md",
+      "before_sha256": "b7aeccaa47c71d0d203b961dea1220c7f25a50362fac2098c7c64cbced30df04",
+      "after_sha256": "7ac03604aa98334a23bd1590e1498d7c3eafc8fd0557ab17749eb8f78c614999"
+    },
+    {
+      "path": "docs/training-core.md",
+      "before_sha256": "4728d6f7fde51996b6bf9dafa30981d85a02b21b42785fb97ffd562dde1cec43",
+      "after_sha256": "b7a4594f9aca465ac9df8002231ae09e731721dbf0e166415e22b8b54c8de9c7"
+    },
+    {
+      "path": "examples/custom-training/train.py",
+      "before_sha256": "2cba017f79cad4c34490d0f84da3a5e71ab529cce35e002d22395dc0f7342405",
+      "after_sha256": "2d5de8876b26f6ee0bca872754b0ac9f12851db2fc8efaa1495edddb375d15ae"
+    },
+    {
+      "path": "scripts/smoke.py",
+      "before_sha256": "5298c9ca03bd1570c1a273c093f3defa8461d94a15a556a9b7d8b7897269d755",
+      "after_sha256": "7ae1595faa2edf861de65df262d4b8b969bd1bb3fe0f448208fa5520ce4bc3ad"
+    },
+    {
+      "path": "scripts/verify_labeling_configuration.py",
+      "before_sha256": "5b9112f407b6a3d222cd19ecae5cc9c6e694865587f9b0657745ebc59708d5dd",
+      "after_sha256": "1697ea2d8c3a5a50a2e51867a4ea18ac58712a2dacdb241ad6a4b65b34d44bda"
+    },
+    {
+      "path": "spec/annotation-project.schema.json",
+      "before_sha256": "97db1389af4f248daac6552d8a051e719b4f73c0c165d54ae06064a216264509",
+      "after_sha256": "505766a0c141e5eae4c5c964df376dff571103a83263aa690f9e8912ff7cf43b"
+    },
+    {
+      "path": "spec/labeling-profile.schema.json",
+      "before_sha256": "f314a5c901287590ed3e1f4339708b2e3274ab88b1c9a28ffcf6eba1298f4506",
+      "after_sha256": "16a54e9461f7a04e87685eb48eb2600af364cfdc06466da3f0d0b7714cc00090"
+    },
+    {
+      "path": "tests/labeling_configuration_helpers.mjs",
+      "before_sha256": "f82ad26e6b24cf38a54ae961d8ff5b729ab330c2253f49d7a831b2f22a751109",
+      "after_sha256": "7b7ae0cecfff8c61d5cc68489a287fb104794c3a21c65ff78bd016a91c9565c3"
+    }
+  ],
+  "added": [
+    {
+      "path": "crates/neura-cli/tests/training_stream.rs",
+      "sha256": "cbdc19bd3776ef876645504792d96567303f3000aa8c1de1b35e7e21a4744079"
+    },
+    {
+      "path": "crates/neura-cli/tests/transformer_example.rs",
+      "sha256": "4eea1ad480ead599dd32406d25cec100bfe5edff7526278c388b9c5ab94cfce9"
+    },
+    {
+      "path": "crates/neura-core/src/builtins.rs",
+      "sha256": "6dcee6284b274a13f0240d0ddc97380ef9de087c0bc439ba7e6c6cd20c09d518"
+    },
+    {
+      "path": "crates/neura-runtime/src/checkpoint.rs",
+      "sha256": "8077fbb2846cb2e77224eadf293bbc8653903f4037873ba4a652e12c909fa409"
+    },
+    {
+      "path": "crates/neura-runtime/src/interpreter/checkpoint_ops.rs",
+      "sha256": "9ec3c25c4bcb9cf119f0c7f2337a1803ea624b71339a87c694adbfc0340e414b"
+    },
+    {
+      "path": "crates/neura-runtime/src/interpreter/ml_ops.rs",
+      "sha256": "69fbbfae272e123483015d7c7050011b5ae5914a83490e7c29f00910cb4b425f"
+    },
+    {
+      "path": "crates/neura-runtime/src/interpreter/observability.rs",
+      "sha256": "178d688688f7e27c7cc084322141736169ddd7ea983ab61c73508ecddff1e011"
+    },
+    {
+      "path": "crates/neura-runtime/src/interpreter/parameter_tree.rs",
+      "sha256": "4c6bdafe6b602352edf9770aa37b2315a15dbae4c6683e25bd3650ae2e3cddfd"
+    },
+    {
+      "path": "crates/neura-runtime/src/interpreter/text_ops.rs",
+      "sha256": "b7499c7d98da6caceb4843e02f5149817809f5073e7786eaddef5345a7d44c2e"
+    },
+    {
+      "path": "crates/neura-runtime/src/ml.rs",
+      "sha256": "36aa6cc72685f95e5ebfe5c474e4c4d13da25738ca714892e8b324559656c61d"
+    },
+    {
+      "path": "crates/neura-runtime/tests/checkpoint_resume.rs",
+      "sha256": "435429d3f4b6c572f012b77e641e7ca8e98ec59d65466a63bdfb4a9895a17c48"
+    },
+    {
+      "path": "crates/neura-runtime/tests/ml_io_negative.rs",
+      "sha256": "77248c478d23bd490b706ff7f5abdd43c48534767a453b5d31c43ba7ffd812e3"
+    },
+    {
+      "path": "crates/neura-runtime/tests/ml_numerics.rs",
+      "sha256": "0e75973a14a0a99169d657cc60377fe8ef8e3468da3c6f235e75a6689aa72357"
+    },
+    {
+      "path": "crates/neura-runtime/tests/runtime_extensions.rs",
+      "sha256": "0a32d8581a3378442383d165281d844a1fab33acc5057ba8b1fc053459042372"
+    },
+    {
+      "path": "crates/neura-runtime/tests/text_device_parity.rs",
+      "sha256": "513200a94b38d41d67cadd048621e0f10678edc51b51ab03adb7ab6e02292a69"
+    },
+    {
+      "path": "docs/import-audit-2026-11-10.md",
+      "sha256": "b89be96718c89707d8fd9f5861a0f2459e54ee68011e70b3319a660ab5e557c0"
+    },
+    {
+      "path": "docs/language-extensions.md",
+      "sha256": "e111637d05a32d88c8d1e31e082bff1ebb9726ee058ae03cd3f183dc09c5b1fb"
+    },
+    {
+      "path": "examples/next_token/README.md",
+      "sha256": "9fc1ec72d615e60ccc32d43725d0c75cff0dc848b4b5181065e5ca82360c5718"
+    },
+    {
+      "path": "examples/next_token/main.nr",
+      "sha256": "5aca70b8c0da0abbb4abb0323bff1ddb54356fec857fa62fe9b1ab7e212f21cd"
+    },
+    {
+      "path": "examples/next_token/model.nr",
+      "sha256": "a4296b1940b61995079687d738ec6e9a9071737b6fc8f1b20f3041c17935f47b"
+    },
+    {
+      "path": "examples/next_token/predict.nr",
+      "sha256": "607b090d22912a5107f1f6337f56d82352dbdfbb6752735c8fa9c3ed3c64465d"
+    },
+    {
+      "path": "examples/next_token/train.csv",
+      "sha256": "e99cee8a16340c404f2a3072f105ed3bb51369aa77274bca219cf7a2a595e057"
+    },
+    {
+      "path": "examples/next_token/validation.csv",
+      "sha256": "9ba8c1561c01c84108ffa2280786d6f9a5814faad8adbbe0cc060db7e6b466a9"
+    },
+    {
+      "path": "examples/transformer_byte/.gitignore",
+      "sha256": "ebeadcb177db3e882027382aefafeff3267daf48464104446d14964debf1c1c8"
+    },
+    {
+      "path": "examples/transformer_byte/README.md",
+      "sha256": "6a7b4e4f050ded98a43f09923b5ac25935fb9deffc4c2e6589bb639827490f56"
+    },
+    {
+      "path": "examples/transformer_byte/corpus.txt",
+      "sha256": "468691b0d56ac2743229573409d1ae0d4a18bf152b7318ccfd1b9f2dc9d9202e"
+    },
+    {
+      "path": "examples/transformer_byte/main.nr",
+      "sha256": "77e7ee90fd6d265f89a2b19a7e3ab17f37d31766567f95af930d307122bd5dce"
+    },
+    {
+      "path": "examples/transformer_byte/model.nr",
+      "sha256": "74bcadf8f6e0f8163d572445dc159c7eb63904af65a786578ebb2d9067fc6035"
+    },
+    {
+      "path": "examples/transformer_byte/resume.nr",
+      "sha256": "c89813a414de5b803eb3eae5df4d9bca39f1a360221c941532fc59426d8c7198"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-numerics.json",
+      "sha256": "295c51155295f88bed8a786bdd5a283e3db1b654acc7dc8d5ef8ec9302521cbc"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-probes.json",
+      "sha256": "5e7e88ca4e6f04f72821b6a208db4171aa305814f3e9dc68f49142775e3b6bd4"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-remaining-rust.log",
+      "sha256": "857b9c2dbed684145025eb0dd168381909d44f07b743c154502bc408b6bb11e9"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-rust.log",
+      "sha256": "87d0eb2aba4407e979dbb3604105e02666e509caff19a11a13880d5ca2aa4ebd"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-training-core.json",
+      "sha256": "47809c9d581ee7d456c83dc25d3a9d814974be919dddf95bd3c24d10b09ed259"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/configuration/configuration-qa-class-added.png",
+      "sha256": "57cec792a024cd5a09a0cedf13ff2cd2e12dc9090f371b603a27b4f0bd18e83f"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/configuration/configuration-qa-new-class-labeled.png",
+      "sha256": "6fedb2eb6630014667bfc55c1362d5ea0987fd054fa474a185934683447d081c"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/configuration/configuration-qa-profile-imported.png",
+      "sha256": "452958429c8ce51400d6a4fbc8f95b67e239b8659ca07597ea0e25777626bf89"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/configuration/configuration-qa-restricted-tools-old-marks.png",
+      "sha256": "bf4de34d8017a8a1f4d8fd13c05294e594fd293e697bed5c1a6cad5f28a1df93"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/configuration/configuration-qa-used-class-renamed.png",
+      "sha256": "6bad1457a4efda80d8a314525495b2b35ba37268852f12fcd33e8dbf63f95754"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/configuration/report.json",
+      "sha256": "666cca4ab43e5ba72e8cec7c01f754bd382b6fb48ad21d82d6ea54f9756bc5c3"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/keyboard/audio-b-held-preview.png",
+      "sha256": "a10894b0bfd0d3ddd44d51bce7af34d4b6464864c196ad46d6bdfa716aa09a18"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/keyboard/audio-b-released-range.png",
+      "sha256": "d166ff84287a27c96725c82f79f3f72022b6c57ce268a1641f6e12052f127149"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/keyboard/failure.png",
+      "sha256": "dcb4020e443dbd7cbd0c506a951d1306581628a68c018bcb98e6f0b122be7b21"
+    },
+    {
+      "path": "research/results/import-audit-20261110/baseline-ui/keyboard/report.json",
+      "sha256": "9143aede469daf0f4fb63fae4b05835545d74e77bae3fb13a565ccbd769d39b2"
+    },
+    {
+      "path": "research/results/import-audit-20261110/configuration-helpers.json",
+      "sha256": "9d3d8f23a9deef8e1d782103ed56745d7012a05a086c075d8de5c0298caf6e98"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-accumulation.json",
+      "sha256": "5d3071f20d227a9620030f397d159a76bd5b095729035cae432bfb5e4c6472f4"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-checkpoint-recovery-utf8.json",
+      "sha256": "717a9090999e3f446f54440dba8f0acaa2b5d09bf2da3547158a0dffe4ba208a"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-checkpoint-recovery-utf8.log",
+      "sha256": "dc35785f21659b18abe0a121977c5417ce6f9c710f22f40aa87ef357a96a789f"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-clippy-tests.log",
+      "sha256": "c3d85494c30237ecebfe0872ec29682536b5516cdad0a56438dfb65b406a0fe6"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-clippy.log",
+      "sha256": "79ef67e275247285b8c39795d6c5eb61f6c5dc1cfce2840d00594be946e3dd2b"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-configuration.json",
+      "sha256": "64e5c9633e2eb595516d1ba6f8221f6f45b9017104a27c1fd2277e9306107077"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-cpu-verifiers.json",
+      "sha256": "da4289b964b245bfe1fec68c5f2c7660690bba3f0fcb24775218c2b2899e5fbd"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-cuda-missing-binary.json",
+      "sha256": "1ab5693b7539c62740f85691688fa5bfc1c61a667297da0dadbd5dc8f1110603"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-cuda-unavailable.json",
+      "sha256": "f35c5d64a9ac6dc9c0ee142afade9e4fecf91000fb7e1b33065d7d0fc1e34ca8"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-custom-recovery-utf8.json",
+      "sha256": "87d1f7ae1f3867603c89f59dfb6c4dea40ee84da33f9b859a04a97bfb232ea60"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-custom-recovery-utf8.log",
+      "sha256": "01c1501649be8d98e5ae62be7003e65dcb9a239ba447fa279c6c2b4355721339"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-custom-trainer-utf8.json",
+      "sha256": "07b835d613357a9917d30d869792e9e9aafb977514c8a4194d8f24222b9e4c38"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-data-workflow.json",
+      "sha256": "8c311f9c07b62f6ee90f46e5ddead82da880e1c2d38fa58e457bdd88f286efcf"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-device-execution.json",
+      "sha256": "1fc93543d342b9a1625c64784982a914c1a1dbd799dfbde519a22246a8b3b3bc"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-extensions.json",
+      "sha256": "05b03be850965e5164f340e06907c18e2f567e4f3e5fd9df2819cc5e805bf44a"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-launcher-encoding.json",
+      "sha256": "caae76435ad9abb7612cf281b328032903629d392d793014b4555966be365f52"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-next-token-test.log",
+      "sha256": "1e95e30bd249717874b8fe16e9513d57cd6df0f402661771fcad337967dbae06"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-numerics.json",
+      "sha256": "cabe8633139c594db091b80ec2424bc4535def0eb5431e5c19a2dbb35e91b584"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-probes.json",
+      "sha256": "7d27dfadaf7078e0a53628c47bff5c723d149d2a1872b2095959f0f6a5240d2e"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-runtime-added-tests.log",
+      "sha256": "6d2f25eb062bfdb2e70969d52404507d2ee00432ecb0dfe5e76bfdd37238a2f7"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-rust.log",
+      "sha256": "aa75b583272a551e38f7f8562cd65d8c6f64a691b51ddd865e28ea4ad502f2c9"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-smoke.json",
+      "sha256": "86d9469356ea5a0bbf8525fe85a543c3b7c37fbee3c854cc221ee973dc9d2f01"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-text-resume.json",
+      "sha256": "f1587c1ee9affeaf92cfb5b5fcd4f7d7b20551a1ce41b1b3d79336320096a785"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-text-workflow.json",
+      "sha256": "36ddbdf8240605aa4c040f9ec6140956ca7e0dea3fbc13908df096ad58b0eb5b"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-training-core.json",
+      "sha256": "7ed993b8443914a2424e922d86f33800424c3d0420a5c7cc87c5c0b65bdd6fb8"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/audio-segment.png",
+      "sha256": "b5b612747f9cd82720106f8ac52e3c82483ea11e68e65f20ffbf5e73c776f205"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/image-box.png",
+      "sha256": "bf52cb6bb20f476a8418303df9e75eea684b9ee45f6da07cc0dcc4e3684428a5"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/image-card-class-edited.png",
+      "sha256": "2e3a3d69c920cf59ae584a9826d496370233d177ff8bcdc8e3d2d2d3560afa78"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/image-card-invalid-error.png",
+      "sha256": "72b99b35de202d63aca72e87723c4c78a6ee1f4606fee155c4ecb771f7c341ee"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/image-card-target-edited.png",
+      "sha256": "c5bf5c9b43f53d2f20d2704d66de2f8501f385e3b076629a66bbefd4c72ad112"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/image-linked-labels.png",
+      "sha256": "551828044a5f23f7854f215efe8002d44a214139fe48e25fe236424bd35e702c"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/report.json",
+      "sha256": "2374affb47f74f9629ee2cfed4bdd86d093257af1256205a29398ffb8b1bbd73"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/startup-media-first.png",
+      "sha256": "ba4e147b3c758450634f7ab3cf89d5608abb1b1f481b789f7bce82da2b90ff6f"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/text-span.png",
+      "sha256": "a6b0b1c9f39de36197541ca65147be387bace5a40d8800be8e233b4a9657715c"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/timeline-delete-undo.png",
+      "sha256": "cd7a946c0caeefe8222553a004da488d6415800625706252335cc97e8e074f21"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/timeline-deleted-reloaded.png",
+      "sha256": "1c2e0a4a9e488ba4b924c8cb980cd090b62a7d38232341d00d41602421174487"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/timeline-direct-create.png",
+      "sha256": "fcad0fe6342389f054176571c45c98b3ab4c2a7ec9f732c5c79f85e88e66a672"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/timeline-same-id-edit.png",
+      "sha256": "10648ebc7405292e49ad191d9f5135a85ecf3da229f8bd50cef6dfc59dc0ccc0"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/timeline-zoom-precision.png",
+      "sha256": "4e0b7ff7b0f5a7db0229eac24d4f42c796b6fea481b1ac899aa52e4841a48839"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-between-pts-box.png",
+      "sha256": "df2938725add0ebc43353a734d08199c2d66d91469ba55772478039bd661ede8"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-clear-boundaries.png",
+      "sha256": "1bc5f420ee6ec336a713021fae713cc4f3a2962f93f1e1b741b2ec0c8e8a0b66"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-direct-drag.png",
+      "sha256": "730ed17ec978ecb4a9ba59b2711df8e250612793e3ead1b5bf4b4b714f2bfdf2"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-frame-box.png",
+      "sha256": "b00d6aa565a146a923c3b2ab46179d54daa476a116f26ec1e45a6afa9fea337a"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-one-frame-summary.png",
+      "sha256": "3a3b491ac437173f14dcd2edc210be1e30610174eac82d55655451ddcdc15c2d"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-segment.png",
+      "sha256": "e77c2b7798576b341b7b586b0a9f192b7046bc514a6a0bdd82cd7442d71f9c73"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-track-created.png",
+      "sha256": "db4b88696798839c64970db9bacc84dde99c184823d829efb3bc594f4a99c68f"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-track-exclusive-end.png",
+      "sha256": "121d743c1fada76533a98649ca0c47d5a3b2c9862ec698be36b7b2cec2f166ba"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-track-letterbox.png",
+      "sha256": "e9dccafbee795f1315da35ad2b069a73d43d9637e9581d3e4343f9cc6b7818da"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-track-playing.png",
+      "sha256": "0ba5da5b66e2698fb2b8bdd334267838535e268bff3932456187bbf6f6e8c1af"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-track-reloaded.png",
+      "sha256": "eac35094549fdddf96dd3ff0b7a1a7505cca06868878c5e66a06669a9e1da338"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/browser/video-track-undo.png",
+      "sha256": "e25275d9f2aa159989464b2554a0fc290f0681d2a70638206c9a39c39ceb79cf"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/configuration/configuration-qa-class-added.png",
+      "sha256": "57cec792a024cd5a09a0cedf13ff2cd2e12dc9090f371b603a27b4f0bd18e83f"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/configuration/configuration-qa-new-class-labeled.png",
+      "sha256": "aaf5fe2ed3fdb99848b6ce62155fd7acb24d03a3ced54510f2c98a4e72ef5de1"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/configuration/configuration-qa-profile-imported.png",
+      "sha256": "452958429c8ce51400d6a4fbc8f95b67e239b8659ca07597ea0e25777626bf89"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/configuration/configuration-qa-restricted-tools-old-marks.png",
+      "sha256": "8c08561d3b0d87502b4181cf63e32bee1e0d09ca7b14cd603d6c01be4199b7ea"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/configuration/configuration-qa-used-class-renamed.png",
+      "sha256": "6bad1457a4efda80d8a314525495b2b35ba37268852f12fcd33e8dbf63f95754"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/configuration/report.json",
+      "sha256": "7db32d520db9cc421a6bc1631c0e7d7777163e26a05b6c101144a2b713ef5e82"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/keyboard/audio-b-held-preview.png",
+      "sha256": "adfefdd5627d5495a0fc9d4acd211fd1f7e9a0776e39557bd338906ca5d5d74a"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/keyboard/audio-b-released-range.png",
+      "sha256": "22323779726c3d6d3d0066715714adb90593d6b21a80ab583ccdca6a79af3838"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/keyboard/audio-mobile390-pointer-held.png",
+      "sha256": "a3af2f47d3546d2497ae2895fc95d11134c5bd06f8b0f72c2756bce8744f62f7"
+    },
+    {
+      "path": "research/results/import-audit-20261110/final-ui/keyboard/report.json",
+      "sha256": "61c56e7b83f72fb574007363a5637cf04a5e14549b51c9b7bfcc2761bf386a7d"
+    },
+    {
+      "path": "research/results/import-audit-20261110/launcher-legacy-encoding-failure.log",
+      "sha256": "8b221af471f26f7db9014bd21f6ef9344452da5d6e2c396c31c91186fd3d7601"
+    },
+    {
+      "path": "research/results/import-audit-20261110/media-helpers.json",
+      "sha256": "e3498cb9a49da1210eb3ac2a730fe69ce70c6eecb114d13f0da13e12bff9e87e"
+    },
+    {
+      "path": "research/results/import-audit-20261110/probes/constant_axis_keepdims.nr",
+      "sha256": "77fbdc9ff0001c1a130e8bd438376ce94be2cf6fa6ab21a2ec2e08c724a8e5ba"
+    },
+    {
+      "path": "research/results/import-audit-20261110/probes/list_dynamic_join.nr",
+      "sha256": "aae48632a9f39059233a88d6a585379264be0e6aa29c9ecb296dadfffdaa32fc"
+    },
+    {
+      "path": "research/results/import-audit-20261110/probes/list_homogeneous_index.nr",
+      "sha256": "97242792407ce5b5ca0d8627a424cbe9e3bf58332777369751b24991949bc23e"
+    },
+    {
+      "path": "research/results/import-audit-20261110/probes/prior_output_on_failure.nr",
+      "sha256": "a5671dbc42d61a157c1630f43a32aeaeb8a7ed321de40952e908a9b28f69fbe1"
+    },
+    {
+      "path": "research/results/import-audit-20261110/source.json",
+      "sha256": "c5a90f3911ebbd00db7489a46cbd11498eb38e603f1ad2a1b13fcaedb368a481"
+    },
+    {
+      "path": "research/results/import-audit-20261110/summary.json",
+      "sha256": "9903f7323ab12de344b12b1a5dc8fcc00c1ba174b353113593d4277548eea4bf"
+    },
+    {
+      "path": "research/results/import-audit-20261110/verifiers-legacy-encoding.json",
+      "sha256": "5f2921ba57e5377c6860fe19e34a7c951aeb57543df7f754bfcbdeba8db667f5"
+    },
+    {
+      "path": "research/results/import-audit-20261110/video-helpers.json",
+      "sha256": "64ffb077ba8a844e2b555c89c85a0181ba91c4202364e1cb24e188d23ddc5daf"
+    },
+    {
+      "path": "scripts/verify_cuda.py",
+      "sha256": "2fa9c8932090f0b0b183f88c19016d08160ca2afd6d4026310175ea7841dcb07"
+    },
+    {
+      "path": "scripts/verify_labeling_browser.py",
+      "sha256": "57ce20b7a5283b495568cfdf4205a00a0ae49ecadcdc44cd590ca3d49f49d108"
+    },
+    {
+      "path": "spec/runtime-metric.schema.json",
+      "sha256": "40b92accb2f4488f9f8543c051c24c0edaef8b0497fa5da5298d028ecdabd8cd"
+    },
+    {
+      "path": "tests/cdp_helper.mjs",
+      "sha256": "aa99c64bb3a0e3dbce4e864ff963f2f57aabac4c2705637153fa09c9d6374ded"
+    }
+  ],
+  "deleted": [],
+  "self_excluded": "This changes.json is excluded from its own hash inventory."
+}

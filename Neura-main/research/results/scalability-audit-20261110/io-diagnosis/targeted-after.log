@@ -1,0 +1,27 @@
+   Compiling neura-cli v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-cli)
+    Finished `release` profile [optimized] target(s) in 12.52s
+     Running tests\checkpoint_recovery.rs (target/trainer-chat\release\deps\checkpoint_recovery-57587fc7fd733bc9.exe)
+
+running 8 tests
+test adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss ... ok
+test another_process_cannot_recover_a_journal_while_its_writer_lock_is_held ... ok
+test incomplete_generation_is_never_applied_and_final_generation_needs_no_extra_update ... ok
+test resume_journal_preserves_parent_and_recovery_refuses_existing_or_nested_destination ... ok
+test starting_a_journal_never_replaces_an_existing_directory_or_modifies_the_source ... ok
+test strict_journal_schema_and_pinned_code_data_settings_are_checked_before_publication ... ok
+test torn_or_corrupt_published_generation_is_refused_without_destroying_durable_checkpoint ... ok
+test unavailable_explicit_recovery_device_is_rejected_before_reading_journal ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.92s
+
+     Running tests\text_resume.rs (target/trainer-chat\release\deps\text_resume-19addab3ac2920b7.exe)
+
+running 5 tests
+test both_generated_recipes_resume_exactly_after_flushed_epoch_tails ... ok
+test edited_programs_train_but_do_not_claim_generated_resume_contract ... ok
+test explicit_unavailable_resume_device_is_rejected_before_reading_parent ... ok
+test required_progress_fields_and_coherent_checkpoint_tampering_are_rejected ... ok
+test resume_failures_preserve_parent_and_never_publish_or_replace ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.06s
+

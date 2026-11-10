@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\adamw-a1\\journal-chain",
+    "${STAGE}\\adamw-a1\\discarded-before-final-publication",
+    "--json"
+  ],
+  "fault": "before-run:3",
+  "process_id": 20976,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

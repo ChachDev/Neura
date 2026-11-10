@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "model",
+    "train",
+    "${STAGE}\\classification\\detached-source",
+    "${STAGE}\\classification\\first-update-discarded",
+    "--epochs",
+    "4",
+    "--checkpoint-dir",
+    "${STAGE}\\classification\\first-update-journal",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": "after-update:1",
+  "process_id": 25748,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

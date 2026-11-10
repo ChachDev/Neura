@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-10T01:46:49.464541+00:00",
+  "scope": "Native weighted gradient accumulation in the language and editable text workflow; final local Windows CPU/CUDA binaries, mathematical oracles, default-path compatibility, shipped CSV example and prior-contract regressions. No general large-model, token-mean, peak-memory or throughput claim.",
+  "decision": {
+    "implemented": [
+      "dim(tensor,axis) metadata",
+      "grad_accum_init/add/mean explicit immutable state",
+      "sample-weighted finite accumulation with resident f64 blending and f32 stored means",
+      "text prepare --accumulate1..1024; short microbatch and per-epoch short-window flush; default1 retains original direct update",
+      "settings schema3, text run schema4; code remains authoritative and snapshots pin selected implementation"
+    ],
+    "deferred": [
+      "generic automatic resume of edited code; needs versioned driver/RNG/cursor contract",
+      "large Tensor/sharded state budgets",
+      "integer token/embedding/attention operators",
+      "mixed precision and LoRA",
+      "own GPU compiler or unmeasured speed/memory claims"
+    ],
+    "next": "Versioned epoch-boundary training driver and checkpoint metadata with uninterrupted-versus-restart next-update tests; then configurable measured memory/state scaling."
+  },
+  "binaries": {
+    "cpu": {
+      "path": "target/release/neura.exe",
+      "sha256": "80df06532fccbd23f0dc0bd9ea544dacb9de44ea79f2835975de38e79f167aa0"
+    },
+    "cuda": {
+      "path": "target/cuda/release/neura.exe",
+      "sha256": "7785a5be346d529df89b3c09e551fbf215bc561811180c30589a8fafbb33241a"
+    }
+  },
+  "source_sha256": {
+    "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+    "Cargo.toml": "4a96be43b53e211f71313076688d9cfcf4c9c576f75b85a1d7f318f73f69e579",
+    "crates/neura-cli/assets/label-studio.html": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+    "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "c28517e016cf17358345caf56ae13e93667d6c6bfd64412b4a342adc57df25c0",
+    "crates/neura-cli/src/project.rs": "01556b77f3f5984c234c6fc8606380f05db095974397db990a6ba62585509536",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "5c3222f8871dd59d296168019465ef543c2b3c89419d7357b6a9a8fad77d0aba",
+    "crates/neura-cli/templates/main.nr": "6e8729f84b4a841851256332e19b943f0469351641a8ed510cd47a72e18cacbe",
+    "crates/neura-cli/templates/model.nr": "811a64b3138e160984447969c8924d41a7fee7bed575bd6380d3c00ee3a002d1",
+    "crates/neura-cli/templates/predict.nr": "48eb036f968d332c194639f87ef75ecfa494cf78a715f17f0b528589cb490363",
+    "crates/neura-cli/templates/README.md": "5d8977671f742685d6e04f7269d5eefb30d3480f58216732ccc649ce33c822fe",
+    "crates/neura-cli/templates/train.csv": "dab313bf725467b3459ab5610939ec02ef8638e5ee6bb99b54a5c910878ac918",
+    "crates/neura-cli/templates/validation.csv": "05b5e9d02dc86d6df7911e7795fe326727db2e555c67f1c591997fda0105ed37",
+    "crates/neura-cli/tests/devices.rs": "f287d3f31ef890a9bc4ef1ff305de26b2c4525ca8256a648e297dec857cc2368",
+    "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+    "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+    "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+    "crates/neura-cli/tests/text_accumulation.rs": "1bc2b5ea1cfdfb47be762afae77837fc58d90b2d56acbae4b70b1dabd8648068",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_workflow.rs": "1fe21ff228b908974c3ad4305d74fdd471b703f268499e867143bdeb385fbcd1",
+    "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/check.rs": "1dbe22de3fb998309fcaff51c3227a9c2cd2f761e1a3c4bbe6d7322967623601",
+    "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+    "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+    "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+    "crates/neura-core/src/modules.rs": "1901343d5a71254f9843f2e06f90929325c5e1e3206c9a6fdb4a12d28e0eb8eb",
+    "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+    "crates/neura-core/tests/gradient_accumulation.rs": "3fc44bf0fe87153db4b002a68fa4f3416de272f02afc85399beaf9667130cbfc",
+    "crates/neura-core/tests/training_ops.rs": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+    "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/Cargo.toml": "4bb3b333664042362053885737a36829e45e2c13a58a0f0020b7065d005bc387",
+    "crates/neura-runtime/src/device.rs": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+    "crates/neura-runtime/src/interpreter.rs": "92e4a1e9d8e1082171c6f6646ae54ee13f06808ff2bf7434d14eea3aeca58c1b",
+    "crates/neura-runtime/src/lib.rs": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+    "crates/neura-runtime/src/tensor.rs": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+    "crates/neura-runtime/src/training.rs": "39bf95bd1cd0270bcfefc8e248972db0cda5a38e16e8bf1c43557b15c8bd2f96",
+    "crates/neura-runtime/tests/accumulation.rs": "b646f14b5fe0d72525e70adcfdc0e37be33af888b11f6fdb85807f8c914caf5b",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+    "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+    "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+    "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+    "examples/training_state/continue.nr": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+    "examples/training_state/main.nr": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+    "examples/training_state/model.nr": "9bdf23c4fa029c79582e3dd1718f27c54a69384866c042bccff01776c81f1b9d",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb",
+    "spec/text-run.schema.json": "bd8e33cd996bd2320bd8205f68b9d64bc339b7508feacc6484158a90efadef40"
+  },
+  "checks": {
+    "cpu_tests": 309,
+    "cuda_workspace_tests": 307,
+    "cuda_workspace_ignored": 5,
+    "explicit_gpu_tests": 5,
+    "strict_clippy_cpu_cuda": true,
+    "format": true,
+    "accumulation_case_device_checks": 20,
+    "accumulation_max_reference_abs_error": 2.9802322387695312e-08,
+    "prior_math_case_device_checks": 20,
+    "prior_negative_cli_checks": 17,
+    "default_exact_recipe_comparisons": 2,
+    "legacy_cli": {
+      "cpu_device": 5,
+      "cuda_device": 7,
+      "smoke": 23,
+      "text": 22,
+      "data": 55,
+      "configuration": 14,
+      "training": 17
+    }
+  },
+  "evidence": {
+    "device-release-checks": {
+      "path": "research/results/device-release-checks.json",
+      "sha256": "20d6f9580918311bdfe19f504b84e9eb0cf26127c54e884108ab489cb51fab11"
+    },
+    "cuda-release-checks": {
+      "path": "research/results/cuda-release-checks.json",
+      "sha256": "5a4844dfd9bd7ac4e57af268d74e5176ffb6656740e7dc40e5864ca9d6b31613"
+    },
+    "accumulation-numerics": {
+      "path": "research/results/accumulation-numerics.json",
+      "sha256": "ddb33113607267d417488fb28142e0c98a13a9b7ed9c7002cd855ee9361db9af"
+    },
+    "accumulation-default-compatibility": {
+      "path": "research/results/accumulation-default-compatibility.json",
+      "sha256": "93230ba5627fc7264ae5fab6f700453368a187b0bbcbbc98c3d973ac07118adc"
+    },
+    "accumulation-example": {
+      "path": "research/results/accumulation-example.json",
+      "sha256": "a1797f2d6c23ce9791d5f06cc7d1e32e044b0a338ae4d77cdadd7971506993c4"
+    },
+    "numerical-audit": {
+      "path": "research/results/numerical-audit.json",
+      "sha256": "f128d919651d956b858494cad2634c4e58a1ed67c8f9f2c4858f600bafabbe2e"
+    },
+    "audit-regressions": {
+      "path": "research/results/audit-regressions.json",
+      "sha256": "c918d2eec1b65073b2ed0e7e97064393f0cf5abd61fb0f726d6a67f4d2e1d58f"
+    },
+    "device-delivery-audit": {
+      "path": "research/results/device-delivery-audit.json",
+      "sha256": "7dc0aaca0d031d5544365a5b42498de9630940fb1a89209e7c596dafcf69545c"
+    }
+  },
+  "feature_sources": {
+    "scripts/verify_accumulation.py": "537ddbd4014459152e0dd743990247e9dbb7308e91fa2f9e0e09b41c3dc07f2f",
+    "crates/neura-core/tests/gradient_accumulation.rs": "3fc44bf0fe87153db4b002a68fa4f3416de272f02afc85399beaf9667130cbfc",
+    "crates/neura-runtime/tests/accumulation.rs": "b646f14b5fe0d72525e70adcfdc0e37be33af888b11f6fdb85807f8c914caf5b",
+    "crates/neura-cli/tests/text_accumulation.rs": "1bc2b5ea1cfdfb47be762afae77837fc58d90b2d56acbae4b70b1dabd8648068",
+    "spec/text-run.schema.json": "bd8e33cd996bd2320bd8205f68b9d64bc339b7508feacc6484158a90efadef40",
+    ".github/workflows/ci.yml": "e224f23d4c65eb7ce60fde18582bb58593cb2d05de8986b0cc74a438d8fdceb4",
+    ".github/workflows/cuda.yml": "8039edfc537faa4bc9150a806e3233e7291832c45846a8d7be7f09153b3f8a33"
+  },
+  "previous_audit": {
+    "path": "research/results/archive/pre-accumulation-20261110-9e519f72-101ef504/technical-audit-checks.json",
+    "sha256": "e0904402bbb1ade43938fed6a340b2fab105d66c23120e4d72ef422c204dca1d"
+  },
+  "runtime_limits": "Per-Tensor4,194,304 f32 and aggregate state4,194,304 f32/64MiB remain. Accumulation adds a mean-gradient buffer and does not reduce parameter/moment storage. Cumulative allocation estimates are not live RAM/VRAM caps.",
+  "ci_remote_execution": "not performed; CPU and strict CUDA workflow definitions include new verifier, actual local checks recorded above",
+  "live_projects": "Existing user annotation projects and pinned running servers were not replaced or migrated."
+}

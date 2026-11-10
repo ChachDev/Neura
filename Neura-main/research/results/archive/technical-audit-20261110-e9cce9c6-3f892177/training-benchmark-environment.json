@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "scope": "Environment snapshots outside timed processes; shared interactive desktop, no exclusive GPU access. Background applications and GPU clocks were not changed. Snapshots are not continuous utilization or peak-memory measurements.",
+  "toolchain_report": "research/results/cuda-toolchain.json",
+  "benchmark_report": "research/results/training-device-benchmark.json",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "snapshots": [
+    {
+      "phase": "before",
+      "at_utc": "2026-11-09T23:02:15.002515+00:00",
+      "command": [
+        "nvidia-smi",
+        "--query-gpu=name,driver_version,compute_cap,memory.total,memory.used,utilization.gpu,utilization.memory,clocks.current.sm,clocks.current.memory,temperature.gpu,pstate",
+        "--format=csv"
+      ],
+      "rows": [
+        {
+          "name": "NVIDIA GeForce GTX 1650 Ti",
+          " driver_version": " 617.42",
+          " compute_cap": " 7.5",
+          " memory.total [MiB]": " 4096 MiB",
+          " memory.used [MiB]": " 884 MiB",
+          " utilization.gpu [%]": " 98 %",
+          " utilization.memory [%]": " 5 %",
+          " clocks.current.sm [MHz]": " 1800 MHz",
+          " clocks.current.memory [MHz]": " 6000 MHz",
+          " temperature.gpu": " 85",
+          " pstate": " P0"
+        }
+      ]
+    },
+    {
+      "phase": "after",
+      "at_utc": "2026-11-09T23:04:04.468012+00:00",
+      "command": [
+        "nvidia-smi",
+        "--query-gpu=name,driver_version,compute_cap,memory.total,memory.used,utilization.gpu,utilization.memory,clocks.current.sm,clocks.current.memory,temperature.gpu,pstate",
+        "--format=csv"
+      ],
+      "rows": [
+        {
+          "name": "NVIDIA GeForce GTX 1650 Ti",
+          " driver_version": " 617.42",
+          " compute_cap": " 7.5",
+          " memory.total [MiB]": " 4096 MiB",
+          " memory.used [MiB]": " 885 MiB",
+          " utilization.gpu [%]": " 97 %",
+          " utilization.memory [%]": " 5 %",
+          " clocks.current.sm [MHz]": " 1830 MHz",
+          " clocks.current.memory [MHz]": " 6000 MHz",
+          " temperature.gpu": " 83",
+          " pstate": " P0"
+        }
+      ]
+    }
+  ]
+}

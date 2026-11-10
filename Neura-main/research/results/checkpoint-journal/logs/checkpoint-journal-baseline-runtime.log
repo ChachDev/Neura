@@ -1,0 +1,396 @@
+    Finished `test` profile [unoptimized] target(s) in 0.35s
+     Running unittests src\lib.rs (target/checkpoint-chat\debug\deps\neura_core-3dee677618bf7fe5.exe)
+
+running 80 tests
+test check::tests::loop_analysis_accounts_for_later_iterations ... ok
+test check::tests::known_matrix_shapes_are_proven_and_mismatches_rejected ... ok
+test check::tests::errors_have_structured_types_and_source_spans ... ok
+test check::tests::dataset_argument_obligations_retain_selected_widths ... ok
+test check::tests::independent_unknown_dimensions_need_a_guard ... ok
+test check::tests::callee_shape_preconditions_are_checked_with_actual_arguments ... ok
+test check::tests::item_and_control_flow_are_rejected_inside_gradients ... ok
+test check::tests::differentiated_functions_cannot_read_or_write_weights_transitively ... ok
+test check::tests::gradients_require_scalar_loss_and_transitive_purity ... ok
+test check::tests::csv_dataset_check_is_filesystem_free_and_tracks_literal_widths ... ok
+test check::tests::inferred_mutable_shapes_are_fixed_but_explicit_wildcards_can_change ... ok
+test check::tests::mutation_does_not_preserve_stale_dynamic_shape_identity ... ok
+test check::tests::csv_column_and_batch_contracts_and_grad_effects_are_checked ... ok
+test check::tests::named_binders_are_scoped_and_checked_at_calls ... ok
+test check::tests::scalar_reshape_and_explicit_numeric_conversion ... ok
+test check::tests::scalar_user_function_arguments_and_loop_indices_are_typed ... ok
+test check::tests::type_diagnostics_do_not_claim_a_device_before_session_selection ... ok
+test check::tests::tensor_literals_are_rectangular_and_mse_does_not_broadcast ... ok
+test check::tests::unified_data_reads_are_rejected_through_differentiated_helpers ... ok
+test check::tests::validates_dead_branches_and_return_paths ... ok
+test diagnostics::tests::bom_is_in_byte_offsets_and_hash_but_not_display_columns ... ok
+test check::tests::unified_data_rejects_bad_selectors_arity_and_argument_types ... ok
+test check::tests::zero_broadcast_and_empty_reduction_contracts ... ok
+test diagnostics::tests::bundle_boundaries_empty_files_and_nested_bundles_are_unambiguous ... ok
+test diagnostics::tests::bundled_spans_keep_original_utf8_offsets_hashes_and_lines ... ok
+test diagnostics::tests::positions_match_lexer_newlines_for_cr_lf_crlf_unicode_and_bom ... ok
+test check::tests::weight_io_check_is_filesystem_free_and_preserves_prototype_shapes ... ok
+test check::tests::diagnostic_limit_includes_the_terminal_analysis_record ... ok
+test diagnostics::tests::source_spans_use_utf8_bytes_and_unicode_scalar_columns ... ok
+test lexer::tests::blank_comments_and_continuations_do_not_change_indentation ... ok
+test lexer::tests::crlf_bom_unicode_and_no_final_newline_preserve_bytes ... ok
+test lexer::tests::identifiers_accept_exact_ascii_and_unicode_byte_boundaries ... ok
+test lexer::tests::malformed_indentation_tabs_and_delimiters_are_diagnostics ... ok
+test lexer::tests::module_dots_do_not_change_float_literal_tokenization ... ok
+test lexer::tests::scientific_numbers_and_escapes_are_lexed ... ok
+test lexer::tests::overlong_identifiers_are_not_copied_into_tokens_or_diagnostics ... ok
+test lexer::tests::identifier_byte_limit_applies_to_function_shape_type_local_and_import_roles ... ok
+test check::tests::alias_created_type_depth_is_bounded_even_with_shallow_ast_nodes ... ok
+test check::tests::reused_broadcast_dimensions_stop_before_exponential_tree_expansion ... ok
+test check::tests::unified_data_widths_are_proven_without_reading_any_source_format ... ok
+test check::tests::deep_acyclic_function_graphs_fail_without_overflowing_the_checker_stack ... ok
+test check::tests::repeated_callee_obligations_remain_a_bounded_dag_with_callsite_guards ... ok
+test modules::tests::missing_root_and_invalid_utf8_do_not_fabricate_spans ... ok
+test modules::tests::canonical_containment_and_identifier_validation_reject_escape ... ok
+test modules::tests::imported_gradient_function_and_transitive_helpers_are_rewritten ... ok
+test lexer::tests::long_shape_identifier_alias_program_fails_before_static_type_cloning ... ok
+test modules::tests::imported_bare_cr_spans_retain_real_source_hash_bytes_and_lines ... ok
+test modules::tests::private_helpers_and_imported_main_are_namespaced ... ok
+test parser::tests::deep_input_is_rejected_without_stack_overflow ... ok
+test parser::tests::duplicate_import_aliases_remain_available_to_semantic_validation ... ok
+test modules::tests::rewriting_respects_parameters_locals_initializers_and_block_scopes ... ok
+test parser::tests::errors_recover_at_independent_top_level_functions ... ok
+test modules::tests::imports_aliases_and_diamond_dependencies_have_one_function_copy ... ok
+test parser::tests::imports_inside_functions_and_implicit_namespaces_are_unsupported ... ok
+test modules::tests::nested_modules_resolve_relative_to_the_importing_file ... ok
+test parser::tests::parenthesized_imports_allow_comments_multiline_and_trailing_comma ... ok
+test parser::tests::precedence_associativity_calls_and_indexing ... ok
+test parser::tests::explicit_imports_can_surround_function_declarations ... ok
+test parser::tests::malformed_import_module_names_and_aliases_are_syntax_errors ... ok
+test modules::tests::parse_and_type_diagnostics_keep_real_file_bytes_and_hashes ... ok
+test parser::tests::recovery_retains_diagnostics_at_later_imports_and_functions ... ok
+test parser::tests::signed_i64_boundaries_are_not_rounded ... ok
+test modules::tests::symlink_to_a_file_outside_the_entry_directory_is_rejected ... ok
+test parser::tests::tuple_and_list_shapes_remain_distinct ... ok
+test parser::tests::unicode_spans_cover_the_original_expression ... ok
+test parser::tests::unsupported_constructs_have_an_explicit_status_code ... ok
+test modules::tests::unknown_module_references_cannot_capture_root_functions ... ok
+test parser::tests::tuple_patterns_training_loop_and_nested_blocks ... ok
+test parser::tests::typed_function_shape_parameters_and_tensor_types ... ok
+test parser::tests::shipped_programs_are_valid_syntax_even_when_their_shapes_are_invalid ... ok
+test parser::tests::malformed_token_sequences_never_panic_and_report_valid_spans ... ok
+test modules::tests::cycles_missing_files_exports_reexports_and_duplicate_aliases_are_errors ... ok
+test check::tests::reused_tuple_and_list_types_are_bounded_before_exponential_cloning ... ok
+test modules::tests::file_and_import_depth_limits_are_diagnostic ... ok
+test modules::tests::loader_rewrite_and_rebase_fit_a_one_mib_stack_at_allowed_import_depth ... ok
+test check::tests::guard_record_limit_does_not_turn_incomplete_analysis_into_verified ... ok
+test check::tests::repeated_environment_copies_consume_the_overall_static_work_budget ... ok
+test modules::tests::cached_diamond_subtrees_cannot_bypass_import_depth_limits ... ok
+test modules::tests::module_count_and_total_source_byte_budgets_are_enforced ... ok
+test check::tests::overall_constraint_work_has_a_terminal_diagnostic ... ok
+
+test result: ok. 80 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests\gradient_accumulation.rs (target/checkpoint-chat\debug\deps\gradient_accumulation-09f885848e12ba65.exe)
+
+running 7 tests
+test dataset_tail_size_and_weighted_gradient_types_are_filesystem_free ... ok
+test accumulator_state_preserves_scalar_empty_and_flat_tuple_tensor_types ... ok
+test tensor_axis_metadata_has_an_integer_type_and_validates_rank_without_execution ... ok
+test symbolic_accumulator_shapes_become_exact_callsite_constraints ... ok
+test metadata_and_accumulator_calls_are_forbidden_through_differentiated_helpers ... ok
+test accumulator_arity_structure_counts_and_exact_shapes_are_checked ... ok
+test imported_accumulator_calls_resolve_and_new_builtin_aliases_are_reserved ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\training_ops.rs (target/checkpoint-chat\debug\deps\training_ops-bbd2393dad1b9e81.exe)
+
+running 8 tests
+test seeded_random_shapes_and_scalar_seed_contract_are_checked_without_execution ... ok
+test adamw_state_is_an_ordinary_tuple_and_both_call_forms_preserve_parameter_shapes ... ok
+test random_optimizer_and_checkpoint_effects_are_rejected_through_differentiated_helpers ... ok
+test nested_checkpoint_types_are_preserved_without_touching_missing_files ... ok
+test cross_entropy_requires_exact_nonempty_rank_two_shapes_and_preserves_soft_target_gradients ... ok
+test adamw_rejects_broadcast_gradients_malformed_moments_and_wrong_hyperparameter_types ... ok
+test checkpoint_tree_depth_and_leaf_limits_match_the_runtime_boundary ... ok
+test imported_functions_keep_builtin_calls_and_cannot_shadow_new_operation_names ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src\lib.rs (target/checkpoint-chat\debug\deps\neura_data-22c43b0ca2a5b23e.exe)
+
+running 26 tests
+test annotations::tests::annotation_color_rejects_noncanonical_css_and_unicode_with_annotation_context ... ok
+test annotations::tests::modality_profiles_require_unique_applicable_tools_and_a_member_default ... ok
+test annotations::tests::modality_coordinates_labels_duplicates_and_immutable_sources_are_checked ... ok
+test annotations::tests::frame_box_geometry_and_temporal_ranges_are_strict_and_keep_existing_tolerance ... ok
+test annotations::tests::authoring_palette_never_invalidates_existing_targets_or_proposals ... ok
+test annotations::tests::proposals_remain_unaccepted_and_conflicting_ids_are_transactional ... ok
+test annotations::tests::legacy_projects_and_optional_configuration_have_stable_canonical_roundtrips ... ok
+test annotations::tests::optional_annotation_color_preserves_legacy_json_and_exact_hex_case ... ok
+test annotations::tests::explicit_configuration_edits_allow_metadata_but_freeze_every_source_field_and_order ... ok
+test annotations::tests::proposal_color_survives_review_and_export_without_changing_provenance ... ok
+test annotations::tests::class_add_reorder_and_unused_delete_are_bounded_and_transactional ... ok
+test annotations::tests::media_proposals_roundtrip_without_promotion_or_embedded_media_and_reject_stale_hashes ... ok
+test annotations::tests::configuration_enforces_utf8_byte_budgets_color_and_declared_unique_class_settings ... ok
+test annotations::tests::video_track_curve_holds_and_interpolates_without_assumed_frame_rate ... ok
+test annotations::tests::text_spans_use_utf8_bytes_and_reject_split_codepoints_and_stale_sources ... ok
+test annotations::tests::video_track_geometry_is_finite_positive_and_contained_with_existing_tolerance ... ok
+test annotations::tests::taxonomy_rename_is_atomic_across_statuses_and_preserves_provenance_and_targets ... ok
+test annotations::tests::target_modalities_include_audio_segments_and_video_frame_boxes_in_version_one ... ok
+test annotations::tests::video_tracks_are_video_only_with_ordered_anchors_in_inclusive_period ... ok
+test annotations::tests::video_track_proposals_review_roundtrip_and_export_keep_complete_target_and_color ... ok
+test annotations::tests::video_track_keyframe_budgets_apply_per_track_and_across_all_statuses ... ok
+test annotations::tests::portable_profile_exports_only_reusable_configuration_and_rejects_embedded_sources ... ok
+test annotations::tests::save_refuses_existing_files_and_stale_edits_and_preserves_last_complete_project ... ok
+test annotations::tests::concurrent_neura_writers_cannot_both_commit_the_same_project_hash ... ok
+test annotations::tests::occupied_project_lock_refuses_writes_and_reopens_after_handle_drop ... ok
+test annotations::tests::symlink_manifest_edits_share_target_lock_keep_link_and_use_physical_assets ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\csv_stream.rs (target/checkpoint-chat\debug\deps\csv_stream-302ca7c50c3b860c.exe)
+
+running 15 tests
+test error_serialization_preserves_the_public_flat_context ... ok
+test failed_reader_requires_rewind_and_revalidates_changed_files ... ok
+test open_decodes_only_header_and_defers_bad_data ... ok
+test requested_order_overlap_and_partial_batches_are_preserved ... ok
+test invalid_utf8_in_unselected_columns_is_rejected ... ok
+test text_import_and_preview_are_bounded_without_numeric_conversion ... ok
+test quoted_unicode_bom_crlf_and_embedded_newlines_are_decoded ... ok
+test csv_writer_roundtrip_preserves_quoted_text_and_unicode ... ok
+test boundaries_blank_lines_and_header_only_files_are_handled ... ok
+test headers_selections_and_configuration_are_validated ... ok
+test malformed_quotes_and_record_width_are_rejected_with_context ... ok
+test numeric_failures_are_finite_f32_only_and_never_silently_skip_rows ... ok
+test bounded_fields_records_and_column_counts_apply_before_decoding ... ok
+test streaming_scan_keeps_fixed_batch_payload_and_exact_row_copy_counts ... ok
+test text_and_preview_cumulative_byte_limits_are_enforced ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests\source_stream.rs (target/checkpoint-chat\debug\deps\source_stream-1dfbb44fd1122c3d.exe)
+
+running 10 tests
+test csv_tsv_jsonl_have_equal_projection_partial_batches_and_reiteration ... ok
+test unselected_string_null_boolean_and_nested_metadata_match_csv_projection ... ok
+test jsonl_bom_unicode_crlf_and_direct_f32_rounding_match_delimited_values ... ok
+test failed_jsonl_rewind_reopens_and_revalidates_without_retaining_file ... ok
+test tsv_preserves_quotes_bom_unicode_and_crlf_under_existing_limits ... ok
+test content_detection_is_bounded_unambiguous_and_extensions_are_authoritative ... ok
+test ignored_jsonl_metadata_still_enforces_depth_bytes_syntax_and_top_level_duplicates ... ok
+test jsonl_rejects_utf8_oversized_lines_fields_and_invalid_config_before_io ... ok
+test jsonl_rejects_duplicate_keys_types_blank_lines_and_schema_drift_locally ... ok
+test large_jsonl_stream_keeps_fixed_batch_payload_and_reports_exact_copies ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests\text_prepare.rs (target/checkpoint-chat\debug\deps\text_prepare-eed8356aaa321828.exe)
+
+running 9 tests
+test unicode_tokenization_hash_buckets_and_l2_are_an_explicit_stable_transform ... ok
+test only_one_accepted_whole_text_class_is_eligible_and_media_never_opens ... ok
+test insufficient_groups_and_invalid_inputs_fail_without_choosing_or_dropping_labels ... ok
+test csv_features_targets_hashes_and_row_references_roundtrip ... ok
+test identical_contents_never_leak_and_conflicting_accepted_classes_are_an_error ... ok
+test manifest_rejects_unknown_transform_tampered_references_leakage_counts_and_baseline ... ok
+test baseline_is_training_only_even_when_held_out_duplicates_reverse_the_full_dataset_majority ... ok
+test preparation_is_order_independent_and_provenance_hash_names_canonical_project_bytes ... ok
+test output_limit_is_enforced_before_accumulating_an_oversized_csv ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.02s
+
+     Running unittests src\lib.rs (target/checkpoint-chat\debug\deps\neura_runtime-2f6cbf30773087fe.exe)
+
+running 38 tests
+test interpreter::tests::guards_and_resource_checks_precede_backend_calls ... ok
+test interpreter::tests::blocks_reassign_outer_vars_and_stop_on_return ... ok
+test interpreter::tests::duplicate_parameter_positions_are_rejected_before_forward ... ok
+test interpreter::tests::sgd_preserves_old_values_and_discards_tape ... ok
+test interpreter::tests::recursion_and_step_budgets_fail_with_diagnostics ... ok
+test interpreter::tests::differentiated_calls_reject_effects_and_tensor_output ... ok
+test interpreter::tests::zero_contraction_and_empty_broadcast_have_defined_values ... ok
+test interpreter::tests::depth_budgets_fit_a_small_windows_native_stack ... ok
+test rng::tests::normal_samples_match_independent_f64_box_muller_vectors ... ok
+test rng::tests::odd_and_empty_requests_have_no_hidden_spare_state ... ok
+test interpreter::tests::symbol_bindings_are_per_call_and_return_contracts_are_checked ... ok
+test rng::tests::splitmix_words_are_fixed_independently_of_normal_sampling ... ok
+test interpreter::tests::mse_rejects_target_broadcasting_and_matches_analytic_gradient ... ok
+test interpreter::tests::flat_parameters_accumulate_shared_uses_and_return_unused_zeros ... ok
+test interpreter::tests::transpose_then_reshape_preserves_first_order_gradients ... ok
+test optimizer::tests::resident_composition_matches_scalar_reference_across_saved_moment_rounding ... ok
+test interpreter::tests::constant_loss_returns_zero_and_explicit_stop_gradient_cuts_paths ... ok
+test interpreter::tests::scalar_parameters_reduce_broadcast_gradients_to_rank_zero ... ok
+test interpreter::tests::tensor_broadcast_and_shared_leaf_gradients ... ok
+test interpreter::tests::differentiates_only_selected_argument_even_when_context_aliases_it ... ok
+test interpreter::training::accumulation_tests::initial_first_blended_and_final_states_do_not_retain_any_gradient_tape ... ok
+test tensor::tests::relu_respects_noncontiguous_layout ... ok
+test tensor::tests::zero_singleton_broadcast_keeps_empty_axis ... ok
+test tensor::tests::cross_entropy_stays_stable_at_extreme_logits_and_equal_maxima ... ok
+test tensor::tests::cross_entropy_matches_f64_reference_for_logits_and_soft_target_gradients ... ok
+test tensor::tests::relu_has_explicit_zero_and_nonfinite_conventions ... ok
+test tensor::tests::resident_validation_reductions_cover_nonfinite_negative_and_empty_values ... ok
+test state::tests::oversized_file_is_rejected_before_deserializing_or_allocating_tensor_values ... ok
+test state::tests::roundtrip_mixed_tree_preserves_all_f32_bits_and_i64_extremes ... ok
+test state::tests::prototype_matches_structure_and_shapes_but_not_integer_or_tensor_contents ... ok
+test state::tests::malicious_extra_arrays_and_nested_nodes_fail_at_the_prototype_boundary ... ok
+test state::tests::concurrent_saves_publish_one_complete_payload_without_leaking_temporaries ... ok
+test state::tests::maximum_depth_and_leaf_count_are_supported_without_relaxing_the_limits ... ok
+test state::tests::a_successful_save_atomically_replaces_old_state_and_failed_rename_cleans_temp ... ok
+test state::tests::preflight_limits_and_nonfinite_saves_preserve_the_previous_artifact ... ok
+test state::tests::malformed_unknown_duplicate_incomplete_trailing_and_versions_are_rejected ... ok
+test state::tests::invalid_bit_lengths_characters_nonfinite_and_mismatched_shapes_are_rejected ... ok
+test interpreter::tests::repeated_gradient_results_have_no_ancestor_tapes ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\accumulation.rs (target/checkpoint-chat\debug\deps\accumulation-bdeeb094e4e32890.exe)
+
+running 8 tests
+test all_new_operations_are_rejected_transitively_before_grad_execution ... ok
+test dim_reads_real_metadata_including_tail_and_zero_axes_without_tensor_allocation ... ok
+test init_reads_only_prototype_shapes_and_empty_leaves_need_no_reduction ... ok
+test malformed_counts_structures_and_nonfinite_values_fail_at_original_call ... ok
+test strided_gradients_and_each_add_f32_rounding_follow_independent_expected_values ... ok
+test weighted_tuple_mean_preserves_inputs_and_avoids_weighted_sum_overflow ... ok
+test cumulative_budget_covers_initialization_validation_and_each_blend_before_backend_work ... ok
+test uneven_microbatches_match_full_batch_ce_mse_and_one_optimizer_step ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\csv_data.rs (target/checkpoint-chat\debug\deps\csv_data-79323c13baf62ac1.exe)
+
+running 6 tests
+test streaming_selected_values_are_charged_to_the_step_budget ... ok
+test csv_header_validation_is_runtime_io ... ok
+test csv_parse_errors_include_data_coordinates_and_the_nr_creation_span ... ok
+test imported_dataset_paths_are_relative_to_the_declaring_source ... ok
+test dataset_values_are_reiterable_through_function_arguments ... ok
+test learns_external_csv_over_one_hundred_epochs_including_partial_batches ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\cuda_parity.rs (target/checkpoint-chat\debug\deps\cuda_parity-d5b78a4329ad5510.exe)
+
+running 1 test
+test parity_fixtures_check_and_execute_on_cpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\device_sessions.rs (target/checkpoint-chat\debug\deps\device_sessions-5f08647ddc4a1fc7.exe)
+
+running 5 tests
+test device_requests_are_explicit_canonical_and_reject_malformed_ordinals ... ok
+test cpu_only_build_has_explicit_auto_reason_and_never_silently_accepts_strict_cuda ... ok
+test cpu_selection_is_no_probe_and_metadata_is_strict_portable_json ... ok
+test malformed_device_metadata_cannot_claim_a_different_backend_or_silent_fallback ... ok
+test session_reuses_selection_but_function_calls_have_fresh_budgets_and_owned_cpu_values ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\modules.rs (target/checkpoint-chat\debug\deps\modules-60ac8ec829a15bbe.exe)
+
+running 11 tests
+test public_single_source_apis_reject_unresolved_imports ... ok
+test local_values_shadow_builtins_intrinsics_and_named_gradient_targets ... ok
+test imported_input_contract_error_stays_at_the_call_site ... ok
+test a_local_value_shadowing_an_import_cannot_be_called_or_differentiated ... ok
+test imported_gradient_alias_differentiates_only_the_selected_argument ... ok
+test same_private_function_and_shape_parameter_names_are_module_local ... ok
+test imported_loss_and_forward_support_parameter_tuple_gradients ... ok
+test imported_return_contract_error_points_to_its_declaration ... ok
+test parameter_local_initializer_and_block_scopes_preserve_import_shadowing ... ok
+test imported_runtime_operation_error_keeps_original_utf8_crlf_span ... ok
+test imported_function_diagnostics_hide_internal_symbol_names ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\params.rs (target/checkpoint-chat\debug\deps\params-c89a4d253771974a.exe)
+
+running 7 tests
+test runtime_defensively_rejects_weight_io_in_grad_without_type_check ... ok
+test io_errors_keep_source_coordinates_and_failed_save_preserves_existing_weights ... ok
+test prototype_kind_shape_and_exact_key_mismatches_are_rejected ... ok
+test tensor_scalar_empty_and_flat_tuple_roundtrip_preserve_prototypes ... ok
+test imported_weight_paths_follow_the_operation_source_and_gradients_can_use_loaded_weights ... ok
+test repeated_save_replaces_atomically_and_is_deterministic ... ok
+test malformed_dtype_offsets_and_oversized_files_are_bounded_errors ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\prediction.rs (target/checkpoint-chat\debug\deps\prediction-288b7976801edb22.exe)
+
+running 9 tests
+test malformed_tensor_data_is_rejected_before_copying_values ... ok
+test applies_function_input_and_return_guards_and_requires_tensor_output ... ok
+test both_boundary_copies_are_charged_and_no_import_or_function_is_silently_ignored ... ok
+test rejects_nonfinite_boundary_values_without_changing_language_ieee_semantics ... ok
+test boundary_preserves_scalar_and_noncontiguous_row_major_output ... ok
+test typed_calls_enforce_step_and_matmul_budgets ... ok
+test calls_actual_neura_forward_with_dynamic_batch_and_owned_values ... ok
+test cumulative_elements_and_matmul_budgets_can_be_raised_independently ... ok
+test prediction_loads_actual_weights_relative_to_source_in_fresh_calls ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\scalar_budget.rs (target/checkpoint-chat\debug\deps\scalar_budget-62d2c17090bbd8cc.exe)
+
+running 2 tests
+test empty_broadcasts_cannot_bypass_the_scalar_allocation_budget ... ok
+test scalar_lifting_is_charged_for_both_operand_orders ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\training_core.rs (target/checkpoint-chat\debug\deps\training_core-a5124f3a11116e7b.exe)
+
+running 10 tests
+test new_effects_are_rejected_transitively_before_execution_when_checker_is_bypassed ... ok
+test seeded_randn_is_explicit_repeatable_and_supports_scalar_and_empty_shapes ... ok
+test adamw_bias_correction_decay_and_old_values_are_explicit ... ok
+test adamw_rejects_bad_states_hyperparameters_and_unrepresentable_outputs ... ok
+test state_type_bounds_and_nonfinite_failures_do_not_create_files ... ok
+test cross_entropy_validates_distribution_shapes_and_finite_range ... ok
+test cross_entropy_differentiates_logits_and_soft_targets_through_named_functions ... ok
+test checked_ce_gradients_reject_soft_target_overflow_without_changing_legacy_ieee ... ok
+test state_output_budget_is_reserved_before_file_io_and_charged_exactly_twice ... ok
+test adamw_state_roundtrip_resumes_exactly_across_fresh_interpreters ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\unified_data.rs (target/checkpoint-chat\debug\deps\unified_data-811ae65ca7452bd3.exe)
+
+running 7 tests
+test data_io_is_rejected_before_opening_files_even_when_the_checker_is_bypassed ... ok
+test unified_batch_allocation_limit_is_enforced_before_reading_the_source ... ok
+test csv_batches_remains_a_comma_reader_instead_of_silently_switching_formats ... ok
+test unified_reader_uses_the_imported_callsite_directory_and_reports_its_exact_span ... ok
+test every_format_charges_projected_numeric_cells_to_the_step_budget ... ok
+test projected_column_order_and_shared_tail_dimension_match_across_formats ... ok
+test one_native_training_program_learns_all_formats_with_tail_batches_and_fresh_epochs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests\value_resources.rs (target/checkpoint-chat\debug\deps\value_resources-1ab9a1464f1e4ea9.exe)
+
+running 4 tests
+test shared_values_preserve_rebinding_indexing_destructuring_and_output ... ok
+test linear_nested_values_have_a_native_stack_depth_limit ... ok
+test logical_list_expansion_consumes_work_before_repeated_value_clones ... ok
+test captured_output_counts_utf8_spaces_and_newline_at_the_exact_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests neura_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests neura_data
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests neura_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

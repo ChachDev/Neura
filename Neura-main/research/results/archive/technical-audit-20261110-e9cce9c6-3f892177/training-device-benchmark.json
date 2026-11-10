@@ -1,0 +1,1668 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Three paired CPU/CUDA synthetic training workloads on one binary under pre-existing shared-desktop GPU load; conditional diagnostic evidence, not an isolated or universal performance claim.",
+  "binary": {
+    "path": "dist/cuda/neura.exe",
+    "sha256": "3f892177b74f07fe5a37a6659704a527a417604629dc16eb47a70ec2235ef180"
+  },
+  "source_sha256": {
+    "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+    "Cargo.toml": "4a96be43b53e211f71313076688d9cfcf4c9c576f75b85a1d7f318f73f69e579",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+    "crates/neura-cli/src/data_workflow.rs": "f14817e43118fe581adf49feb7d68e98a77cb502c0018434d5c79536c1bbfd30",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "c28517e016cf17358345caf56ae13e93667d6c6bfd64412b4a342adc57df25c0",
+    "crates/neura-cli/src/project.rs": "01556b77f3f5984c234c6fc8606380f05db095974397db990a6ba62585509536",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "ed18fb4e32b2238a4eae1116b9899e56ce51f8af6c896decef89a6c21ab759d4",
+    "crates/neura-cli/tests/devices.rs": "8b1d0bf9ebc960c55c000f75c208509b3915a02139d1cfa91158feda3859f2d5",
+    "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+    "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_workflow.rs": "1bec019e473c31f7360d51f3429e00d2daa45e088ac735920b45fae043b05fd7",
+    "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/check.rs": "9b633d93109f18cd9d6c7c980a4c4e461254232754d76cf3eb903a6bbe696d37",
+    "crates/neura-core/src/diagnostics.rs": "262fcd3efca1c6aae746cc650c4fbc1e1330c9b7176d193f74826047863c1e17",
+    "crates/neura-core/src/lexer.rs": "edc5065a8e7aa0dd40b0d2c1371f2112e81dcde29cb5c017f1e5eed2f627a53e",
+    "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+    "crates/neura-core/src/modules.rs": "ad9ab4cd1927481c0d61975978dad5fd2b5785dce4045d378796d475d23e60f9",
+    "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+    "crates/neura-core/tests/training_ops.rs": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+    "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/Cargo.toml": "4bb3b333664042362053885737a36829e45e2c13a58a0f0020b7065d005bc387",
+    "crates/neura-runtime/src/device.rs": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+    "crates/neura-runtime/src/interpreter.rs": "cf5cee342656d3525503a3b0fc83afce073fc6af5c804e3ddd5222cebce73a92",
+    "crates/neura-runtime/src/lib.rs": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+    "crates/neura-runtime/src/tensor.rs": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+    "crates/neura-runtime/src/training.rs": "7f44c9b8ee6d2e9dbda8aecb3635ce32a005d324ddf0933d8b6857bc22364f9f",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+    "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+    "crates/neura-runtime/tests/prediction.rs": "42e60697b14aaf00f343ddbcc9ae5898ac58253882f96277cdaf8ba0312059cc",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "examples/text_classification/labeled.json": "9f6d8c8d1a76eb09a2a7817ebf6ebac69f41e7b95841fb479d2284c343ff9e06",
+    "examples/text_classification/unlabeled.json": "69efa04c91a29935420134da462a6e46b45989621cda1a8071a3aac82373f0d4",
+    "examples/training_state/continue.nr": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+    "examples/training_state/main.nr": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+    "examples/training_state/model.nr": "9bdf23c4fa029c79582e3dd1718f27c54a69384866c042bccff01776c81f1b9d",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb"
+  },
+  "test_files": {
+    "scripts/benchmark_training.py": "324a51cae66b2130ade9877eeaea25146ddd79a1b4bfbefa17ac60298778a265",
+    "scripts/verify_device_execution.py": "060715e0b2ea964c7e14a68b271229c37648b4a29a0da1ef8182f3d1f00edd03"
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.13.15"
+  },
+  "protocol": {
+    "repetitions": 3,
+    "dtype": "f32 tensor API; CE and AdamW retain their documented f64 intermediates",
+    "pair_order": "cpu,cuda on even repetition indices; cuda,cpu on odd indices",
+    "processes": "fresh process per validation and measured execution",
+    "validation": "separate full CPU and CUDA executions before timed pairs; all tensor outputs compared",
+    "warmup": "no dedicated warmup or skipped training steps; validation executions precede measurement",
+    "cache": "normal persistent driver cache retained, not a cold-cache experiment",
+    "wall_scope": "whole child process including startup, device initialization, main, save, report and teardown",
+    "main_scope": "synchronized_main_execution_excluding_device_initialization",
+    "main_contents": "data generation, parameter initialization, all training steps, final save and printed loss",
+    "memory_measurement": "not measured",
+    "numeric_atol": 0.0003,
+    "numeric_rtol": 0.003,
+    "limits": {
+      "max_steps": 10000000,
+      "max_total_elements": 2000000000,
+      "max_matmul_work": 100000000000
+    },
+    "isolation": "Shared interactive desktop; no exclusive GPU access. Other workloads and clocks were not changed."
+  },
+  "workloads": [
+    {
+      "configuration": {
+        "name": "tiny_linear_ce_adamw",
+        "batch": 32,
+        "features": 32,
+        "classes": 4,
+        "steps": 12,
+        "optimizer": "adamw",
+        "loss": "cross_entropy",
+        "lr": 0.01
+      },
+      "program": "fn forward[B](p: (Tensor[f32, 32, 4], Tensor[f32, 4]), x: Tensor[f32, B, 32]) -> Tensor[f32, B, 4]:\n    return x @ p[0] + p[1]\nfn loss[B](p: (Tensor[f32, 32, 4], Tensor[f32, 4]), x: Tensor[f32, B, 32], y: Tensor[f32, B, 4]) -> Tensor[f32]:\n    return cross_entropy(forward(p, x), y)\nfn main() -> unit:\n    let x = randn(11, 32, 32) * 0.2\n    let y = tensor([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]])\n    var p = (randn(42, 32, 4) * 0.05, zeros(4))\n    var optimizer = adamw_init(p)\n    for step in range(12):\n        let (value, gradients) = value_and_grad(loss, p, x, y)\n        let (next, next_state) = adamw(p, gradients, optimizer, 0.01)\n        p = next\n        optimizer = next_state\n    save_tensors(\"weights.safetensors\", p)\n    print(item(loss(p, x, y)))\n",
+      "program_sha256": "e4bf4430bf74b7857107a09e74f80fa7e59d5d9158297f9da9e27ab7a981f641",
+      "validation": {
+        "cpu": {
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "loss": 1.1995294,
+          "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+          "main_ms": 15.140600000000001,
+          "full_process_wall_ms": 113.68619999848306
+        },
+        "cuda": {
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "loss": 1.1995294,
+          "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+          "main_ms": 2292.6198,
+          "full_process_wall_ms": 3736.801499966532
+        },
+        "parity": {
+          "values_compared": 132,
+          "max_abs_error": 0.0,
+          "max_fraction_of_tolerance": 0.0,
+          "atol": 0.0003,
+          "rtol": 0.003
+        }
+      },
+      "runs": [
+        {
+          "repetition": 0,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 108.64200000651181,
+          "synchronized_main_ms": 7.4216999999999995,
+          "final_loss": 1.1995294,
+          "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 7.4216999999999995,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 132,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 0,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 3431.224800006021,
+          "synchronized_main_ms": 1935.3194999999998,
+          "final_loss": 1.1995294,
+          "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 1935.3194999999998,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 132,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 1,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 3873.706199985463,
+          "synchronized_main_ms": 2009.0135,
+          "final_loss": 1.1995294,
+          "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 2009.0135,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 132,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 1,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 95.97110003232956,
+          "synchronized_main_ms": 6.0790999999999995,
+          "final_loss": 1.1995294,
+          "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 6.0790999999999995,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 132,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 2,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 98.23249996406958,
+          "synchronized_main_ms": 6.075900000000001,
+          "final_loss": 1.1995294,
+          "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 6.075900000000001,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 132,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 2,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 2896.4107999927364,
+          "synchronized_main_ms": 1292.2441000000001,
+          "final_loss": 1.1995294,
+          "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 1292.2441000000001,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 132,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        }
+      ],
+      "summary": {
+        "cpu": {
+          "full_process_wall_ms": {
+            "median": 98.23249996406958,
+            "min": 95.97110003232956,
+            "max": 108.64200000651181,
+            "mean": 100.94853333430365,
+            "stdev": 6.757999296396953,
+            "range_over_median": 0.12898887821054003
+          },
+          "synchronized_main_ms": {
+            "median": 6.0790999999999995,
+            "min": 6.075900000000001,
+            "max": 7.4216999999999995,
+            "mean": 6.525566666666666,
+            "stdev": 0.7760758811697042,
+            "range_over_median": 0.22138145449161864
+          }
+        },
+        "cuda": {
+          "full_process_wall_ms": {
+            "median": 3431.224800006021,
+            "min": 2896.4107999927364,
+            "max": 3873.706199985463,
+            "mean": 3400.447266661407,
+            "stdev": 489.374107540254,
+            "range_over_median": 0.28482406631912077
+          },
+          "synchronized_main_ms": {
+            "median": 1935.3194999999998,
+            "min": 1292.2441000000001,
+            "max": 2009.0135,
+            "mean": 1745.5257,
+            "stdev": 394.27890900087453,
+            "range_over_median": 0.37036230968581674
+          }
+        }
+      },
+      "cpu_over_cuda_median_ratio": {
+        "full_process_wall_ms": 0.028628989847560325,
+        "synchronized_main_ms": 0.003141135094231211
+      }
+    },
+    {
+      "configuration": {
+        "name": "medium_mlp_ce_adamw",
+        "batch": 128,
+        "features": 128,
+        "hidden": 128,
+        "classes": 16,
+        "steps": 20,
+        "optimizer": "adamw",
+        "loss": "cross_entropy",
+        "lr": 0.01
+      },
+      "program": "fn forward[B](p: (Tensor[f32, 128, 128], Tensor[f32, 128], Tensor[f32, 128, 16], Tensor[f32, 16]), x: Tensor[f32, B, 128]) -> Tensor[f32, B, 16]:\n    return tanh(x @ p[0] + p[1]) @ p[2] + p[3]\nfn loss[B](p: (Tensor[f32, 128, 128], Tensor[f32, 128], Tensor[f32, 128, 16], Tensor[f32, 16]), x: Tensor[f32, B, 128], y: Tensor[f32, B, 16]) -> Tensor[f32]:\n    return cross_entropy(forward(p, x), y)\nfn main() -> unit:\n    let x = randn(11, 128, 128) * 0.2\n    let y = tensor([[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]])\n    var p = (randn(42, 128, 128) * 0.05, zeros(128), randn(43, 128, 16) * 0.05, zeros(16))\n    var optimizer = adamw_init(p)\n    for step in range(20):\n        let (value, gradients) = value_and_grad(loss, p, x, y)\n        let (next, next_state) = adamw(p, gradients, optimizer, 0.01)\n        p = next\n        optimizer = next_state\n    save_tensors(\"weights.safetensors\", p)\n    print(item(loss(p, x, y)))\n",
+      "program_sha256": "35aebec27fdcb5319a146dca33e06aa83ef33e378726cac32439e518db28c35b",
+      "validation": {
+        "cpu": {
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "loss": 0.029102378,
+          "weights_sha256": "3369081aac3a479226f44815c7e0a65c3751e91cba4747992cbcefd058f6322c",
+          "main_ms": 36.4101,
+          "full_process_wall_ms": 138.65490001626313
+        },
+        "cuda": {
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "loss": 0.029102376,
+          "weights_sha256": "b7d4f941507c204b40d61ec0283415859b98d9408b2f7fed1fdaa7e1cbc97019",
+          "main_ms": 4156.8159,
+          "full_process_wall_ms": 5725.255600002129
+        },
+        "parity": {
+          "values_compared": 18576,
+          "max_abs_error": 2.0876526832580566e-05,
+          "max_fraction_of_tolerance": 0.034788528283900375,
+          "atol": 0.0003,
+          "rtol": 0.003
+        }
+      },
+      "runs": [
+        {
+          "repetition": 0,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 141.72790001612157,
+          "synchronized_main_ms": 38.341300000000004,
+          "final_loss": 0.029102378,
+          "weights_sha256": "3369081aac3a479226f44815c7e0a65c3751e91cba4747992cbcefd058f6322c",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 38.341300000000004,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 18576,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 0,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 5967.435900005512,
+          "synchronized_main_ms": 4443.4308,
+          "final_loss": 0.029102376,
+          "weights_sha256": "b7d4f941507c204b40d61ec0283415859b98d9408b2f7fed1fdaa7e1cbc97019",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 4443.4308,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 18576,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 1,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 6075.249399989843,
+          "synchronized_main_ms": 4762.1542,
+          "final_loss": 0.029102376,
+          "weights_sha256": "b7d4f941507c204b40d61ec0283415859b98d9408b2f7fed1fdaa7e1cbc97019",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 4762.1542,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 18576,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 1,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 147.39350002491847,
+          "synchronized_main_ms": 41.005399999999995,
+          "final_loss": 0.029102378,
+          "weights_sha256": "3369081aac3a479226f44815c7e0a65c3751e91cba4747992cbcefd058f6322c",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 41.005399999999995,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 18576,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 2,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 156.6342000151053,
+          "synchronized_main_ms": 39.7915,
+          "final_loss": 0.029102378,
+          "weights_sha256": "3369081aac3a479226f44815c7e0a65c3751e91cba4747992cbcefd058f6322c",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 39.7915,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 18576,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 2,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 7523.030300042592,
+          "synchronized_main_ms": 5675.5764,
+          "final_loss": 0.029102376,
+          "weights_sha256": "b7d4f941507c204b40d61ec0283415859b98d9408b2f7fed1fdaa7e1cbc97019",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 5675.5764,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 18576,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        }
+      ],
+      "summary": {
+        "cpu": {
+          "full_process_wall_ms": {
+            "median": 147.39350002491847,
+            "min": 141.72790001612157,
+            "max": 156.6342000151053,
+            "mean": 148.5852000187151,
+            "stdev": 7.524264520292788,
+            "range_over_median": 0.10113268221776177
+          },
+          "synchronized_main_ms": {
+            "median": 39.7915,
+            "min": 38.341300000000004,
+            "max": 41.005399999999995,
+            "mean": 39.71273333333333,
+            "stdev": 1.3337954653294188,
+            "range_over_median": 0.06695148461354788
+          }
+        },
+        "cuda": {
+          "full_process_wall_ms": {
+            "median": 6075.249399989843,
+            "min": 5967.435900005512,
+            "max": 7523.030300042592,
+            "mean": 6521.905200012649,
+            "stdev": 868.6740108505551,
+            "range_over_median": 0.2560544098880419
+          },
+          "synchronized_main_ms": {
+            "median": 4762.1542,
+            "min": 4443.4308,
+            "max": 5675.5764,
+            "mean": 4960.387133333334,
+            "stdev": 639.5450858174842,
+            "range_over_median": 0.2587370228372697
+          }
+        }
+      },
+      "cpu_over_cuda_median_ratio": {
+        "full_process_wall_ms": 0.02426130851931196,
+        "synchronized_main_ms": 0.00835577730767307
+      }
+    },
+    {
+      "configuration": {
+        "name": "heavier_matmul_mse_sgd",
+        "batch": 256,
+        "features": 512,
+        "classes": 256,
+        "steps": 12,
+        "optimizer": "sgd",
+        "loss": "mse",
+        "lr": 0.03
+      },
+      "program": "fn forward[B](p: (Tensor[f32, 512, 256], Tensor[f32, 256]), x: Tensor[f32, B, 512]) -> Tensor[f32, B, 256]:\n    return x @ p[0] + p[1]\nfn loss[B](p: (Tensor[f32, 512, 256], Tensor[f32, 256]), x: Tensor[f32, B, 512], y: Tensor[f32, B, 256]) -> Tensor[f32]:\n    return mse(forward(p, x), y)\nfn main() -> unit:\n    let x = randn(11, 256, 512) * 0.2\n    let y = randn(12, 256, 256) * 0.2\n    var p = (randn(42, 512, 256) * 0.05, zeros(256))\n    for step in range(12):\n        let (value, gradients) = value_and_grad(loss, p, x, y)\n        p = sgd(p, gradients, 0.03)\n    save_tensors(\"weights.safetensors\", p)\n    print(item(loss(p, x, y)))\n",
+      "program_sha256": "6d97d1723feefb296f3fa34d97821e7da12f3adfece9e2cbeee94e835819af70",
+      "validation": {
+        "cpu": {
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "loss": 0.09129879,
+          "weights_sha256": "e5e979da5d74be8f05d2f4dbb78dcb961a6a58162093c768ea3211cd06ac217e",
+          "main_ms": 81.72590000000001,
+          "full_process_wall_ms": 183.73450002400205
+        },
+        "cuda": {
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "loss": 0.09129879,
+          "weights_sha256": "04babc9e7449194f3935fa3293a57013f663fd2a1bf071e60e0608dbe348ee25",
+          "main_ms": 853.3537,
+          "full_process_wall_ms": 2378.0283000087366
+        },
+        "parity": {
+          "values_compared": 131328,
+          "max_abs_error": 7.450580596923828e-09,
+          "max_fraction_of_tolerance": 1.5268306033235707e-05,
+          "atol": 0.0003,
+          "rtol": 0.003
+        }
+      },
+      "runs": [
+        {
+          "repetition": 0,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 211.8262000149116,
+          "synchronized_main_ms": 119.21990000000001,
+          "final_loss": 0.09129879,
+          "weights_sha256": "e5e979da5d74be8f05d2f4dbb78dcb961a6a58162093c768ea3211cd06ac217e",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 119.21990000000001,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 131328,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 0,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 1941.0263000172563,
+          "synchronized_main_ms": 614.7394,
+          "final_loss": 0.09129879,
+          "weights_sha256": "04babc9e7449194f3935fa3293a57013f663fd2a1bf071e60e0608dbe348ee25",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 614.7394,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 131328,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 1,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 2414.394000021275,
+          "synchronized_main_ms": 607.6943,
+          "final_loss": 0.09129879,
+          "weights_sha256": "04babc9e7449194f3935fa3293a57013f663fd2a1bf071e60e0608dbe348ee25",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 607.6943,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 131328,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 1,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 182.6610999996774,
+          "synchronized_main_ms": 94.2662,
+          "final_loss": 0.09129879,
+          "weights_sha256": "e5e979da5d74be8f05d2f4dbb78dcb961a6a58162093c768ea3211cd06ac217e",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 94.2662,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 131328,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 2,
+          "pair_position": 0,
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "full_process_wall_ms": 182.99739999929443,
+          "synchronized_main_ms": 81.4402,
+          "final_loss": 0.09129879,
+          "weights_sha256": "e5e979da5d74be8f05d2f4dbb78dcb961a6a58162093c768ea3211cd06ac217e",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "elapsed_ms": 81.4402,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 131328,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        },
+        {
+          "repetition": 2,
+          "pair_position": 1,
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "full_process_wall_ms": 1972.1750000026077,
+          "synchronized_main_ms": 610.5672,
+          "final_loss": 0.09129879,
+          "weights_sha256": "04babc9e7449194f3935fa3293a57013f663fd2a1bf071e60e0608dbe348ee25",
+          "execution_report": {
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "elapsed_ms": 610.5672,
+            "limits": {
+              "max_matmul_work": 100000000000,
+              "max_steps": 10000000,
+              "max_total_elements": 2000000000
+            },
+            "message_type": "execution_report",
+            "schema_version": 1,
+            "status": "success",
+            "synchronized": true,
+            "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+          },
+          "validation_parity": {
+            "values_compared": 131328,
+            "max_abs_error": 0.0,
+            "max_fraction_of_tolerance": 0.0,
+            "atol": 0.0003,
+            "rtol": 0.003
+          }
+        }
+      ],
+      "summary": {
+        "cpu": {
+          "full_process_wall_ms": {
+            "median": 182.99739999929443,
+            "min": 182.6610999996774,
+            "max": 211.8262000149116,
+            "mean": 192.4949000046278,
+            "stdev": 16.742241322120947,
+            "range_over_median": 0.1593743955670772
+          },
+          "synchronized_main_ms": {
+            "median": 94.2662,
+            "min": 81.4402,
+            "max": 119.21990000000001,
+            "mean": 98.30876666666667,
+            "stdev": 19.211537990575703,
+            "range_over_median": 0.40077673651849766
+          }
+        },
+        "cuda": {
+          "full_process_wall_ms": {
+            "median": 1972.1750000026077,
+            "min": 1941.0263000172563,
+            "max": 2414.394000021275,
+            "mean": 2109.1984333470464,
+            "stdev": 264.7655770977358,
+            "range_over_median": 0.2400231723875381
+          },
+          "synchronized_main_ms": {
+            "median": 610.5672,
+            "min": 607.6943,
+            "max": 614.7394,
+            "mean": 611.0003,
+            "stdev": 3.5424624500480166,
+            "range_over_median": 0.011538615241696653
+          }
+        }
+      },
+      "cpu_over_cuda_median_ratio": {
+        "full_process_wall_ms": 0.09278963580770087,
+        "synchronized_main_ms": 0.154391195596488
+      }
+    }
+  ],
+  "device": {
+    "backend": "candle-cuda",
+    "cuda_compiled": true,
+    "fallback_reason": null,
+    "ordinal": 0,
+    "requested": "cuda:0",
+    "selected": "cuda"
+  },
+  "commands": [
+    {
+      "arguments": [
+        "doctor",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 1433.4172999951988
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\tiny_linear_ce_adamw\\validation-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\tiny_linear_ce_adamw\\validation-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 113.68619999848306
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\tiny_linear_ce_adamw\\validation-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\tiny_linear_ce_adamw\\validation-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 3736.801499966532
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-0-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-0-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 108.64200000651181
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-0-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-0-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 3431.224800006021
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-1-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-1-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 3873.706199985463
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-1-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-1-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 95.97110003232956
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-2-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-2-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 98.23249996406958
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-2-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\tiny_linear_ce_adamw\\repeat-2-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 2896.4107999927364
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\medium_mlp_ce_adamw\\validation-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\medium_mlp_ce_adamw\\validation-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 138.65490001626313
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\medium_mlp_ce_adamw\\validation-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\medium_mlp_ce_adamw\\validation-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 5725.255600002129
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-0-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-0-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 141.72790001612157
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-0-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-0-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 5967.435900005512
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-1-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-1-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 6075.249399989843
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-1-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-1-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 147.39350002491847
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-2-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-2-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 156.6342000151053
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-2-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\medium_mlp_ce_adamw\\repeat-2-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 7523.030300042592
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\heavier_matmul_mse_sgd\\validation-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\heavier_matmul_mse_sgd\\validation-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 183.73450002400205
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\heavier_matmul_mse_sgd\\validation-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\heavier_matmul_mse_sgd\\validation-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 2378.0283000087366
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-0-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-0-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 211.8262000149116
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-0-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-0-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 1941.0263000172563
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-1-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-1-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 2414.394000021275
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-1-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-1-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 182.6610999996774
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-2-cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--execution-report",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-2-cpu\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 182.99739999929443
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-2-cuda\\main.nr",
+        "--device",
+        "cuda:0",
+        "--execution-report",
+        "${STAGE}\\heavier_matmul_mse_sgd\\repeat-2-cuda\\execution.json",
+        "--json",
+        "--max-steps",
+        "10000000",
+        "--max-total-elements",
+        "2000000000",
+        "--max-matmul-work",
+        "100000000000"
+      ],
+      "exit_code": 0,
+      "full_process_wall_ms": 1972.1750000026077
+    }
+  ],
+  "generated_at_utc": "2026-11-09T23:03:45.634016+00:00",
+  "total_wall_seconds": 53.970833600033075,
+  "environment_evidence": {
+    "path": "research/results/training-benchmark-environment.json",
+    "sha256": "86525a096107cfd9673546031c4894468f5ad6e70be5ad918ca9422b91277e6a",
+    "scope": "Environment snapshots outside timed processes; shared interactive desktop, no exclusive GPU access. Background applications and GPU clocks were not changed. Snapshots are not continuous utilization or peak-memory measurements."
+  },
+  "interpretation": {
+    "observed_result": "CUDA median full-process and synchronized-main times were slower than CPU in all three predeclared workloads. All validation and measured runs are retained.",
+    "background_load": "Outside-timing snapshots showed GPU utilization of 98% before and 97% after. These are point observations, not a continuous utilization trace or measurements of this program alone.",
+    "causal_boundary": "The observed slowdown cannot be attributed quantitatively to background load alone. Context initialization, operation validation and synchronization, small GPU launches and documented f64 portions of loss/optimizer computations are other unisolated possible contributors. No controlled comparison isolated their contributions.",
+    "measurement_boundary": "No cold-cache, exclusive-device, peak-memory or general model-quality claim. Snapshot memory usage is not this program's peak allocation."
+  },
+  "environment_annotation_at_utc": "2026-11-09T23:05:04.288104+00:00"
+}

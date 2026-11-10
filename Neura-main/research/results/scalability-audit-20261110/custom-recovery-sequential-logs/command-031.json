@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\classification\\resume-journal-3",
+    "${STAGE}\\classification\\run-3",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 25128,
+  "exit_code": 0,
+  "stdout": "{\"checkpoint_dir\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-iv2albka\\\\classification\\\\resume-journal-3\",\"contract\":{\"accumulation_steps\":2,\"batch\":4,\"columns\":[\"x1,x2\",\"y0,y1\"],\"default_epochs\":200,\"lr\":0.029999999329447746,\"metadata\":[1,2002,1,1,1,0],\"parameter_shapes\":[[2,4],[4],[4,2],[2]],\"parameters_are_tuple\":true,\"schema_version\":1,\"train_rows\":9,\"validation_cap\":0.03999999910593033},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"model_checkpoint_trained\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-iv2albka\\\\classification\\\\run-3\",\"progress\":{\"completed_epochs\":3,\"device_override\":false,\"epochs_this_run\":1,\"parent_receipt_sha256\":\"226f8d78b19bb4a70f8a3a889a18abf4f5f99f82413127b7ae6d01e67f12d92a\"},\"recovered_epochs_this_run\":1,\"recovery_boundary\":\"completed-epoch-empty-accumulator-v1\"}\n",
+  "stderr": ""
+}

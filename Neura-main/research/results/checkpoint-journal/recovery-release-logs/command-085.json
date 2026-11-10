@@ -1,0 +1,18 @@
+{
+  "arguments": [
+    "text",
+    "train",
+    "${STAGE}\\rejections\\empty-prepared",
+    "${STAGE}\\rejections\\after-state-run",
+    "--device",
+    "cpu",
+    "--checkpoint-dir",
+    "${STAGE}\\rejections\\after-state-journal",
+    "--json"
+  ],
+  "fault": "after-state:2",
+  "process_id": 24004,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

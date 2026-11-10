@@ -1,0 +1,643 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "scope": "Real CLI generated-baseline correctness, snapshots, and reviewable proposals. Not a real-world quality, user-convenience, performance, resume or GPU benchmark.",
+  "binary": {
+    "path": "target/debug/neura.exe",
+    "sha256": "5bebb026f96113d4759270e89a843e669d3ac00d077d7764dd7cdf0336b20a17"
+  },
+  "test_file": {
+    "path": "scripts/verify_text_workflow.py",
+    "sha256": "c9bfa6feee5f55990d36d744db1b02fc477338edc0884eb59ad39404271ffff0"
+  },
+  "source_sha256": {
+    "Cargo.toml": "4a96be43b53e211f71313076688d9cfcf4c9c576f75b85a1d7f318f73f69e579",
+    "Cargo.lock": "efcd7334369137c52bc3a531a41bb1fdaca5a46bc34b2155ec5712f08ec0352d",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb",
+    "crates/neura-cli/src/data_workflow.rs": "f14817e43118fe581adf49feb7d68e98a77cb502c0018434d5c79536c1bbfd30",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "6ac326be4deccb176b913e534dd96835d9984df62c0bb311121c0dd6846fc7ad",
+    "crates/neura-cli/src/project.rs": "01556b77f3f5984c234c6fc8606380f05db095974397db990a6ba62585509536",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "8f778223b7a2723f5d9a176a4c0e66d2fd773d02e36cf6b2e703daa8412894d8",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/check.rs": "993b3b1456b12dd4c09f08581b2d6d5eb4e85f1b05f7fd0d23e46ba3bdbd7434",
+    "crates/neura-core/src/diagnostics.rs": "262fcd3efca1c6aae746cc650c4fbc1e1330c9b7176d193f74826047863c1e17",
+    "crates/neura-core/src/lexer.rs": "edc5065a8e7aa0dd40b0d2c1371f2112e81dcde29cb5c017f1e5eed2f627a53e",
+    "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+    "crates/neura-core/src/modules.rs": "27444ec6143dbe740ed184b52f96293fa2aef44d42746bda4fc3fbeac1558ad1",
+    "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-runtime/src/interpreter.rs": "c622d237144edf0c990238e40891a4fd86de531192f7909b5bc548e8789f6443",
+    "crates/neura-runtime/src/lib.rs": "400c16667d89dfd670114da388adeb111dd60aefd4a69621df9cac88625b163b",
+    "crates/neura-runtime/src/params.rs": "bbe4673a37cbe774f684b936d95942c67ca63c56e1a3d4805e2beb4b23e1d1f5",
+    "crates/neura-runtime/src/tensor.rs": "2af9bd3e42d4db5e73395cfbbf936e5522b83906c2b69788bb7b8404a0dade91",
+    "examples/text_classification/labeled.json": "9f6d8c8d1a76eb09a2a7817ebf6ebac69f41e7b95841fb479d2284c343ff9e06",
+    "examples/text_classification/unlabeled.json": "69efa04c91a29935420134da462a6e46b45989621cda1a8071a3aac82373f0d4"
+  },
+  "oracle": {
+    "one_update_atol": 1e-06,
+    "score_and_mse_atol": 2e-06,
+    "weights": "independent struct-based F32 safetensors decoding",
+    "features": "SHA256 word-hash L2, independent Python fixture reference",
+    "model": "generated linear MSE/SGD only; separate explicit offset edit fixture"
+  },
+  "assertions": [
+    {
+      "name": "prepare is byte-deterministic for the same project and settings",
+      "status": "passed",
+      "prepared_sha256": {
+        "main.nr": "d8998e1ca73ada29a9c7563a5945b4f9af10a18d1d60cf774ee710fcf524595f",
+        "manifest.json": "35e4c2702ae007ad8e2be7cb6dd70107c028e726dfe0e99b8d941a59cedc5fa4",
+        "README.md": "c36f4f251fba72fb83bc07ff98398775edd52c9d218f784cd50c89777df1048a",
+        "settings.json": "1e80451de4e321cd174eb776dfa4c24cf3009b0f657064c0f0046d05c3f61725",
+        "test.csv": "b04ceb08388858fd4e9c4e50d1d95fc58fbc7e7a0e037f4c7353ce5a18f0756c",
+        "train.csv": "8a6f770ae09b624c04126d769c4f6f824eb26e783368f1e2d297c036bf8927d8",
+        "validation.csv": "1915a08f3418dc14fffa1c208ed240096ebb4d3e8db91a3aabc4b503784411ef"
+      }
+    },
+    {
+      "name": "CSV hashes, every accepted row, features, class order and duplicate split boundary match reference",
+      "status": "passed",
+      "rows": {
+        "train": 30,
+        "validation": 9,
+        "test": 9
+      },
+      "majority_class": "возврат"
+    },
+    {
+      "name": "CLI reports every exclusion and keeps duplicated accepted text in one split",
+      "status": "passed",
+      "exclusions": {
+        "verify-ambiguous": "ambiguous_class",
+        "verify-image": "non_text",
+        "verify-no-tokens": "no_tokens",
+        "verify-unlabeled": "no_accepted_class"
+      }
+    },
+    {
+      "name": "one actual Neura SGD update matches every W and bias element",
+      "status": "passed",
+      "elements": 771,
+      "max_abs_error": 1.1589792042743241e-09,
+      "atol": 1e-06,
+      "rows": 30,
+      "weight_sha256": "e65e0c6ea833c8f2953e2692fe7e59180d24a488f2c0219128be19f794c7edfc"
+    },
+    {
+      "name": "training snapshots actual Neura code, tables, settings and weights without evaluating test",
+      "status": "passed",
+      "run_id": "e34236da8791f4f4fed3d1fa59f7f3229a9bb74dd4730a3c9d6d24f4a7a6b9c6",
+      "weight_sha256": "356e29b6c762ff9026460bb2ac4258d38d434bd04e684d489cb8623facd3bfd6"
+    },
+    {
+      "name": "training metrics match independent saved-weight scores and MSE decreases",
+      "status": "passed",
+      "metrics": {
+        "rows": 30,
+        "correct": 30,
+        "accuracy": 1.0,
+        "majority_correct": 10,
+        "majority_accuracy": 0.3333333333333333,
+        "confusion": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            0,
+            0,
+            10
+          ]
+        ]
+      },
+      "mse": 0.048419929439589046,
+      "zero_init_mse": 0.3333333333333333
+    },
+    {
+      "name": "validation accuracy and confusion match independent reference",
+      "status": "passed",
+      "metrics": {
+        "rows": 9,
+        "correct": 9,
+        "accuracy": 1.0,
+        "majority_correct": 3,
+        "majority_accuracy": 0.3333333333333333,
+        "confusion": [
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            3
+          ]
+        ]
+      },
+      "mse": 0.083392898267587
+    },
+    {
+      "name": "held-out test accuracy and confusion match reference and beat the synthetic majority baseline",
+      "status": "passed",
+      "metrics": {
+        "rows": 9,
+        "correct": 9,
+        "accuracy": 1.0,
+        "majority_correct": 3,
+        "majority_accuracy": 0.3333333333333333,
+        "confusion": [
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            3
+          ]
+        ]
+      },
+      "mse": 0.0724982285940755,
+      "limitation": "Small synthetic fixture, not measured generalization on user data"
+    },
+    {
+      "name": "ordinary .nr predict and MSE match every independent held-out score",
+      "status": "passed",
+      "scores": 27,
+      "max_abs_error": 5.107378842073018e-08,
+      "actual_mse": 0.07249823
+    },
+    {
+      "name": "proposals match independently hashed texts and saved-weight argmax without target mutation or fake confidence",
+      "status": "passed",
+      "predictions": {
+        "new-01": "возврат",
+        "new-02": "доставка",
+        "new-03": "доступ",
+        "new-04": "возврат",
+        "new-05": "доставка",
+        "new-06": "доступ"
+      },
+      "proposals_sha256": "889c8504eace032cec3499c6071b534f48c20eb6ff3e878cedd0869da03a63fd"
+    },
+    {
+      "name": "suggestions are deterministic and existing label import is reviewable and idempotent",
+      "status": "passed"
+    },
+    {
+      "name": "same-run suggestions do not revive rejected or duplicate existing proposal IDs",
+      "status": "passed"
+    },
+    {
+      "name": "target class reordering preserves the trained class-to-score mapping",
+      "status": "passed"
+    },
+    {
+      "name": "accepted labels are skipped with exact target/provenance preservation",
+      "status": "passed"
+    },
+    {
+      "name": "prepare, train and suggest refuse existing destinations without changing them",
+      "status": "passed"
+    },
+    {
+      "name": "prepared CSV fingerprint drift is rejected before a run is published",
+      "status": "passed"
+    },
+    {
+      "name": "saved code and weight drift are independently rejected",
+      "status": "passed",
+      "diagnostic_codes": {
+        "main.nr": "NR-TEXT-107",
+        "model.safetensors": "NR-TEXT-107"
+      }
+    },
+    {
+      "name": "malformed settings and invalid epoch, batch, learning-rate and split options refuse publication",
+      "status": "passed"
+    },
+    {
+      "name": "stale inline sources and proposals for a prior source hash are rejected without mutation",
+      "status": "passed"
+    },
+    {
+      "name": "incompatible target class sets are rejected without output",
+      "status": "passed"
+    },
+    {
+      "name": "editing ordinary Neura forward changes actual training, predict, metrics and proposals",
+      "status": "passed",
+      "explicit_fixture_offset": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "max_abs_score_error": 7.623991793437312e-08,
+      "program_edited": true,
+      "limitation": "Known explicit fixture, not a generic Python model executor"
+    }
+  ],
+  "commands": [
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${WORKSPACE}\\examples\\text_classification\\labeled.json",
+        "${STAGE}\\prepared",
+        "--epochs",
+        "20",
+        "--batch",
+        "16",
+        "--lr",
+        "0.25",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${WORKSPACE}\\examples\\text_classification\\labeled.json",
+        "${STAGE}\\prepared-copy",
+        "--epochs",
+        "20",
+        "--batch",
+        "16",
+        "--lr",
+        "0.25",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${STAGE}\\mixed.json",
+        "${STAGE}\\mixed-prepared",
+        "--epochs",
+        "20",
+        "--batch",
+        "16",
+        "--lr",
+        "0.25",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${WORKSPACE}\\examples\\text_classification\\labeled.json",
+        "${STAGE}\\one-prepared",
+        "--epochs",
+        "1",
+        "--batch",
+        "64",
+        "--lr",
+        "0.25",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\one-prepared",
+        "${STAGE}\\one-run",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\prepared",
+        "${STAGE}\\run",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\run",
+        "--split",
+        "validation",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\run",
+        "--split",
+        "test",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\probe-run-test"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\run",
+        "${STAGE}\\target.json",
+        "${STAGE}\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\run",
+        "${STAGE}\\target.json",
+        "${STAGE}\\proposals-again.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "label",
+        "import-proposals",
+        "${STAGE}\\target.json",
+        "${STAGE}\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "label",
+        "import-proposals",
+        "${STAGE}\\target.json",
+        "${STAGE}\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\run",
+        "${STAGE}\\reviewed.json",
+        "${STAGE}\\reviewed-replay.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\run",
+        "${STAGE}\\reordered.json",
+        "${STAGE}\\reordered-proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\run",
+        "${STAGE}\\accepted.json",
+        "${STAGE}\\skipped-proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${WORKSPACE}\\examples\\text_classification\\labeled.json",
+        "${STAGE}\\prepared",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\prepared",
+        "${STAGE}\\run",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\run",
+        "${STAGE}\\target.json",
+        "${STAGE}\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\bad-csv",
+        "${STAGE}\\must-not-publish-csv",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\drift-main-nr",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\drift-model-safetensors",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\malformed-settings",
+        "${STAGE}\\must-not-publish-settings",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${WORKSPACE}\\examples\\text_classification\\labeled.json",
+        "${STAGE}\\invalid-epochs",
+        "--epochs",
+        "0",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${WORKSPACE}\\examples\\text_classification\\labeled.json",
+        "${STAGE}\\invalid-batch",
+        "--batch",
+        "0",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${WORKSPACE}\\examples\\text_classification\\labeled.json",
+        "${STAGE}\\invalid-lr",
+        "--lr",
+        "NaN",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "prepare",
+        "${WORKSPACE}\\examples\\text_classification\\labeled.json",
+        "${STAGE}\\invalid-validation-percent",
+        "--validation-percent",
+        "0",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\run",
+        "${STAGE}\\stale.json",
+        "${STAGE}\\must-not-publish-stale",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "label",
+        "import-proposals",
+        "${STAGE}\\stale.json",
+        "${STAGE}\\proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\run",
+        "${STAGE}\\wrong-classes.json",
+        "${STAGE}\\must-not-publish-classes",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "arguments": [
+        "text",
+        "train",
+        "${STAGE}\\edited-prepared",
+        "${STAGE}\\edited-run",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "evaluate",
+        "${STAGE}\\edited-run",
+        "--json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\probe-edited-run-test"
+      ],
+      "exit_code": 0
+    },
+    {
+      "arguments": [
+        "text",
+        "suggest",
+        "${STAGE}\\edited-run",
+        "${STAGE}\\reordered.json",
+        "${STAGE}\\edited-proposals.jsonl",
+        "--json"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "error": "Source code changed during verification; rerun against a coherent snapshot",
+  "generated_at_utc": "2026-11-09T21:27:35.919699+00:00",
+  "count": 21
+}

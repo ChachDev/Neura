@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\regression\\journal",
+    "${STAGE}\\regression\\journal\\forbidden-nested-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 20252,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-105\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Recovery output must be outside journal\",\"primary_span\":null}\n"
+}

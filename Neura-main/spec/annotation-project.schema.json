@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neura:annotation-project:1",
+  "title": "Neura annotation project version 1",
+  "$comment": "Canonical serialized form omits absent optional fields. Rust validation additionally enforces UTF-8 byte budgets/hashes, class membership, unique IDs, nonempty UTF-8 span boundaries, box containment with 1e-9 tolerance and ordered video/audio intervals. Frame boxes identify a presented video frame's time in integer milliseconds, without a frame-index claim. Video tracks are visible in [start_ms,end_ms): explicit keyframes interpolate linearly, with first/last geometry held outside their anchor range inside the period. Key times must be strictly ascending and inside inclusive [start_ms,end_ms]; an endpoint key is allowed. Rust also limits total video-track keyframes to 10000 per project. Neither interpolation nor a frame box claims automatic object tracking. Media remains a referenced asset path plus SHA-256, never embedded binary/base64. Register this schema under its $id when validating proposal references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "classes", "samples"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "name": {"type": "string", "minLength": 1, "maxLength": 256},
+    "classes": {"type": "array", "minItems": 1, "maxItems": 128, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 128}},
+    "labeling": {"$ref": "#/$defs/labeling"},
+    "samples": {"type": "array", "minItems": 1, "maxItems": 5000, "items": {"$ref": "#/$defs/sample"}}
+  },
+  "$defs": {
+    "labeling_tool": {"enum": ["class", "text_span", "box", "frame_box", "segment", "video_track"]},
+    "class_settings": {
+      "type": "object", "additionalProperties": false, "required": ["label"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 128},
+        "color": {"type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "description": {"type": "string", "maxLength": 2048}
+      }
+    },
+    "modality_profile": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "tools", "default_tool"],
+      "properties": {
+        "kind": {"enum": ["text", "image", "video", "audio"]},
+        "tools": {"type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": {"$ref": "#/$defs/labeling_tool"}},
+        "default_tool": {"$ref": "#/$defs/labeling_tool"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "text"}}}, "then": {"properties": {"tools": {"items": {"enum": ["class", "text_span"]}}, "default_tool": {"enum": ["class", "text_span"]}}}},
+        {"if": {"properties": {"kind": {"const": "image"}}}, "then": {"properties": {"tools": {"items": {"enum": ["class", "box"]}}, "default_tool": {"enum": ["class", "box"]}}}},
+        {"if": {"properties": {"kind": {"const": "video"}}}, "then": {"properties": {"tools": {"items": {"enum": ["class", "frame_box", "segment", "video_track"]}}, "default_tool": {"enum": ["class", "frame_box", "segment", "video_track"]}}}},
+        {"if": {"properties": {"kind": {"const": "audio"}}}, "then": {"properties": {"tools": {"items": {"enum": ["class", "segment"]}}, "default_tool": {"enum": ["class", "segment"]}}}},
+        {"if": {"properties": {"default_tool": {"const": "class"}}}, "then": {"properties": {"tools": {"contains": {"const": "class"}}}}},
+        {"if": {"properties": {"default_tool": {"const": "text_span"}}}, "then": {"properties": {"tools": {"contains": {"const": "text_span"}}}}},
+        {"if": {"properties": {"default_tool": {"const": "box"}}}, "then": {"properties": {"tools": {"contains": {"const": "box"}}}}},
+        {"if": {"properties": {"default_tool": {"const": "frame_box"}}}, "then": {"properties": {"tools": {"contains": {"const": "frame_box"}}}}},
+        {"if": {"properties": {"default_tool": {"const": "segment"}}}, "then": {"properties": {"tools": {"contains": {"const": "segment"}}}}},
+        {"if": {"properties": {"default_tool": {"const": "video_track"}}}, "then": {"properties": {"tools": {"contains": {"const": "video_track"}}}}}
+      ]
+    },
+    "labeling": {
+      "type": "object", "additionalProperties": false,
+      "$comment": "Optional fields may be omitted but explicit null is invalid. Optional authoring preferences only: existing annotations and proposals remain valid regardless of enabled tools. Missing modality profiles use legacy defaults and all applicable tools. Rust additionally enforces instructions <=16384 UTF-8 bytes, descriptions <=2048 UTF-8 bytes, unique class_settings labels drawn from project.classes, and unique profile kinds. These byte budgets are stricter than JSON Schema code-point maxLength for multibyte strings. Empty optional vectors are omitted in canonical output.",
+      "properties": {
+        "instructions": {"type": "string", "maxLength": 16384},
+        "class_settings": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/class_settings"}},
+        "profiles": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/modality_profile"}}
+      }
+    },
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "track_keyframe": {"type": "object", "additionalProperties": false, "required": ["time_ms", "x", "y", "width", "height"], "properties": {"time_ms": {"type": "integer", "minimum": 0, "maximum": 604800000}, "x": {"type": "number", "minimum": 0, "maximum": 1.000000001}, "y": {"type": "number", "minimum": 0, "maximum": 1.000000001}, "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1.000000001}, "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1.000000001}}},
+    "sample": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "sha256"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["text", "image", "video", "audio"]},
+        "text": {"type": "string", "maxLength": 262144},
+        "asset": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "source": {"type": "string", "maxLength": 4096},
+        "annotations": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/annotation"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "text"}}}, "then": {"required": ["text"], "not": {"required": ["asset"]}}, "else": {"required": ["asset"], "not": {"required": ["text"]}}},
+        {"if": {"properties": {"kind": {"const": "text"}}}, "then": {"properties": {"annotations": {"items": {"properties": {"target": {"properties": {"kind": {"enum": ["class", "text_span"]}}}}}}}}},
+        {"if": {"properties": {"kind": {"const": "image"}}}, "then": {"properties": {"annotations": {"items": {"properties": {"target": {"properties": {"kind": {"enum": ["class", "box"]}}}}}}}}},
+        {"if": {"properties": {"kind": {"const": "video"}}}, "then": {"properties": {"annotations": {"items": {"properties": {"target": {"properties": {"kind": {"enum": ["class", "frame_box", "segment", "video_track"]}}}}}}}}},
+        {"if": {"properties": {"kind": {"const": "audio"}}}, "then": {"properties": {"annotations": {"items": {"properties": {"target": {"properties": {"kind": {"enum": ["class", "segment"]}}}}}}}}}
+      ]
+    },
+    "annotation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "label", "status", "origin", "target"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 128},
+        "status": {"enum": ["proposed", "accepted", "rejected"]},
+        "origin": {"enum": ["human", "model", "rule"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "producer": {"type": "string", "minLength": 1, "maxLength": 256},
+        "color": {"type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9A-Fa-f]{6}$", "description": "Optional display metadata; exactly #RRGGBB, case preserved."},
+        "target": {"oneOf": [
+          {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"const": "class"}}},
+          {"type": "object", "additionalProperties": false, "required": ["kind", "start", "end"], "properties": {"kind": {"const": "text_span"}, "start": {"type": "integer", "minimum": 0, "maximum": 262143}, "end": {"type": "integer", "minimum": 1, "maximum": 262144}}},
+          {"type": "object", "additionalProperties": false, "required": ["kind", "x", "y", "width", "height"], "properties": {"kind": {"const": "box"}, "x": {"type": "number", "minimum": 0, "maximum": 1.000000001}, "y": {"type": "number", "minimum": 0, "maximum": 1.000000001}, "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1.000000001}, "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1.000000001}}},
+          {"type": "object", "additionalProperties": false, "required": ["kind", "time_ms", "x", "y", "width", "height"], "properties": {"kind": {"const": "frame_box"}, "time_ms": {"type": "integer", "minimum": 0, "maximum": 604800000}, "x": {"type": "number", "minimum": 0, "maximum": 1.000000001}, "y": {"type": "number", "minimum": 0, "maximum": 1.000000001}, "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1.000000001}, "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1.000000001}}},
+          {"type": "object", "additionalProperties": false, "required": ["kind", "start_ms", "end_ms"], "properties": {"kind": {"const": "segment"}, "start_ms": {"type": "integer", "minimum": 0, "maximum": 604799999}, "end_ms": {"type": "integer", "minimum": 1, "maximum": 604800000}}},
+          {"type": "object", "additionalProperties": false, "required": ["kind", "start_ms", "end_ms", "keyframes"], "properties": {"kind": {"const": "video_track"}, "start_ms": {"type": "integer", "minimum": 0, "maximum": 604799999}, "end_ms": {"type": "integer", "minimum": 1, "maximum": 604800000}, "keyframes": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"$ref": "#/$defs/track_keyframe"}}}}
+        ]}
+      }
+    }
+  }
+}

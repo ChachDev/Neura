@@ -1,0 +1,531 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neura:text-run:5",
+  "title": "Neura completed text training run version 5",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_version",
+    "neura_version",
+    "runtime_binary_sha256",
+    "device",
+    "run_id",
+    "files",
+    "generation_settings",
+    "program_edited",
+    "progress",
+    "limits",
+    "inference_batch",
+    "train_metrics",
+    "validation_metrics",
+    "program_stdout"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 5
+    },
+    "workflow_version": {
+      "const": "neura-text-v5"
+    },
+    "neura_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime_binary_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "device": {
+      "$ref": "#/$defs/device"
+    },
+    "run_id": {
+      "$ref": "#/$defs/hash"
+    },
+    "files": {
+      "type": "object",
+      "minProperties": 8,
+      "maxProperties": 72,
+      "required": [
+        "manifest.json",
+        "settings.json",
+        "train.csv",
+        "validation.csv",
+        "test.csv",
+        "main.nr",
+        "training-control.nstate",
+        "model.safetensors"
+      ],
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/hash"
+      },
+      "description": "SHA-256 inventory of the completed snapshot. Opt-in checkpoint runs also contain checkpoint.json, copied from the last committed generation. A checkpoint metadata file alone is not a self-contained recovery journal."
+    },
+    "generation_settings": {
+      "$ref": "#/$defs/settings"
+    },
+    "program_edited": {
+      "type": "boolean"
+    },
+    "progress": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/progress"
+        }
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_steps",
+        "max_total_elements",
+        "max_matmul_work"
+      ],
+      "properties": {
+        "max_steps": {
+          "$ref": "#/$defs/budget"
+        },
+        "max_total_elements": {
+          "$ref": "#/$defs/budget"
+        },
+        "max_matmul_work": {
+          "$ref": "#/$defs/budget"
+        }
+      }
+    },
+    "inference_batch": {
+      "const": 64
+    },
+    "train_metrics": {
+      "$ref": "#/$defs/metrics"
+    },
+    "validation_metrics": {
+      "$ref": "#/$defs/metrics"
+    },
+    "program_stdout": {
+      "type": "string",
+      "maxLength": 1048576
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "progress": {
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "program_edited": {
+            "const": false
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpoint_contract_version",
+        "epochs_this_run",
+        "completed_epochs",
+        "parent_run_id",
+        "parent_receipt_sha256",
+        "parent_device",
+        "device_override"
+      ],
+      "properties": {
+        "checkpoint_contract_version": {
+          "const": 1
+        },
+        "epochs_this_run": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "completed_epochs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "parent_run_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/hash"
+            }
+          ]
+        },
+        "parent_receipt_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/hash"
+            }
+          ]
+        },
+        "parent_device": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/device"
+            }
+          ]
+        },
+        "device_override": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "parent_run_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parent_receipt_sha256": {
+                "type": "null"
+              },
+              "parent_device": {
+                "type": "null"
+              },
+              "device_override": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "parent_receipt_sha256": {
+                "$ref": "#/$defs/hash"
+              },
+              "parent_device": {
+                "$ref": "#/$defs/device"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "selected",
+        "ordinal",
+        "fallback_reason",
+        "cuda_compiled",
+        "backend"
+      ],
+      "properties": {
+        "requested": {
+          "type": "string",
+          "maxLength": 15,
+          "pattern": "^(cpu|auto|cuda:(0|[1-9][0-9]*))$"
+        },
+        "selected": {
+          "enum": [
+            "cpu",
+            "cuda"
+          ]
+        },
+        "ordinal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "fallback_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "cuda_compiled": {
+          "type": "boolean"
+        },
+        "backend": {
+          "enum": [
+            "candle-cpu",
+            "candle-cuda"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ordinal": {
+                "type": "null"
+              },
+              "backend": {
+                "const": "candle-cpu"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ordinal": {
+                "type": "integer"
+              },
+              "backend": {
+                "const": "candle-cuda"
+              },
+              "cuda_compiled": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "const": "auto"
+              },
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fallback_reason": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "fallback_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "const": "cpu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "const": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "pattern": "^cuda:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "const": "cuda"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "generated_trainer_version",
+        "epochs",
+        "batch",
+        "accumulation_steps",
+        "lr",
+        "generated_program_sha256",
+        "preparation_binary_sha256",
+        "recipe",
+        "init_seed",
+        "initialization_algorithm"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 4
+        },
+        "generated_trainer_version": {
+          "const": 1
+        },
+        "epochs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "batch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "accumulation_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "lr": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "generated_program_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "preparation_binary_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "recipe": {
+          "enum": [
+            "adamw",
+            "sgd"
+          ]
+        },
+        "init_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "initialization_algorithm": {
+          "enum": [
+            "splitmix64-box-muller-f64-v1",
+            "zeros-v1"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "adamw"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "initialization_algorithm": {
+                "const": "splitmix64-box-muller-f64-v1"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "initialization_algorithm": {
+                "const": "zeros-v1"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows",
+        "correct",
+        "accuracy",
+        "majority_correct",
+        "majority_accuracy",
+        "confusion"
+      ],
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "correct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "majority_correct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "majority_accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "confusion": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 128,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 128,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            }
+          }
+        }
+      }
+    }
+  },
+  "description": "Completed-run receipt remains version 5. Opt-in checkpoint runs additionally hash checkpoint.json in files; its strict generation contract is checkpoint-generation.schema.json. Durable recovery uses the separate checkpoint-journal.schema.json plan and immutable generation directories; see docs/checkpoint-recovery.md."
+}

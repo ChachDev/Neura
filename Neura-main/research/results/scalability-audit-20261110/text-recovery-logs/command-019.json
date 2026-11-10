@@ -1,0 +1,24 @@
+{
+  "arguments": [
+    "text",
+    "prepare",
+    "${STAGE}\\labels.json",
+    "${STAGE}\\adamw-a3\\prepared-one",
+    "--recipe",
+    "adamw",
+    "--epochs",
+    "1",
+    "--batch",
+    "4",
+    "--accumulate",
+    "3",
+    "--lr",
+    "0.03",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 26544,
+  "exit_code": 0,
+  "stdout": "{\"classes\":[\"amber\",\"violet\"],\"counts\":{\"distinct_contents\":17,\"excluded_samples\":0,\"included_rows\":17,\"test_rows\":2,\"total_samples\":17,\"train_rows\":13,\"validation_rows\":2},\"generation_settings\":{\"accumulation_steps\":3,\"batch\":4,\"epochs\":1,\"generated_program_sha256\":\"77368fe82838ff26aab9c151da84fde6a04f0c8d4312c0acbece30f781af15c9\",\"generated_trainer_version\":1,\"init_seed\":42,\"initialization_algorithm\":\"splitmix64-box-muller-f64-v1\",\"lr\":0.029999999329447746,\"preparation_binary_sha256\":\"b7912370e5abe6b3cf4203435fa3de5a5cd5fff65b2256b63cabe3d5f727b5fc\",\"recipe\":\"adamw\",\"schema_version\":4},\"message_type\":\"text_prepared\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\checkpoint-chat\\\\checkpoint-verify-iqirrdnc\\\\adamw-a3\\\\prepared-one\",\"transform_version\":\"word-hash-l2-sha256-v1\"}\n",
+  "stderr": ""
+}

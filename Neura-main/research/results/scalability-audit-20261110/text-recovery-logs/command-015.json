@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\adamw-a3\\journal-chain",
+    "${STAGE}\\adamw-a3\\discarded-second-run",
+    "--json"
+  ],
+  "fault": "after-generation:2",
+  "process_id": 23688,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

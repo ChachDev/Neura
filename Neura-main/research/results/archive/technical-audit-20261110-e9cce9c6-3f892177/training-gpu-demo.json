@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Four-row synthetic CUDA training and explicit state continuation; this is an execution example, not held-out model-quality or performance evidence",
+  "generated_at_utc": "2026-11-09T22:59:58.166100+00:00",
+  "binary": {
+    "path": "dist/cuda/neura.exe",
+    "sha256": "3f892177b74f07fe5a37a6659704a527a417604629dc16eb47a70ec2235ef180"
+  },
+  "directory": "target/training-state-gpu-demo-20261110-3f892177",
+  "sources": {
+    "continue.nr": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+    "main.nr": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+    "model.nr": "9bdf23c4fa029c79582e3dd1718f27c54a69384866c042bccff01776c81f1b9d"
+  },
+  "stages": [
+    {
+      "entry": "main.nr",
+      "step": 20,
+      "loss_on_four_training_rows": 0.29835957,
+      "stdout": "optimizer step\n20\nloss on the four training rows\n0.29835957\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "state": "target/training-state-gpu-demo-20261110-3f892177/training-step20.nstate",
+      "state_sha256": "9b9df3d09a79ed1029001d2973dce9c4cffbc27199ce34e1fc729688f1729810",
+      "execution_report": {
+        "device": {
+          "backend": "candle-cuda",
+          "cuda_compiled": true,
+          "fallback_reason": null,
+          "ordinal": 0,
+          "requested": "cuda:0",
+          "selected": "cuda"
+        },
+        "elapsed_ms": 3882.5826,
+        "limits": {
+          "max_matmul_work": 200000000,
+          "max_steps": 1000000,
+          "max_total_elements": 67108864
+        },
+        "message_type": "execution_report",
+        "schema_version": 1,
+        "status": "success",
+        "synchronized": true,
+        "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+      }
+    },
+    {
+      "entry": "continue.nr",
+      "step": 40,
+      "loss_on_four_training_rows": 0.14706953,
+      "stdout": "optimizer step\n40\nloss on the four training rows\n0.14706953\n",
+      "stderr": "{\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "state": "target/training-state-gpu-demo-20261110-3f892177/training-step40.nstate",
+      "state_sha256": "64b9b255a865abd3797900ac9883853e92d436d2d6f3ac0a8633cf44672fc2ad",
+      "execution_report": {
+        "device": {
+          "backend": "candle-cuda",
+          "cuda_compiled": true,
+          "fallback_reason": null,
+          "ordinal": 0,
+          "requested": "cuda:0",
+          "selected": "cuda"
+        },
+        "elapsed_ms": 4294.5123,
+        "limits": {
+          "max_matmul_work": 200000000,
+          "max_steps": 1000000,
+          "max_total_elements": 67108864
+        },
+        "message_type": "execution_report",
+        "schema_version": 1,
+        "status": "success",
+        "synchronized": true,
+        "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+      }
+    }
+  ]
+}

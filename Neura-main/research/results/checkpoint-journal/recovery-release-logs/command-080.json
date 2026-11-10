@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\rejections\\torn-later-generation",
+    "${STAGE}\\rejections\\torn-later-refused",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 8292,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"EOF while parsing an object at line 1 column 1\",\"primary_span\":null}\n"
+}

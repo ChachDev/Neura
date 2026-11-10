@@ -1,0 +1,923 @@
+{
+  "schema_version": 1,
+  "name": "Учебные обращения — искусственный пример",
+  "classes": [
+    "возврат",
+    "доставка",
+    "доступ"
+  ],
+  "samples": [
+    {
+      "id": "train-1-01",
+      "kind": "text",
+      "text": "Хочу вернуть деньги за заказ. Обращение 1-1.",
+      "sha256": "f2e322e18036aad459d5cb1f8434d06c47c04271006ce79f1fd946c4b5acd440",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-01",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-02",
+      "kind": "text",
+      "text": "Нужен возврат оплаты за покупку. Обращение 1-2.",
+      "sha256": "8bf3a5e66b9fecf12a31a92b55c16c5b8cf98f35f8db6d15a000ef4bcfa40624",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-02",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-03",
+      "kind": "text",
+      "text": "Верните оплату товар возвращён. Обращение 1-3.",
+      "sha256": "1a222d2dc9f8fca5b8b26702ab5aac60cf5eae7ca262c85a13314ba520f9af68",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-03",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-04",
+      "kind": "text",
+      "text": "Прошу оформить возврат денег. Обращение 1-4.",
+      "sha256": "42dcec8b55d126687c4b87c6ea3eaccb5860942ce8c4e97ba9f03d0c8154d76b",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-04",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-05",
+      "kind": "text",
+      "text": "Хочу вернуть деньги за заказ. Обращение 1-5.",
+      "sha256": "5a5505606bcc5a69752fd3be54a7035da961e14f89fdae8977334456502b55c5",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-05",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-06",
+      "kind": "text",
+      "text": "Нужен возврат оплаты за покупку. Обращение 1-6.",
+      "sha256": "0c7cd398a6c2fb72fbbf6c9d82c7c6d25f03f73135a8e69210a2cabeb6fdf459",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-06",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-07",
+      "kind": "text",
+      "text": "Верните оплату товар возвращён. Обращение 1-7.",
+      "sha256": "901b60dadb556ba0e5ba2def08cb7440c281532f6a159f094f1c026049917fb7",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-07",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-08",
+      "kind": "text",
+      "text": "Прошу оформить возврат денег. Обращение 1-8.",
+      "sha256": "d579ae007465480ebd59301f9a15cf8db26012b08c417c3e423e1b451f01a481",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-08",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-09",
+      "kind": "text",
+      "text": "Хочу вернуть деньги за заказ. Обращение 1-9.",
+      "sha256": "292fccf56f8535bd0d3f0e9564493db27e6a27a5586057af1103daaa69cb759e",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-09",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-10",
+      "kind": "text",
+      "text": "Нужен возврат оплаты за покупку. Обращение 1-10.",
+      "sha256": "eb0b5fe93646d07f90a68cce30ff1584390a22190d5c5e815662274db7011bf2",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-10",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-11",
+      "kind": "text",
+      "text": "Верните оплату товар возвращён. Обращение 1-11.",
+      "sha256": "906c9fe621619067c3bfdcfc0633eacd77c5331e4c81a731c1e1c798e9b1be3f",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-11",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-12",
+      "kind": "text",
+      "text": "Прошу оформить возврат денег. Обращение 1-12.",
+      "sha256": "d7cda9faae80e703b4adf080589d9200b5d81be26e91775269bdc9a8dfe7a3ba",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-12",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-13",
+      "kind": "text",
+      "text": "Хочу вернуть деньги за заказ. Обращение 1-13.",
+      "sha256": "7dd35c2ff71800c61c77644aba08f5eaecf51f83aac0389f11d466ed4c17639a",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-13",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-14",
+      "kind": "text",
+      "text": "Нужен возврат оплаты за покупку. Обращение 1-14.",
+      "sha256": "d4c27c7069ff9082be22693a0f23edae331eb4c099164080ca69319d9e841480",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-14",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-15",
+      "kind": "text",
+      "text": "Верните оплату товар возвращён. Обращение 1-15.",
+      "sha256": "dcbf9ad4a77af286141a8daed36ff14b818e61975098d55b7137b360317205eb",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-15",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-1-16",
+      "kind": "text",
+      "text": "Прошу оформить возврат денег. Обращение 1-16.",
+      "sha256": "8ba5e18ad6f767896ea59126453c6c147cf837d6a01b52f40fb2eb022283ff34",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-1-16",
+          "label": "возврат",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-01",
+      "kind": "text",
+      "text": "Где доставка и когда приедет курьер. Обращение 2-1.",
+      "sha256": "74677bc7776f88c39d15deabe7f7db8da824d0439aaab37cba281a1a71a83bbd",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-01",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-02",
+      "kind": "text",
+      "text": "Хочу узнать срок доставки заказа. Обращение 2-2.",
+      "sha256": "ff67b2f7ecdfd92364f97c2fbfb8c30d6cb87911d303367a12e91c8f40d89d4f",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-02",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-03",
+      "kind": "text",
+      "text": "Курьер задержался нужна доставка. Обращение 2-3.",
+      "sha256": "2f3b99151e51e28cfcd1b00198704fd03c03ca97c3119e937d387c48a860cb77",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-03",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-04",
+      "kind": "text",
+      "text": "Уточните адрес и время доставки. Обращение 2-4.",
+      "sha256": "7be27b8d1c9dc95cc0e41dc34d16da4ab1162b5acbaf97c0b3452f2ae10ccb0b",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-04",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-05",
+      "kind": "text",
+      "text": "Где доставка и когда приедет курьер. Обращение 2-5.",
+      "sha256": "49d60ce7edf6ce29ff8b7306ea4b71359f1172b0493e2544a9ae258bb7c8181d",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-05",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-06",
+      "kind": "text",
+      "text": "Хочу узнать срок доставки заказа. Обращение 2-6.",
+      "sha256": "2910b77416ccd7c78d3400968b26d6607417e4aab3638b10e08b91df4ae63447",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-06",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-07",
+      "kind": "text",
+      "text": "Курьер задержался нужна доставка. Обращение 2-7.",
+      "sha256": "ca537d0e6722d2592451ba97bea677f2516c40441047d35500767a450129ecf7",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-07",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-08",
+      "kind": "text",
+      "text": "Уточните адрес и время доставки. Обращение 2-8.",
+      "sha256": "8ad50f9725053fb8c4eab774108236c6b556ee30553efffa9ae37fc159051890",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-08",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-09",
+      "kind": "text",
+      "text": "Где доставка и когда приедет курьер. Обращение 2-9.",
+      "sha256": "4b456f5098e72f16ec2cef02a979707f46b3028f47a01e85ff9674c89362c2f3",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-09",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-10",
+      "kind": "text",
+      "text": "Хочу узнать срок доставки заказа. Обращение 2-10.",
+      "sha256": "2911740b6aa70590518b8d355a545d5ab0dd87c9575f219ae631be057c5c7d1a",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-10",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-11",
+      "kind": "text",
+      "text": "Курьер задержался нужна доставка. Обращение 2-11.",
+      "sha256": "8339ba9bb24bb3621cfef82093afe8dae8c7921f06a55bc424d3a8b97ea73f61",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-11",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-12",
+      "kind": "text",
+      "text": "Уточните адрес и время доставки. Обращение 2-12.",
+      "sha256": "3b037d1af7dc6a742eaa8cdd63c4b37567ca9f5013ed0a37b166fa3315e763e2",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-12",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-13",
+      "kind": "text",
+      "text": "Где доставка и когда приедет курьер. Обращение 2-13.",
+      "sha256": "c1563224149eacb2bd738260d5d9300a8878a9ee1d9be83063d1f54f7c04cb80",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-13",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-14",
+      "kind": "text",
+      "text": "Хочу узнать срок доставки заказа. Обращение 2-14.",
+      "sha256": "99e440a77f10c6fbf6b9c8423fd5933e9f4d738953347e3d9d46399ea18615fc",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-14",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-15",
+      "kind": "text",
+      "text": "Курьер задержался нужна доставка. Обращение 2-15.",
+      "sha256": "58aea634fb597a28141d9f07b3b18f1cba6441fe1f51c5fde24f8c06ccc5a8cb",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-15",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-2-16",
+      "kind": "text",
+      "text": "Уточните адрес и время доставки. Обращение 2-16.",
+      "sha256": "946f6a291d82a3b7f60c57e6b8c94af9c7d56a0f33d3317e2fac0032b79c06bb",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-2-16",
+          "label": "доставка",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-01",
+      "kind": "text",
+      "text": "Не могу войти нужен доступ к аккаунту. Обращение 3-1.",
+      "sha256": "1cb6e183a6298bd7c428b593adeef7c920b3eb05c6266c6e27c37d70fbf82db5",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-01",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-02",
+      "kind": "text",
+      "text": "Забыт пароль восстановите доступ. Обращение 3-2.",
+      "sha256": "60cb1e82cbde31072e603163e10f9164f34f67e6bd3c48318aedc193530dc73a",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-02",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-03",
+      "kind": "text",
+      "text": "Ошибка входа восстановление аккаунта. Обращение 3-3.",
+      "sha256": "2413336f1347624337671f82bcfc2536a0ffe4b0f9dbde56b03b0c4424bbb487",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-03",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-04",
+      "kind": "text",
+      "text": "Помогите войти в личный аккаунт. Обращение 3-4.",
+      "sha256": "38da8533346edb59ad7b7ed4edabd6a77141bb1c9ba51d5f6f34db19bdb1a758",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-04",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-05",
+      "kind": "text",
+      "text": "Не могу войти нужен доступ к аккаунту. Обращение 3-5.",
+      "sha256": "c674a6bfd15065444abba2cd533ac1052c4c01f17817d845d686ae92f9b676fa",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-05",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-06",
+      "kind": "text",
+      "text": "Забыт пароль восстановите доступ. Обращение 3-6.",
+      "sha256": "0d532eef0c4af1b4da130cc4ad3d699660a8d3c7aeee7462fe4b894af8b93233",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-06",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-07",
+      "kind": "text",
+      "text": "Ошибка входа восстановление аккаунта. Обращение 3-7.",
+      "sha256": "5d0e23b9085c73b356e2c9baf95b0256ba60290c9e1542a0c21800a3735533f2",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-07",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-08",
+      "kind": "text",
+      "text": "Помогите войти в личный аккаунт. Обращение 3-8.",
+      "sha256": "b4ec40aec23aef794691443f23455c52f0df3d1566825683570c2f55be9959e2",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-08",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-09",
+      "kind": "text",
+      "text": "Не могу войти нужен доступ к аккаунту. Обращение 3-9.",
+      "sha256": "3dcf380164feb20464e523be3dd30ff1070f828998ddf928b1872f7c9458fc7c",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-09",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-10",
+      "kind": "text",
+      "text": "Забыт пароль восстановите доступ. Обращение 3-10.",
+      "sha256": "1ac3df77d726ef520dcac9edbf9bbc1baaeec7d10c3253b6ff6a66d6c692a3b5",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-10",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-11",
+      "kind": "text",
+      "text": "Ошибка входа восстановление аккаунта. Обращение 3-11.",
+      "sha256": "05db86d0f005786394903e5179947786be8cd832fdeb07bdc37830427bce8e96",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-11",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-12",
+      "kind": "text",
+      "text": "Помогите войти в личный аккаунт. Обращение 3-12.",
+      "sha256": "ec9ad68bfff44f90e54ff32611fc7bf10be93e5cc064ff9e8cbe5ed5cc5fe4af",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-12",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-13",
+      "kind": "text",
+      "text": "Не могу войти нужен доступ к аккаунту. Обращение 3-13.",
+      "sha256": "f85ab55297e958ee0c4ef1a0a0c587e1aef2972e7a54d0eb3bdd08c34aab6dae",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-13",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-14",
+      "kind": "text",
+      "text": "Забыт пароль восстановите доступ. Обращение 3-14.",
+      "sha256": "b9c4d87b63bf4a7ad3d8205378ecb3032928185a9276df45b1bd28e7763c7992",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-14",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-15",
+      "kind": "text",
+      "text": "Ошибка входа восстановление аккаунта. Обращение 3-15.",
+      "sha256": "55f0c54d43e2aea6087b2d2c799a3a698197b74864995c8d9ef569e981125e73",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-15",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train-3-16",
+      "kind": "text",
+      "text": "Помогите войти в личный аккаунт. Обращение 3-16.",
+      "sha256": "7311a39366e30f525857e87ab60a9502a723c5db61254473e8afd32768264bcb",
+      "source": "synthetic:text-classification-demo-v1",
+      "annotations": [
+        {
+          "id": "label-3-16",
+          "label": "доступ",
+          "status": "accepted",
+          "origin": "rule",
+          "producer": "neura-demo-fixture-v1",
+          "target": {
+            "kind": "class"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "urn:neura:text-checkpoint-generation:1",
+  "title": "Neura committed complete epoch checkpoint generation version 1",
+  "description": "Schema for generations/generation-NNNNNN/checkpoint.json in the shared text/custom-model journal engine. Only a published complete directory is committed. Runtime checks contiguous numbering, exact hashes, epoch/update/row arithmetic and native payload according to the journal adapter.",
+  "required": [
+    "schema_version",
+    "boundary",
+    "plan_sha256",
+    "previous_checkpoint_sha256",
+    "generation",
+    "completed_epochs_this_run",
+    "completed_epochs",
+    "completed_updates",
+    "completed_train_rows_this_run",
+    "pending_microbatches",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "boundary": {
+      "const": "completed-epoch-empty-accumulator-v1"
+    },
+    "plan_sha256": {
+      "$ref": "#/$defs/hash",
+      "description": "SHA-256 of exact plan.json bytes."
+    },
+    "previous_checkpoint_sha256": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/hash"
+        }
+      ],
+      "description": "Explicit null for generation 1; otherwise SHA-256 of exact checkpoint.json bytes of the preceding published generation in this journal."
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "completed_epochs_this_run": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "completed_epochs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "completed_updates": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "completed_train_rows_this_run": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "pending_microbatches": {
+      "const": 0
+    },
+    "files": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model.safetensors"
+          ],
+          "properties": {
+            "model.safetensors": {
+              "$ref": "#/$defs/hash"
+            },
+            "optimizer.nstate": {
+              "$ref": "#/$defs/hash"
+            }
+          },
+          "description": "Text payload: AdamW requires model.safetensors and optimizer.nstate; SGD requires only model.safetensors. Runtime selects the exact set from the text plan."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model.safetensors",
+            "training.nstate",
+            "boundary.nstate"
+          ],
+          "properties": {
+            "model.safetensors": {
+              "$ref": "#/$defs/hash"
+            },
+            "training.nstate": {
+              "$ref": "#/$defs/hash"
+            },
+            "boundary.nstate": {
+              "$ref": "#/$defs/hash"
+            }
+          },
+          "description": "Custom-model payload: weights, native full model/AdamW training state, and native completed-epoch boundary tuple."
+        }
+      ],
+      "description": "Exact adapter-specific generation payload. checkpoint.json itself is excluded to avoid self-reference; text and custom native state sets cannot be mixed."
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

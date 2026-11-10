@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\rejections\\plan-version",
+    "${STAGE}\\rejections\\plan-version-output",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 21608,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unsupported or incompatible checkpoint journal version, executable, device, progress or deterministic contract\",\"primary_span\":null}\n"
+}

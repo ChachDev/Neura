@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\rehashed-state-shape",
+    "${STAGE}\\negative\\rehashed-state-shape-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 12700,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid native state \\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-iv2albka\\\\negative\\\\rehashed-state-shape\\\\generations\\\\generation-000004\\\\training.nstate: Native tensor bits do not match its shape at line 45 column 11\",\"primary_span\":null}\n"
+}

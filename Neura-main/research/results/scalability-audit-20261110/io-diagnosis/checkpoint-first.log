@@ -1,0 +1,38 @@
+    Finished `release` profile [optimized] target(s) in 0.45s
+     Running tests\checkpoint_recovery.rs (target/trainer-chat\release\deps\checkpoint_recovery-57587fc7fd733bc9.exe)
+
+running 8 tests
+test adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss ... FAILED
+test another_process_cannot_recover_a_journal_while_its_writer_lock_is_held ... FAILED
+test incomplete_generation_is_never_applied_and_final_generation_needs_no_extra_update ... ok
+test resume_journal_preserves_parent_and_recovery_refuses_existing_or_nested_destination ... ok
+test starting_a_journal_never_replaces_an_existing_directory_or_modifies_the_source ... ok
+test strict_journal_schema_and_pinned_code_data_settings_are_checked_before_publication ... ok
+test torn_or_corrupt_published_generation_is_refused_without_destroying_durable_checkpoint ... ok
+test unavailable_explicit_recovery_device_is_rejected_before_reading_journal ... ok
+
+failures:
+
+---- adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss stdout ----
+
+thread 'adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss' (26744) panicked at crates\neura-cli\tests\checkpoint_recovery.rs:50:5:
+["text", "prepare", "examples/text_classification/labeled.json", "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\checkpoint-chat\\checkpoint-test-26900-0\\sgd-3-prepared", "--recipe", "sgd", "--batch", "4", "--accumulate", "3", "--epochs", "3", "--json"]:  {"message_type":"diagnostic","schema_version":1,"code":"NR-TEXT-101","phase":"load","severity":"error","message":"publish without replacement '\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\checkpoint-chat\\checkpoint-test-26900-0\\.neura-text-24652-c15b4dccb83f8efb3e9c6e48a1be8365' -> '\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\checkpoint-chat\\checkpoint-test-26900-0\\sgd-3-prepared': Отказано в доступе. (os error 5); raw_os_error=Some(5)","primary_span":null}
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- another_process_cannot_recover_a_journal_while_its_writer_lock_is_held stdout ----
+
+thread 'another_process_cannot_recover_a_journal_while_its_writer_lock_is_held' (26476) panicked at crates\neura-cli\tests\checkpoint_recovery.rs:60:5:
+assertion `left == right` failed: ["text", "train", "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\checkpoint-chat\\checkpoint-test-26900-1\\prepared", "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\checkpoint-chat\\checkpoint-test-26900-1\\crashed", "--checkpoint-dir", "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\checkpoint-chat\\checkpoint-test-26900-1\\journal", "--device", "cpu", "--json"], after-generation:1:  {"message_type":"diagnostic","schema_version":1,"code":"NR-TEXT-101","phase":"load","severity":"error","message":"publish without replacement '\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\checkpoint-chat\\checkpoint-test-26900-1\\journal\\generations\\.neura-text-11104-304bbcc5a1926b5c1ab7eda67c402b88' -> '\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\checkpoint-chat\\checkpoint-test-26900-1\\journal\\generations\\generation-000001': Отказано в доступе. (os error 5); raw_os_error=Some(5)","primary_span":null}
+
+  left: Some(1)
+ right: Some(86)
+
+
+failures:
+    adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss
+    another_process_cannot_recover_a_journal_while_its_writer_lock_is_held
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.68s
+
+error: test failed, to rerun pass `-p neura-cli --test checkpoint_recovery`

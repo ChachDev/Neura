@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\plan-unexpected",
+    "${STAGE}\\negative\\plan-unexpected-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 22384,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-102\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"unknown field `unexpected`, expected one of `schema_version`, `kind`, `boundary`, `data_order`, `rng`, `budget_policy`, `runtime_binary_sha256`, `device`, `device_sha256`, `limits`, `contract`, `source_files`, `input_files`, `progress` at line 100 column 14\",\"primary_span\":null}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\checkpoint-unexpected",
+    "${STAGE}\\negative\\checkpoint-unexpected-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 26992,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-102\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"unknown field `unexpected`, expected one of `schema_version`, `boundary`, `plan_sha256`, `previous_checkpoint_sha256`, `generation`, `completed_epochs_this_run`, `completed_epochs`, `completed_updates`, `completed_train_rows_this_run`, `pending_microbatches`, `files` at line 17 column 14\",\"primary_span\":null}\n"
+}

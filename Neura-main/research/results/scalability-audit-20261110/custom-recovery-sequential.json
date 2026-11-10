@@ -1,0 +1,1985 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "CPU custom-model epoch journal recovery, with an independent numeric oracle.\n\nEvery command runs in a fresh OS process. Faults exit 86 at actual journal\npublication phases. Exact recovery compares all native state bytes and raw F32\ninference tensors with uninterrupted Neura. Separately, stdlib-only dense tanh\nderivatives, central finite differences and documented AdamW arithmetic check\nthe complete four-epoch result. A separate observation-only injected fault saves\nthe first real update of an incomplete epoch, then exits the process before its\ncommit. No CUDA, power-loss, asynchronous OS-kill or inside-epoch recovery claim.",
+  "binary": {
+    "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\trainer-chat\\release\\neura.exe",
+    "sha256": "b7912370e5abe6b3cf4203435fa3de5a5cd5fff65b2256b63cabe3d5f727b5fc"
+  },
+  "source_sha256": {
+    "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+    "Cargo.toml": "6c96d238d704dd5e024a9826dbe096e04698f312f1e2a54e4b01ec95a6999df9",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+    "crates/neura-cli/src/checkpoint_journal.rs": "fec548f99918c0f260f1912e7b067821293987ba18e3f557b8ee955735a339ab",
+    "crates/neura-cli/src/custom_model.rs": "42680c05db48154fb66479e088273ca6d8b7a432aa8db218c6fe650289858e70",
+    "crates/neura-cli/src/custom_model_state.rs": "27433d98a24eab1d8d60e117f202e19f4a16addb005dfda9b37a06ed684a3c6b",
+    "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "451289057d3a56615c29b8a009023dd2d305c71ed2e93daca1f90f6a2a8d2e45",
+    "crates/neura-cli/src/project.rs": "fc3c32cf15fa984be2410680de5bfba56667fe87fb570ef840f77361118eb626",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "30585a6752927e660380ab3690e03874f3d68920322e7e42f14c0132f5a0ceab",
+    "crates/neura-cli/templates/main.nr": "53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d",
+    "crates/neura-cli/templates/model.nr": "4105284499fffbcf846ed2ef4d7ecc892540a0768eab1ddddd8715e0ffb81cfc",
+    "crates/neura-cli/templates/predict.nr": "2349849052180b0b40b3a35829b6130a8d062f1335345d6d0da102befb00ed1d",
+    "crates/neura-cli/templates/README.md": "5cc30ada9c89b83b84eab2977f5b687cfcd5ce3848195525ff11624a3ce3c662",
+    "crates/neura-cli/templates/train.csv": "dab313bf725467b3459ab5610939ec02ef8638e5ee6bb99b54a5c910878ac918",
+    "crates/neura-cli/templates/validation.csv": "05b5e9d02dc86d6df7911e7795fe326727db2e555c67f1c591997fda0105ed37",
+    "crates/neura-cli/tests/checkpoint_recovery.rs": "27aba8a0c7e22350c4e6859da299c71f1f413215edaca1b1262b66db2614ad39",
+    "crates/neura-cli/tests/custom_recovery.rs": "ea2f9a70b5074bf4d7e50fdba157d617b00456ea6b6fa08a72ad815a3f3b43c4",
+    "crates/neura-cli/tests/custom_trainer.rs": "4906d91e805df9077353d515ea9854326429e2c78f361b0515e3846b43f9d4d4",
+    "crates/neura-cli/tests/devices.rs": "ac4e8a8bf0c45635ed153b1f4d9802858dda11a79962d34e4be8ded1eac0d922",
+    "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+    "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+    "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+    "crates/neura-cli/tests/text_accumulation.rs": "a3f41c280970fb1432ab72a919d97e7ae094bafcf297e33feef85a4ade40d76b",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_resume.rs": "4d025af85b5163446ee782b84590c54483663e142ef3e64fa62d131bc357f9d6",
+    "crates/neura-cli/tests/text_workflow.rs": "1fe21ff228b908974c3ad4305d74fdd471b703f268499e867143bdeb385fbcd1",
+    "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/check.rs": "1dbe22de3fb998309fcaff51c3227a9c2cd2f761e1a3c4bbe6d7322967623601",
+    "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+    "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+    "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+    "crates/neura-core/src/modules.rs": "1901343d5a71254f9843f2e06f90929325c5e1e3206c9a6fdb4a12d28e0eb8eb",
+    "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+    "crates/neura-core/tests/gradient_accumulation.rs": "3fc44bf0fe87153db4b002a68fa4f3416de272f02afc85399beaf9667130cbfc",
+    "crates/neura-core/tests/training_ops.rs": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+    "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/Cargo.toml": "4bb3b333664042362053885737a36829e45e2c13a58a0f0020b7065d005bc387",
+    "crates/neura-runtime/src/device.rs": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+    "crates/neura-runtime/src/interpreter.rs": "92e4a1e9d8e1082171c6f6646ae54ee13f06808ff2bf7434d14eea3aeca58c1b",
+    "crates/neura-runtime/src/lib.rs": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+    "crates/neura-runtime/src/tensor.rs": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+    "crates/neura-runtime/src/training.rs": "39bf95bd1cd0270bcfefc8e248972db0cda5a38e16e8bf1c43557b15c8bd2f96",
+    "crates/neura-runtime/tests/accumulation.rs": "b646f14b5fe0d72525e70adcfdc0e37be33af888b11f6fdb85807f8c914caf5b",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+    "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+    "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+    "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+    "examples/custom-training/classification/continue.nr": "4a8808129a3f35249c5de1358d7a2d572b7e802c5375467d01720bcfcdb504a9",
+    "examples/custom-training/classification/epoch.nr": "41bf1549f96a89ca5fc8dabbda17792a5fe802fdf2fb2e5187bec776440d4413",
+    "examples/custom-training/classification/main.nr": "53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d",
+    "examples/custom-training/classification/model.nr": "5f6eeb733a170d686742b62b5800da0deade7df1212d57437dcaa2de150dd87a",
+    "examples/custom-training/classification/next_epoch.nr": "1388c4fcfb42921dc73d058b8781aeb1ad5d00e7e8321b92f782209d292ffeec",
+    "examples/custom-training/classification/predict.nr": "fc3d71673f970c588b5a52a35426c6104d11a61d506d2043d3c7e3945e4740f3",
+    "examples/custom-training/classification/reference.nr": "d2270463543769c5d9614003bebd44de618d3e1901143873f9cee3e84f093170",
+    "examples/custom-training/classification/train.csv": "d9c5309d535b2d91183674d9aea4a4ebe43ac912d2356f67a093aa7f1eb09e7e",
+    "examples/custom-training/classification/train.nr": "468cfbb513ada98991d917734570a36d2a0a0724d03f565d02fa9d18156c9a2e",
+    "examples/custom-training/classification/validation.csv": "13faddfe3fedddaebf44570bb1022d5c2a921d8a6db6de0322f55c25b15e922b",
+    "examples/custom-training/README.md": "ff16537c8a2f5b1f0e1444c068474a28bf57155ee91e0f331b48817c42e9c997",
+    "examples/custom-training/regression/continue.nr": "4a8808129a3f35249c5de1358d7a2d572b7e802c5375467d01720bcfcdb504a9",
+    "examples/custom-training/regression/epoch.nr": "41bf1549f96a89ca5fc8dabbda17792a5fe802fdf2fb2e5187bec776440d4413",
+    "examples/custom-training/regression/main.nr": "53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d",
+    "examples/custom-training/regression/model.nr": "3044a8a5fde3fabf7122be3179c3d74ca1b44a9b0b75ba8766c80451787f4405",
+    "examples/custom-training/regression/next_epoch.nr": "1388c4fcfb42921dc73d058b8781aeb1ad5d00e7e8321b92f782209d292ffeec",
+    "examples/custom-training/regression/predict.nr": "fc3d71673f970c588b5a52a35426c6104d11a61d506d2043d3c7e3945e4740f3",
+    "examples/custom-training/regression/reference.nr": "d2270463543769c5d9614003bebd44de618d3e1901143873f9cee3e84f093170",
+    "examples/custom-training/regression/train.csv": "eea6c7be90417d1feb612a8c7430a2fc2fe592de8c8c60b44e30b07c26bd28fe",
+    "examples/custom-training/regression/train.nr": "468cfbb513ada98991d917734570a36d2a0a0724d03f565d02fa9d18156c9a2e",
+    "examples/custom-training/regression/validation.csv": "b3adca86d6c7005dc4022b3990796eb4b3e57d78f7fe8abcabe8d25e52a77068",
+    "examples/custom-training/train.py": "2cba017f79cad4c34490d0f84da3a5e71ab529cce35e002d22395dc0f7342405",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb",
+    "scripts/verify_custom_recovery.py": "2ed77eee64b4ad7f41b4fbe6efee506a21be9b95ac0bd655792f89d6979c4ce5",
+    "scripts/verify_custom_trainer.py": "88323eacfbaaf970be980634809ccdd6e933543d752e389c6fcb662a4c808728"
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.13.15"
+  },
+  "backend": "cpu",
+  "cuda_status": "not_requested",
+  "fault_scope": "Hard exits at journal publication phases plus deliberate exit after an independently checked real update of an incomplete epoch; no asynchronous OS-kill claim",
+  "oracle": {
+    "exact": "Uninterrupted four-epoch Neura on same binary/backend; full native bytes and raw F32 tensors",
+    "independent": "Python stdlib dense tanh MSE/CE derivatives, finite differences and all eight AdamW updates"
+  },
+  "command_logs_directory": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\research\\results\\scalability-audit-20261110\\custom-recovery-sequential-logs",
+  "commands": [
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\regression\\reference\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 26324,
+      "exit_code": 0,
+      "log": "command-001.json",
+      "log_sha256": "4ecc8c67293ecef4f6240b15b1532216ddcd54941621116d0253547a5993b3f9"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\source",
+        "${STAGE}\\regression\\discarded",
+        "--epochs",
+        "4",
+        "--checkpoint-dir",
+        "${STAGE}\\regression\\journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 1780,
+      "exit_code": 86,
+      "log": "command-002.json",
+      "log_sha256": "564da5b27747de8ac0863c1f2c0b31e2e909d5db33e73fbc506803f4751d0fc5"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\journal",
+        "${STAGE}\\regression\\second-crash",
+        "--json"
+      ],
+      "fault": "before-generation:2",
+      "epoch_fault": null,
+      "process_id": 22244,
+      "exit_code": 86,
+      "log": "command-003.json",
+      "log_sha256": "fadf226ef87ff810590b297bbd2718120bdb13f7a4487e7b20f9404531930d52"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\journal",
+        "${STAGE}\\regression\\third-crash",
+        "--json"
+      ],
+      "fault": "after-generation:2",
+      "epoch_fault": null,
+      "process_id": 25188,
+      "exit_code": 86,
+      "log": "command-004.json",
+      "log_sha256": "4459c46977c91a74ebec59e1c3b7e687217e6cc35fffb4b1d6e3fe1de9793e37"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\journal",
+        "${STAGE}\\regression\\fourth-crash",
+        "--json"
+      ],
+      "fault": "before-run:4",
+      "epoch_fault": null,
+      "process_id": 24256,
+      "exit_code": 86,
+      "log": "command-005.json",
+      "log_sha256": "7d1860e70727a4125b6bb319fb6e01e308b70c01ab3c184e5f77a55f52831e26"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\journal",
+        "${STAGE}\\regression\\recovered",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 18044,
+      "exit_code": 0,
+      "log": "command-006.json",
+      "log_sha256": "fbbc5b35181a24f3bad7d58b8c13895068f5b8f0b39b4e8a461356bcfd44f4aa"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\journal",
+        "${STAGE}\\regression\\republished",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 21436,
+      "exit_code": 0,
+      "log": "command-007.json",
+      "log_sha256": "2a9e2f6b40c6208c7d52e380aa2a42c38f2a1960fd382415f377cdbffb17ff1f"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\detached-source",
+        "${STAGE}\\regression\\parent-one",
+        "--epochs",
+        "1",
+        "--checkpoint-dir",
+        "${STAGE}\\regression\\parent-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 2688,
+      "exit_code": 0,
+      "log": "command-008.json",
+      "log_sha256": "b7d98ae482bdc67e43e30adad15b22900bc0d400cf26d2aefa61a8c9327a5c71"
+    },
+    {
+      "arguments": [
+        "model",
+        "resume",
+        "${STAGE}\\regression\\parent-one",
+        "${STAGE}\\regression\\resume-crash-2",
+        "--epochs",
+        "1",
+        "--checkpoint-dir",
+        "${STAGE}\\regression\\resume-journal-2",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 20664,
+      "exit_code": 86,
+      "log": "command-009.json",
+      "log_sha256": "c928ace91b3ef2cdf8e5883ed77b900671cb343a21c4b5ef24247426aa721449"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\resume-journal-2",
+        "${STAGE}\\regression\\run-2",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 21056,
+      "exit_code": 0,
+      "log": "command-010.json",
+      "log_sha256": "b0a9a4c6605831c19fc425855c7fbbdd1607301c70f0740e5190ee8828af7645"
+    },
+    {
+      "arguments": [
+        "model",
+        "resume",
+        "${STAGE}\\regression\\run-2",
+        "${STAGE}\\regression\\resume-crash-3",
+        "--epochs",
+        "1",
+        "--checkpoint-dir",
+        "${STAGE}\\regression\\resume-journal-3",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 23348,
+      "exit_code": 86,
+      "log": "command-011.json",
+      "log_sha256": "36153ae6114c396a2d915cd318ffddc43012494966b22cfa00d75384204fd7ad"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\resume-journal-3",
+        "${STAGE}\\regression\\run-3",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 26824,
+      "exit_code": 0,
+      "log": "command-012.json",
+      "log_sha256": "c994f66f9628848707584d69ded4f4209d0def9ff9bd193ed51dd2abdc681585"
+    },
+    {
+      "arguments": [
+        "model",
+        "resume",
+        "${STAGE}\\regression\\run-3",
+        "${STAGE}\\regression\\resume-crash-4",
+        "--epochs",
+        "1",
+        "--checkpoint-dir",
+        "${STAGE}\\regression\\resume-journal-4",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 22632,
+      "exit_code": 86,
+      "log": "command-013.json",
+      "log_sha256": "cac7843f21e60b28d70f8f477dfccaea728c407dacc17ff3e0960cd62eff96a8"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\resume-journal-4",
+        "${STAGE}\\regression\\run-4",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 25620,
+      "exit_code": 0,
+      "log": "command-014.json",
+      "log_sha256": "343f3527f42b7d5fab616faf42c022e09122e6515cef941c1c17844be2f88346"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\detached-source",
+        "${STAGE}\\regression\\mid-update-discarded",
+        "--epochs",
+        "4",
+        "--checkpoint-dir",
+        "${STAGE}\\regression\\mid-update-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 932,
+      "exit_code": 86,
+      "log": "command-015.json",
+      "log_sha256": "98b374d5bacfc930df24c93b82684fbbc2678c804ac885d6e6ec16eaf5582594"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\mid-update-journal",
+        "${STAGE}\\regression\\mid-update-crashed",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": "after-update:2",
+      "process_id": 25084,
+      "exit_code": 86,
+      "log": "command-016.json",
+      "log_sha256": "a79f1555dd26554a397520ce8262ac3daa92d819f03bbb3a3cc130eb0d9a29bb"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\mid-update-journal",
+        "${STAGE}\\regression\\mid-update-recovered",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 24188,
+      "exit_code": 0,
+      "log": "command-017.json",
+      "log_sha256": "b7ef6f7a48d4d195cbba05d481beda6e636776a10bacb2a46d26a1cd376fc962"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\detached-source",
+        "${STAGE}\\regression\\first-update-discarded",
+        "--epochs",
+        "4",
+        "--checkpoint-dir",
+        "${STAGE}\\regression\\first-update-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": "after-update:1",
+      "process_id": 25440,
+      "exit_code": 86,
+      "log": "command-018.json",
+      "log_sha256": "a183b8de947b974a0937f2699e80ce4d1ebd5ecdf944de214ba1945b6655290a"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\first-update-journal",
+        "${STAGE}\\regression\\first-update-recovered",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 6296,
+      "exit_code": 0,
+      "log": "command-019.json",
+      "log_sha256": "ef952ddf717b28b9a78442e85e701659b93a70172e1b5ef7d8f36b9a20ce92f8"
+    },
+    {
+      "arguments": [
+        "run",
+        "${STAGE}\\classification\\reference\\invoke.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 2264,
+      "exit_code": 0,
+      "log": "command-020.json",
+      "log_sha256": "bf09e2f3cf44931e7c05d9cb603db388fa79ff9206b43412f390a634d06bd97f"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\classification\\source",
+        "${STAGE}\\classification\\discarded",
+        "--epochs",
+        "4",
+        "--checkpoint-dir",
+        "${STAGE}\\classification\\journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 16088,
+      "exit_code": 86,
+      "log": "command-021.json",
+      "log_sha256": "608d6bd19799e253e50ff90bdaa3b30dada1baf0b161c4944a438ba6b442ad67"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\journal",
+        "${STAGE}\\classification\\second-crash",
+        "--json"
+      ],
+      "fault": "before-generation:2",
+      "epoch_fault": null,
+      "process_id": 23660,
+      "exit_code": 86,
+      "log": "command-022.json",
+      "log_sha256": "1cbff0975935077c25ccb6e7db527e1faf1c49f4042997315de6a1505dd446b7"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\journal",
+        "${STAGE}\\classification\\third-crash",
+        "--json"
+      ],
+      "fault": "after-generation:2",
+      "epoch_fault": null,
+      "process_id": 6340,
+      "exit_code": 86,
+      "log": "command-023.json",
+      "log_sha256": "62b5c9c9f73d5d9fafe37f8b87a814fc913b32b9645ec36e9a4211ea4e55aa06"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\journal",
+        "${STAGE}\\classification\\fourth-crash",
+        "--json"
+      ],
+      "fault": "before-run:4",
+      "epoch_fault": null,
+      "process_id": 24312,
+      "exit_code": 86,
+      "log": "command-024.json",
+      "log_sha256": "6d6e35c536052b21f994262eaaa1b2604d1c4f79aae829f3595175ebcfc38273"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\journal",
+        "${STAGE}\\classification\\recovered",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 7028,
+      "exit_code": 0,
+      "log": "command-025.json",
+      "log_sha256": "ad6bb10dc2f49befde605c914f383fdc64d7bfc62e7f83e5358f291b87375653"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\journal",
+        "${STAGE}\\classification\\republished",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 26872,
+      "exit_code": 0,
+      "log": "command-026.json",
+      "log_sha256": "57a75c0d2c43d4ce9191ba49c5b78b5a21e7fd1c8aa44debb28353c51790e699"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\classification\\detached-source",
+        "${STAGE}\\classification\\parent-one",
+        "--epochs",
+        "1",
+        "--checkpoint-dir",
+        "${STAGE}\\classification\\parent-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 25868,
+      "exit_code": 0,
+      "log": "command-027.json",
+      "log_sha256": "9807b47caf31f8c30223876f86f7a0dbf135d67a7d2116ed354ba70fd91bb8bd"
+    },
+    {
+      "arguments": [
+        "model",
+        "resume",
+        "${STAGE}\\classification\\parent-one",
+        "${STAGE}\\classification\\resume-crash-2",
+        "--epochs",
+        "1",
+        "--checkpoint-dir",
+        "${STAGE}\\classification\\resume-journal-2",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 1820,
+      "exit_code": 86,
+      "log": "command-028.json",
+      "log_sha256": "d15221840adf925cdee8f81c4fc74d5927c725bba7f983cc1f3b93b28fe25e57"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\resume-journal-2",
+        "${STAGE}\\classification\\run-2",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 26956,
+      "exit_code": 0,
+      "log": "command-029.json",
+      "log_sha256": "9bce23521d7e9bd50a150696dc8e8a3574a906b74bb6f76f94fa28691c5d79d4"
+    },
+    {
+      "arguments": [
+        "model",
+        "resume",
+        "${STAGE}\\classification\\run-2",
+        "${STAGE}\\classification\\resume-crash-3",
+        "--epochs",
+        "1",
+        "--checkpoint-dir",
+        "${STAGE}\\classification\\resume-journal-3",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 19000,
+      "exit_code": 86,
+      "log": "command-030.json",
+      "log_sha256": "9d4dc20c082820aebd80e41a7217d8342dbe8159962af700e88066b2c38488bd"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\resume-journal-3",
+        "${STAGE}\\classification\\run-3",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 25128,
+      "exit_code": 0,
+      "log": "command-031.json",
+      "log_sha256": "e1274a742258b512ab2a4fc298397e6ae82b4d38d4067c3f015eb1c21ca1bd59"
+    },
+    {
+      "arguments": [
+        "model",
+        "resume",
+        "${STAGE}\\classification\\run-3",
+        "${STAGE}\\classification\\resume-crash-4",
+        "--epochs",
+        "1",
+        "--checkpoint-dir",
+        "${STAGE}\\classification\\resume-journal-4",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 7040,
+      "exit_code": 86,
+      "log": "command-032.json",
+      "log_sha256": "df985a0ad113be0bc163af6d323ac5528ec85b264bf049b0c3ed4c68268bd36b"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\resume-journal-4",
+        "${STAGE}\\classification\\run-4",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 21228,
+      "exit_code": 0,
+      "log": "command-033.json",
+      "log_sha256": "e2dd427f8d203bc08bc13039ded41a3e3700eb7d5f65b76a71009a1fe223b18e"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\classification\\detached-source",
+        "${STAGE}\\classification\\mid-update-discarded",
+        "--epochs",
+        "4",
+        "--checkpoint-dir",
+        "${STAGE}\\classification\\mid-update-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": "after-generation:1",
+      "epoch_fault": null,
+      "process_id": 15916,
+      "exit_code": 86,
+      "log": "command-034.json",
+      "log_sha256": "07663b48f7ac711328f08b82d32884a1d741ac2afbcb0775e0908b5d253882b7"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\mid-update-journal",
+        "${STAGE}\\classification\\mid-update-crashed",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": "after-update:2",
+      "process_id": 5272,
+      "exit_code": 86,
+      "log": "command-035.json",
+      "log_sha256": "693c808ad71a5c71a49655dbe993c4eb692ad41aa11519a5ad901b14c7b5db6f"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\mid-update-journal",
+        "${STAGE}\\classification\\mid-update-recovered",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 1380,
+      "exit_code": 0,
+      "log": "command-036.json",
+      "log_sha256": "e335592ec1dc360edcd6c546a5513ff7827730e2d4dff8dccabf56675be26413"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\classification\\detached-source",
+        "${STAGE}\\classification\\first-update-discarded",
+        "--epochs",
+        "4",
+        "--checkpoint-dir",
+        "${STAGE}\\classification\\first-update-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": "after-update:1",
+      "process_id": 25748,
+      "exit_code": 86,
+      "log": "command-037.json",
+      "log_sha256": "5e4bcf85f0e36069076220ca9e3b9424286d903144c232883f4d8f376d16b308"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\classification\\first-update-journal",
+        "${STAGE}\\classification\\first-update-recovered",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 956,
+      "exit_code": 0,
+      "log": "command-038.json",
+      "log_sha256": "47e93bbe009182044e25d7cc9729c276c290f2b2e6d5d468a39cc0fd578ffe5d"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-schema_version",
+        "${STAGE}\\negative\\plan-schema_version-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 21560,
+      "exit_code": 1,
+      "log": "command-039.json",
+      "log_sha256": "0454dcb8e7d0d39b5eea1b44a406285e6e5e6435c2200f4854fd7627ad8f8ad9"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-kind",
+        "${STAGE}\\negative\\plan-kind-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 9340,
+      "exit_code": 1,
+      "log": "command-040.json",
+      "log_sha256": "3cc06196b9675b2e5255abc69f72ed20bf9a59129514059170b2076797f0ed14"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-unexpected",
+        "${STAGE}\\negative\\plan-unexpected-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 9536,
+      "exit_code": 1,
+      "log": "command-041.json",
+      "log_sha256": "248a36eab776171000e2da64f5e3fb1a0edb3e1c7b00cfcbce7d005a363b446a"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-boundary",
+        "${STAGE}\\negative\\plan-boundary-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 16696,
+      "exit_code": 1,
+      "log": "command-042.json",
+      "log_sha256": "a46276663522cbf3b40ff6b03a3d50a7dd00f3ee940a6b533442158428ace96e"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-data_order",
+        "${STAGE}\\negative\\plan-data_order-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 15692,
+      "exit_code": 1,
+      "log": "command-043.json",
+      "log_sha256": "1e44323ea95083624514909e73bf6c9e66181001cee0df93a5da751c2196dc86"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-rng",
+        "${STAGE}\\negative\\plan-rng-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 16008,
+      "exit_code": 1,
+      "log": "command-044.json",
+      "log_sha256": "febbfe7d8769b5a3640d02b7d40a21adc29a4ab33ae75a9b60f3f76064392e14"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-budget_policy",
+        "${STAGE}\\negative\\plan-budget_policy-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 3256,
+      "exit_code": 1,
+      "log": "command-045.json",
+      "log_sha256": "80b5d9519c8d05e881f300e9a7d2a8785abce3010f68f782d09ec994f75c037a"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-runtime_binary_sha256",
+        "${STAGE}\\negative\\plan-runtime_binary_sha256-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 19620,
+      "exit_code": 1,
+      "log": "command-046.json",
+      "log_sha256": "14ed2afff66f21fc217866588dc213c14ad88e9592f6792b213f4cc6cf462da5"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\plan-device_sha256",
+        "${STAGE}\\negative\\plan-device_sha256-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 16240,
+      "exit_code": 1,
+      "log": "command-047.json",
+      "log_sha256": "62d7b7b8fc3c80815f0faafd2b4649b7b68746d38caf6d76a04638c46468b7c9"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\inventory-main-nr",
+        "${STAGE}\\negative\\inventory-main-nr-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 13564,
+      "exit_code": 1,
+      "log": "command-048.json",
+      "log_sha256": "688e5c22614b0181f5038b732abbac032c6244d916c4a85c6c52d08300651c2b"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\inventory-model-nr",
+        "${STAGE}\\negative\\inventory-model-nr-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 12628,
+      "exit_code": 1,
+      "log": "command-049.json",
+      "log_sha256": "50621095fcf24578269145a2d5dac4b4e7de25e29cdbd201d4fd9f43e9c05150"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\inventory-train-csv",
+        "${STAGE}\\negative\\inventory-train-csv-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 18876,
+      "exit_code": 1,
+      "log": "command-050.json",
+      "log_sha256": "096040a35298a9b4b8acc4035ada365938148d28e1b16b29bbe48fe4f9706e6e"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\inventory-validation-csv",
+        "${STAGE}\\negative\\inventory-validation-csv-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 20588,
+      "exit_code": 1,
+      "log": "command-051.json",
+      "log_sha256": "ab85cbf64e686b705a6ffeccdc4f02d1a84a9961970e55cc3fee0e93ed76e32e"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\inventory-nested-unused-nr",
+        "${STAGE}\\negative\\inventory-nested-unused-nr-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 11036,
+      "exit_code": 1,
+      "log": "command-052.json",
+      "log_sha256": "f94c29ae84a4b53df4867c9dda9775df8ed780aaf60b4efd5912bc2ba8eaf7ae"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\inventory-extra-settings-json",
+        "${STAGE}\\negative\\inventory-extra-settings-json-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 9524,
+      "exit_code": 1,
+      "log": "command-053.json",
+      "log_sha256": "99b5f54cdd9c12ccfe29c054d89fcbe5d4900aa64d60bc80a3cc5ee4a8fa4c6c"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\inventory-README-md",
+        "${STAGE}\\negative\\inventory-README-md-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 6000,
+      "exit_code": 1,
+      "log": "command-054.json",
+      "log_sha256": "23b3a53f01989e5cd568c115a44d717eb1b2f4aed2fcd83b454d96bf720de447"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\unused-source-added",
+        "${STAGE}\\negative\\unused-source-added-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 26140,
+      "exit_code": 1,
+      "log": "command-055.json",
+      "log_sha256": "99fdd3bff5b18f4494a66fe8ec16384089b3dbeea5535502426b4266496fab00"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\coherently-rehashed-model-revision",
+        "${STAGE}\\negative\\coherently-rehashed-model-revision-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 11428,
+      "exit_code": 1,
+      "log": "command-056.json",
+      "log_sha256": "0642c5700cbfc8cccd61c3b72c548e5a2ebc28afd1a9012547988852cfe50a6f"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\coherently-rehashed-source-map-omission",
+        "${STAGE}\\negative\\coherently-rehashed-source-map-omission-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 14136,
+      "exit_code": 1,
+      "log": "command-057.json",
+      "log_sha256": "468ea4c5f218cac131b1c7e071e8a72bd25b423b421c27bbe85f8961f85a9305"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\torn-checkpoint-json",
+        "${STAGE}\\negative\\torn-checkpoint-json-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 10100,
+      "exit_code": 1,
+      "log": "command-058.json",
+      "log_sha256": "fd2e19d3f32e7bd0bee59549d450d76fe61b29cd61cb57494f01c721e28550cd"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\torn-training-nstate",
+        "${STAGE}\\negative\\torn-training-nstate-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 23260,
+      "exit_code": 1,
+      "log": "command-059.json",
+      "log_sha256": "a2645491f6117068f648e923ce05d985b6101385cb62a02c7735c2b3a6a65462"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\torn-model-safetensors",
+        "${STAGE}\\negative\\torn-model-safetensors-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 24608,
+      "exit_code": 1,
+      "log": "command-060.json",
+      "log_sha256": "5eab360946fb5ec0d49902f4125b14718af795c2353eefa623c18a1a2f67da2f"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\torn-boundary-nstate",
+        "${STAGE}\\negative\\torn-boundary-nstate-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 11452,
+      "exit_code": 1,
+      "log": "command-061.json",
+      "log_sha256": "69feb210f8c4d4d5e20586679096a36ae076adef8c99cba97c027d95250b98bc"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\checkpoint-schema_version",
+        "${STAGE}\\negative\\checkpoint-schema_version-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 10396,
+      "exit_code": 1,
+      "log": "command-062.json",
+      "log_sha256": "cd9b1e5058c4d7caa5999b74eb74638e26a59bf3d94a48f9bb0bb508b9f85bb7"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\checkpoint-unexpected",
+        "${STAGE}\\negative\\checkpoint-unexpected-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 14344,
+      "exit_code": 1,
+      "log": "command-063.json",
+      "log_sha256": "0b38f23a90f917cc06abf3d68f5c3e9e2b5cdb58f5c803144725996e0240b334"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\checkpoint-pending_microbatches",
+        "${STAGE}\\negative\\checkpoint-pending_microbatches-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 7864,
+      "exit_code": 1,
+      "log": "command-064.json",
+      "log_sha256": "486922b484d7e89c1782c3a26e07d99ceecf7c01e9be2d7d401a742808b88bf0"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\checkpoint-completed_updates",
+        "${STAGE}\\negative\\checkpoint-completed_updates-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 20560,
+      "exit_code": 1,
+      "log": "command-065.json",
+      "log_sha256": "6fedff1250afc92ba64d16b4443b9eb0c3a8477a1ae5911b4174ff7868741b90"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\checkpoint-completed_train_rows_this_run",
+        "${STAGE}\\negative\\checkpoint-completed_train_rows_this_run-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 23596,
+      "exit_code": 1,
+      "log": "command-066.json",
+      "log_sha256": "a25d757a6e6d9d926dc852195870510b635071f9da3698d550a381572ebbd7ee"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\checkpoint-previous_checkpoint_sha256",
+        "${STAGE}\\negative\\checkpoint-previous_checkpoint_sha256-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 22188,
+      "exit_code": 1,
+      "log": "command-067.json",
+      "log_sha256": "17bacf690e5631e5def909afd8775a6ab4545d0d1c3c36852bcd20eac9d50f3d"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-version",
+        "${STAGE}\\negative\\rehashed-state-version-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 26784,
+      "exit_code": 1,
+      "log": "command-068.json",
+      "log_sha256": "4cff92cdcf2692c607ed4af748942c47a7b79d41fb1816402f1b1ac5dcd99c51"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-extra-field",
+        "${STAGE}\\negative\\rehashed-state-extra-field-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 5468,
+      "exit_code": 1,
+      "log": "command-069.json",
+      "log_sha256": "e6e5bb175a64f3823e6f7bf5ecc416602c02013719e72a7ebf15b5d65689ae56"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-shape",
+        "${STAGE}\\negative\\rehashed-state-shape-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 12700,
+      "exit_code": 1,
+      "log": "command-070.json",
+      "log_sha256": "e261fd3bc2faf95722feea916de11da424ef3648f9745169bc573465a3c26cd9"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-step",
+        "${STAGE}\\negative\\rehashed-state-step-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 21760,
+      "exit_code": 1,
+      "log": "command-071.json",
+      "log_sha256": "435a242529a11afda2c9a991d34a3e5a536d4ead69b2c31b5321a85cf77e695e"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-epoch",
+        "${STAGE}\\negative\\rehashed-state-epoch-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 27440,
+      "exit_code": 1,
+      "log": "command-072.json",
+      "log_sha256": "38b3d610af352dc3d3d70d7e79db89f72c3b972c148d2064d38ce5980b110b17"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-metadata",
+        "${STAGE}\\negative\\rehashed-state-metadata-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 20996,
+      "exit_code": 1,
+      "log": "command-073.json",
+      "log_sha256": "a5fd26a54e4b1589930e90c27fa51c3811be47732b4e91ff7b1d13d093eced12"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-weight-disagreement",
+        "${STAGE}\\negative\\rehashed-state-weight-disagreement-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 9620,
+      "exit_code": 1,
+      "log": "command-074.json",
+      "log_sha256": "b63d9d878c851544113ffe7d4206da0f5b0ef303ea7e6d77f326219652424289"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-nan",
+        "${STAGE}\\negative\\rehashed-state-nan-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 9192,
+      "exit_code": 1,
+      "log": "command-075.json",
+      "log_sha256": "87714a92a0681d09932ab673e70727a6881f3ac36390d1cb2f27a21a8a73c5f5"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-state-negative-v",
+        "${STAGE}\\negative\\rehashed-state-negative-v-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 26588,
+      "exit_code": 1,
+      "log": "command-076.json",
+      "log_sha256": "63a9f9c9cc6d47af3f8e297c45258182ad0db3b91878f26354f81303826203c6"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\rehashed-boundary-nonempty-accumulator",
+        "${STAGE}\\negative\\rehashed-boundary-nonempty-accumulator-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 24756,
+      "exit_code": 1,
+      "log": "command-077.json",
+      "log_sha256": "9d0ed909d82b36f0ad7c2cd1d634ea24147bfb0dba46002e04805456999604ae"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\generation-gap",
+        "${STAGE}\\negative\\generation-gap-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 7700,
+      "exit_code": 1,
+      "log": "command-078.json",
+      "log_sha256": "b3e1f6c2a2dda54204341f152e876eebea677ac667dd68fe67bbf69fd287965f"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\unexpected-generation-file",
+        "${STAGE}\\negative\\unexpected-generation-file-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 21080,
+      "exit_code": 1,
+      "log": "command-079.json",
+      "log_sha256": "0f34f54084742447fe1dca7bf05801ce2a1a2b1404e472a37468b45db09d7eb8"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\journal",
+        "${STAGE}\\negative\\existing",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 14140,
+      "exit_code": 1,
+      "log": "command-080.json",
+      "log_sha256": "17f4151661262cbae108d8b4b97af4d81c1bf67a62f6bec00ac83e56505019b0"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\regression\\journal",
+        "${STAGE}\\regression\\journal\\forbidden-nested-output",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 25912,
+      "exit_code": 1,
+      "log": "command-081.json",
+      "log_sha256": "b168482d484828d669de1ad7cdd62a9647d56b84f4feb51e76b678a98c4d6116"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\detached-source",
+        "${STAGE}\\negative\\invalid-0",
+        "--epochs",
+        "0",
+        "--checkpoint-dir",
+        "${STAGE}\\negative\\invalid-0-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 25692,
+      "exit_code": 1,
+      "log": "command-082.json",
+      "log_sha256": "85902f53f8d9800ae558ebba1d7321ba4a7b5db3414545b95af458a2dfdb5b70"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\detached-source",
+        "${STAGE}\\negative\\invalid--1",
+        "--epochs",
+        "-1",
+        "--checkpoint-dir",
+        "${STAGE}\\negative\\invalid--1-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 26800,
+      "exit_code": 2,
+      "log": "command-083.json",
+      "log_sha256": "13f63288181ba99eba84f7e211558807432c9bb41ea9ed7eae3caa40a5b3a76b"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\detached-source",
+        "${STAGE}\\negative\\invalid-10001",
+        "--epochs",
+        "10001",
+        "--checkpoint-dir",
+        "${STAGE}\\negative\\invalid-10001-journal",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 14416,
+      "exit_code": 1,
+      "log": "command-084.json",
+      "log_sha256": "e64a1f90ec9004839f51dcb489f789db7b6c8b2887e116dcfca27738bf34a349"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\detached-source",
+        "${STAGE}\\negative\\before-generation-1-discarded",
+        "--epochs",
+        "4",
+        "--checkpoint-dir",
+        "${STAGE}\\negative\\before-generation-1",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": "before-generation:1",
+      "epoch_fault": null,
+      "process_id": 9668,
+      "exit_code": 86,
+      "log": "command-085.json",
+      "log_sha256": "792c770964e6fc5d9c9934dbeaaf55596ed691af68679f5f6afced5ec4d6e452"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\before-generation-1",
+        "${STAGE}\\negative\\before-generation-1-recovered",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 2744,
+      "exit_code": 0,
+      "log": "command-086.json",
+      "log_sha256": "513a66686cb9cfef0d8abb3e85c2f781538c2b3eecbf96c18d5589a72a8ca585"
+    },
+    {
+      "arguments": [
+        "model",
+        "train",
+        "${STAGE}\\regression\\detached-source",
+        "${STAGE}\\negative\\after-state-2-discarded",
+        "--epochs",
+        "4",
+        "--checkpoint-dir",
+        "${STAGE}\\negative\\after-state-2",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "fault": "after-state:2",
+      "epoch_fault": null,
+      "process_id": 25324,
+      "exit_code": 86,
+      "log": "command-087.json",
+      "log_sha256": "ad0936a57001b94efe8f290b114fa8e00d6d42c1cfae20f2419de15e2e17a56c"
+    },
+    {
+      "arguments": [
+        "model",
+        "recover",
+        "${STAGE}\\negative\\after-state-2",
+        "${STAGE}\\negative\\after-state-2-recovered",
+        "--json"
+      ],
+      "fault": null,
+      "epoch_fault": null,
+      "process_id": 25992,
+      "exit_code": 0,
+      "log": "command-088.json",
+      "log_sha256": "2570a542572943a2860224c500951dd7d9d28be7531994da997a85553a31a996"
+    }
+  ],
+  "assertions": [
+    {
+      "name": "regression_four_epoch_result_vs_independent_dense_derivatives_and_adamw",
+      "status": "passed",
+      "finite_difference_max_absolute_error": 4.13927780940071e-11,
+      "max_absolute_errors": {
+        "parameters": 5.960464477539063e-08,
+        "first_moments": 1.4901161193847656e-08,
+        "second_moments": 2.3283064365386963e-10
+      },
+      "updates": 8,
+      "oracle": "stdlib explicit float64 tanh/MSE/CE backprop; f32 gradient, accumulation and state boundaries"
+    },
+    {
+      "name": "regression_four_hard_exit_process_chain_matches_uninterrupted_bits",
+      "status": "passed",
+      "hard_exit_phases": [
+        "after-generation:1",
+        "before-generation:2",
+        "after-generation:2",
+        "before-run:4"
+      ],
+      "source_detached": true,
+      "microbatch_rows": [
+        4,
+        4,
+        1
+      ],
+      "accumulation_window_rows": [
+        8,
+        1
+      ],
+      "recovered": {
+        "native_state_sha256": "2359c50c0016e7b83c1f01b5f44086792602e5f46f207bc31941b6119dcb1ebe",
+        "weights_sha256": "7af13edd4a39b05999cd3ca33d11ad7452e26f77095a704d041a4ffd81e9810f",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      },
+      "journal": {
+        "plan_sha256": "09767303a3475b7f670f4361db24e5c5f32ce1ac78f4c3de4716e4b0837a31cc",
+        "generations": [
+          "generation-000001",
+          "generation-000002",
+          "generation-000003",
+          "generation-000004"
+        ],
+        "latest_checkpoint_sha256": "47ad1a2d0e96bb2da25447d11bc1d51e32acbd8a26809b0a52965ddfbac7d05c"
+      }
+    },
+    {
+      "name": "regression_fully_committed_recovery_has_no_additional_update",
+      "status": "passed"
+    },
+    {
+      "name": "regression_three_completed_run_resume_segments_preserve_native_bits_and_parents",
+      "status": "passed",
+      "segments": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "recovered": {
+        "native_state_sha256": "2359c50c0016e7b83c1f01b5f44086792602e5f46f207bc31941b6119dcb1ebe",
+        "weights_sha256": "7af13edd4a39b05999cd3ca33d11ad7452e26f77095a704d041a4ffd81e9810f",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      }
+    },
+    {
+      "name": "regression_deliberate_exit_after_real_update_discards_incomplete_epoch",
+      "status": "passed",
+      "native_observation_sha256": "d993075f0efaee2c25f51981d19a96475ec997612bc393eec339f546cf8bb352",
+      "committed_step": 2,
+      "observed_uncommitted_step": 3,
+      "independent_update_max_absolute_errors": {
+        "parameters": 0.0,
+        "first_moments": 7.450580596923828e-09,
+        "second_moments": 5.820766091346741e-11
+      },
+      "recovered": {
+        "native_state_sha256": "2359c50c0016e7b83c1f01b5f44086792602e5f46f207bc31941b6119dcb1ebe",
+        "weights_sha256": "7af13edd4a39b05999cd3ca33d11ad7452e26f77095a704d041a4ffd81e9810f",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      },
+      "fault": "Observation-only in-memory AST insertion saves (p,optimizer), asserts false, then parent exits 86; pinned sources remain unchanged"
+    },
+    {
+      "name": "regression_first_epoch_real_update_exit_restarts_literal_initialization_without_generation",
+      "status": "passed",
+      "uncommitted_optimizer_step": 1,
+      "native_observation_sha256": "b0cadb6cccbef9a5ae4e340d8f9595a24e3a9ef9fc834bf567d65dd1435787d1",
+      "independent_update_max_absolute_errors": {
+        "parameters": 0.0,
+        "first_moments": 7.450580596923828e-09,
+        "second_moments": 2.3283064365386963e-10
+      },
+      "recovered": {
+        "native_state_sha256": "2359c50c0016e7b83c1f01b5f44086792602e5f46f207bc31941b6119dcb1ebe",
+        "weights_sha256": "7af13edd4a39b05999cd3ca33d11ad7452e26f77095a704d041a4ffd81e9810f",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      }
+    },
+    {
+      "name": "classification_four_epoch_result_vs_independent_dense_derivatives_and_adamw",
+      "status": "passed",
+      "finite_difference_max_absolute_error": 1.6099996336116362e-11,
+      "max_absolute_errors": {
+        "parameters": 2.9802322387695312e-08,
+        "first_moments": 3.725290298461914e-09,
+        "second_moments": 2.9103830456733704e-11
+      },
+      "updates": 8,
+      "oracle": "stdlib explicit float64 tanh/MSE/CE backprop; f32 gradient, accumulation and state boundaries"
+    },
+    {
+      "name": "classification_four_hard_exit_process_chain_matches_uninterrupted_bits",
+      "status": "passed",
+      "hard_exit_phases": [
+        "after-generation:1",
+        "before-generation:2",
+        "after-generation:2",
+        "before-run:4"
+      ],
+      "source_detached": true,
+      "microbatch_rows": [
+        4,
+        4,
+        1
+      ],
+      "accumulation_window_rows": [
+        8,
+        1
+      ],
+      "recovered": {
+        "native_state_sha256": "ccd6c4a36532a2c4ac1240b60a10bb0a936cc1942c2935637ecfefc318cbb872",
+        "weights_sha256": "1a60eef76a1006a28afd935b4843e09f45ff9bdc7656a4adc5566128e5cd9a85",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      },
+      "journal": {
+        "plan_sha256": "a1dbacb5b76843a0d14a9b4e0f699a8661a37cad9c554eca38d0888589d06e26",
+        "generations": [
+          "generation-000001",
+          "generation-000002",
+          "generation-000003",
+          "generation-000004"
+        ],
+        "latest_checkpoint_sha256": "809d63be1abed6f3c6f035963df9b5519571de101ae6060c77691c363a664f2f"
+      }
+    },
+    {
+      "name": "classification_fully_committed_recovery_has_no_additional_update",
+      "status": "passed"
+    },
+    {
+      "name": "classification_three_completed_run_resume_segments_preserve_native_bits_and_parents",
+      "status": "passed",
+      "segments": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "recovered": {
+        "native_state_sha256": "ccd6c4a36532a2c4ac1240b60a10bb0a936cc1942c2935637ecfefc318cbb872",
+        "weights_sha256": "1a60eef76a1006a28afd935b4843e09f45ff9bdc7656a4adc5566128e5cd9a85",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      }
+    },
+    {
+      "name": "classification_deliberate_exit_after_real_update_discards_incomplete_epoch",
+      "status": "passed",
+      "native_observation_sha256": "f890c5437d4ba8e974f5fc561518e94de50c44566fe66f0962297bb1c69b7ae5",
+      "committed_step": 2,
+      "observed_uncommitted_step": 3,
+      "independent_update_max_absolute_errors": {
+        "parameters": 2.9802322387695312e-08,
+        "first_moments": 1.862645149230957e-09,
+        "second_moments": 1.4551915228366852e-11
+      },
+      "recovered": {
+        "native_state_sha256": "ccd6c4a36532a2c4ac1240b60a10bb0a936cc1942c2935637ecfefc318cbb872",
+        "weights_sha256": "1a60eef76a1006a28afd935b4843e09f45ff9bdc7656a4adc5566128e5cd9a85",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      },
+      "fault": "Observation-only in-memory AST insertion saves (p,optimizer), asserts false, then parent exits 86; pinned sources remain unchanged"
+    },
+    {
+      "name": "classification_first_epoch_real_update_exit_restarts_literal_initialization_without_generation",
+      "status": "passed",
+      "uncommitted_optimizer_step": 1,
+      "native_observation_sha256": "e75c88b15ecfc8b3158332fc43741907664eff181f914ddd10c731a20403bdd1",
+      "independent_update_max_absolute_errors": {
+        "parameters": 0.0,
+        "first_moments": 9.313225746154785e-10,
+        "second_moments": 1.3642420526593924e-12
+      },
+      "recovered": {
+        "native_state_sha256": "ccd6c4a36532a2c4ac1240b60a10bb0a936cc1942c2935637ecfefc318cbb872",
+        "weights_sha256": "1a60eef76a1006a28afd935b4843e09f45ff9bdc7656a4adc5566128e5cd9a85",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      }
+    },
+    {
+      "name": "plan-schema_version_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unknown or incompatible model journal contract, executable, device or progress\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "plan-kind_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unknown or incompatible model journal contract, executable, device or progress\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "plan-unexpected_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-102\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"unknown field `unexpected`, expected one of `schema_version`, `kind`, `boundary`, `data_order`, `rng`, `budget_policy`, `runtime_binary_sha256`, `device`, `device_sha256`, `limits`, `contract`, `source_files`, `input_files`, `progress` at line 101 column 14\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "plan-boundary_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unknown or incompatible model journal contract, executable, device or progress\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "plan-data_order_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unknown or incompatible model journal contract, executable, device or progress\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "plan-rng_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unknown or incompatible model journal contract, executable, device or progress\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "plan-budget_policy_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unknown or incompatible model journal contract, executable, device or progress\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "plan-runtime_binary_sha256_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unknown or incompatible model journal contract, executable, device or progress\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "plan-device_sha256_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unknown or incompatible model journal contract, executable, device or progress\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "inventory-main-nr_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "inventory-model-nr_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "inventory-train-csv_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "inventory-validation-csv_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "inventory-nested-unused-nr_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "inventory-extra-settings-json_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "inventory-README-md_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "unused-source-added_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "coherently-rehashed-model-revision_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model declaration, native prototype, data or recorded contract disagree\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "coherently-rehashed-source-map-omission_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Model journal full input inventory changed\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "torn-checkpoint-json_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-102\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"key must be a string at line 1 column 2\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "torn-training-nstate_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "torn-model-safetensors_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "torn-boundary-nstate_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "checkpoint-schema_version_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "checkpoint-unexpected_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-102\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"unknown field `unexpected`, expected one of `schema_version`, `boundary`, `plan_sha256`, `previous_checkpoint_sha256`, `generation`, `completed_epochs_this_run`, `completed_epochs`, `completed_updates`, `completed_train_rows_this_run`, `pending_microbatches`, `files` at line 17 column 14\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "checkpoint-pending_microbatches_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "checkpoint-completed_updates_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "checkpoint-completed_train_rows_this_run_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "checkpoint-previous_checkpoint_sha256_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-version_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Unsupported native state format or version\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-extra-field_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid native state \\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-iv2albka\\\\negative\\\\rehashed-state-extra-field\\\\generations\\\\generation-000004\\\\training.nstate: unknown field `unexpected`, expected one of `format`, `version`, `payload` at line 171 column 14\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-shape_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid native state \\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-iv2albka\\\\negative\\\\rehashed-state-shape\\\\generations\\\\generation-000004\\\\training.nstate: Native tensor bits do not match its shape at line 45 column 11\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-step_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"AdamW step does not match completed epochs and the deterministic data plan\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-epoch_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Native training state metadata, epoch, or recipe differs from the recorded contract\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-metadata_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Native training state metadata, epoch, or recipe differs from the recorded contract\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-weight-disagreement_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Safetensors parameter bits differ from native training state\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-nan_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid native state \\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-iv2albka\\\\negative\\\\rehashed-state-nan\\\\generations\\\\generation-000004\\\\training.nstate: Native state contains a nonfinite f32 at line 45 column 70\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-state-negative-v_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"AdamW second moments must be nonnegative\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "rehashed-boundary-nonempty-accumulator_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Native epoch boundary counters differ from the committed state and data plan\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "generation-gap_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Checkpoint generations must be contiguous and canonically named\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "unexpected-generation-file_rejected_without_mutation",
+      "status": "passed",
+      "diagnostic": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid committed checkpoint generation 4: version, hashes, progress, state or inventory\",\"primary_span\":null}\n"
+    },
+    {
+      "name": "existing_nested_destinations_and_invalid_epoch_segments_preserved",
+      "status": "passed"
+    },
+    {
+      "name": "before-generation-1_restarts_from_latest_published_epoch",
+      "status": "passed",
+      "recovered": {
+        "native_state_sha256": "2359c50c0016e7b83c1f01b5f44086792602e5f46f207bc31941b6119dcb1ebe",
+        "weights_sha256": "7af13edd4a39b05999cd3ca33d11ad7452e26f77095a704d041a4ffd81e9810f",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      }
+    },
+    {
+      "name": "after-state-2_restarts_from_latest_published_epoch",
+      "status": "passed",
+      "recovered": {
+        "native_state_sha256": "2359c50c0016e7b83c1f01b5f44086792602e5f46f207bc31941b6119dcb1ebe",
+        "weights_sha256": "7af13edd4a39b05999cd3ca33d11ad7452e26f77095a704d041a4ffd81e9810f",
+        "completed_epochs": 4,
+        "optimizer_updates": 8
+      }
+    }
+  ],
+  "source_changes_during_verification": [],
+  "assertion_count": 56,
+  "generated_at_utc": "2026-11-10T08:13:08.263537+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neura:labeling-profile:1",
+  "title": "Neura portable labeling profile version 1",
+  "$comment": "Optional fields may be omitted but explicit null is invalid. A reusable configuration only, without source samples, source hash fields, annotations or embedded media. Register the canonical urn:neura:annotation-project:1 schema to resolve labeling definitions. Rust additionally enforces the same UTF-8 byte limits, declared-class membership, unique class setting labels and unique modality kinds as annotation projects. Missing labeling or modality entries preserve legacy behavior. Profiles configure the new-annotation palette, not the validity of existing annotations/proposals or accepted-only export.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "classes"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "name": {"type": "string", "minLength": 1, "maxLength": 256},
+    "classes": {"type": "array", "minItems": 1, "maxItems": 128, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 128}},
+    "labeling": {"$ref": "urn:neura:annotation-project:1#/$defs/labeling"}
+  }
+}

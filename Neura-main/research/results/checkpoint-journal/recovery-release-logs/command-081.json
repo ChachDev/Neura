@@ -1,0 +1,16 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\rejections\\missing-journal",
+    "${STAGE}\\rejections\\unavailable-device-output",
+    "--device",
+    "cuda:999999",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 24264,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-DEVICE-002\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"CUDA support is not compiled into this Neura build\",\"primary_span\":null,\"actual\":{\"cuda_compiled\":false,\"requested\":\"cuda:999999\"}}\n"
+}

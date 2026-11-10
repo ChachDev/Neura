@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\rejections\\rehashed-device-policy",
+    "${STAGE}\\rejections\\rehashed-device-policy-output",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 19136,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Device metadata is internally inconsistent\",\"primary_span\":null}\n"
+}

@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-09T19:36:00.461Z",
+  "sourceSha256": "75b026723100f3e257e37484886549cc38545bba3648ff613174f46a162a6a26",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "result": "passed",
+  "apiWrites": false,
+  "checks": [
+    "real pointer New object click",
+    "real pointer draw",
+    "real pointer Appeared/Disappeared/Position clicks",
+    "same annotation identity preserved",
+    "all four buttons hit-test to themselves",
+    "player does not overlap tools"
+  ],
+  "evidence": {
+    "id": "73a36a20-1a32-4624-81f1-68b4a1b8c8af",
+    "period": "#8 · От 00:01.000 до 00:04.000 · 2 положений",
+    "keyframes": 2,
+    "tools": {
+      "x": 16,
+      "y": 369.71875,
+      "width": 358,
+      "height": 71.5,
+      "top": 369.71875,
+      "right": 374,
+      "bottom": 441.21875,
+      "left": 16
+    },
+    "player": {
+      "x": 16,
+      "y": 441.21875,
+      "width": 358,
+      "height": 214,
+      "top": 441.21875,
+      "right": 374,
+      "bottom": 655.21875,
+      "left": 16
+    },
+    "quickButtons": [
+      {
+        "id": "track-new",
+        "enabled": true,
+        "uncovered": true
+      },
+      {
+        "id": "track-appeared",
+        "enabled": true,
+        "uncovered": true
+      },
+      {
+        "id": "track-disappeared",
+        "enabled": true,
+        "uncovered": true
+      },
+      {
+        "id": "track-keyframe-add",
+        "enabled": true,
+        "uncovered": true
+      }
+    ]
+  }
+}

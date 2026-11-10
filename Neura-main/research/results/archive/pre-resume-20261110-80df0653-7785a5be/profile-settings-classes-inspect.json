@@ -1,0 +1,1399 @@
+{
+  "url": "http://127.0.0.1:56250/?build=c192a969b0f6",
+  "at": "2026-11-09T20:27:48.824Z",
+  "allow": [],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "load": "load",
+      "screens": 1,
+      "filled": [
+        1
+      ],
+      "motion": {
+        "elements": 0,
+        "css": 0,
+        "transitions": 0,
+        "scripted": 0,
+        "videos": 1,
+        "playingVideos": 0
+      },
+      "metrics": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "page": {
+          "height": 900,
+          "screens": 1,
+          "words": 329,
+          "img": 0,
+          "video": 1,
+          "canvas": 0,
+          "svg": 1,
+          "sections": 5,
+          "horizontalOverflow": 0,
+          "overflowCulprits": [],
+          "uiFragments": 0,
+          "uiAbuse": false,
+          "realPictures": 1,
+          "videoCount": 1,
+          "uiPictures": 0,
+          "pictureSamples": [],
+          "blendText": 0,
+          "sideScrollers": 0,
+          "brokenImages": [],
+          "emoji": [],
+          "videosNoPoster": 1
+        },
+        "hero": {
+          "text": "sample-0003",
+          "words": 1,
+          "chars": 11,
+          "lines": 1,
+          "size": 22,
+          "vw": 1.5,
+          "font": "Segoe UI Variable",
+          "weight": 600,
+          "tracking": 0,
+          "leading": 1.25,
+          "top": 71,
+          "tag": "h1",
+          "kind": "heading",
+          "align": "left",
+          "position": "left"
+        },
+        "h1": {
+          "text": "sample-0003",
+          "words": 1,
+          "lines": 1,
+          "size": 22,
+          "font": "Segoe UI Variable"
+        },
+        "headings": [],
+        "headingSummary": {
+          "count": 0,
+          "maxLines": 0,
+          "over2Lines": 0,
+          "statements": 0,
+          "centered": 0,
+          "medianWords": null,
+          "mixedFontHeadings": 0
+        },
+        "type": {
+          "families": [
+            {
+              "family": "Segoe UI Variable",
+              "share": 1,
+              "mono": false
+            }
+          ],
+          "familyCount": 1,
+          "sizes": [
+            11,
+            12,
+            13,
+            14,
+            16,
+            20,
+            22
+          ],
+          "sizeCount": 7,
+          "notLoaded": [],
+          "body": {
+            "font": "Segoe UI Variable",
+            "size": 12,
+            "leading": 1.5,
+            "weight": 400,
+            "tracking": 0,
+            "contrast": 5.3
+          },
+          "measureChars": 142,
+          "max": {
+            "size": 22,
+            "vw": 1.5,
+            "font": "Segoe UI Variable",
+            "text": "sample-0003"
+          },
+          "monoShare": 0,
+          "monoProseShare": 0,
+          "monoFamilies": [],
+          "monoSamples": [],
+          "microLabels": 0,
+          "microLabelShare": 0,
+          "microSamples": [],
+          "upperShare": 0,
+          "centerShare": 0.16,
+          "smallText": 34
+        },
+        "eyebrows": [],
+        "numbered": [],
+        "color": {
+          "bodyBg": "#f3f7f8",
+          "bodyBgHsl": {
+            "h": 192,
+            "s": 0.26,
+            "l": 0.96
+          },
+          "dark": false,
+          "sectionBgs": [
+            {
+              "color": "#ffffff",
+              "top": 56,
+              "hsl": {
+                "h": 0,
+                "s": 0,
+                "l": 1
+              }
+            },
+            {
+              "color": "#f3f5f6",
+              "top": 201,
+              "hsl": {
+                "h": 200,
+                "s": 0.14,
+                "l": 0.96
+              }
+            }
+          ],
+          "textColors": [
+            {
+              "color": "#55626a",
+              "share": 0.76
+            },
+            {
+              "color": "#172025",
+              "share": 0.21
+            },
+            {
+              "color": "#1b6c80",
+              "share": 0.01
+            },
+            {
+              "color": "#a12e34",
+              "share": 0.01
+            },
+            {
+              "color": "#ffffff",
+              "share": 0.01
+            }
+          ],
+          "button": {
+            "bg": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "s": 0,
+              "l": 1
+            },
+            "fg": "#172025"
+          },
+          "lowContrast": []
+        },
+        "buttons": {
+          "count": 31,
+          "inHero": 31,
+          "radius": 6,
+          "height": 30,
+          "withShadow": 0,
+          "withGradient": 0,
+          "mono": 0,
+          "upper": 0,
+          "heroLabels": [
+            "Датасет",
+            "Обновить",
+            "Сохранить",
+            "Объекты видео",
+            "Весь образец"
+          ]
+        },
+        "surfaces": {
+          "shadowStatic": 0,
+          "shadowOverlay": 0,
+          "shadowSamples": [],
+          "gradients": 0,
+          "scrims": 0,
+          "gradientSamples": [],
+          "gradientText": 0,
+          "hairlines": 6,
+          "hairlineSamples": [
+            "div#custom-player.custom-player 850px",
+            "div.annotation-toolbar 886px",
+            "footer.work-footer 886px",
+            "aside.inspector 316px",
+            "nav#configuration-tabs.configuration-tabs 758px"
+          ],
+          "outlinedBoxes": 6,
+          "dashed": 0,
+          "blurred": 0,
+          "roundedBoxes": 4,
+          "boxRadius": 6,
+          "squareMedia": 0,
+          "roundedMedia": 1,
+          "mediaRadius": 6,
+          "textShadow": 0,
+          "cardRows": []
+        },
+        "heroMedia": [
+          {
+            "type": "video",
+            "ratio": 0.18
+          }
+        ],
+        "nav": {
+          "links": 0,
+          "fixed": false,
+          "height": 56,
+          "floatingPill": false,
+          "blur": false
+        },
+        "fontsLoaded": []
+      },
+      "layout": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "pageH": 900,
+        "margins": {
+          "left": 14,
+          "right": 29
+        },
+        "sections": [],
+        "gaps": [],
+        "h1s": [
+          {
+            "text": "sample-0003",
+            "size": 22,
+            "top": 71,
+            "firstScreen": true
+          },
+          {
+            "text": "Настроить датасет",
+            "size": 20,
+            "top": 77,
+            "firstScreen": true
+          }
+        ],
+        "edgeText": [],
+        "edges": [
+          {
+            "x": 1136,
+            "n": 3
+          },
+          {
+            "x": 20,
+            "n": 1
+          },
+          {
+            "x": 253,
+            "n": 1
+          }
+        ],
+        "leftBlocks": 5,
+        "bodySize": 12,
+        "stage": false,
+        "explains": false,
+        "slivers": [],
+        "voidShare": 0.06,
+        "voidBox": {
+          "x": 1140,
+          "y": 600,
+          "w": 300,
+          "h": 240
+        }
+      },
+      "app": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "dark": false,
+        "ground": "#f3f7f8",
+        "sidebar": {
+          "w": 228,
+          "tag": "aside",
+          "links": 6,
+          "share": 0.16
+        },
+        "topbar": null,
+        "canvas": {
+          "left": 19,
+          "right": 29
+        },
+        "hero": {
+          "text": "sample-0003",
+          "words": 1,
+          "chars": 11,
+          "lines": 1,
+          "size": 22,
+          "vw": 1.5,
+          "font": "Segoe UI Variable",
+          "weight": 600,
+          "tracking": 0,
+          "leading": 1.25,
+          "top": 71,
+          "tag": "h1",
+          "kind": "heading",
+          "align": "left",
+          "position": "left"
+        },
+        "charts": 0,
+        "layout": {
+          "panels": 3,
+          "firstScreen": 3,
+          "ragged": [],
+          "voids": []
+        },
+        "tiles": 0,
+        "panels": {
+          "count": 11,
+          "radii": [
+            [
+              0,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              16,
+              1
+            ],
+            [
+              12,
+              1
+            ]
+          ],
+          "heavyBorders": 0,
+          "borderSamples": [],
+          "heavyShadows": 0,
+          "softShadows": 0,
+          "shadowSamples": [],
+          "glass": 0
+        },
+        "chips": {
+          "count": 0,
+          "hues": 0,
+          "samples": []
+        },
+        "numbers": {
+          "cells": 0,
+          "leftAligned": 0,
+          "figures": 0,
+          "tabularShare": null,
+          "kpiMax": null
+        },
+        "rows": null,
+        "chartHues": 0,
+        "placeholders": [],
+        "type": {
+          "under13": 0.54,
+          "tiny": 0,
+          "tinySamples": [],
+          "sizes": [
+            11,
+            12,
+            13,
+            14,
+            16,
+            20,
+            22
+          ]
+        },
+        "title": {
+          "text": "sample-0003",
+          "size": 22,
+          "top": 71
+        },
+        "colourShare": 0
+      },
+      "consoleErrors": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "load": "load",
+      "screens": 1,
+      "filled": [
+        1
+      ],
+      "motion": {
+        "elements": 0,
+        "css": 0,
+        "transitions": 0,
+        "scripted": 0,
+        "videos": 1,
+        "playingVideos": 0
+      },
+      "metrics": {
+        "viewport": {
+          "w": 768,
+          "h": 1024
+        },
+        "page": {
+          "height": 1024,
+          "screens": 1,
+          "words": 191,
+          "img": 0,
+          "video": 1,
+          "canvas": 0,
+          "svg": 1,
+          "sections": 5,
+          "horizontalOverflow": 0,
+          "overflowCulprits": [],
+          "uiFragments": 0,
+          "uiAbuse": false,
+          "realPictures": 1,
+          "videoCount": 1,
+          "uiPictures": 0,
+          "pictureSamples": [],
+          "blendText": 0,
+          "sideScrollers": 0,
+          "brokenImages": [],
+          "emoji": [],
+          "videosNoPoster": 1
+        },
+        "hero": {
+          "text": "sample-0003",
+          "words": 1,
+          "chars": 11,
+          "lines": 1,
+          "size": 22,
+          "vw": 2.9,
+          "font": "Segoe UI Variable",
+          "weight": 600,
+          "tracking": 0,
+          "leading": 1.25,
+          "top": 110,
+          "tag": "h1",
+          "kind": "heading",
+          "align": "left",
+          "position": "left"
+        },
+        "h1": {
+          "text": "sample-0003",
+          "words": 1,
+          "lines": 1,
+          "size": 22,
+          "font": "Segoe UI Variable"
+        },
+        "headings": [],
+        "headingSummary": {
+          "count": 0,
+          "maxLines": 0,
+          "over2Lines": 0,
+          "statements": 0,
+          "centered": 0,
+          "medianWords": null,
+          "mixedFontHeadings": 0
+        },
+        "type": {
+          "families": [
+            {
+              "family": "Segoe UI Variable",
+              "share": 1,
+              "mono": false
+            }
+          ],
+          "familyCount": 1,
+          "sizes": [
+            11,
+            12,
+            13,
+            14,
+            16,
+            20,
+            22
+          ],
+          "sizeCount": 7,
+          "notLoaded": [],
+          "body": {
+            "font": "Segoe UI Variable",
+            "size": 12,
+            "leading": 1.4,
+            "weight": 400,
+            "tracking": 0,
+            "contrast": 5.7
+          },
+          "measureChars": 123,
+          "max": {
+            "size": 22,
+            "vw": 2.9,
+            "font": "Segoe UI Variable",
+            "text": "sample-0003"
+          },
+          "monoShare": 0,
+          "monoProseShare": 0,
+          "monoFamilies": [],
+          "monoSamples": [],
+          "microLabels": 0,
+          "microLabelShare": 0,
+          "microSamples": [],
+          "upperShare": 0,
+          "centerShare": 0.28,
+          "smallText": 21
+        },
+        "eyebrows": [],
+        "numbered": [],
+        "color": {
+          "bodyBg": "#f3f7f8",
+          "bodyBgHsl": {
+            "h": 192,
+            "s": 0.26,
+            "l": 0.96
+          },
+          "dark": false,
+          "sectionBgs": [
+            {
+              "color": "#ffffff",
+              "top": 96,
+              "hsl": {
+                "h": 0,
+                "s": 0,
+                "l": 1
+              }
+            },
+            {
+              "color": "#f3f5f6",
+              "top": 240,
+              "hsl": {
+                "h": 200,
+                "s": 0.14,
+                "l": 0.96
+              }
+            },
+            {
+              "color": "#111111",
+              "top": 248,
+              "hsl": {
+                "h": 0,
+                "s": 0,
+                "l": 0.07
+              }
+            }
+          ],
+          "textColors": [
+            {
+              "color": "#55626a",
+              "share": 0.67
+            },
+            {
+              "color": "#172025",
+              "share": 0.28
+            },
+            {
+              "color": "#a12e34",
+              "share": 0.02
+            },
+            {
+              "color": "#ffffff",
+              "share": 0.01
+            },
+            {
+              "color": "#1b6c80",
+              "share": 0.01
+            }
+          ],
+          "button": {
+            "bg": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "s": 0,
+              "l": 1
+            },
+            "fg": "#172025"
+          },
+          "lowContrast": []
+        },
+        "buttons": {
+          "count": 26,
+          "inHero": 26,
+          "radius": 6,
+          "height": 40,
+          "withShadow": 0,
+          "withGradient": 0,
+          "mono": 0,
+          "upper": 0,
+          "heroLabels": [
+            "Датасет",
+            "Сохранить",
+            "Объекты видео",
+            "Весь образец",
+            "Отрезок"
+          ]
+        },
+        "surfaces": {
+          "shadowStatic": 0,
+          "shadowOverlay": 0,
+          "shadowSamples": [],
+          "gradients": 0,
+          "scrims": 0,
+          "gradientSamples": [],
+          "gradientText": 0,
+          "hairlines": 5,
+          "hairlineSamples": [
+            "div#custom-player.custom-player 736px",
+            "div.annotation-toolbar 768px",
+            "footer.work-footer 768px",
+            "nav#configuration-tabs.configuration-tabs 734px",
+            "footer.configuration-footer 734px"
+          ],
+          "outlinedBoxes": 5,
+          "dashed": 0,
+          "blurred": 0,
+          "roundedBoxes": 2,
+          "boxRadius": 6,
+          "squareMedia": 0,
+          "roundedMedia": 1,
+          "mediaRadius": 6,
+          "textShadow": 0,
+          "cardRows": []
+        },
+        "heroMedia": [
+          {
+            "type": "video",
+            "ratio": 0.35
+          }
+        ],
+        "nav": {
+          "links": 0,
+          "fixed": false,
+          "height": 52,
+          "floatingPill": false,
+          "blur": false
+        },
+        "fontsLoaded": []
+      },
+      "layout": {
+        "viewport": {
+          "w": 768,
+          "h": 1024
+        },
+        "pageH": 1024,
+        "margins": {
+          "left": 16,
+          "right": 12
+        },
+        "sections": [],
+        "gaps": [],
+        "h1s": [
+          {
+            "text": "sample-0003",
+            "size": 22,
+            "top": 110,
+            "firstScreen": true
+          },
+          {
+            "text": "Настроить датасет",
+            "size": 20,
+            "top": 139,
+            "firstScreen": true
+          }
+        ],
+        "edgeText": [],
+        "edges": [
+          {
+            "x": 18,
+            "n": 1
+          }
+        ],
+        "leftBlocks": 1,
+        "bodySize": 12,
+        "stage": false,
+        "explains": false,
+        "slivers": [],
+        "voidShare": 0,
+        "voidBox": null
+      },
+      "app": {
+        "viewport": {
+          "w": 768,
+          "h": 1024
+        },
+        "dark": false,
+        "ground": "#f3f7f8",
+        "sidebar": null,
+        "topbar": {
+          "h": 52
+        },
+        "canvas": {
+          "left": 16,
+          "right": 12
+        },
+        "hero": {
+          "text": "sample-0003",
+          "words": 1,
+          "chars": 11,
+          "lines": 1,
+          "size": 22,
+          "vw": 2.9,
+          "font": "Segoe UI Variable",
+          "weight": 600,
+          "tracking": 0,
+          "leading": 1.25,
+          "top": 110,
+          "tag": "h1",
+          "kind": "heading",
+          "align": "left",
+          "position": "left"
+        },
+        "charts": 0,
+        "layout": {
+          "panels": 2,
+          "firstScreen": 2,
+          "ragged": [],
+          "voids": []
+        },
+        "tiles": 0,
+        "panels": {
+          "count": 7,
+          "radii": [
+            [
+              5,
+              4
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              12,
+              1
+            ]
+          ],
+          "heavyBorders": 0,
+          "borderSamples": [],
+          "heavyShadows": 0,
+          "softShadows": 0,
+          "shadowSamples": [],
+          "glass": 0
+        },
+        "chips": {
+          "count": 0,
+          "hues": 0,
+          "samples": []
+        },
+        "numbers": {
+          "cells": 0,
+          "leftAligned": 0,
+          "figures": 0,
+          "tabularShare": null,
+          "kpiMax": null
+        },
+        "rows": null,
+        "chartHues": 0,
+        "placeholders": [],
+        "type": {
+          "under13": 0.54,
+          "tiny": 0,
+          "tinySamples": [],
+          "sizes": [
+            11,
+            12,
+            13,
+            14,
+            16,
+            20,
+            22
+          ]
+        },
+        "title": {
+          "text": "sample-0003",
+          "size": 22,
+          "top": 110
+        },
+        "colourShare": 0.001
+      },
+      "consoleErrors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "load": "load",
+      "screens": 1,
+      "filled": [
+        1
+      ],
+      "motion": {
+        "elements": 0,
+        "css": 0,
+        "transitions": 0,
+        "scripted": 0,
+        "videos": 1,
+        "playingVideos": 0
+      },
+      "metrics": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "page": {
+          "height": 844,
+          "screens": 1,
+          "words": 185,
+          "img": 0,
+          "video": 1,
+          "canvas": 0,
+          "svg": 1,
+          "sections": 5,
+          "horizontalOverflow": 0,
+          "overflowCulprits": [],
+          "uiFragments": 0,
+          "uiAbuse": false,
+          "realPictures": 1,
+          "videoCount": 1,
+          "uiPictures": 0,
+          "pictureSamples": [],
+          "blendText": 0,
+          "sideScrollers": 0,
+          "brokenImages": [],
+          "emoji": [],
+          "videosNoPoster": 1
+        },
+        "hero": {
+          "text": "sample-0003",
+          "words": 1,
+          "chars": 11,
+          "lines": 1,
+          "size": 19,
+          "vw": 4.9,
+          "font": "Segoe UI Variable",
+          "weight": 600,
+          "tracking": 0,
+          "leading": 1.25,
+          "top": 110,
+          "tag": "h1",
+          "kind": "heading",
+          "align": "left",
+          "position": "left"
+        },
+        "h1": {
+          "text": "sample-0003",
+          "words": 1,
+          "lines": 1,
+          "size": 19,
+          "font": "Segoe UI Variable"
+        },
+        "headings": [],
+        "headingSummary": {
+          "count": 0,
+          "maxLines": 0,
+          "over2Lines": 0,
+          "statements": 0,
+          "centered": 0,
+          "medianWords": null,
+          "mixedFontHeadings": 0
+        },
+        "type": {
+          "families": [
+            {
+              "family": "Segoe UI Variable",
+              "share": 1,
+              "mono": false
+            }
+          ],
+          "familyCount": 1,
+          "sizes": [
+            11,
+            12,
+            13,
+            14,
+            16,
+            19,
+            20
+          ],
+          "sizeCount": 7,
+          "notLoaded": [],
+          "body": {
+            "font": "Segoe UI Variable",
+            "size": 11,
+            "leading": 1.4,
+            "weight": 400,
+            "tracking": 0,
+            "contrast": 5.7
+          },
+          "measureChars": 65,
+          "max": {
+            "size": 20,
+            "vw": 5.1,
+            "font": "Segoe UI Variable",
+            "text": "Настроить датасет"
+          },
+          "monoShare": 0,
+          "monoProseShare": 0,
+          "monoFamilies": [],
+          "monoSamples": [],
+          "microLabels": 0,
+          "microLabelShare": 0,
+          "microSamples": [],
+          "upperShare": 0,
+          "centerShare": 0.28,
+          "smallText": 24
+        },
+        "eyebrows": [],
+        "numbered": [],
+        "color": {
+          "bodyBg": "#f3f7f8",
+          "bodyBgHsl": {
+            "h": 192,
+            "s": 0.26,
+            "l": 0.96
+          },
+          "dark": false,
+          "sectionBgs": [
+            {
+              "color": "#ffffff",
+              "top": 96,
+              "hsl": {
+                "h": 0,
+                "s": 0,
+                "l": 1
+              }
+            },
+            {
+              "color": "#f3f5f6",
+              "top": 244,
+              "hsl": {
+                "h": 200,
+                "s": 0.14,
+                "l": 0.96
+              }
+            }
+          ],
+          "textColors": [
+            {
+              "color": "#55626a",
+              "share": 0.67
+            },
+            {
+              "color": "#172025",
+              "share": 0.29
+            },
+            {
+              "color": "#a12e34",
+              "share": 0.02
+            },
+            {
+              "color": "#ffffff",
+              "share": 0.01
+            }
+          ],
+          "button": {
+            "bg": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "s": 0,
+              "l": 1
+            },
+            "fg": "#172025"
+          },
+          "lowContrast": []
+        },
+        "buttons": {
+          "count": 22,
+          "inHero": 22,
+          "radius": 6,
+          "height": 34,
+          "withShadow": 0,
+          "withGradient": 0,
+          "mono": 0,
+          "upper": 0,
+          "heroLabels": [
+            "Сохранить",
+            "Объекты видео",
+            "Весь образец",
+            "Объект на кадре",
+            "Повторить"
+          ]
+        },
+        "surfaces": {
+          "shadowStatic": 0,
+          "shadowOverlay": 0,
+          "shadowSamples": [],
+          "gradients": 0,
+          "scrims": 0,
+          "gradientSamples": [],
+          "gradientText": 0,
+          "hairlines": 5,
+          "hairlineSamples": [
+            "div#custom-player.custom-player 358px",
+            "div.annotation-toolbar 390px",
+            "footer.work-footer 390px",
+            "nav#configuration-tabs.configuration-tabs 372px",
+            "footer.configuration-footer 372px"
+          ],
+          "outlinedBoxes": 5,
+          "dashed": 0,
+          "blurred": 0,
+          "roundedBoxes": 2,
+          "boxRadius": 6,
+          "squareMedia": 0,
+          "roundedMedia": 1,
+          "mediaRadius": 6,
+          "textShadow": 0,
+          "cardRows": [
+            {
+              "count": 4,
+              "iconTopped": false,
+              "rounded": false,
+              "top": 340
+            }
+          ]
+        },
+        "heroMedia": [
+          {
+            "type": "video",
+            "ratio": 0.17
+          }
+        ],
+        "nav": {
+          "links": 0,
+          "fixed": false,
+          "height": 52,
+          "floatingPill": false,
+          "blur": false
+        },
+        "fontsLoaded": []
+      },
+      "layout": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "pageH": 844,
+        "margins": {
+          "left": 16,
+          "right": 12
+        },
+        "sections": [],
+        "gaps": [],
+        "h1s": [
+          {
+            "text": "sample-0003",
+            "size": 19,
+            "top": 110,
+            "firstScreen": true
+          },
+          {
+            "text": "Настроить датасет",
+            "size": 20,
+            "top": 29,
+            "firstScreen": true
+          }
+        ],
+        "edgeText": [],
+        "edges": [
+          {
+            "x": 18,
+            "n": 1
+          }
+        ],
+        "leftBlocks": 1,
+        "bodySize": 11,
+        "stage": false,
+        "explains": false,
+        "slivers": [],
+        "voidShare": 0,
+        "voidBox": null
+      },
+      "app": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "dark": false,
+        "ground": "#f3f7f8",
+        "sidebar": null,
+        "topbar": {
+          "h": 52
+        },
+        "canvas": {
+          "left": 16,
+          "right": 12
+        },
+        "hero": {
+          "text": "sample-0003",
+          "words": 1,
+          "chars": 11,
+          "lines": 1,
+          "size": 19,
+          "vw": 4.9,
+          "font": "Segoe UI Variable",
+          "weight": 600,
+          "tracking": 0,
+          "leading": 1.25,
+          "top": 110,
+          "tag": "h1",
+          "kind": "heading",
+          "align": "left",
+          "position": "left"
+        },
+        "charts": 0,
+        "layout": {
+          "panels": 2,
+          "firstScreen": 2,
+          "ragged": [],
+          "voids": []
+        },
+        "tiles": 0,
+        "panels": {
+          "count": 7,
+          "radii": [
+            [
+              5,
+              4
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              8,
+              1
+            ]
+          ],
+          "heavyBorders": 0,
+          "borderSamples": [],
+          "heavyShadows": 0,
+          "softShadows": 0,
+          "shadowSamples": [],
+          "glass": 0
+        },
+        "chips": {
+          "count": 0,
+          "hues": 0,
+          "samples": []
+        },
+        "numbers": {
+          "cells": 0,
+          "leftAligned": 0,
+          "figures": 0,
+          "tabularShare": null,
+          "kpiMax": null
+        },
+        "rows": null,
+        "chartHues": 0,
+        "placeholders": [],
+        "type": {
+          "under13": 0.57,
+          "tiny": 0,
+          "tinySamples": [],
+          "sizes": [
+            11,
+            12,
+            13,
+            14,
+            16,
+            19,
+            20
+          ]
+        },
+        "title": {
+          "text": "sample-0003",
+          "size": 19,
+          "top": 110
+        },
+        "colourShare": 0.001
+      },
+      "consoleErrors": []
+    }
+  ],
+  "findings": [
+    {
+      "level": "WARN",
+      "id": "no-poster",
+      "width": 1440,
+      "message": "1 clip(s) without a poster.",
+      "fix": "Give every clip a poster frame: in the study of 100 Sites of the Day only 31% had one, and the blank or grey boxes before the clips played were recorded as faults (references/imagery.md §11).",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "level": "WARN",
+      "id": "many-h1",
+      "width": 1440,
+      "message": "2 h1 elements.",
+      "fix": "One h1 per page; section titles are h2.",
+      "alsoAt": [
+        768,
+        390
+      ]
+    },
+    {
+      "level": "WARN",
+      "id": "tiny-text",
+      "width": 1440,
+      "message": "54% of the text is under 13px.",
+      "fix": "Data and labels read at 13–14px; keep 11–12px for sublines and axis ticks.",
+      "alsoAt": [
+        768,
+        390
+      ]
+    }
+  ],
+  "images": [
+    {
+      "viewport": "desktop",
+      "width": 1440,
+      "fold": "profile-settings-inspect-classes-desktop-fold.jpg",
+      "pages": [
+        "profile-settings-inspect-classes-desktop-page-01.jpg"
+      ],
+      "film": []
+    },
+    {
+      "viewport": "tablet",
+      "width": 768,
+      "fold": "profile-settings-inspect-classes-tablet-fold.jpg",
+      "pages": [
+        "profile-settings-inspect-classes-tablet-page-01.jpg"
+      ],
+      "film": []
+    },
+    {
+      "viewport": "mobile",
+      "width": 390,
+      "fold": "profile-settings-inspect-classes-mobile-fold.jpg",
+      "pages": [
+        "profile-settings-inspect-classes-mobile-page-01.jpg"
+      ],
+      "film": []
+    }
+  ],
+  "configurationEvidence": [
+    {
+      "viewport": 1440,
+      "tab": "classes",
+      "dialog": {
+        "x": 340,
+        "y": 51.5,
+        "width": 760,
+        "height": 796.984375,
+        "top": 51.5,
+        "right": 1100,
+        "bottom": 848.484375,
+        "left": 340
+      },
+      "body": {
+        "x": 341,
+        "y": 228.5,
+        "width": 758,
+        "height": 524.59375,
+        "top": 228.5,
+        "right": 1099,
+        "bottom": 753.09375,
+        "left": 341
+      },
+      "apply": {
+        "x": 975.921875,
+        "y": 766.09375,
+        "width": 101.078125,
+        "height": 37,
+        "top": 766.09375,
+        "right": 1077,
+        "bottom": 803.09375,
+        "left": 975.921875
+      },
+      "title": "Настроить датасет",
+      "bodyScrollHeight": 525
+    },
+    {
+      "viewport": 768,
+      "tab": "classes",
+      "dialog": {
+        "x": 16,
+        "y": 113.5,
+        "width": 736,
+        "height": 796.984375,
+        "top": 113.5,
+        "right": 752,
+        "bottom": 910.484375,
+        "left": 16
+      },
+      "body": {
+        "x": 17,
+        "y": 290.5,
+        "width": 734,
+        "height": 524.59375,
+        "top": 290.5,
+        "right": 751,
+        "bottom": 815.09375,
+        "left": 17
+      },
+      "apply": {
+        "x": 627.921875,
+        "y": 828.09375,
+        "width": 101.078125,
+        "height": 37,
+        "top": 828.09375,
+        "right": 729,
+        "bottom": 865.09375,
+        "left": 627.921875
+      },
+      "title": "Настроить датасет",
+      "bodyScrollHeight": 525
+    },
+    {
+      "viewport": 390,
+      "tab": "classes",
+      "dialog": {
+        "x": 8,
+        "y": 8,
+        "width": 374,
+        "height": 828,
+        "top": 8,
+        "right": 382,
+        "bottom": 836,
+        "left": 8
+      },
+      "body": {
+        "x": 9,
+        "y": 177,
+        "width": 372,
+        "height": 519.21875,
+        "top": 177,
+        "right": 381,
+        "bottom": 696.21875,
+        "left": 9
+      },
+      "apply": {
+        "x": 263.921875,
+        "y": 743.21875,
+        "width": 101.078125,
+        "height": 37,
+        "top": 743.21875,
+        "right": 365,
+        "bottom": 780.21875,
+        "left": 263.921875
+      },
+      "title": "Настроить датасет",
+      "bodyScrollHeight": 681
+    }
+  ],
+  "source": "crates/neura-cli/assets/label-studio.html",
+  "sourceSha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+  "servedHtmlSha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+  "visualReview": {
+    "allPngsViewed": true,
+    "failures": 0,
+    "mutations": "Browser-only draft. No project POST or saved source changes.",
+    "warnings": [
+      "no-poster: inactive user-media video behind the modal needs no marketing poster; real media is served directly.",
+      "many-h1: native modal has its own h1 while the original work pane is inert behind it.",
+      "tiny-text: 11–12px metadata and help match the existing dense editor; labels and inputs remain 13–14px."
+    ]
+  },
+  "finalPngs": [
+    "profile-settings-classes.png",
+    "profile-settings-classes-tablet.png",
+    "profile-settings-classes-mobile.png"
+  ]
+}

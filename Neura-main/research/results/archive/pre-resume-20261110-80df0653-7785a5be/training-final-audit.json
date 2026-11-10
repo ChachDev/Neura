@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-09T22:08:37.490927+00:00",
+  "current_hashes_verified": 227,
+  "binary_sha256": "a2b412fafc51fc99e4939e396c33dd1d8a9e8090c439a4da7e1e2a023f4feb97",
+  "rust_tests": 255,
+  "training_core_gates": 17,
+  "studio_html": "unchanged",
+  "demo_step": 40,
+  "report_sha256": {
+    "training-release-checks.json": "21ad3cf44be56446efa3a824b54cb5c111d22ffbbbb93268ec635d1bf003d59d",
+    "training-core.json": "123c44bdb74390e0ff1a40a300c049bc9ef597d010abc5f642a52870d9d957c0",
+    "text-workflow.json": "28c12d833cd0254b683fc56c53b023f8113fa15c7aa25cee37b87c65ab793815",
+    "neura-smoke.json": "ed9311332725c963f83d30687e60de5ad6e0349c37a392dc04cec7499c1d3fc8",
+    "data-workflow.json": "42523b7222fe7c892d1c52845b7703090d383815d3dd2e26d89f170043aec74a",
+    "labeling-configuration-workflow.json": "f174640c95c73abddd1292ed9ba1c8c29c75fc0e8869d1bd7327402081d0f5b2",
+    "training-demo.json": "e38c58319ee1682625c79a0d4c288a8696254fbc7920d98a59ac6dde9654f882"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "origin": "http://127.0.0.1:56252",
+  "method": "Actual installed-browser keyboard/pointer input, public configuration form controls, UI save/reload/download/import, and read-only DOM/API assertions. Initial proposal fixtures are seeded through the ordinary annotation API.",
+  "test_file": {
+    "path": "tests/label_studio_configuration.mjs",
+    "sha256": "f8301fc771210271cd97ec2a2e56b6f8345243a584cae5ccb6ca071378544c31"
+  },
+  "assertions": [
+    {
+      "name": "canceling configuration keeps an existing unsaved annotation and leaves server configuration untouched",
+      "status": "passed"
+    },
+    {
+      "name": "add Unicode class with default color/description and literal instructions; Apply stays local and global Save preserves annotation drafts",
+      "status": "passed"
+    },
+    {
+      "name": "new class labels an actual drawn image box using its persistent default color and survives save/reload",
+      "status": "passed",
+      "id": "4e6744db-a3f0-48d6-977e-fb2028925fdc",
+      "label": "новый класс QA",
+      "color": "#25956b",
+      "target": {
+        "height": 0.27,
+        "kind": "box",
+        "width": 0.27,
+        "x": 0.15,
+        "y": 0.15
+      }
+    },
+    {
+      "name": "renaming a used class and atomic Undo preserve all statuses, ids, provenance, targets and explicit per-mark colors",
+      "status": "passed"
+    },
+    {
+      "name": "used-class deletion is blocked while a newly added unused class can be removed without changing marks",
+      "status": "passed"
+    },
+    {
+      "name": "class reordering persists and physical digit shortcuts follow new visible order without relabeling old annotations",
+      "status": "passed",
+      "order": [
+        "новый класс QA",
+        "переименован QA",
+        "проблема",
+        "вопрос"
+      ]
+    },
+    {
+      "name": "class default color edits affect future marks while explicit annotation colors and model provenance remain unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "per-modality tool profiles restrict new creation and keyboard shortcuts while existing boxes remain visible and editable",
+      "status": "passed"
+    },
+    {
+      "name": "settings inputs absorb annotation shortcuts and Cancel restores the unchanged configuration",
+      "status": "passed"
+    },
+    {
+      "name": "actual UI profile download contains configuration only; importing it stages reusable settings until Apply and Save",
+      "status": "passed",
+      "profile_download": {
+        "path": "research/results/configuration-profile-download-1794256117143/neura-labeling-profile.json",
+        "sha256": "94f9dca61013555255fb2b007df568c49b87ecbe561fdb314a94c8e17cb49374"
+      },
+      "imported_class": "imported profile QA"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "research/results/configuration-qa-class-added.png",
+      "sha256": "898ce2d60b9eb00073b171ae5b278beec1936bde3d717beb43f019029cbfafb1"
+    },
+    {
+      "path": "research/results/configuration-qa-new-class-labeled.png",
+      "sha256": "daae21b3c981f6cd11d968a3d32aeedf127630f42620d51266561a7fd4765f0f"
+    },
+    {
+      "path": "research/results/configuration-qa-used-class-renamed.png",
+      "sha256": "3d9409bd2b2c564ad7f7ff4937f635660f92d3444c61b843f438ef5787a6b57b"
+    },
+    {
+      "path": "research/results/configuration-qa-restricted-tools-old-marks.png",
+      "sha256": "83bebe4254013ee1fadc2de2180cfde8f41125644ab600b4764357c90cdf4d0c"
+    },
+    {
+      "path": "research/results/configuration-qa-profile-imported.png",
+      "sha256": "750062abaf954afdfba2618c7da891333af6a1f928623cce975dbbdc4d4ec9df"
+    }
+  ],
+  "source_html": {
+    "path": "crates/neura-cli/assets/label-studio.html",
+    "sha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+    "bytes": 215107
+  },
+  "environment": {
+    "node": "v24.21.0",
+    "browser": "Chrome/157.0.8103.38"
+  },
+  "generated_at_utc": "2026-11-09T20:28:37.613Z",
+  "console_errors": [],
+  "network_errors": []
+}

@@ -1,0 +1,527 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-10T01:45:37.356379+00:00",
+  "scope": "Post-audit CLI regressions and guarded diagnostic counterexamples, not model-training throughput or general memory savings",
+  "cpu_binary": {
+    "path": "dist/neura.exe",
+    "sha256": "80df06532fccbd23f0dc0bd9ea544dacb9de44ea79f2835975de38e79f167aa0"
+  },
+  "cuda_binary": {
+    "path": "dist/cuda/neura.exe",
+    "sha256": "7785a5be346d529df89b3c09e551fbf215bc561811180c30589a8fafbb33241a"
+  },
+  "test_file": {
+    "path": "target/run_audit_regressions.py",
+    "sha256": "fc62ce900196f86d5353555f53e5c71d18969cfd7fef7dbb06b5b105b50e460e"
+  },
+  "checks": [
+    {
+      "name": "obligation-dag-35",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\obligation-dag-35.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/obligation-dag-35.nr",
+      "source_sha256": "3db4c5229235171c93025f3211485f6ab56d9ba7ed425e3a39fe456e5f02826d",
+      "exit_code": 0,
+      "check_status": "guarded",
+      "diagnostic_codes": [],
+      "diagnostic_count": 0,
+      "stdout_bytes": 25762,
+      "stdout_sha256": "cd47bcc5bd7eabd1c2e142090db7ee45808509d7bc12c8137ca1f309b6b98a6e",
+      "assertions_passed": true
+    },
+    {
+      "name": "obligation-dag-known-empty",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\obligation-dag-known-empty.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/obligation-dag-known-empty.nr",
+      "source_sha256": "b85df0ffad281f20ca0b13c6454066eefe077495e8ecf3594ae02a2604d1346f",
+      "exit_code": 1,
+      "check_status": "invalid",
+      "diagnostic_codes": [
+        "NR-SHAPE-001"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 26948,
+      "stdout_sha256": "c41148896e1139bb7747b4ad161f211078120c0163e55993da997f124132f7f4",
+      "assertions_passed": true
+    },
+    {
+      "name": "identifier-byte-expansion",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\identifier-byte-expansion.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/identifier-byte-expansion.nr",
+      "source_sha256": "3324805f357654286161c757b358434386497692ab12173b4b7e3fc0bb3d9456",
+      "exit_code": 1,
+      "check_status": "unsupported",
+      "diagnostic_codes": [
+        "NR-UNSUPPORTED-016",
+        "NR-UNSUPPORTED-016"
+      ],
+      "diagnostic_count": 2,
+      "stdout_bytes": 1067,
+      "stdout_sha256": "fe91086d570114534f728a4a70f265c1a58ef2bb821067132b8d3660a70a3291",
+      "assertions_passed": true
+    },
+    {
+      "name": "broadcast-fibonacci-40",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\broadcast-fibonacci-40.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/broadcast-fibonacci-40.nr",
+      "source_sha256": "818cd8fb440c0185df6bdab7d9cb263b41ea3ea9946b1aa321b8e9dc32c6e80c",
+      "exit_code": 1,
+      "check_status": "unsupported",
+      "diagnostic_codes": [
+        "NR-UNSUPPORTED-015"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 14923,
+      "stdout_sha256": "d0461e34af05581162f68185d18d2df98b6cee37d180507a88aa55b7bd70f2eb",
+      "assertions_passed": true
+    },
+    {
+      "name": "tuple-static-expansion",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\tuple-static-expansion.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/tuple-static-expansion.nr",
+      "source_sha256": "21ea7c841f877d461889a8119f778a0110b9edd3a72270930a2571055e928b54",
+      "exit_code": 1,
+      "check_status": "unsupported",
+      "diagnostic_codes": [
+        "NR-UNSUPPORTED-015"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 618,
+      "stdout_sha256": "dbd0922cac83af435d20c6a91b4b16ea0aa7fa15b3cf8adb5089c4da9d751416",
+      "assertions_passed": true
+    },
+    {
+      "name": "list-static-expansion",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\list-static-expansion.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/list-static-expansion.nr",
+      "source_sha256": "700522f47e576e3a638536fc39f0852b3c49145eb96e5c0d878da02fee78ddd2",
+      "exit_code": 1,
+      "check_status": "unsupported",
+      "diagnostic_codes": [
+        "NR-UNSUPPORTED-015"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 617,
+      "stdout_sha256": "d1822d4e626a6f19dcf7afe10f75f200f7929a9c5a7c733d0800704f7b4a1d52",
+      "assertions_passed": true
+    },
+    {
+      "name": "diagnostic-limit",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\diagnostic-limit.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/diagnostic-limit.nr",
+      "source_sha256": "441031f57efada884fd7698b8c5e0764b89d91fe3087964c37a7d3c86bd05ec6",
+      "exit_code": 1,
+      "check_status": "invalid",
+      "diagnostic_codes": [
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-NAME-001",
+        "NR-UNSUPPORTED-015"
+      ],
+      "diagnostic_count": 64,
+      "stdout_bytes": 28879,
+      "stdout_sha256": "9e6c7ade4b519b5ec251031987a5658403def4886cefe98cd786e41cd783c3ad",
+      "assertions_passed": true
+    },
+    {
+      "name": "bare-cr-location",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\bare-cr-location.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/bare-cr-location.nr",
+      "source_sha256": "6369309a66003943fbe8ed9476367ce82a74465c8ae58df9ff5f6e2aa77c04bf",
+      "exit_code": 1,
+      "check_status": "invalid",
+      "diagnostic_codes": [
+        "NR-NAME-001"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 536,
+      "stdout_sha256": "2c51ae7a41aa0de9fcfc19c42526f0a058bf52501f90fdbd4eecd42011d244af",
+      "assertions_passed": true
+    },
+    {
+      "name": "device-independent-type-error",
+      "command": [
+        "dist\\neura.exe",
+        "check",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\device-independent-type-error.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/device-independent-type-error.nr",
+      "source_sha256": "9498cde98789b758514eb70ff34a017943f04837ac5375cbe165ea7b5d4772c1",
+      "exit_code": 1,
+      "check_status": "invalid",
+      "diagnostic_codes": [
+        "NR-TYPE-001"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 642,
+      "stdout_sha256": "6daf4dd15a60a68bcd8de9aec0c8d849f6228b6de77850f3ab3f198b6c18ab68",
+      "assertions_passed": true
+    },
+    {
+      "name": "logical-value-work",
+      "command": [
+        "dist\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\logical-value-work.nr",
+        "--json",
+        "--max-steps",
+        "1000"
+      ],
+      "source_path": "target/auditprobes/final/logical-value-work.nr",
+      "source_sha256": "c49e691ebdeb1ed2359837f4dea8ae72233204f97d55ac33e86535a2ac92b8de",
+      "exit_code": 1,
+      "check_status": null,
+      "diagnostic_codes": [
+        "NR-RUNTIME-003"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions_passed": true
+    },
+    {
+      "name": "value-depth-34",
+      "command": [
+        "dist\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\value-depth-34.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/value-depth-34.nr",
+      "source_sha256": "a89ff1a3b68379aaac9babd446982e278b208195d71288040531f36e27805846",
+      "exit_code": 1,
+      "check_status": null,
+      "diagnostic_codes": [
+        "NR-RUNTIME-003"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions_passed": true
+    },
+    {
+      "name": "scalar-cpu-refused",
+      "command": [
+        "dist\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\scalar-cpu-refused.nr",
+        "--json",
+        "--max-total-elements",
+        "2",
+        "--device",
+        "cpu"
+      ],
+      "source_path": "target/auditprobes/final/scalar-cpu-refused.nr",
+      "source_sha256": "619b8af3616d896a870ee9160f272eda83fc9a8634b7c3d6a4c5975f9f511dac",
+      "exit_code": 1,
+      "check_status": null,
+      "diagnostic_codes": [
+        "NR-RUNTIME-003"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions_passed": true
+    },
+    {
+      "name": "scalar-cpu-accepted",
+      "command": [
+        "dist\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\scalar-cpu-accepted.nr",
+        "--json",
+        "--max-total-elements",
+        "3",
+        "--device",
+        "cpu"
+      ],
+      "source_path": "target/auditprobes/final/scalar-cpu-accepted.nr",
+      "source_sha256": "619b8af3616d896a870ee9160f272eda83fc9a8634b7c3d6a4c5975f9f511dac",
+      "exit_code": 0,
+      "check_status": null,
+      "diagnostic_codes": [],
+      "diagnostic_count": 0,
+      "stdout_bytes": 32,
+      "stdout_sha256": "6ed9f8df54b2aeaa15cbd90a25f0cae576057114d5ac967c9c9ad12ccc179607",
+      "assertions_passed": true
+    },
+    {
+      "name": "scalar-cuda-0-refused",
+      "command": [
+        "dist\\cuda\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\scalar-cuda-0-refused.nr",
+        "--json",
+        "--max-total-elements",
+        "3",
+        "--device",
+        "cuda:0"
+      ],
+      "source_path": "target/auditprobes/final/scalar-cuda-0-refused.nr",
+      "source_sha256": "619b8af3616d896a870ee9160f272eda83fc9a8634b7c3d6a4c5975f9f511dac",
+      "exit_code": 1,
+      "check_status": null,
+      "diagnostic_codes": [
+        "NR-RUNTIME-003"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions_passed": true
+    },
+    {
+      "name": "scalar-cuda-0-accepted",
+      "command": [
+        "dist\\cuda\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\scalar-cuda-0-accepted.nr",
+        "--json",
+        "--max-total-elements",
+        "4",
+        "--device",
+        "cuda:0"
+      ],
+      "source_path": "target/auditprobes/final/scalar-cuda-0-accepted.nr",
+      "source_sha256": "619b8af3616d896a870ee9160f272eda83fc9a8634b7c3d6a4c5975f9f511dac",
+      "exit_code": 0,
+      "check_status": null,
+      "diagnostic_codes": [],
+      "diagnostic_count": 0,
+      "stdout_bytes": 32,
+      "stdout_sha256": "6ed9f8df54b2aeaa15cbd90a25f0cae576057114d5ac967c9c9ad12ccc179607",
+      "assertions_passed": true
+    },
+    {
+      "name": "print-utf8-8",
+      "command": [
+        "dist\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\print-utf8-8.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/print-utf8-8.nr",
+      "source_sha256": "66def70836ec8b3cc81555b0a86b2650ae3c167d637543ce4cddc264f89d7df7",
+      "exit_code": 0,
+      "check_status": null,
+      "diagnostic_codes": [],
+      "diagnostic_count": 0,
+      "stdout_bytes": 1048576,
+      "stdout_sha256": "de0190b3a8b3a688d8aa902a2c932e3b61044e53538ae85d464467d745ae254b",
+      "assertions_passed": true
+    },
+    {
+      "name": "print-utf8-9",
+      "command": [
+        "dist\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\auditprobes\\final\\print-utf8-9.nr",
+        "--json"
+      ],
+      "source_path": "target/auditprobes/final/print-utf8-9.nr",
+      "source_sha256": "81b0345809bb947823ec396fdd629e84b5da3f069cd666e7ab4ed954d4e05c53",
+      "exit_code": 1,
+      "check_status": null,
+      "diagnostic_codes": [
+        "NR-RUNTIME-003"
+      ],
+      "diagnostic_count": 1,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions_passed": true
+    }
+  ],
+  "count": 17,
+  "runtime_alias_probe": {
+    "before": [
+      {
+        "name": "string-alias-list",
+        "source_path": "target/auditprobes/runtime/string-alias-list.nr",
+        "source_bytes": 143427,
+        "source_sha256": "0a0eb0b89210913b107bf613772639bf19beadb972ff564ae2417d2bf462027c",
+        "binary_path": "target/technical-audit-baseline-20261110/neura-cpu-e9cce9c6.exe",
+        "binary_sha256": "e9cce9c602728877c1ac4091a17e3eac417addddc52336940e2eed555181188b",
+        "wall_seconds": 0.1481,
+        "peak_working_set_mib": 260.73,
+        "exit_code": 1,
+        "external_guard": "external audit 256MiB/12s safety ceiling",
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "print-preallocation",
+        "source_path": "target/auditprobes/runtime/print-preallocation.nr",
+        "source_bytes": 143406,
+        "source_sha256": "60333ec836e2c40b0d0337e3d1359a7705e0000dae44740409328c7bb1063fa0",
+        "binary_path": "target/technical-audit-baseline-20261110/neura-cpu-e9cce9c6.exe",
+        "binary_sha256": "e9cce9c602728877c1ac4091a17e3eac417addddc52336940e2eed555181188b",
+        "wall_seconds": 0.146,
+        "peak_working_set_mib": 259.86,
+        "exit_code": 1,
+        "external_guard": "external audit 256MiB/12s safety ceiling",
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "name": "string-alias-list",
+        "source_path": "target/auditprobes/runtime/string-alias-list.nr",
+        "source_bytes": 143427,
+        "source_sha256": "0a0eb0b89210913b107bf613772639bf19beadb972ff564ae2417d2bf462027c",
+        "binary_path": "dist/neura.exe",
+        "binary_sha256": "80df06532fccbd23f0dc0bd9ea544dacb9de44ea79f2835975de38e79f167aa0",
+        "wall_seconds": 0.0403,
+        "peak_working_set_mib": 4.97,
+        "exit_code": 0,
+        "external_guard": null,
+        "stdout": "1\n",
+        "stderr": ""
+      },
+      {
+        "name": "print-preallocation",
+        "source_path": "target/auditprobes/runtime/print-preallocation.nr",
+        "source_bytes": 143406,
+        "source_sha256": "60333ec836e2c40b0d0337e3d1359a7705e0000dae44740409328c7bb1063fa0",
+        "binary_path": "dist/neura.exe",
+        "binary_sha256": "80df06532fccbd23f0dc0bd9ea544dacb9de44ea79f2835975de38e79f167aa0",
+        "wall_seconds": 0.0463,
+        "peak_working_set_mib": 7.97,
+        "exit_code": 1,
+        "external_guard": null,
+        "stdout": "",
+        "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-003\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Captured output budget exhausted\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\auditprobes\\\\runtime\\\\print-preallocation.nr\",\"source_sha256\":\"60333ec836e2c40b0d0337e3d1359a7705e0000dae44740409328c7bb1063fa0\",\"byte_start\":131112,\"byte_end\":143405,\"line_start\":3,\"column_start\":5,\"line_end\":3,\"column_end\":12298}}\n"
+      }
+    ],
+    "measurement": "Sampled Windows process PeakWorkingSetSize; baseline externally stopped above256MiB/12s. No claim of its full final peak."
+  },
+  "identifier_byte_probe": {
+    "before": {
+      "scope": "Focused current-release identifier-byte resource hypothesis; external guard is not Neura rejection",
+      "source_path": "target\\auditprobes\\core\\identifier-byte-expansion.nr",
+      "source_bytes": 165999,
+      "source_sha256": "3324805f357654286161c757b358434386497692ab12173b4b7e3fc0bb3d9456",
+      "identifier_bytes": 65536,
+      "aliases": 2000,
+      "binary_path": "dist\\neura.exe",
+      "binary_sha256": "eb822323dafa4c3747c1e6078f44b17f157f8fba184ed149f206862183a6cff2",
+      "seconds": 0.1787,
+      "sampled_peak_working_set_mib": 256.19,
+      "exit_code": 1,
+      "external_guard": "external audit 256MiB safety ceiling",
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    "retained_baseline_binary": {
+      "path": "target/technical-audit-baseline-20261110/neura-cpu-eb822323.exe",
+      "sha256": "eb822323dafa4c3747c1e6078f44b17f157f8fba184ed149f206862183a6cff2"
+    },
+    "after_check": "identifier-byte-expansion",
+    "scope": "Intermediate pre-identifier-fix binary externally stopped at sampled256.19MiB; final binary rejects both oversized identifier occurrences in lex with bounded JSON diagnostics."
+  },
+  "additional_workspace_regressions": [
+    "text_suggest_cannot_publish_inside_its_pinned_run",
+    "unicode_file_names_generate_valid_utf8_project_titles",
+    "core resource/CR/module provenance tests; see full test logs"
+  ]
+}

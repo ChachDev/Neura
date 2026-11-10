@@ -1,0 +1,575 @@
+{
+  "schema_version": 1,
+  "origin": "http://127.0.0.1:56251",
+  "assertions": [
+    {
+      "name": "first media opens in its intended video-object/audio-interval mode with instructions and no phantom draft before any sample click",
+      "status": "passed",
+      "kind": "video",
+      "id": "sample-0003"
+    },
+    {
+      "name": "accept proposal, save, preserve model provenance",
+      "status": "passed"
+    },
+    {
+      "name": "accepted proposal survives browser reload",
+      "status": "passed"
+    },
+    {
+      "name": "per-mark color changes persist through real reload for proposed/accepted models without changing provenance/status",
+      "status": "passed"
+    },
+    {
+      "name": "unchanged edit preserves provenance and does not create a dirty revision",
+      "status": "passed"
+    },
+    {
+      "name": "actual label correction records human origin and clears model confidence/producer",
+      "status": "passed"
+    },
+    {
+      "name": "supplementary Unicode selection produces exact UTF-8 bytes; keyboard undo/redo; save",
+      "status": "passed",
+      "start": 313,
+      "end": 317
+    },
+    {
+      "name": "image zoom/pan and real mouse drag save normalized source geometry",
+      "status": "passed",
+      "expected": {
+        "x": 0.33646340740740743,
+        "y": 0.32478222222222225,
+        "width": 0.30510648888888886,
+        "height": 0.24576
+      },
+      "target": {
+        "height": 0.24575999999999992,
+        "kind": "box",
+        "width": 0.30510648148148145,
+        "x": 0.33646340740740743,
+        "y": 0.32478222222222225
+      }
+    },
+    {
+      "name": "card Apply changes the class of a real fractional mouse-drawn box with geometry collapsed; exact coordinates survive save/reload",
+      "status": "passed",
+      "id": "04f3e300-a000-4ee8-94af-a6998eed6715",
+      "before_label": "положительно",
+      "after_label": "проблема",
+      "unchanged_target": {
+        "height": 0.24575999999999992,
+        "kind": "box",
+        "width": 0.30510648148148145,
+        "x": 0.33646340740740743,
+        "y": 0.32478222222222225
+      }
+    },
+    {
+      "name": "card Apply changes class and precise fractional geometry together; same id and corrected overlay survive real reload",
+      "status": "passed",
+      "id": "04f3e300-a000-4ee8-94af-a6998eed6715",
+      "target": {
+        "height": 0.24575999999999992,
+        "kind": "box",
+        "width": 0.24785193183586432,
+        "x": 0.33646340740740743,
+        "y": 0.32478222222222225
+      },
+      "rendered_width": 0.2478515625
+    },
+    {
+      "name": "invalid card geometry shows a visible error without closing the editor, dirtying or changing the saved annotation",
+      "status": "passed"
+    },
+    {
+      "name": "overlapping boxes have matching visible numbers/colors; box-row crossselection focuses the match; color survives reload",
+      "status": "passed",
+      "annotations": [
+        {
+          "id": "overlap-a-1794256076362",
+          "number": "1"
+        },
+        {
+          "id": "overlap-b-1794256076362",
+          "number": "2"
+        }
+      ],
+      "changed_color": "#2f65b8",
+      "hovered_box": {
+        "hovered": true,
+        "background_alpha": 36,
+        "label_contrast": 4.85186985941735
+      }
+    },
+    {
+      "name": "untouched video has no phantom I/O draft; direct 20%-65% drag creates exact source interval",
+      "status": "passed",
+      "target": {
+        "end_ms": 3288,
+        "kind": "segment",
+        "start_ms": 1012
+      },
+      "duration_seconds": 5.059
+    },
+    {
+      "name": "custom video play/pause/seek operate the real decoder; no native controls",
+      "status": "passed"
+    },
+    {
+      "name": "real WebM decoder, timeline seek, I/O keyboard marks, integer-ms segment save",
+      "status": "passed",
+      "duration_seconds": 5.059,
+      "target": {
+        "end_ms": 3288,
+        "kind": "segment",
+        "start_ms": 1012
+      }
+    },
+    {
+      "name": "selected segment shows exact start/end/duration and linked timeline; compact transport/bounds remain visible after scroll/seek",
+      "status": "passed",
+      "start_ms": 1012,
+      "end_ms": 3288,
+      "duration_ms": 2276
+    },
+    {
+      "name": "frozen video pixels and exact frame timestamp survive live seek and FrameBox save",
+      "status": "passed",
+      "target": {
+        "height": 0.5999828960795228,
+        "kind": "frame_box",
+        "time_ms": 1938,
+        "width": 0.5500000282231443,
+        "x": 0.14999999059228525,
+        "y": 0.15002423984557858
+      },
+      "clock": "presented",
+      "requested_ms": 1927
+    },
+    {
+      "name": "FrameBox is explicitly one timestamped frame with no invented FPS/frame index",
+      "status": "passed",
+      "time_ms": 1938,
+      "text": "#2 положительноТолько кадр 00:01.938"
+    },
+    {
+      "name": "actual PNG download matches frozen canvas pixels and natural dimensions",
+      "status": "passed",
+      "path": "research/results/card-qa-frozen-frame.png",
+      "width": 960,
+      "height": 540,
+      "sha256": "afd22582e24e4561e6de8d4ca34617fc7fd8d5fc95393840777c66efed75373f"
+    },
+    {
+      "name": "custom audio playback and bounded small-WAV waveform use the real browser decoder",
+      "status": "passed",
+      "duration_seconds": 3,
+      "waveform": {
+        "width": 1200,
+        "height": 72,
+        "colors": 21
+      }
+    },
+    {
+      "name": "audio timeline seek, keyboard marks and accepted integer-ms segment save",
+      "status": "passed",
+      "target": {
+        "end_ms": 1950,
+        "kind": "segment",
+        "start_ms": 450
+      }
+    },
+    {
+      "name": "imported between-PTS frame anchor keeps new actual-PTS box visible and saves exact timestamp",
+      "status": "passed",
+      "attempts": [
+        {
+          "imported_time_ms": 1939,
+          "actual_time_ms": 1972
+        }
+      ],
+      "target": {
+        "height": 0.5999825879365956,
+        "kind": "frame_box",
+        "time_ms": 1972,
+        "width": 0.5499999904227971,
+        "x": 0.15000000319240095,
+        "y": 0.1500246765487883
+      }
+    },
+    {
+      "name": "video FrameBox and audio/video segments survive reload; no page/console/asset/API errors",
+      "status": "passed"
+    },
+    {
+      "name": "direct timeline drag creates exactly one accepted interval on release and persists without I/O/Add",
+      "status": "passed",
+      "id": "b877cd53-355a-4fc5-a37f-dabd23a05f1a",
+      "target": {
+        "end_ms": 2760,
+        "kind": "segment",
+        "start_ms": 2190
+      }
+    },
+    {
+      "name": "selected start/end handles and body drag edit the same id without duplicates and retain duration on movement",
+      "status": "passed",
+      "id": "b877cd53-355a-4fc5-a37f-dabd23a05f1a",
+      "target": {
+        "end_ms": 2639,
+        "kind": "segment",
+        "start_ms": 1776
+      }
+    },
+    {
+      "name": "both model boundary handles dragged 30px out and back to the same pointer pixel are exact no-ops preserving status/color/provenance",
+      "status": "passed"
+    },
+    {
+      "name": "Escape, pointercancel and real keyboard navigation cancel active drags without phantom annotations or metadata changes",
+      "status": "passed"
+    },
+    {
+      "name": "changing a model boundary corrects the same annotation to accepted human origin and clears confidence/producer",
+      "status": "passed",
+      "id": "timeline-model-1794256089706",
+      "target": {
+        "end_ms": 1460,
+        "kind": "segment",
+        "start_ms": 600
+      }
+    },
+    {
+      "name": "zoomed and panned reverse drag maps outer-rectangle coordinates to integer source milliseconds and persists",
+      "status": "passed",
+      "zoom": 16,
+      "visible_start_ms": 1406,
+      "visible_end_ms": 1594,
+      "target": {
+        "end_ms": 1560,
+        "kind": "segment",
+        "start_ms": 1445
+      }
+    },
+    {
+      "name": "card deletion removes the real interval and Undo restores exact proposed model metadata/color/order without touching other marks",
+      "status": "passed"
+    },
+    {
+      "name": "Delete respects input focus; selected interval deletion persists after real reload with no card, timeline marker or ghost draft",
+      "status": "passed"
+    },
+    {
+      "name": "real drag over live video creates one spatial object with an explicit period and source-normalized geometry that survives reload",
+      "status": "passed",
+      "id": "0e0a9ccc-e00e-49b7-aed2-3527fe4f818e",
+      "target": {
+        "end_ms": 3500,
+        "keyframes": [
+          {
+            "height": 0.2400000291414539,
+            "time_ms": 1000,
+            "width": 0.2200000382483564,
+            "x": 0.11999998360784724,
+            "y": 0.1799999611447281
+          }
+        ],
+        "kind": "video_track",
+        "start_ms": 500
+      }
+    },
+    {
+      "name": "live object movement and corner resizing edit the same spatial id and persist an explicit keyframe at the displayed clock",
+      "status": "passed",
+      "id": "0e0a9ccc-e00e-49b7-aed2-3527fe4f818e",
+      "time_ms": 1500,
+      "keyframes": [
+        {
+          "height": 0.2400000291414539,
+          "time_ms": 1000,
+          "width": 0.2200000382483564,
+          "x": 0.11999998360784724,
+          "y": 0.1799999611447281
+        },
+        {
+          "height": 0.26500004545419925,
+          "time_ms": 1500,
+          "width": 0.25500001989623045,
+          "x": 0.16499994690359543,
+          "y": 0.21499993504433557
+        }
+      ]
+    },
+    {
+      "name": "separate object periods follow manual linear anchors with edge hold and hide before appearance/after disappearance on real seeks",
+      "status": "passed",
+      "probes": [
+        {
+          "requested_ms": 200,
+          "time_ms": 200,
+          "first_visible": false,
+          "second_visible": false
+        },
+        {
+          "requested_ms": 750,
+          "time_ms": 750,
+          "first_visible": true,
+          "second_visible": false
+        },
+        {
+          "requested_ms": 1800,
+          "time_ms": 1800,
+          "first_visible": true,
+          "second_visible": false
+        },
+        {
+          "requested_ms": 2500,
+          "time_ms": 2500,
+          "first_visible": true,
+          "second_visible": true
+        },
+        {
+          "requested_ms": 3200,
+          "time_ms": 3200,
+          "first_visible": true,
+          "second_visible": true
+        },
+        {
+          "requested_ms": 4000,
+          "time_ms": 4000,
+          "first_visible": false,
+          "second_visible": true
+        },
+        {
+          "requested_ms": 4700,
+          "time_ms": 4700,
+          "first_visible": false,
+          "second_visible": false
+        }
+      ]
+    },
+    {
+      "name": "real video playback moves the live object between manual anchors at the presented overlay clock",
+      "status": "passed",
+      "start_ms": 1200,
+      "end_ms": 1605,
+      "start_x": 0.13998325892857144,
+      "end_x": 0.22098214285714285
+    },
+    {
+      "name": "live object geometry stays aligned to decoded video content through letterboxing and viewport resizing",
+      "status": "passed",
+      "alignments": [
+        {
+          "width": 1440,
+          "height": 760,
+          "letterbox_px": 672.2222222222222,
+          "plane": {
+            "x": 583.109375,
+            "y": 213,
+            "width": 177.765625,
+            "height": 100
+          },
+          "content": {
+            "x": 583.1111111111111,
+            "y": 213,
+            "width": 177.77777777777777,
+            "height": 100
+          }
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "letterbox_px": 467.77777777777777,
+          "plane": {
+            "x": 480.875,
+            "y": 213,
+            "width": 382.21875,
+            "height": 215
+          },
+          "content": {
+            "x": 480.8888888888889,
+            "y": 213,
+            "width": 382.22222222222223,
+            "height": 215
+          }
+        },
+        {
+          "width": 1100,
+          "height": 900,
+          "letterbox_px": 287.77777777777777,
+          "plane": {
+            "x": 362.875,
+            "y": 267,
+            "width": 286.21875,
+            "height": 161
+          },
+          "content": {
+            "x": 362.8888888888889,
+            "y": 267,
+            "width": 286.22222222222223,
+            "height": 161
+          }
+        },
+        {
+          "width": 1440,
+          "height": 1000,
+          "letterbox_px": 290,
+          "plane": {
+            "x": 392,
+            "y": 213,
+            "width": 560,
+            "height": 315
+          },
+          "content": {
+            "x": 392,
+            "y": 213,
+            "width": 560,
+            "height": 315
+          }
+        }
+      ]
+    },
+    {
+      "name": "no-op spatial drag preserves model metadata; real keyframe correction retains object id/color and records accepted human origin",
+      "status": "passed",
+      "id": "manual-track-a-1794256096778",
+      "time_ms": 2000,
+      "keyframes": [
+        {
+          "height": 0.2,
+          "time_ms": 1000,
+          "width": 0.2,
+          "x": 0.1,
+          "y": 0.15
+        },
+        {
+          "height": 0.225,
+          "time_ms": 2000,
+          "width": 0.225,
+          "x": 0.33999998671644766,
+          "y": 0.3200000000000001
+        },
+        {
+          "height": 0.25,
+          "time_ms": 3000,
+          "width": 0.25,
+          "x": 0.5,
+          "y": 0.45
+        }
+      ]
+    },
+    {
+      "name": "editing an object period clips anchors using boundary interpolation and hides the object at the exact exclusive end",
+      "status": "passed",
+      "id": "manual-track-a-1794256096778",
+      "target": {
+        "end_ms": 2100,
+        "keyframes": [
+          {
+            "height": 0.205,
+            "time_ms": 1200,
+            "width": 0.205,
+            "x": 0.14799999734328953,
+            "y": 0.184
+          },
+          {
+            "height": 0.225,
+            "time_ms": 2000,
+            "width": 0.225,
+            "x": 0.33999998671644766,
+            "y": 0.3200000000000001
+          },
+          {
+            "height": 0.2275,
+            "time_ms": 2100,
+            "width": 0.2275,
+            "x": 0.3559999880448029,
+            "y": 0.3330000000000001
+          }
+        ],
+        "kind": "video_track",
+        "start_ms": 1200
+      },
+      "displayed_end_ms": 2100
+    },
+    {
+      "name": "keyframe and whole-object deletion affect the selected identity only; Undo restores exact anchors, periods and model provenance",
+      "status": "passed"
+    },
+    {
+      "name": "seeking and sample navigation never reuse stale object geometry; complete spatial tracks survive a real browser reload",
+      "status": "passed"
+    }
+  ],
+  "screenshots": [
+    "research/results/card-qa-startup-media-first.png",
+    "research/results/card-qa-text-span.png",
+    "research/results/card-qa-image-box.png",
+    "research/results/card-qa-image-card-class-edited.png",
+    "research/results/card-qa-image-card-target-edited.png",
+    "research/results/card-qa-image-card-invalid-error.png",
+    "research/results/card-qa-image-linked-labels.png",
+    "research/results/card-qa-video-direct-drag.png",
+    "research/results/card-qa-video-segment.png",
+    "research/results/card-qa-video-clear-boundaries.png",
+    "research/results/card-qa-video-frame-box.png",
+    "research/results/card-qa-video-one-frame-summary.png",
+    "research/results/card-qa-audio-segment.png",
+    "research/results/card-qa-video-between-pts-box.png",
+    "research/results/card-qa-timeline-direct-create.png",
+    "research/results/card-qa-timeline-same-id-edit.png",
+    "research/results/card-qa-timeline-zoom-precision.png",
+    "research/results/card-qa-timeline-delete-undo.png",
+    "research/results/card-qa-timeline-deleted-reloaded.png",
+    "research/results/card-qa-video-track-created.png",
+    "research/results/card-qa-video-track-playing.png",
+    "research/results/card-qa-video-track-letterbox.png",
+    "research/results/card-qa-video-track-exclusive-end.png",
+    "research/results/card-qa-video-track-undo.png",
+    "research/results/card-qa-video-track-reloaded.png"
+  ],
+  "served_html_sha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+  "served_html_bytes": 215107,
+  "card_edit_attempt": {
+    "details_open": false,
+    "fields": [
+      {
+        "label": "x · 0…1",
+        "value": "0.33646340740740743",
+        "step": "any",
+        "valid": true,
+        "step_mismatch": false
+      },
+      {
+        "label": "y · 0…1",
+        "value": "0.32478222222222225",
+        "step": "any",
+        "valid": true,
+        "step_mismatch": false
+      },
+      {
+        "label": "Ширина · 0…1",
+        "value": "0.30510648148148145",
+        "step": "any",
+        "valid": true,
+        "step_mismatch": false
+      },
+      {
+        "label": "Высота · 0…1",
+        "value": "0.24575999999999992",
+        "step": "any",
+        "valid": true,
+        "step_mismatch": false
+      }
+    ],
+    "after_click": {
+      "editor_closed": true
+    }
+  },
+  "status": "passed",
+  "generated_at_utc": "2026-11-09T20:28:30.788Z",
+  "console_errors": [],
+  "network_errors": []
+}

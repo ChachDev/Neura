@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\regression\\journal",
+    "${STAGE}\\regression\\second-crash",
+    "--json"
+  ],
+  "fault": "before-generation:2",
+  "epoch_fault": null,
+  "process_id": 16620,
+  "exit_code": 86,
+  "stdout": "",
+  "stderr": ""
+}

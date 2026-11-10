@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "status": "passed-targeted-windows-cpu",
+  "generated_at_utc": "2026-11-10T08:20:06.708125+00:00",
+  "scope": "Windows no-replace publication transient rename handling and contextual workflow I/O diagnostics; not a new full delivery or CUDA acceptance",
+  "diagnosed_failure": {
+    "operation": "MoveFileExW with MOVEFILE_WRITE_THROUGH and without REPLACE_EXISTING",
+    "raw_os_error": 5,
+    "sites": [
+      "Stage::publish text prepare directory",
+      "Stage::publish generation-000001 directory"
+    ],
+    "reproduction": "checkpoint_recovery --test-threads=1 failed 2/8 before bounded handling; paths recorded in checkpoint-first.log"
+  },
+  "independent_probe": {
+    "ordinary_cases": 150,
+    "initial_os5_failures": 5,
+    "all_recovered_after_first_5ms_wait": true,
+    "controlled_no_share_delete_directory_handle": [
+      {
+        "while_directory_handle_without_share_delete": {
+          "ok": false,
+          "os_error": 32
+        }
+      },
+      {
+        "after_handle_closed": {
+          "ok": true,
+          "os_error": null
+        }
+      }
+    ],
+    "external_handle_owner": "not identified; no antivirus/process attribution claimed"
+  },
+  "change": {
+    "windows_only": true,
+    "retry_raw_os_errors": [
+      5,
+      32
+    ],
+    "backoff_ms": [
+      5,
+      10,
+      20,
+      40,
+      80
+    ],
+    "maximum_requested_wait_ms": 155,
+    "destination_rule": "Retry only while symlink_metadata(destination) reports NotFound; every attempt uses atomic MoveFileExW without replacement",
+    "persistent_error_rule": "Return original raw OS error after bounded attempts; other errors fail immediately",
+    "diagnostics": "NR-TEXT-101 remains; contextual read/create/write/sync/copy and publish diagnostics include operation, path/from-to and raw OS error"
+  },
+  "checks": {
+    "unit_tests": {
+      "passed": 17,
+      "failed": 0,
+      "new_windows_regressions": [
+        "short-lived directory reader releases then publication succeeds",
+        "persistent reader returns failure and preserves source; after close rename succeeds"
+      ],
+      "existing_no_replace_regression": "passed"
+    },
+    "checkpoint_recovery_release_sequential": {
+      "passed": 8,
+      "failed": 0
+    },
+    "text_resume_release_sequential": {
+      "passed": 5,
+      "failed": 0
+    },
+    "clippy": "cargo clippy -p neura-cli --tests --locked -- -D warnings passed"
+  },
+  "binary": {
+    "path": "target/trainer-chat/release/neura.exe",
+    "sha256": "68376a707f4b00e61605f313e95a281718f2b79fc87e4584cf4afa6372d82dcc"
+  },
+  "source_sha256": {
+    "crates/neura-cli/src/text_workflow.rs": "fc9058991c30e9db0521c68e036deeae37dea2a10296fa43f16c75af9b14afc7",
+    "crates/neura-cli/src/checkpoint_journal.rs": "16d974c13fd74e3440ec7455852aad06c1046fcabdf3f886c7948074af1603be"
+  },
+  "evidence": {
+    "build.log": {
+      "path": "research/results/scalability-audit-20261110/io-diagnosis/build.log",
+      "sha256": "496c68e8061a10f9b166df368375bbe2d40eff9bf96a2306843e9e05d453a130"
+    },
+    "checkpoint-first.log": {
+      "path": "research/results/scalability-audit-20261110/io-diagnosis/checkpoint-first.log",
+      "sha256": "f261bc1d8dc890b01ca66e03ba8a2348ff2bc90e78012694dda19037e0d2b380"
+    },
+    "rename-probe.json": {
+      "path": "research/results/scalability-audit-20261110/io-diagnosis/rename-probe.json",
+      "sha256": "246f963c2099d18244f86bfbfefbf3daf4164e81e9bd5017fa32fcd907b543ed"
+    },
+    "unit-io.log": {
+      "path": "research/results/scalability-audit-20261110/io-diagnosis/unit-io.log",
+      "sha256": "cc338a54d59554b31aba5c583da851051f03a704e757699ba1324c7befec7df4"
+    },
+    "targeted-after.log": {
+      "path": "research/results/scalability-audit-20261110/io-diagnosis/targeted-after.log",
+      "sha256": "f3dc65d5f66061025406949b916105b02197a34182a7db77ce1caeb29ed888e4"
+    },
+    "clippy.log": {
+      "path": "research/results/scalability-audit-20261110/io-diagnosis/clippy.log",
+      "sha256": "c92d7778131b2f2b6d1428cf0b47c9a02cd6cdb41c70026aec0a9a4b0ea1d9aa"
+    }
+  },
+  "limitations": [
+    "Exact external process/handle behind spontaneous OS5 was not identified",
+    "No change to language semantics, execution budgets, optimizer, native state, checksums or no-overwrite policy",
+    "No dist or live studio binaries updated",
+    "Root full workspace and independent numerical/recovery verifiers must bind the new binary separately"
+  ]
+}

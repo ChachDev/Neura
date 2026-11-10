@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "model",
+    "train",
+    "${STAGE}\\regression\\detached-source",
+    "${STAGE}\\negative\\invalid--1",
+    "--epochs",
+    "-1",
+    "--checkpoint-dir",
+    "${STAGE}\\negative\\invalid--1-journal",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 25288,
+  "exit_code": 2,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-CLI-001\",\"phase\":\"cli\",\"severity\":\"error\",\"message\":\"Invalid value for --epochs\",\"primary_span\":null}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "model",
+    "recover",
+    "${STAGE}\\negative\\rehashed-state-extra-field",
+    "${STAGE}\\negative\\rehashed-state-extra-field-output",
+    "--json"
+  ],
+  "fault": null,
+  "epoch_fault": null,
+  "process_id": 22972,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-MODEL-001\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Invalid native state \\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\trainer-chat\\\\custom-recovery-verify-qr3m9_cw\\\\negative\\\\rehashed-state-extra-field\\\\generations\\\\generation-000004\\\\training.nstate: unknown field `unexpected`, expected one of `format`, `version`, `payload` at line 171 column 14\",\"primary_span\":null}\n"
+}

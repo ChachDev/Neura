@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-10T12:45:44.462974+00:00",
+  "status": "passed",
+  "scope": "built binary smoke; cargo test/fmt/clippy recorded separately",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "binary": "target/audit-transfer/final-checked-neura.exe",
+  "binary_sha256": "166e793b265f72a35fe2b9bb951993b77aa112922ad454f18103a7aa6b74156a",
+  "source_sha256": {
+    "Cargo.lock": "1ff9661cb541f93a73067eb0dab1167a026c9b69e08f0cc121797926c8ca2bbe",
+    "Cargo.toml": "6c96d238d704dd5e024a9826dbe096e04698f312f1e2a54e4b01ec95a6999df9",
+    "crates/neura-cli/assets/label-studio.html": "f04a2f4c09cb0b64cd675c9f2f503d6c01f4f90fa0f84f308388b11fc0e8530f",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+    "crates/neura-cli/src/checkpoint_journal.rs": "16d974c13fd74e3440ec7455852aad06c1046fcabdf3f886c7948074af1603be",
+    "crates/neura-cli/src/custom_model.rs": "42680c05db48154fb66479e088273ca6d8b7a432aa8db218c6fe650289858e70",
+    "crates/neura-cli/src/custom_model_state.rs": "27433d98a24eab1d8d60e117f202e19f4a16addb005dfda9b37a06ed684a3c6b",
+    "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "9edffe0f35ba2624053d470a44090b4ca40167b2a1663d7b9a0af6f873edb152",
+    "crates/neura-cli/src/project.rs": "fc3c32cf15fa984be2410680de5bfba56667fe87fb570ef840f77361118eb626",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "fc9058991c30e9db0521c68e036deeae37dea2a10296fa43f16c75af9b14afc7",
+    "crates/neura-cli/templates/main.nr": "53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d",
+    "crates/neura-cli/templates/model.nr": "4105284499fffbcf846ed2ef4d7ecc892540a0768eab1ddddd8715e0ffb81cfc",
+    "crates/neura-cli/templates/predict.nr": "2349849052180b0b40b3a35829b6130a8d062f1335345d6d0da102befb00ed1d",
+    "crates/neura-cli/templates/README.md": "5cc30ada9c89b83b84eab2977f5b687cfcd5ce3848195525ff11624a3ce3c662",
+    "crates/neura-cli/templates/train.csv": "dab313bf725467b3459ab5610939ec02ef8638e5ee6bb99b54a5c910878ac918",
+    "crates/neura-cli/templates/validation.csv": "05b5e9d02dc86d6df7911e7795fe326727db2e555c67f1c591997fda0105ed37",
+    "crates/neura-cli/tests/checkpoint_recovery.rs": "27aba8a0c7e22350c4e6859da299c71f1f413215edaca1b1262b66db2614ad39",
+    "crates/neura-cli/tests/custom_recovery.rs": "ea2f9a70b5074bf4d7e50fdba157d617b00456ea6b6fa08a72ad815a3f3b43c4",
+    "crates/neura-cli/tests/custom_trainer.rs": "4906d91e805df9077353d515ea9854326429e2c78f361b0515e3846b43f9d4d4",
+    "crates/neura-cli/tests/devices.rs": "ac4e8a8bf0c45635ed153b1f4d9802858dda11a79962d34e4be8ded1eac0d922",
+    "crates/neura-cli/tests/end_to_end.rs": "9b5b55ebcb2df51fa70fea8683223ed5472a5d2e87ae1e4631c2efef843e8df7",
+    "crates/neura-cli/tests/output_io.rs": "0b88b8ba96723dc8093a29b1c4fe9c61cc46d1b96746ed3d8785ef637dc1f852",
+    "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+    "crates/neura-cli/tests/text_accumulation.rs": "a3f41c280970fb1432ab72a919d97e7ae094bafcf297e33feef85a4ade40d76b",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_resume.rs": "4d025af85b5163446ee782b84590c54483663e142ef3e64fa62d131bc357f9d6",
+    "crates/neura-cli/tests/text_workflow.rs": "648934ce510248e32d0e7388d8a3bac02ff0ef9ed30743643c5fd3fbadea2fb8",
+    "crates/neura-cli/tests/training_stream.rs": "cbdc19bd3776ef876645504792d96567303f3000aa8c1de1b35e7e21a4744079",
+    "crates/neura-cli/tests/transformer_example.rs": "4eea1ad480ead599dd32406d25cec100bfe5edff7526278c388b9c5ab94cfce9",
+    "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/builtins.rs": "6dcee6284b274a13f0240d0ddc97380ef9de087c0bc439ba7e6c6cd20c09d518",
+    "crates/neura-core/src/check.rs": "3e9cab0d6cd59bbd26a099191f1ce709191dadddc5735cb5ed634a582d39e89f",
+    "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+    "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+    "crates/neura-core/src/lib.rs": "cc5c897ca95a1b61b82391cd0aa2c31ccff0eb08ac103c7db3cdb66d2e3040c9",
+    "crates/neura-core/src/modules.rs": "ac1133ccc9e355008d423084a00f65c6b942b5f9297f2445305f7e07cbb8d79b",
+    "crates/neura-core/src/parser.rs": "ece258176695a6ccd0294fd8ceefe704009a3d39576ceff25de27e5f584e6ef0",
+    "crates/neura-core/tests/gradient_accumulation.rs": "3fc44bf0fe87153db4b002a68fa4f3416de272f02afc85399beaf9667130cbfc",
+    "crates/neura-core/tests/training_ops.rs": "063cce76e3bdc531aec7fa25103b2c6aeee7b15b32c3c00097faca5e03963186",
+    "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+    "crates/neura-data/src/annotations.rs": "9dc7452409a914e450dba7b2dfe24734351b807343485a9f03f26a5c2b4a855c",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/Cargo.toml": "c7537db0d705482a7405fd57c033312100f74fcb5a9c080e3c16b6434f077e58",
+    "crates/neura-runtime/src/checkpoint.rs": "8077fbb2846cb2e77224eadf293bbc8653903f4037873ba4a652e12c909fa409",
+    "crates/neura-runtime/src/device.rs": "515cd1bad18bb67aff31dcc926bd2174d601d0603a26d8f47852949503fc7f77",
+    "crates/neura-runtime/src/interpreter/checkpoint_ops.rs": "9ec3c25c4bcb9cf119f0c7f2337a1803ea624b71339a87c694adbfc0340e414b",
+    "crates/neura-runtime/src/interpreter/ml_ops.rs": "69fbbfae272e123483015d7c7050011b5ae5914a83490e7c29f00910cb4b425f",
+    "crates/neura-runtime/src/interpreter/observability.rs": "178d688688f7e27c7cc084322141736169ddd7ea983ab61c73508ecddff1e011",
+    "crates/neura-runtime/src/interpreter/parameter_tree.rs": "4c6bdafe6b602352edf9770aa37b2315a15dbae4c6683e25bd3650ae2e3cddfd",
+    "crates/neura-runtime/src/interpreter/text_ops.rs": "b7499c7d98da6caceb4843e02f5149817809f5073e7786eaddef5345a7d44c2e",
+    "crates/neura-runtime/src/interpreter.rs": "6213dbdd3d9003900a0d454b671b00fd5dd7c106128971ab673262a696b8c3eb",
+    "crates/neura-runtime/src/lib.rs": "5ac3a29c90186039572d02ef95c5df226cc6a6613af976b75a3196724a187a15",
+    "crates/neura-runtime/src/ml.rs": "36aa6cc72685f95e5ebfe5c474e4c4d13da25738ca714892e8b324559656c61d",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+    "crates/neura-runtime/src/tensor.rs": "27a70f84dde75cd2c6d4eb4ea95372e3ee77d5dc701dbdc875ccfd01a44d2c45",
+    "crates/neura-runtime/src/training.rs": "1b11c50de1fa360c1905c60b6346a3a327eb120ed0e4de44b596b15ab11876c8",
+    "crates/neura-runtime/tests/accumulation.rs": "b646f14b5fe0d72525e70adcfdc0e37be33af888b11f6fdb85807f8c914caf5b",
+    "crates/neura-runtime/tests/checkpoint_resume.rs": "435429d3f4b6c572f012b77e641e7ca8e98ec59d65466a63bdfb4a9895a17c48",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/ml_io_negative.rs": "77248c478d23bd490b706ff7f5abdd43c48534767a453b5d31c43ba7ffd812e3",
+    "crates/neura-runtime/tests/ml_numerics.rs": "0e75973a14a0a99169d657cc60377fe8ef8e3468da3c6f235e75a6689aa72357",
+    "crates/neura-runtime/tests/modules.rs": "d54ebeff31a1c6d3984f939f70371438a5a1810531adeb932067fa3681955abc",
+    "crates/neura-runtime/tests/params.rs": "c77f9260a106db70ed2189c64a10661d9ccb5a65a9651970c82b5ec1326c474a",
+    "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+    "crates/neura-runtime/tests/runtime_extensions.rs": "0a32d8581a3378442383d165281d844a1fab33acc5057ba8b1fc053459042372",
+    "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+    "crates/neura-runtime/tests/text_device_parity.rs": "513200a94b38d41d67cadd048621e0f10678edc51b51ab03adb7ab6e02292a69",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+    "examples/custom-training/classification/continue.nr": "4a8808129a3f35249c5de1358d7a2d572b7e802c5375467d01720bcfcdb504a9",
+    "examples/custom-training/classification/epoch.nr": "41bf1549f96a89ca5fc8dabbda17792a5fe802fdf2fb2e5187bec776440d4413",
+    "examples/custom-training/classification/main.nr": "53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d",
+    "examples/custom-training/classification/model.nr": "ccd6d8cd3a4ab1f7fd831bf4a9b2fe6f781f5294f61652b3e8e5781f505f0131",
+    "examples/custom-training/classification/next_epoch.nr": "1388c4fcfb42921dc73d058b8781aeb1ad5d00e7e8321b92f782209d292ffeec",
+    "examples/custom-training/classification/predict.nr": "fe32a66efc0109380f8b764d87ac94332c785fb13b600ad95c8aac496a3eecf1",
+    "examples/custom-training/classification/reference.nr": "d2270463543769c5d9614003bebd44de618d3e1901143873f9cee3e84f093170",
+    "examples/custom-training/classification/train.csv": "f274b79f37ee243d5ab121186cd4c5d6f655b39dbb2cd90952556f02c9714f97",
+    "examples/custom-training/classification/train.nr": "468cfbb513ada98991d917734570a36d2a0a0724d03f565d02fa9d18156c9a2e",
+    "examples/custom-training/classification/validation.csv": "71b890164f89451e5aba31f452bddc0ad089c014875d957c19e6ec36c0082a3c",
+    "examples/custom-training/regression/continue.nr": "4a8808129a3f35249c5de1358d7a2d572b7e802c5375467d01720bcfcdb504a9",
+    "examples/custom-training/regression/epoch.nr": "41bf1549f96a89ca5fc8dabbda17792a5fe802fdf2fb2e5187bec776440d4413",
+    "examples/custom-training/regression/main.nr": "53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d",
+    "examples/custom-training/regression/model.nr": "9c68a83274be754c3e40fb6905a258971d5b5c5c6cc83df71aa773233e40db2b",
+    "examples/custom-training/regression/next_epoch.nr": "1388c4fcfb42921dc73d058b8781aeb1ad5d00e7e8321b92f782209d292ffeec",
+    "examples/custom-training/regression/predict.nr": "fe32a66efc0109380f8b764d87ac94332c785fb13b600ad95c8aac496a3eecf1",
+    "examples/custom-training/regression/reference.nr": "d2270463543769c5d9614003bebd44de618d3e1901143873f9cee3e84f093170",
+    "examples/custom-training/regression/train.csv": "28467c2e1ed412d91315482b8ea9230202d831107cb3f177732302db3a94ca8c",
+    "examples/custom-training/regression/train.nr": "468cfbb513ada98991d917734570a36d2a0a0724d03f565d02fa9d18156c9a2e",
+    "examples/custom-training/regression/validation.csv": "8a8033d4b39c9a76ba048d76b6da76c6b8a138df0a74fb2aec2888e9b47cc93a",
+    "examples/data_training/main.nr": "427583503cb75ee612275526429a883861b98feafbc803377ce8a528d5969e1a",
+    "examples/data_training/model.nr": "811a64b3138e160984447969c8924d41a7fee7bed575bd6380d3c00ee3a002d1",
+    "examples/data_training/predict.nr": "48eb036f968d332c194639f87ef75ecfa494cf78a715f17f0b528589cb490363",
+    "examples/data_training/train.csv": "dab313bf725467b3459ab5610939ec02ef8638e5ee6bb99b54a5c910878ac918",
+    "examples/data_training/validation.csv": "05b5e9d02dc86d6df7911e7795fe326727db2e555c67f1c591997fda0105ed37",
+    "examples/dynamic_guard.nr": "b074a6a6f3332b065748abf8282a23c317a3cee9739053c072569ea9cbfca99e",
+    "examples/functions.nr": "b2bc31472b7f09490e7e1fdaec75c2aa1ea57ad640589d0c5acec09a5caa2036",
+    "examples/gradient_accumulation/main.nr": "cfb1f016eab9724139d81d7b2b43ee9d58201f79e7c78712cbd45f50b219a1c3",
+    "examples/gradient_accumulation/model.nr": "f77f01bccf5bf0a75b9dbdec9af107afb2f93a51a3937d5ab4cce1c9c6d0bd13",
+    "examples/gradient_accumulation/predict.nr": "a1159c6583ccf05abc50e177504a08f7e314be274837ffa73fccffc443ed9a63",
+    "examples/gradient_accumulation/train.csv": "02fed7bd27feb58dde0a447c45e93ad454cf66d64cc7ca9bb8d09ff506b1215a",
+    "examples/hello.nr": "c57645b88fc9027cb70409d7a834abdd34b6ca3a665504b5edb2be2d4ff73baa",
+    "examples/labeling/tickets.csv": "106a819c8a5151fa3355b3a802b01e1db4d4938cfd31c83a6a00670a752bb9f8",
+    "examples/linear_regression.nr": "01430d39e2bb5143cfffee6ab04e44e9cc27e29be58126f256c9fc7468c1ce3b",
+    "examples/modular/main.nr": "c5fe8370ae32b49f93f5b477ffd999d1fa3630e9643cbd0490ed7f5f9a3b7f60",
+    "examples/modular/models/mlp.nr": "eed2f9526d7ef7b3dff9c953a8ad14e11cbef0e87ca77d3d903a1be0d9bcc02b",
+    "examples/next_token/main.nr": "5aca70b8c0da0abbb4abb0323bff1ddb54356fec857fa62fe9b1ab7e212f21cd",
+    "examples/next_token/model.nr": "a4296b1940b61995079687d738ec6e9a9071737b6fc8f1b20f3041c17935f47b",
+    "examples/next_token/predict.nr": "607b090d22912a5107f1f6337f56d82352dbdfbb6752735c8fa9c3ed3c64465d",
+    "examples/next_token/train.csv": "e99cee8a16340c404f2a3072f105ed3bb51369aa77274bca219cf7a2a595e057",
+    "examples/next_token/validation.csv": "9ba8c1561c01c84108ffa2280786d6f9a5814faad8adbbe0cc060db7e6b466a9",
+    "examples/shape_error.nr": "cbf852f5870d6a51086f5c86ab58f908877c19704033128899635e59a81cb1f1",
+    "examples/tensors.nr": "bb93b6d48160e47fdae8781e34111aabab5b0625e59267c846df1590233d89b5",
+    "examples/train_mlp.nr": "7584a0c240e9180551fac695a618b1f5ec8722bf14cc8cea32d46f0350c718ff",
+    "examples/training_state/continue.nr": "04b29173b4a82e15ad599485560005827f438c3dccdad066b451f05fc77744c2",
+    "examples/training_state/main.nr": "218a439ebbeb473db202f9ab0f31b3fd9cc7daa27b6f9bf084ad7bf119e587a8",
+    "examples/training_state/model.nr": "f77f01bccf5bf0a75b9dbdec9af107afb2f93a51a3937d5ab4cce1c9c6d0bd13",
+    "examples/transformer_byte/main.nr": "77e7ee90fd6d265f89a2b19a7e3ab17f37d31766567f95af930d307122bd5dce",
+    "examples/transformer_byte/model.nr": "74bcadf8f6e0f8163d572445dc159c7eb63904af65a786578ebb2d9067fc6035",
+    "examples/transformer_byte/resume.nr": "c89813a414de5b803eb3eae5df4d9bca39f1a360221c941532fc59426d8c7198",
+    "examples/unified_data/main.nr": "a79762d1db1e84a58bdf0ec758425930c9c42de792c1faf4d06a1ea40dacb313",
+    "examples/unified_data/train.csv": "a41719c5b28149ff9932d088034119a86dc335c920417c604680751ef66d5670",
+    "examples/unified_data/train.jsonl": "60c73924e371f403c9e559e47a969a51314a4437961a9572fb998cfb72fc699a",
+    "examples/unified_data/train.tsv": "779ea5f502bd2e2055a48296f0de73b7d44a32e16892538c60f568da6324cbcf",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb",
+    "scripts/smoke.py": "7ae1595faa2edf861de65df262d4b8b969bd1bb3fe0f448208fa5520ce4bc3ad",
+    "tests/fixtures/mlp_gradient.nr": "e646660edf91affb032b5a9a2fc659fb9a590bd2020b9b2f51d570acbcb37415"
+  },
+  "generated_project_sha256": {
+    "main.nr": "53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d",
+    "model.nr": "4105284499fffbcf846ed2ef4d7ecc892540a0768eab1ddddd8715e0ffb81cfc",
+    "predict.nr": "2349849052180b0b40b3a35829b6130a8d062f1335345d6d0da102befb00ed1d",
+    "README.md": "5cc30ada9c89b83b84eab2977f5b687cfcd5ce3848195525ff11624a3ce3c662",
+    "train.csv": "dab313bf725467b3459ab5610939ec02ef8638e5ee6bb99b54a5c910878ac918",
+    "validation.csv": "05b5e9d02dc86d6df7911e7795fe326727db2e555c67f1c591997fda0105ed37"
+  },
+  "mlp_final_mse": 4.4764192e-13,
+  "mlp_predictions": [
+    -0.99999917,
+    0.9999993,
+    0.9999995,
+    -0.9999994
+  ],
+  "cases": [
+    {
+      "args": [
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "neura 0.1.0\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "examples/hello.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "Hello from Neura\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "examples/functions.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "sum of squares: 55\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "examples/tensors.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "projection: Tensor(shape=[2, 1], values=[4.0, 10.0])\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "examples/linear_regression.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "initial loss: 3\nfinal loss: 0.00000000000010231816\nweight, bias: (Tensor(shape=[1, 1], values=[1.9999995]), Tensor(shape=[1], values=[0.9999999]))\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "examples/train_mlp.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "initial MSE: 1.2629075\nfinal MSE: 0.00000000000044764192\npredictions: Tensor(shape=[4, 1], values=[-0.99999917, 0.9999993, 0.9999995, -0.9999994])\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "examples/modular"
+      ],
+      "exit_code": 0,
+      "stdout": "initial MSE: 1.2629075\nfinal MSE: 0.00000000000044764192\npredictions: Tensor(shape=[4, 1], values=[-0.99999917, 0.9999993, 0.9999995, -0.9999994])\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/modular",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([B, 1]) > 0\",\"span\":{\"byte_end\":359,\"byte_start\":338,\"column_end\":33,\"column_start\":12,\"line_end\":5,\"line_start\":5,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\modular\\\\models\\\\mlp.nr\",\"source_sha256\":\"eed2f9526d7ef7b3dff9c953a8ad14e11cbef0e87ca77d3d903a1be0d9bcc02b\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/data_training",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([B, 1]) > 0\",\"span\":{\"byte_end\":269,\"byte_start\":248,\"column_end\":33,\"column_start\":12,\"line_end\":5,\"line_start\":5,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\data_training\\\\model.nr\",\"source_sha256\":\"811a64b3138e160984447969c8924d41a7fee7bed575bd6380d3c00ee3a002d1\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?0, 1]) > 0\",\"span\":{\"byte_end\":374,\"byte_start\":345,\"column_end\":67,\"column_start\":38,\"line_end\":10,\"line_start\":10,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\data_training\\\\main.nr\",\"source_sha256\":\"427583503cb75ee612275526429a883861b98feafbc803377ce8a528d5969e1a\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?1, 1]) > 0\",\"span\":{\"byte_end\":504,\"byte_start\":491,\"column_end\":34,\"column_start\":21,\"line_end\":14,\"line_start\":14,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\data_training\\\\main.nr\",\"source_sha256\":\"427583503cb75ee612275526429a883861b98feafbc803377ce8a528d5969e1a\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/data_training/predict.nr",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([B, 1]) > 0\",\"span\":{\"byte_end\":269,\"byte_start\":248,\"column_end\":33,\"column_start\":12,\"line_end\":5,\"line_start\":5,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\data_training\\\\model.nr\",\"source_sha256\":\"811a64b3138e160984447969c8924d41a7fee7bed575bd6380d3c00ee3a002d1\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/next_token",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([B]) > 0\",\"span\":{\"byte_end\":642,\"byte_start\":594,\"column_end\":61,\"column_start\":13,\"line_end\":11,\"line_start\":11,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\next_token\\\\model.nr\",\"source_sha256\":\"a4296b1940b61995079687d738ec6e9a9071737b6fc8f1b20f3041c17935f47b\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?0]) > 0\",\"span\":{\"byte_end\":523,\"byte_start\":494,\"column_end\":67,\"column_start\":38,\"line_end\":11,\"line_start\":11,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\next_token\\\\main.nr\",\"source_sha256\":\"5aca70b8c0da0abbb4abb0323bff1ddb54356fec857fa62fe9b1ab7e212f21cd\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?1]) > 0\",\"span\":{\"byte_end\":768,\"byte_start\":755,\"column_end\":34,\"column_start\":21,\"line_end\":18,\"line_start\":18,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\next_token\\\\main.nr\",\"source_sha256\":\"5aca70b8c0da0abbb4abb0323bff1ddb54356fec857fa62fe9b1ab7e212f21cd\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?1, 4]) > 0\",\"span\":{\"byte_end\":851,\"byte_start\":824,\"column_end\":48,\"column_start\":21,\"line_end\":20,\"line_start\":20,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\next_token\\\\main.nr\",\"source_sha256\":\"5aca70b8c0da0abbb4abb0323bff1ddb54356fec857fa62fe9b1ab7e212f21cd\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/next_token/predict.nr",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([B]) > 0\",\"span\":{\"byte_end\":642,\"byte_start\":594,\"column_end\":61,\"column_start\":13,\"line_end\":11,\"line_start\":11,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\next_token\\\\model.nr\",\"source_sha256\":\"a4296b1940b61995079687d738ec6e9a9071737b6fc8f1b20f3041c17935f47b\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/unified_data",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([B, 1]) > 0\",\"span\":{\"byte_end\":206,\"byte_start\":183,\"column_end\":35,\"column_start\":12,\"line_end\":3,\"line_start\":3,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\unified_data\\\\main.nr\",\"source_sha256\":\"a79762d1db1e84a58bdf0ec758425930c9c42de792c1faf4d06a1ea40dacb313\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?0, 1]) > 0\",\"span\":{\"byte_end\":508,\"byte_start\":479,\"column_end\":67,\"column_start\":38,\"line_end\":11,\"line_start\":11,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\unified_data\\\\main.nr\",\"source_sha256\":\"a79762d1db1e84a58bdf0ec758425930c9c42de792c1faf4d06a1ea40dacb313\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?1, 1]) > 0\",\"span\":{\"byte_end\":614,\"byte_start\":596,\"column_end\":33,\"column_start\":15,\"line_end\":16,\"line_start\":16,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\unified_data\\\\main.nr\",\"source_sha256\":\"a79762d1db1e84a58bdf0ec758425930c9c42de792c1faf4d06a1ea40dacb313\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?2, 1]) > 0\",\"span\":{\"byte_end\":647,\"byte_start\":629,\"column_end\":33,\"column_start\":15,\"line_end\":17,\"line_start\":17,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\unified_data\\\\main.nr\",\"source_sha256\":\"a79762d1db1e84a58bdf0ec758425930c9c42de792c1faf4d06a1ea40dacb313\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?3, 1]) > 0\",\"span\":{\"byte_end\":684,\"byte_start\":664,\"column_end\":37,\"column_start\":17,\"line_end\":18,\"line_start\":18,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\unified_data\\\\main.nr\",\"source_sha256\":\"a79762d1db1e84a58bdf0ec758425930c9c42de792c1faf4d06a1ea40dacb313\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "examples/unified_data"
+      ],
+      "exit_code": 0,
+      "stdout": "CSV, TSV and JSONL train the same model: (Tensor(shape=[2, 1], values=[1.9999996, 0.9999998]), Tensor(shape=[1], values=[0.4999999]))\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "tests/fixtures/mlp_gradient.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "MLP gradients match independent reference\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/hello.nr",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"verified\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/shape_error.nr",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-SHAPE-001\",\"phase\":\"check\",\"severity\":\"error\",\"message\":\"Tensor shape constraint is not satisfied: 3 == 4\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\shape_error.nr\",\"source_sha256\":\"cbf852f5870d6a51086f5c86ab58f908877c19704033128899635e59a81cb1f1\",\"byte_start\":83,\"byte_end\":94,\"line_start\":4,\"column_start\":11,\"line_end\":4,\"column_end\":22},\"expected\":{\"dimension\":3},\"actual\":{\"dimension\":4}}\n{\"diagnostics\":1,\"guards\":[],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"invalid\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/dynamic_guard.nr",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"dimension_equality\",\"requirement\":\"?0 == ?1\",\"span\":{\"byte_end\":93,\"byte_start\":88,\"column_end\":17,\"column_start\":12,\"line_end\":2,\"line_start\":2,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\dynamic_guard.nr\",\"source_sha256\":\"b074a6a6f3332b065748abf8282a23c317a3cee9739053c072569ea9cbfca99e\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"?3 == 4\",\"span\":{\"byte_end\":275,\"byte_start\":262,\"column_end\":24,\"column_start\":11,\"line_end\":11,\"line_start\":11,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\dynamic_guard.nr\",\"source_sha256\":\"b074a6a6f3332b065748abf8282a23c317a3cee9739053c072569ea9cbfca99e\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "examples/dynamic_guard.nr",
+        "--json",
+        "--strict"
+      ],
+      "exit_code": 1,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"dimension_equality\",\"requirement\":\"?0 == ?1\",\"span\":{\"byte_end\":93,\"byte_start\":88,\"column_end\":17,\"column_start\":12,\"line_end\":2,\"line_start\":2,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\dynamic_guard.nr\",\"source_sha256\":\"b074a6a6f3332b065748abf8282a23c317a3cee9739053c072569ea9cbfca99e\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"?3 == 4\",\"span\":{\"byte_end\":275,\"byte_start\":262,\"column_end\":24,\"column_start\":11,\"line_end\":11,\"line_start\":11,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\dynamic_guard.nr\",\"source_sha256\":\"b074a6a6f3332b065748abf8282a23c317a3cee9739053c072569ea9cbfca99e\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "examples/dynamic_guard.nr",
+        "--json"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-SHAPE-103\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Matrix multiplication requires [M,K] @ [K,N]\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\OneDrive\\\\Документы\\\\GitHub\\\\Neura\\\\Neura-main\\\\examples\\\\dynamic_guard.nr\",\"source_sha256\":\"b074a6a6f3332b065748abf8282a23c317a3cee9739053c072569ea9cbfca99e\",\"byte_start\":88,\"byte_end\":93,\"line_start\":2,\"column_start\":12,\"line_end\":2,\"column_end\":17},\"expected\":{\"left\":\"[M,K]\",\"right\":\"[K,N]\"},\"actual\":{\"left\":[2,3],\"right\":[4,1]}}\n"
+    },
+    {
+      "args": [
+        "new",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-smoke-cpd1_jlj\\model with spaces",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"files\":[\"main.nr\",\"model.nr\",\"train.csv\",\"validation.csv\",\"predict.nr\",\"README.md\"],\"message_type\":\"project_created\",\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\",\"schema_version\":1}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-smoke-cpd1_jlj\\model with spaces",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"diagnostics\":0,\"guards\":[{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([B, 1]) > 0\",\"span\":{\"byte_end\":777,\"byte_start\":756,\"column_end\":33,\"column_start\":12,\"line_end\":22,\"line_start\":22,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\model.nr\",\"source_sha256\":\"4105284499fffbcf846ed2ef4d7ecc892540a0768eab1ddddd8715e0ffb81cfc\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?0\",\"span\":{\"byte_end\":3511,\"byte_start\":3482,\"column_end\":67,\"column_start\":38,\"line_end\":78,\"line_start\":78,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?1\",\"span\":{\"byte_end\":3511,\"byte_start\":3482,\"column_end\":67,\"column_start\":38,\"line_end\":78,\"line_start\":78,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?3, 1]) > 0\",\"span\":{\"byte_end\":3511,\"byte_start\":3482,\"column_end\":67,\"column_start\":38,\"line_end\":78,\"line_start\":78,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":3587,\"byte_start\":3538,\"column_end\":76,\"column_start\":27,\"line_end\":79,\"line_start\":79,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":3817,\"byte_start\":3789,\"column_end\":65,\"column_start\":37,\"line_end\":84,\"line_start\":84,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":3932,\"byte_start\":3865,\"column_end\":115,\"column_start\":48,\"line_end\":85,\"line_start\":85,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":4215,\"byte_start\":4187,\"column_end\":61,\"column_start\":33,\"line_end\":92,\"line_start\":92,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":4326,\"byte_start\":4259,\"column_end\":111,\"column_start\":44,\"line_end\":93,\"line_start\":93,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?4\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?5\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?6, 1]) > 0\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":5349,\"byte_start\":5329,\"column_end\":40,\"column_start\":20,\"line_end\":115,\"line_start\":115,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?7\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?8\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?9, 1]) > 0\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":5429,\"byte_start\":5414,\"column_end\":27,\"column_start\":12,\"line_end\":118,\"line_start\":118,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?10\",\"span\":{\"byte_end\":5766,\"byte_start\":5753,\"column_end\":34,\"column_start\":21,\"line_end\":128,\"line_start\":128,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?11\",\"span\":{\"byte_end\":5766,\"byte_start\":5753,\"column_end\":34,\"column_start\":21,\"line_end\":128,\"line_start\":128,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?12, 1]) > 0\",\"span\":{\"byte_end\":5766,\"byte_start\":5753,\"column_end\":34,\"column_start\":21,\"line_end\":128,\"line_start\":128,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?13\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?14\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?15, 1]) > 0\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_add\",\"requirement\":\"Gradient accumulator means and input gradients are finite; count is nonnegative, items positive, and their sum fits i64\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"grad_accum_mean\",\"requirement\":\"Gradient accumulator mean values are finite and the item count is positive\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"adamw_values\",\"requirement\":\"AdamW uses finite lr > 0, beta1/beta2 in [0,1), eps > 0, weight_decay >= 0, finite moments with v >= 0 and a nonnegative nonoverflowing i64 step\",\"span\":{\"byte_end\":5968,\"byte_start\":5945,\"column_end\":28,\"column_start\":5,\"line_end\":136,\"line_start\":136,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"2 == ?16\",\"span\":{\"byte_end\":5981,\"byte_start\":5973,\"column_end\":13,\"column_start\":5,\"line_end\":137,\"line_start\":137,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"dimension_equality\",\"requirement\":\"1 == ?17\",\"span\":{\"byte_end\":5981,\"byte_start\":5973,\"column_end\":13,\"column_start\":5,\"line_end\":137,\"line_start\":137,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}},{\"kind\":\"nonempty_reduction\",\"requirement\":\"numel([?18, 1]) > 0\",\"span\":{\"byte_end\":5981,\"byte_start\":5973,\"column_end\":13,\"column_start\":5,\"line_end\":137,\"line_start\":137,\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces\\\\main.nr\",\"source_sha256\":\"53298103efe2b8ce535b0a4bbea73388a5f054a78d0ef612b5c8a8659e206d4d\"}}],\"message_type\":\"summary\",\"schema_version\":1,\"status\":\"guarded\"}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-smoke-cpd1_jlj\\model with spaces"
+      ],
+      "exit_code": 0,
+      "stdout": "completed epochs: 120\noptimizer updates: 360\nsaved model: (Tensor(shape=[2, 1], values=[2.0, 0.99999994]), Tensor(shape=[1], values=[0.5]))\nvalidation MSE: 0.0000000000000023684759\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-smoke-cpd1_jlj\\model with spaces\\predict.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "loaded model predictions: Tensor(shape=[2, 1], values=[0.25000006, 0.74999994])\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "new",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-smoke-cpd1_jlj\\model with spaces",
+        "--json"
+      ],
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-IO-003\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"cannot create project 'C:\\\\Users\\\\mansu\\\\AppData\\\\Local\\\\Temp\\\\neura-smoke-cpd1_jlj\\\\model with spaces': Невозможно создать файл, так как он уже существует. (os error 183); use a new directory inside an existing parent\",\"primary_span\":null}\n"
+    },
+    {
+      "args": [
+        "run",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-smoke-cpd1_jlj\\next-token"
+      ],
+      "exit_code": 0,
+      "stdout": "validation cross entropy: 0.015975982\nsaved next-token model\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "C:\\Users\\mansu\\AppData\\Local\\Temp\\neura-smoke-cpd1_jlj\\next-token\\predict.nr"
+      ],
+      "exit_code": 0,
+      "stdout": "columns: <start>, hello, neura, <end>\nnext-token probabilities: Tensor(shape=[4, 4], values=[0.005282983, 0.9841509, 0.005282986, 0.005282986, 0.005282987, 0.005282987, 0.984151, 0.005282987, 0.005282987, 0.005282987, 0.005282987, 0.984151, 0.9841509, 0.005282983, 0.005282986, 0.005282986])\n",
+      "stderr": ""
+    }
+  ]
+}

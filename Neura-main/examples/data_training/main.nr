@@ -1,0 +1,18 @@
+from model import loss, predict
+
+fn main() -> unit:
+    let training = csv_batches("train.csv", "x1,x2", "y", 4)
+    let validation = csv_batches("validation.csv", "x1,x2", "y", 4)
+    var p = (zeros(2, 1), zeros(1))
+    for epoch in range(120):
+        for batch in training:
+            let (x, y) = batch
+            let (value, gradients) = value_and_grad(loss, p, x, y)
+            p = sgd(p, gradients, 0.08)
+    for batch in validation:
+        let (x, y) = batch
+        let error = loss(p, x, y)
+        assert(item(error) < 0.000001)
+        print("validation MSE:", error)
+    save_tensors("model.safetensors", p)
+    print("saved model:", p)

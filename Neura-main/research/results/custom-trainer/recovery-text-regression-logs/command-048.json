@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "text",
+    "recover",
+    "${STAGE}\\rejections\\changed-code",
+    "${STAGE}\\rejections\\changed-code-output",
+    "--json"
+  ],
+  "fault": null,
+  "process_id": 27300,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-TEXT-114\",\"phase\":\"load\",\"severity\":\"error\",\"message\":\"Checkpoint input code/data/settings/state inventory mismatch\",\"primary_span\":null}\n"
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-10T12:19:54.642Z",
+  "status": "passed",
+  "method": "Actual HTML configuration transaction, validation and Undo functions executed in isolated Node contexts; UI rendering callbacks stubbed, independent expected record states and serialized byte counts.",
+  "source_html": {
+    "path": "crates/neura-cli/assets/label-studio.html",
+    "sha256": "f04a2f4c09cb0b64cd675c9f2f503d6c01f4f90fa0f84f308388b11fc0e8530f"
+  },
+  "test_file": {
+    "path": "tests/labeling_configuration_helpers.mjs",
+    "sha256": "7b7ae0cecfff8c61d5cc68489a287fb104794c3a21c65ff78bd016a91c9565c3"
+  },
+  "environment": {
+    "node": "v24.15.0"
+  },
+  "count": 4,
+  "cases": [
+    {
+      "name": "prospectiveRenamedLabelsAreBudgetedBeforeMutation",
+      "status": "passed",
+      "annotations": 30000,
+      "original_compact_bytes": 2715019,
+      "prospective_compact_bytes": 10365529
+    },
+    {
+      "name": "prettySaveOverflowIsRejectedEvenWhenRequestFits",
+      "status": "passed",
+      "compact_request_bytes": 8387945,
+      "pretty_save_bytes": 8389632
+    },
+    {
+      "name": "colorsRequireStringsAndOptionalVectorsRejectNull",
+      "status": "passed"
+    },
+    {
+      "name": "swapThenReorderRenamesRecordsEvenWithIdenticalConfigurationAndSupportsUndo",
+      "status": "passed"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+   Compiling neura-cli v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-cli)
+    Finished `release` profile [optimized] target(s) in 4.20s
+     Running unittests src\main.rs (target/trainer-chat\release\deps\neura-a3b0aecdaa71026f.exe)
+
+running 17 tests
+test data_workflow::tests::proposal_buffer_refuses_the_first_over_budget_line_without_mutation ... ok
+test label_server::tests::byte_ranges_support_seek_suffix_and_reject_invalid_or_multiple_ranges ... ok
+test text_workflow::custom_model::state::tests::native_decoder_rejects_ambiguous_or_incompatible_nodes ... ok
+test text_workflow::custom_model::state::tests::probe_requires_initial_adamw_tree_and_supported_envelope ... ok
+test text_workflow::custom_model::state::tests::recipe_contract_bounds_and_update_plan_are_checked ... ok
+test text_workflow::custom_model::state::tests::safetensors_rejects_unknown_duplicate_and_invalid_header_data ... ok
+test text_workflow::custom_model::state::tests::training_state_requires_exact_weights_moments_and_boundary ... ok
+test text_workflow::tests::argmax_is_finite_and_ties_keep_training_class_order ... ok
+test text_workflow::tests::directory_publication_waits_for_a_short_lived_windows_reader ... ok
+test text_workflow::tests::failed_snapshot_points_to_prepared_code_only_when_its_bytes_still_match ... ok
+test text_workflow::tests::generated_model_is_real_checked_neura_with_bounded_workflow_io ... ok
+test text_workflow::tests::generator_settings_reject_nonfinite_and_unbounded_inputs ... ok
+test text_workflow::tests::inference_cannot_save_weights_through_a_helper ... ok
+test text_workflow::tests::persistent_windows_sharing_failure_returns_without_publishing_or_losing_source ... ok
+test text_workflow::tests::receipt_metric_f64_values_round_trip_without_changing_the_digest ... ok
+test text_workflow::tests::staged_publication_does_not_replace_a_concurrently_created_empty_directory ... ok
+test text_workflow::tests::state_io_is_pinned_and_cannot_be_hidden_in_prediction_helpers ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+

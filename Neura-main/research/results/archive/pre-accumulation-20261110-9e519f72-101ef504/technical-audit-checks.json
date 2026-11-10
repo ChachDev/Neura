@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "generated_at_utc": "2026-11-09T23:48:45.518955+00:00",
+  "scope": "Technical audit of the supported Neura language/runtime and data workflows, fixes, bounded negative probes, independent first-order math and final local Windows CPU/CUDA releases. Not a proof of all-program soundness, all hardware, universal speed/memory improvement or security.",
+  "baseline": {
+    "cpu": {
+      "path": "target/technical-audit-baseline-20261110/neura-cpu-e9cce9c6.exe",
+      "sha256": "e9cce9c602728877c1ac4091a17e3eac417addddc52336940e2eed555181188b"
+    },
+    "cuda": {
+      "path": "target/technical-audit-baseline-20261110/neura-cuda-3f892177.exe",
+      "sha256": "3f892177b74f07fe5a37a6659704a527a417604629dc16eb47a70ec2235ef180"
+    },
+    "reports": "research/results/archive/technical-audit-20261110-e9cce9c6-3f892177"
+  },
+  "final_binaries": {
+    "cpu": {
+      "path": "target/release/neura.exe",
+      "sha256": "9e519f723e1fefa3caa5b5ff435c3d1d493400a25519e01ee12d038e0f07f8b2"
+    },
+    "cuda": {
+      "path": "target/cuda/release/neura.exe",
+      "sha256": "101ef504569cc9a7e9bb9fe9f75ad87ad372abf908fc4db93bdabdda10d399be"
+    }
+  },
+  "source_sha256": {
+    "Cargo.lock": "e8261ce40c79d77fa06c2c002c1c482bee97c29c654f13517b1a330096decec9",
+    "Cargo.toml": "4a96be43b53e211f71313076688d9cfcf4c9c576f75b85a1d7f318f73f69e579",
+    "crates/neura-cli/assets/label-studio.html": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/Cargo.toml": "b17c803a53e892989459ac0d98179b5e9b9a43919b561aa099ab87e22e2dd6e7",
+    "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/main.rs": "c28517e016cf17358345caf56ae13e93667d6c6bfd64412b4a342adc57df25c0",
+    "crates/neura-cli/src/project.rs": "01556b77f3f5984c234c6fc8606380f05db095974397db990a6ba62585509536",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "2f951ef01acb6fb6bd74bf16ac27ef1e5426b194889cb99ecbb888e2defacf04",
+    "crates/neura-cli/templates/main.nr": "6e8729f84b4a841851256332e19b943f0469351641a8ed510cd47a72e18cacbe",
+    "crates/neura-cli/templates/model.nr": "811a64b3138e160984447969c8924d41a7fee7bed575bd6380d3c00ee3a002d1",
+    "crates/neura-cli/templates/predict.nr": "48eb036f968d332c194639f87ef75ecfa494cf78a715f17f0b528589cb490363",
+    "crates/neura-cli/templates/README.md": "5d8977671f742685d6e04f7269d5eefb30d3480f58216732ccc649ce33c822fe",
+    "crates/neura-cli/templates/train.csv": "dab313bf725467b3459ab5610939ec02ef8638e5ee6bb99b54a5c910878ac918",
+    "crates/neura-cli/templates/validation.csv": "05b5e9d02dc86d6df7911e7795fe326727db2e555c67f1c591997fda0105ed37",
+    "crates/neura-cli/tests/devices.rs": "8b1d0bf9ebc960c55c000f75c208509b3915a02139d1cfa91158feda3859f2d5",
+    "crates/neura-cli/tests/end_to_end.rs": "fc25ac3d2f61fd80168664fa5669ab72b0d0abd04859f82b3a770c74ff35feb3",
+    "crates/neura-cli/tests/output_io.rs": "2e7c150965f955642d1565be3aa34e8e84842b9298e32bed2de2494a9652ab80",
+    "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_workflow.rs": "1fe21ff228b908974c3ad4305d74fdd471b703f268499e867143bdeb385fbcd1",
+    "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+    "crates/neura-core/src/ast.rs": "122768f7c312e69278af1b4590f7dabebaed7583a74140c25119973c154fb724",
+    "crates/neura-core/src/check.rs": "b5dc866ad559766570224ff3233c6cb277bec2d4e28135c067b83622d3a5be31",
+    "crates/neura-core/src/diagnostics.rs": "b948f6c7eb02af430ec45581e5a996fa4a9e62ed2dc1a11d5d3efcc8a5d0ccb3",
+    "crates/neura-core/src/lexer.rs": "780d32382e91813df0e318db228f7f5e19539411548b217f8d3976646a900aa9",
+    "crates/neura-core/src/lib.rs": "6eaef2a7276cfc03449e49d0e359bd764d3ff06cb31641b3103d81f2bd85a3e4",
+    "crates/neura-core/src/modules.rs": "5a67471b66497f17d0c07522627ae9140404c84a10347971ecd4194778cb590e",
+    "crates/neura-core/src/parser.rs": "45dcbec7cf2a486851d629238956efc359b4eea1ad932c2f081bc3b0c68f74a9",
+    "crates/neura-core/tests/training_ops.rs": "6cacf4022b2faf0d34eadd61a396d68ce3c3c90dabecbdf48f53291edc72139b",
+    "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+    "crates/neura-data/src/annotations.rs": "7d226f1ab22651f1ff49d1099d3b981d9605ca81e75e39146123843437d70af8",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "5a0117d2b1dcb84bd018f87d23da984212273c65a9af874d62c4817e41c225c5",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/Cargo.toml": "4bb3b333664042362053885737a36829e45e2c13a58a0f0020b7065d005bc387",
+    "crates/neura-runtime/src/device.rs": "fa2ddf545202ffa7ffb822b0859cf6a1c32f9b53f93b0f951682708234b90265",
+    "crates/neura-runtime/src/interpreter.rs": "2609121958e5b9473ef4e68c195b2429133bd61cef249d30b991b3cac9cca775",
+    "crates/neura-runtime/src/lib.rs": "c4ae31c6349b548caf3feb83b2daee56213eea9aec134f93bf425974f43f1940",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "3717e0ce4c57e318533f83dd4d51f9fae06c991f63945841537cd57de175b6c7",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/state.rs": "1b47dec8631459ecde0292ee9a2045e79497d000c281ced8207483400335198a",
+    "crates/neura-runtime/src/tensor.rs": "1ef5da8817e34cb53327324c4cab75aea8ab74e1a6855fc13dddcab8faa4c629",
+    "crates/neura-runtime/src/training.rs": "b95ab721b46279ee25af761f1dc3f43cb10f40f5fe00a37c3868c8369fd9e344",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5206c4b33ace21fd673623f92f83cf868f408742642376c37cca741a1bd09ee0",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/modules.rs": "2bd5fa16f2abc07fc49f87c86001663937ef4c13ec859a064725f09fd7601c1c",
+    "crates/neura-runtime/tests/params.rs": "7b377794eb4eace2d858313854d805b5930b28eef71728ad563dc03651c2b3d4",
+    "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+    "crates/neura-runtime/tests/scalar_budget.rs": "21e90716a1379f5539b24b0b65e28eb996b3ccff03b6a62c20ba008e56ad81fd",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+    "examples/training_state/continue.nr": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+    "examples/training_state/main.nr": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+    "examples/training_state/model.nr": "9bdf23c4fa029c79582e3dd1718f27c54a69384866c042bccff01776c81f1b9d",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb",
+    "spec/text-run.schema.json": "96f020063faeefbb2c5ed405311e68baac1285b9ba97d1233b273a678d2b8dbe"
+  },
+  "checks": {
+    "cpu": {
+      "passed_tests": 290,
+      "format": true,
+      "clippy_deny_warnings": true,
+      "release": true,
+      "path": "research/results/device-release-checks.json",
+      "sha256": "d8c0c784cc6c336e54b2c0edef426397ef39497aff3eae9c4d13b1b449e8b564"
+    },
+    "cuda": {
+      "workspace_passed_tests": 288,
+      "workspace_ignored_tests": 4,
+      "explicit_real_gpu_tests": 4,
+      "clippy_deny_warnings": true,
+      "release": true,
+      "path": "research/results/cuda-release-checks.json",
+      "sha256": "21ccd8b297429cde8c821217c8a8ea01ffad1bd118d86f1ec37a69bddd998847"
+    },
+    "mathematics": {
+      "case_device_checks": 20,
+      "fixed_cases": 10,
+      "atol": 2e-05,
+      "rtol": 0.0001,
+      "path": "research/results/numerical-audit.json",
+      "sha256": "afcd06631428fcabec1becb6b1bfca80a7982bc141aa64c19f0df5088277673b"
+    },
+    "baseline_numerics": {
+      "path": "research/results/numerical-baseline-comparison.json",
+      "sha256": "653a2c7bdb10c5a6622a346f9e6338e8e24581c52656b96d595c66b34ce94e6a"
+    },
+    "negative_cli_regressions": {
+      "count": 17,
+      "path": "research/results/audit-regressions.json",
+      "sha256": "c0a9e52d00c59b2f19ef4ff058bd0a660db729e2cf6a5ff8e6e30936117d287b"
+    },
+    "legacy_cli": {
+      "cpu_device": 5,
+      "cuda_device": 7,
+      "smoke": 23,
+      "text": 22,
+      "data": 55,
+      "configuration": 14,
+      "training_core": 17
+    },
+    "artifact_integrity": {
+      "path": "research/results/device-delivery-audit.json",
+      "sha256": "fdd9fc5b548ec743bcc6457d2cca9d0e64edf208ad95958bc61395c4fdc4094e"
+    },
+    "dependencies": {
+      "path": "research/results/dependency-audit.json",
+      "sha256": "20b46bd90a776412439900066b29f799efdea53ca98dc76843fc9dbbb6c274ec"
+    }
+  },
+  "fixed_findings": [
+    {
+      "id": "A01",
+      "priority": "P1",
+      "area": "checker",
+      "problem": "Repeated function calls duplicated equivalent shape obligations exponentially",
+      "change": "Structural obligation deduplication and finite total symbolic work"
+    },
+    {
+      "id": "A02",
+      "priority": "P1",
+      "area": "checker",
+      "problem": "Nested broadcast expressions deep-copied symbolic dimension trees",
+      "change": "Dimension size and global constraint-work bounds before expansion"
+    },
+    {
+      "id": "A03",
+      "priority": "P1",
+      "area": "checker",
+      "problem": "Tuple/list aliases expanded static type trees and environment copies",
+      "change": "Type node/depth/work bounds before cloning and binding"
+    },
+    {
+      "id": "A04",
+      "priority": "P1",
+      "area": "runtime",
+      "problem": "Immutable string/list/tuple aliases made redundant deep value copies",
+      "change": "Shared immutable Arc storage and bounded logical value depth/expansion"
+    },
+    {
+      "id": "A05",
+      "priority": "P1",
+      "area": "runtime",
+      "problem": "print materialized oversized strings before enforcing output limit",
+      "change": "Incremental bounded UTF-8 formatting before publishing a complete line"
+    },
+    {
+      "id": "A06",
+      "priority": "P2",
+      "area": "diagnostics",
+      "problem": "Checker emitted unbounded diagnostics for one source",
+      "change": "64 total records including terminal analysis-limit diagnostic; no false verified result"
+    },
+    {
+      "id": "A07",
+      "priority": "P2",
+      "area": "diagnostics",
+      "problem": "Bare CR was a lexer newline but did not advance diagnostic line",
+      "change": "Consistent CR/LF/CRLF byte-preserving source coordinates"
+    },
+    {
+      "id": "A08",
+      "priority": "P2",
+      "area": "runtime",
+      "problem": "Tensor/f32 scalar lifting bypassed element budgets",
+      "change": "Reserve one CPU scalar element and host-plus-device elements for CUDA before allocation"
+    },
+    {
+      "id": "A09",
+      "priority": "P2",
+      "area": "text workflow",
+      "problem": "suggest could publish .nr output inside its pinned run and invalidate source inventory",
+      "change": "Canonical parent containment check before prediction and publication"
+    },
+    {
+      "id": "A10",
+      "priority": "P2",
+      "area": "diagnostics",
+      "problem": "Static Tensor error metadata falsely claimed CPU before device selection",
+      "change": "Device-independent type metadata; actual device remains execution-session metadata"
+    },
+    {
+      "id": "A11",
+      "priority": "P3",
+      "area": "data workflow",
+      "problem": "Derived Unicode project titles could pass character truncation and exceed UTF-8 byte validation",
+      "change": "Respect both128 Unicode characters and256 UTF-8 bytes"
+    },
+    {
+      "id": "A12",
+      "priority": "P1",
+      "area": "lexer/checker",
+      "problem": "Huge identifiers multiplied bytes copied through otherwise bounded static-type aliases",
+      "change": "Bound all source identifiers to256 UTF-8 bytes before allocating token names; NR-UNSUPPORTED-016 in lex",
+      "intermediate_baseline_binary": {
+        "path": "target/technical-audit-baseline-20261110/neura-cpu-eb822323.exe",
+        "sha256": "eb822323dafa4c3747c1e6078f44b17f157f8fba184ed149f206862183a6cff2"
+      }
+    }
+  ],
+  "limits": {
+    "identifier_utf8_bytes": 256,
+    "constraint_work_nodes": 65536,
+    "dimension_nodes": 256,
+    "guard_records": 1024,
+    "diagnostic_records_including_terminal": 64,
+    "type_nodes": 16384,
+    "type_depth": 64,
+    "type_work_nodes": 1000000,
+    "runtime_value_nodes": 1048576,
+    "runtime_value_depth": 32,
+    "captured_output_utf8_bytes": 1048576
+  },
+  "ci": {
+    "remote_execution": "not performed",
+    "local_numerical_controls": "CPU-only10, required-CUDA rejection on CPU-only build, CPU+CUDA20 including single-CUDA-binary mode; recorded separately by the verifier author",
+    "files": {
+      ".github/workflows/ci.yml": "4efeffbb947d88b094250a4f162f69c58de6705ce82cc24ed6a9b48c06b2a223",
+      ".github/workflows/cuda.yml": "544423f04d1e0b7a5fca7d5a2f76e0895a6b71aa1cf53c6d946615b27ce58e76",
+      "scripts/verify_numerics.py": "f3b99d05589e94a8e9d187750ba7df1bccc010f0ba2e4134042922165e34c74d"
+    }
+  },
+  "performance": "Pre-audit training benchmark is retained with its original binary/source fingerprints in the archive. No post-audit training speed or general model-memory claim. The runtime alias/print measurements are guarded diagnostic counterexamples only.",
+  "architecture_decision": "Keep Rust frontend/runtime and pinned Candle numerical backend. Stabilize bounded language and artifact contracts; next implement tested gradient accumulation/checkpoint metadata, then token/model tensor operations, then explicit mixed precision and LoRA contracts."
+}

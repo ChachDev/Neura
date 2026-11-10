@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "origin": "http://127.0.0.1:56251",
+  "method": "Installed browser with trusted CDP keyboard/pointer events, actual media playback, UI save/reload and read-only DOM/API assertions; no direct annotation mutator calls.",
+  "test_file": {
+    "path": "tests/label_studio_keyboard.mjs",
+    "sha256": "0a0129d1b6be660f339baf99cf152a02dc37e3f5147cdae060001e475db6000c"
+  },
+  "assertions": [
+    {
+      "name": "audio physical B grows preview on actual playback; repeats yield one chosen-class/current-color accepted human range",
+      "status": "passed",
+      "target": {
+        "kind": "segment",
+        "start_ms": 290,
+        "end_ms": 673
+      },
+      "repeat_keydowns": 2,
+      "physical_code_with_non_latin_key": "KeyB"
+    },
+    {
+      "name": "held range supports Undo/Redo and UI save survives actual reload unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "focused input/select/contenteditable and open dialog prevent keyboard range creation",
+      "status": "passed",
+      "guarded_contexts": [
+        "input",
+        "select",
+        "contenteditable",
+        "dialog"
+      ]
+    },
+    {
+      "name": "Escape cancels held range and restores selected range and exact original fields",
+      "status": "passed"
+    },
+    {
+      "name": "window blur event cancels held range and restores an unsaved I/O draft",
+      "status": "passed",
+      "blur_method": "Dispatched window blur event; headless Chrome does not expose native OS focus transitions."
+    },
+    {
+      "name": "real media seek cancels held range without changing selected range or annotations",
+      "status": "passed"
+    },
+    {
+      "name": "navigation while B is held creates no old-sample or destination annotation on release",
+      "status": "passed"
+    },
+    {
+      "name": "video B is inert in object mode and creates a segment only in explicit segment mode",
+      "status": "passed"
+    },
+    {
+      "name": "390px hold button is visible without overlap and pointer hold adds exactly one equivalent range",
+      "status": "passed",
+      "viewport_width": 390,
+      "hold_button_hit_test": true
+    },
+    {
+      "name": "focus movement cancels an active hold; paused zero-length release creates nothing",
+      "status": "passed"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "research/results/keyboard-ranges-browser/audio-b-held-preview.png",
+      "sha256": "f8a1f8286b0230ecfe20a18215c943150993957ef5a6099da37a7ff3631b37f9"
+    },
+    {
+      "path": "research/results/keyboard-ranges-browser/audio-b-released-range.png",
+      "sha256": "7439ae945b927897a12759fe8fd8ad521f35e9d639d845414941a892b95dbfeb"
+    },
+    {
+      "path": "research/results/keyboard-ranges-browser/audio-mobile390-pointer-held.png",
+      "sha256": "49c076f32240bb4e52366c5558504bb2de96088a2b8847811a9110b6600f4ba9"
+    }
+  ],
+  "source_html": {
+    "path": "crates/neura-cli/assets/label-studio.html",
+    "sha256": "c192a969b0f60aa7b227bddf8a8de9f4ad6b1b9da394326b9d0863035899ac1c",
+    "bytes": 215107
+  },
+  "environment": {
+    "node": "v24.21.0",
+    "browser": "Chrome/157.0.8103.38"
+  },
+  "generated_at_utc": "2026-11-09T20:29:18.056Z",
+  "count": 10,
+  "console_errors": []
+}
