@@ -12,7 +12,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "Neura — experimental CPU ML language\n\nUsage:\n  neura new <new-directory> [--json]\n  neura check <file.nr|directory> [--json] [--strict]\n  neura run <file.nr|directory> [--json] [--max-steps N]\n  neura data --help\n  neura label --help\n  neura --version\n\nnew creates CSV training, validation and prediction programs.\nDirectories use main.nr. new never overwrites an existing path.\ncheck never executes the program. --strict rejects unresolved shape guards.\nJSON check diagnostics and summary go to stdout; run/new diagnostics go to stderr.\n";
+const HELP: &str = "Neura — experimental CPU ML language\n\nUsage:\n  neura new <new-directory> [--json]\n  neura check <file.nr|directory> [--json] [--strict]\n  neura run <file.nr|directory> [--json] [limits]\n  neura data --help\n  neura label --help\n  neura --version\n\nDevice:\n  --device cpu|cuda:N           CPU by default; CUDA requires --features cuda build\n\nRun limits (positive integers):\n  --max-steps N                  Interpreter steps (default 1000000)\n  --max-tensor-elements N        Elements per tensor (default 4194304)\n  --max-total-tensor-elements N  Cumulative tensor work (default 67108864)\n  --max-matmul-work N            Cumulative matmul work (default 200000000)\n\nnew creates CSV training, validation and prediction programs.\nDirectories use main.nr. new never overwrites an existing path.\ncheck never executes the program. --strict rejects unresolved shape guards.\nJSON check diagnostics and summary go to stdout; run/new diagnostics go to stderr.\n";
 
 fn write_diagnostic(diagnostic: &Diagnostic, json_mode: bool, stdout: bool) -> io::Result<()> {
     let rendered = if json_mode {
@@ -46,7 +46,20 @@ fn summary(
         if let Some(guards) = guards.as_array() {
             for guard in guards {
                 if let Some(requirement) = guard.get("requirement").and_then(|v| v.as_str()) {
-                    writeln!(stdout, "  guard: {requirement}")?;
+                    let span = &guard["span"];
+                    if let (Some(path), Some(line), Some(column)) = (
+                        span["path"].as_str(),
+                        span["line_start"].as_u64(),
+                        span["column_start"].as_u64(),
+                    ) {
+                        writeln!(
+                            stdout,
+                            "  {}:{line}:{column}: runtime guard: {requirement}",
+                            path.trim_start_matches("\\\\?\\")
+                        )?;
+                    } else {
+                        writeln!(stdout, "  runtime guard: {requirement}")?;
+                    }
                 }
             }
         }
@@ -88,21 +101,65 @@ fn execute(args: &[String]) -> io::Result<u8> {
     }
     let mut path = None;
     let mut strict = false;
-    let mut max_steps = 1_000_000;
+    let mut limits = neura_runtime::RuntimeLimits::default();
+    let mut device = neura_runtime::DeviceSpec::Cpu;
     let mut arguments = args[1..].iter();
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
             "--json" => {}
             "--strict" if checking => strict = true,
-            "--max-steps" if !checking && !creating => {
-                max_steps = match arguments
+            "--device" if !checking && !creating => {
+                device = match arguments.next().map(String::as_str) {
+                    Some("cpu") => neura_runtime::DeviceSpec::Cpu,
+                    Some(value) if value.starts_with("cuda:") => {
+                        let ordinal = &value[5..];
+                        match ordinal.parse::<usize>().ok().filter(|_| {
+                            !ordinal.is_empty() && ordinal.bytes().all(|b| b.is_ascii_digit())
+                        }) {
+                            Some(ordinal) => neura_runtime::DeviceSpec::Cuda(ordinal),
+                            None => return cli_error(
+                                "--device expects cpu or cuda:N with a nonnegative device index"
+                                    .into(),
+                            ),
+                        }
+                    }
+                    _ => return cli_error("--device expects cpu or cuda:N".into()),
+                };
+            }
+            flag @ ("--max-steps"
+            | "--max-tensor-elements"
+            | "--max-total-tensor-elements"
+            | "--max-matmul-work")
+                if !checking && !creating =>
+            {
+                let value = match arguments
                     .next()
                     .and_then(|value| value.parse::<u64>().ok())
                     .filter(|value| *value > 0)
                 {
                     Some(value) => value,
-                    None => return cli_error("--max-steps requires a positive integer".into()),
+                    None => {
+                        return cli_error(format!(
+                            "{flag} requires a positive integer within the supported range"
+                        ));
+                    }
                 };
+                match flag {
+                    "--max-steps" => limits.max_steps = value,
+                    "--max-tensor-elements" => {
+                        limits.max_tensor_elements = match usize::try_from(value) {
+                            Ok(value) => value,
+                            Err(_) => {
+                                return cli_error(format!(
+                                    "{flag} exceeds the supported range on this platform"
+                                ));
+                            }
+                        };
+                    }
+                    "--max-total-tensor-elements" => limits.max_total_tensor_elements = value,
+                    "--max-matmul-work" => limits.max_matmul_work = value,
+                    _ => unreachable!("only run limit flags reach this match"),
+                }
             }
             flag if flag.starts_with('-') => return cli_error(format!("unknown option '{flag}'")),
             file if path.is_none() => path = Some(file),
@@ -199,11 +256,47 @@ fn execute(args: &[String]) -> io::Result<u8> {
     if !accepted {
         return Ok(1);
     }
-    match neura_runtime::run_with_limit(&source, &program, max_steps) {
-        Ok(output) => {
-            io::stdout().lock().write_all(output.as_bytes())?;
-            Ok(0)
-        }
+    let mut output_error = None;
+    let execution = neura_runtime::run_with_options(
+        &source,
+        &program,
+        neura_runtime::RuntimeOptions { limits, device },
+        Some(&mut |event| {
+            let result = (|| -> io::Result<()> {
+                match event {
+                    neura_runtime::RuntimeEvent::Print { text } => {
+                        let mut stdout = io::stdout().lock();
+                        stdout.write_all(text.as_bytes())?;
+                        stdout.flush()
+                    }
+                    neura_runtime::RuntimeEvent::Metric { name, value, step } => {
+                        let mut stderr = io::stderr().lock();
+                        if json_mode {
+                            writeln!(
+                                stderr,
+                                "{}",
+                                json!({"message_type":"metric", "schema_version":1,
+                            "name":name, "value":value, "step":step})
+                            )?;
+                        } else {
+                            writeln!(stderr, "[step {step}] {name} = {value}")?;
+                        }
+                        stderr.flush()
+                    }
+                }
+            })();
+            result.map_err(|error| {
+                let message = error.to_string();
+                output_error = Some(error);
+                message
+            })
+        }),
+    );
+    if let Some(error) = output_error {
+        return Err(error);
+    }
+    match execution {
+        Ok(_) => Ok(0),
         Err(diagnostic) => {
             write_diagnostic(&diagnostic, json_mode, false)?;
             Ok(1)

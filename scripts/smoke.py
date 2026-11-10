@@ -10,6 +10,7 @@ import hashlib
 import json
 import platform
 import re
+import shutil
 import subprocess
 import tempfile
 from datetime import datetime, timezone
@@ -66,6 +67,8 @@ def main():
         (['check', 'examples/data_training', '--json'], 0),
         (['check', 'examples/data_training/predict.nr', '--json'], 0),
         (['check', 'examples/unified_data', '--json'], 0),
+        (['check', 'examples/next_token', '--json'], 0),
+        (['check', 'examples/next_token/predict.nr', '--json'], 0),
         (['run', 'examples/unified_data'], 0),
         (['run', 'tests/fixtures/mlp_gradient.nr'], 0),
         (['check', 'examples/hello.nr', '--json'], 0),
@@ -130,6 +133,12 @@ def main():
         run_case(['new', str(project), '--json'], 2)
         require(before_recreate == {p.name: digest(p) for p in sorted(project.iterdir())},
                 'existing project was modified')
+        next_token = Path(scratch) / 'next-token'
+        next_token.mkdir()
+        for name in ('main.nr', 'model.nr', 'predict.nr', 'train.csv', 'validation.csv'):
+            shutil.copyfile(ROOT / 'examples/next_token' / name, next_token / name)
+        run_case(['run', str(next_token)], 0)
+        run_case(['run', str(next_token / 'predict.nr')], 0)
     output = next(record['stdout'] for record in records if record['args'] == ['run', 'examples/train_mlp.nr'])
     final_mse = float(re.search(r'final MSE:\s*(\S+)', output).group(1))
     predictions = ast.literal_eval(re.search(r'values=(\[[^\]]*\])', output).group(1))

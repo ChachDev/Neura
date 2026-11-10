@@ -129,8 +129,20 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
     drop(file);
     let tensors: HashMap<_, _> = values
         .iter()
-        .map(|(key, tensor)| (key.clone(), tensor.detach()))
-        .collect();
+        .map(|(key, tensor)| {
+            tensor
+                .detach()
+                .to_device(&Device::Cpu)
+                .map(|tensor| (key.clone(), tensor))
+                .map_err(|problem| {
+                    error(
+                        path,
+                        "NR-PARAMS-001",
+                        format!("Cannot copy weights to CPU for serialization: {problem}"),
+                    )
+                })
+        })
+        .collect::<Result<_, _>>()?;
     // Candle's serializer sorts same-dtype keys; physical map insertion order is irrelevant.
     safetensors::save(&tensors, &temporary.path).map_err(|problem| {
         error(

@@ -1,0 +1,55 @@
+//! Shared builtin names and effects for name resolution and autodiff validation.
+
+pub fn is_builtin(name: &str) -> bool {
+    allowed_in_grad(name)
+        || matches!(
+            name,
+            "print"
+                | "assert"
+                | "assert_finite"
+                | "metric"
+                | "range"
+                | "item"
+                | "csv_batches"
+                | "data_batches"
+                | "save_tensors"
+                | "load_tensors"
+                | "save_checkpoint"
+                | "load_checkpoint"
+                | "fingerprint"
+                | "sgd"
+                | "value_and_grad"
+                | "randn"
+                | "adamw_init"
+                | "adamw"
+                | "clip_grad_norm"
+                | "token_batch"
+                | "token_count"
+                | "tokenize"
+                | "decode_tokens"
+        )
+}
+
+pub fn allowed_in_grad(name: &str) -> bool {
+    matches!(
+        name,
+        "tensor"
+            | "tensor_i64"
+            | "zeros"
+            | "reshape"
+            | "transpose"
+            | "sum"
+            | "mean"
+            | "softmax"
+            | "log_softmax"
+            | "tanh"
+            | "relu"
+            | "mse"
+            | "stop_gradient"
+            | "f32"
+            | "embedding"
+            | "cross_entropy"
+            | "layer_norm"
+            | "causal_attention"
+    )
+}

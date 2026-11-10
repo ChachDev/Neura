@@ -386,9 +386,17 @@ impl<'a> Parser<'a> {
             TokenKind::From | TokenKind::Import => Err(self.unsupported(
                 "Imports are only supported at module top level, outside function bodies.",
             )),
-            TokenKind::Ident(name) if unsupported_statement(name) => Err(self.unsupported(
-                format!("The '{name}' statement is outside the implemented language subset."),
-            )),
+            TokenKind::Ident(name)
+                if unsupported_statement(name)
+                    && !self
+                        .tokens
+                        .get(self.pos + 1)
+                        .is_some_and(|token| token.kind == TokenKind::LParen) =>
+            {
+                Err(self.unsupported(format!(
+                    "The '{name}' statement is outside the implemented language subset."
+                )))
+            }
             _ => {
                 let value = self.expression()?;
                 if self.take(&TokenKind::Equal).is_some() {
@@ -552,21 +560,10 @@ impl<'a> Parser<'a> {
                     return Err(self.unsupported("Only calls to named functions are supported."));
                 }
                 self.advance();
-                let mut args = Vec::new();
-                if !self.at(&TokenKind::RParen) {
-                    loop {
-                        args.push(self.expression()?);
-                        if self.at(&TokenKind::Equal) {
-                            return Err(self.unsupported("Keyword arguments are not supported; use the documented positional arguments."));
-                        }
-                        if self.take(&TokenKind::Comma).is_none() {
-                            break;
-                        }
-                        if self.at(&TokenKind::RParen) {
-                            break;
-                        }
-                    }
-                }
+                let ExprKind::Name(name) = &left.kind else {
+                    unreachable!("named callee checked above");
+                };
+                let args = self.call_arguments(name)?;
                 let close = self.expect(&TokenKind::RParen, "')' after call arguments")?;
                 let span = left.span.join(close.span);
                 left = Expr {
@@ -622,6 +619,57 @@ impl<'a> Parser<'a> {
             };
         }
         Ok(left)
+    }
+
+    fn call_arguments(&mut self, callee: &str) -> ParseResult<Vec<Expr>> {
+        let mut args: Vec<Option<Expr>> = Vec::new();
+        let mut saw_keyword = false;
+        while !self.at(&TokenKind::RParen) {
+            let keyword = matches!(self.current().kind, TokenKind::Ident(_))
+                && self
+                    .tokens
+                    .get(self.pos + 1)
+                    .is_some_and(|token| token.kind == TokenKind::Equal);
+            if keyword {
+                let (name, span) = self.name("an argument name")?;
+                self.expect(&TokenKind::Equal, "'=' after an argument name")?;
+                let slot = match (callee, name.as_str()) {
+                    ("sum" | "mean" | "softmax" | "log_softmax", "axis") => 1,
+                    ("sum" | "mean", "keepdims") => 2,
+                    ("sum" | "mean" | "softmax" | "log_softmax", _) => {
+                        return Err(self.error_at(span, format!("Unknown keyword argument {name} for {callee}.")));
+                    }
+                    _ => return Err(self.unsupported_at(span, "Keyword arguments are supported only for tensor reductions and normalization.")),
+                };
+                saw_keyword = true;
+                if args.get(slot).is_some_and(Option::is_some) {
+                    return Err(self.error_at(
+                        span,
+                        format!("Argument {name} was supplied more than once."),
+                    ));
+                }
+                let value = self.expression()?;
+                args.resize_with(args.len().max(slot + 1), || None);
+                args[slot] = Some(value);
+            } else {
+                if saw_keyword {
+                    return Err(self.error("Positional arguments cannot follow keyword arguments."));
+                }
+                args.push(Some(self.expression()?));
+                if self.at(&TokenKind::Equal) {
+                    return Err(self.error("A keyword argument requires a simple argument name."));
+                }
+            }
+            if self.take(&TokenKind::Comma).is_none() {
+                break;
+            }
+        }
+        if args.iter().any(Option::is_none) {
+            return Err(self.error(
+                "Supply the Tensor positionally and an explicit axis before using keepdims.",
+            ));
+        }
+        Ok(args.into_iter().flatten().collect())
     }
 
     fn validate_expression_depth(&self, expr: &Expr) -> ParseResult<()> {
@@ -829,6 +877,40 @@ fn infix(kind: &TokenKind) -> Option<(BinaryOp, u8, u8)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reduction_keywords_normalize_to_positional_arguments() {
+        for expression in [
+            "mean(x, axis=1, keepdims=true)",
+            "mean(x, keepdims=true, axis=1)",
+            "mean(x, 1, keepdims=true)",
+        ] {
+            let expr = returned(expression);
+            let ExprKind::Call { args, .. } = expr.kind else {
+                panic!("call expected")
+            };
+            assert!(matches!(&args[0].kind, ExprKind::Name(name) if name == "x"));
+            assert!(matches!(args[1].kind, ExprKind::Int(1)));
+            assert!(matches!(args[2].kind, ExprKind::Bool(true)));
+        }
+    }
+
+    #[test]
+    fn reduction_keywords_reject_duplicates_missing_axes_and_bad_order() {
+        for expression in [
+            "mean(x, 1, axis=1)",
+            "mean(x, axis=1, axis=0)",
+            "mean(x, axis=1, true)",
+            "mean(x, keepdims=true)",
+            "mean(axis=1)",
+            "mean(x, axes=1)",
+            "softmax(x, axis=1, keepdims=true)",
+            "custom(x, axis=1)",
+        ] {
+            let source = Source::new("test.nr", format!("fn main() -> unit:\n    {expression}\n"));
+            assert!(parse(&source).is_err(), "{expression}");
+        }
+    }
 
     fn parsed(text: &str) -> Program {
         parse(&Source::new("test.nr", text)).unwrap()

@@ -237,3 +237,43 @@ fn runtime_defensively_rejects_weight_io_in_grad_without_type_check() {
         assert!(!fixture.root.join("p.safetensors").exists());
     }
 }
+
+#[test]
+fn named_weight_trees_restore_by_identity_after_same_shape_reordering() {
+    let fixture = Fixture::new();
+    fixture.run("fn main() -> unit:\n    let p = ((\"left\", tensor([2.0])), (\"right\", tensor([10.0])))\n    save_tensors(\"named.safetensors\", p)\n    let loaded = load_tensors(\"named.safetensors\", ((\"right\", zeros(1)), (\"left\", zeros(1))))\n    assert(loaded[0][0] == \"right\")\n    assert(item(sum(loaded[0][1])) == 10.0)\n    assert(item(sum(loaded[1][1])) == 2.0)\n    let nested = (\"layer\", ((\"weight\", tensor([3.0])), (\"bias\", tensor(4.0))))\n    save_tensors(\"nested.safetensors\", nested)\n    let restored = load_tensors(\"nested.safetensors\", (\"layer\", ((\"bias\", tensor(0.0)), (\"weight\", zeros(1)))))\n    assert(item(restored[1][0][1]) == 4.0)\n    assert(item(sum(restored[1][1][1])) == 3.0)\n").unwrap();
+    let error = fixture.run("fn main() -> unit:\n    load_tensors(\"named.safetensors\", ((\"renamed\", zeros(1)), (\"right\", zeros(1))))\n").unwrap_err();
+    assert_eq!(error.code, "NR-PARAMS-003");
+    let error = fixture.run("fn main() -> unit:\n    save_tensors(\"duplicate.safetensors\", ((\"same\", zeros(1)), (\"same\", zeros(1))))\n").unwrap_err();
+    assert_eq!(error.code, "NR-PARAMS-005");
+    assert!(!fixture.root.join("duplicate.safetensors").exists());
+    fixture.run("fn main() -> unit:\n    save_tensors(\"root.safetensors\", (\"weight\", tensor([2.0])))\n").unwrap();
+    let error = fixture.run("fn main() -> unit:\n    load_tensors(\"root.safetensors\", ((\"weight\", zeros(1)),))\n").unwrap_err();
+    assert_eq!(error.code, "NR-PARAMS-003");
+}
+
+#[test]
+fn nonfinite_weight_save_preserves_previous_file_and_load_rejects_invalid_values() {
+    let fixture = Fixture::new();
+    fixture
+        .run("fn main() -> unit:\n    save_tensors(\"p.safetensors\", tensor([2.0]))\n")
+        .unwrap();
+    let before = fs::read(fixture.root.join("p.safetensors")).unwrap();
+    let error = fixture
+        .run("fn main() -> unit:\n    save_tensors(\"p.safetensors\", tensor([0.0 / 0.0]))\n")
+        .unwrap_err();
+    assert_eq!(error.code, "NR-NUMERIC-001");
+    assert_eq!(
+        fs::read(fixture.root.join("p.safetensors")).unwrap(),
+        before
+    );
+    fixture.raw_file(
+        "nan.safetensors",
+        json!({"tensor":{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}),
+        &f32::NAN.to_le_bytes(),
+    );
+    let error = fixture
+        .run("fn main() -> unit:\n    load_tensors(\"nan.safetensors\", zeros(1))\n")
+        .unwrap_err();
+    assert_eq!(error.code, "NR-NUMERIC-001");
+}

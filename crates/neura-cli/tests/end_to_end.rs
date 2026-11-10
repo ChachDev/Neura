@@ -318,6 +318,82 @@ fn run_step_budget_is_explicit_and_validated() {
     );
 }
 
+#[test]
+fn run_resource_limits_are_validated_before_execution() {
+    for flag in [
+        "--max-steps",
+        "--max-tensor-elements",
+        "--max-total-tensor-elements",
+        "--max-matmul-work",
+    ] {
+        for value in ["0", "-1", "1.5", "18446744073709551616", "invalid"] {
+            let result = invoke(&["run", "does-not-exist.nr", flag, value, "--json"]);
+            assert_eq!(result.status.code(), Some(2), "{flag} {value}");
+            assert!(result.stdout.is_empty());
+            let error: Value = serde_json::from_slice(&result.stderr).unwrap();
+            assert_eq!(error["code"], "NR-CLI-001", "{flag} {value}");
+            assert!(error["message"].as_str().unwrap().contains(flag));
+        }
+        let missing = invoke(&["run", "does-not-exist.nr", "--json", flag]);
+        assert_eq!(missing.status.code(), Some(2));
+        let error: Value = serde_json::from_slice(&missing.stderr).unwrap();
+        assert_eq!(error["code"], "NR-CLI-001");
+        for command in ["check", "new"] {
+            let result = invoke(&[command, "does-not-exist.nr", flag, "10", "--json"]);
+            assert_eq!(result.status.code(), Some(2));
+            let stream = if command == "check" {
+                &result.stdout
+            } else {
+                &result.stderr
+            };
+            let message = String::from_utf8_lossy(stream);
+            let error: Value = serde_json::from_str(message.lines().next().unwrap()).unwrap();
+            assert_eq!(error["code"], "NR-CLI-001");
+        }
+    }
+}
+
+#[test]
+fn run_resource_limits_constrain_actual_tensor_execution() {
+    let temp = TemporaryProject::new();
+    temp.write(
+        "main.nr",
+        "fn main() -> unit:\n    let x = tensor([[1.0, 2.0], [3.0, 4.0]])\n    print(x @ x)\n",
+    );
+    let default = temp.invoke(&["run", "."]);
+    assert!(default.status.success());
+    for (flag, value) in [
+        ("--max-steps", "1"),
+        ("--max-tensor-elements", "3"),
+        ("--max-total-tensor-elements", "3"),
+        ("--max-matmul-work", "7"),
+    ] {
+        let result = temp.invoke(&["run", ".", flag, value, "--json"]);
+        assert_eq!(result.status.code(), Some(1), "{flag} {value}");
+        let error: Value = serde_json::from_slice(&result.stderr).unwrap();
+        assert_eq!(error["code"], "NR-RUNTIME-003", "{flag} {value}");
+        assert_eq!(error["phase"], "runtime");
+    }
+    let sufficient = temp.invoke(&[
+        "run",
+        ".",
+        "--max-steps",
+        "1000",
+        "--max-tensor-elements",
+        "4",
+        "--max-total-tensor-elements",
+        "100",
+        "--max-matmul-work",
+        "8",
+    ]);
+    assert!(
+        sufficient.status.success(),
+        "{}",
+        String::from_utf8_lossy(&sufficient.stderr)
+    );
+    assert_eq!(sufficient.stdout, default.stdout);
+}
+
 struct TemporaryProject(PathBuf);
 
 impl TemporaryProject {
@@ -462,6 +538,77 @@ fn new_project_checks_and_trains_with_spaces_and_unicode_in_its_path() {
         String::from_utf8_lossy(&predicted.stderr)
     );
     assert!(String::from_utf8_lossy(&predicted.stdout).contains("loaded model predictions:"));
+}
+
+#[test]
+fn generated_training_rejects_empty_inputs_before_replacing_weights() {
+    for empty in ["train.csv", "validation.csv", "both"] {
+        let temp = TemporaryProject::new();
+        assert!(temp.invoke(&["new", "project"]).status.success());
+        let old_weights = b"previous model must remain unchanged";
+        fs::write(temp.0.join("project/model.safetensors"), old_weights).unwrap();
+        for file in ["train.csv", "validation.csv"] {
+            if empty == file || empty == "both" {
+                temp.write(&format!("project/{file}"), "x1,x2,y\n");
+            }
+        }
+        let result = temp.invoke(&["run", "project", "--json"]);
+        assert_eq!(result.status.code(), Some(1), "{empty}");
+        let error: Value = serde_json::from_slice(&result.stderr).unwrap();
+        assert_eq!(error["code"], "NR-RUNTIME-014", "{empty}: {error}");
+        let expected = if empty == "validation.csv" {
+            "Validation data must contain at least one row"
+        } else {
+            "Training data must contain at least one row"
+        };
+        assert_eq!(error["message"], expected);
+        assert_eq!(
+            fs::read(temp.0.join("project/model.safetensors")).unwrap(),
+            old_weights
+        );
+    }
+}
+
+#[test]
+fn next_token_model_trains_and_predicts_in_a_fresh_process() {
+    let temp = TemporaryProject::new();
+    for file in [
+        "model.nr",
+        "main.nr",
+        "predict.nr",
+        "train.csv",
+        "validation.csv",
+    ] {
+        fs::copy(
+            root().join("examples/next_token").join(file),
+            temp.0.join(file),
+        )
+        .unwrap();
+    }
+    for entry in [".", "predict.nr"] {
+        let checked = temp.invoke(&["check", entry, "--json"]);
+        assert!(
+            checked.status.success(),
+            "{}",
+            String::from_utf8_lossy(&checked.stdout)
+        );
+    }
+    assert!(!temp.0.join("model.safetensors").exists());
+    let trained = temp.invoke(&["run", "."]);
+    assert!(
+        trained.status.success(),
+        "{}",
+        String::from_utf8_lossy(&trained.stderr)
+    );
+    assert!(String::from_utf8_lossy(&trained.stdout).contains("validation cross entropy:"));
+    assert!(temp.0.join("model.safetensors").is_file());
+    let predicted = temp.invoke(&["run", "predict.nr"]);
+    assert!(
+        predicted.status.success(),
+        "{}",
+        String::from_utf8_lossy(&predicted.stderr)
+    );
+    assert!(String::from_utf8_lossy(&predicted.stdout).contains("next-token probabilities:"));
 }
 
 #[test]

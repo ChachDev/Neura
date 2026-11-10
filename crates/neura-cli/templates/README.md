@@ -17,6 +17,8 @@ separate training and validation rows. `model.nr` declares prediction and loss;
 a time. The final partial batch is kept, and each epoch reopens the stream.
 `data_batches` also reads TSV and JSONL/NDJSON with the same column selection;
 changing the source format does not require a different training loop.
+Training and validation must both contain rows; an empty input stops the program
+before it saves or replaces model weights.
 
 Training writes `model.safetensors` beside the source, replacing an older weight
 file atomically. `predict.nr` loads those weights in a separate invocation and

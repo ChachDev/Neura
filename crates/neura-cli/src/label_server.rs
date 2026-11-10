@@ -110,7 +110,8 @@ fn authorized(request: &Request, token: &str) -> bool {
 
 fn current(path: &Path, baseline: &Project) -> Result<(Project, String), String> {
     let (project, etag) = annotations::load(path).map_err(|error| error.to_string())?;
-    annotations::validate_edit(baseline, &project).map_err(|error| error.to_string())?;
+    annotations::validate_configuration_edit(baseline, &project)
+        .map_err(|error| error.to_string())?;
     Ok((project, etag))
 }
 
@@ -226,7 +227,8 @@ fn handle(
     }
     // Serialize project reads/saves across workers, while media delivery proceeds
     // independently. Two edits with the same ETag cannot both replace a project.
-    let _project_guard = if route == "/api/project" {
+    let configuration = route == "/api/project/configuration";
+    let _project_guard = if route == "/api/project" || configuration {
         Some(
             project_lock
                 .lock()
@@ -243,7 +245,7 @@ fn handle(
             Err(error) => reject(request, 409, error),
         };
     }
-    if request.method() == &Method::Post && route == "/api/project" {
+    if request.method() == &Method::Post && (route == "/api/project" || configuration) {
         if get_header(&request, "Content-Type")
             .is_none_or(|value| value.split(';').next() != Some("application/json"))
         {
@@ -282,7 +284,12 @@ fn handle(
             Ok(value) => value,
             Err(error) => return reject(request, 422, error.to_string()),
         };
-        if let Err(error) = annotations::validate_edit(&original, &project) {
+        let validation = if configuration {
+            annotations::validate_configuration_edit(&original, &project)
+        } else {
+            annotations::validate_edit(&original, &project)
+        };
+        if let Err(error) = validation {
             return reject(request, 422, error.to_string());
         }
         return match annotations::save(path, &project, Some(&etag)) {

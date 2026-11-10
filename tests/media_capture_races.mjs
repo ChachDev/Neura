@@ -76,6 +76,9 @@ function harness() {
     sample: () => ({ id: 'video-1', kind: 'video', annotations: [] }),
     assetURL: () => '/asset/video-1', announce: (...args) => announcements.push(args),
     mediaGeneration: 1, video: null, frameTime: null, draftBox: null, mode: 'segment',
+    // Held-range cancellation is a separate UI state machine, covered by its
+    // own tests. This harness has no active keyboard/pointer range gesture.
+    cancelRangeHold() {},
     renderModes() {}, renderClasses() {}, updateSelectionNote() {},
     setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
     clearTimeout(id) { timers.delete(id); }, cancelAnimationFrame() {}, requestAnimationFrame() { return 1; },

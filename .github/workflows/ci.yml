@@ -29,10 +29,16 @@ jobs:
         run: cargo test --workspace --locked
       - name: Media capture state regressions
         run: node tests/media_capture_races.mjs
+      - name: Video track helper regressions
+        run: node tests/video_track_math.mjs
+      - name: Labeling configuration helpers
+        run: node tests/labeling_configuration_helpers.mjs
       - name: Data and annotation workflows
         shell: bash
         run: |
           cargo build -p neura-cli --locked
           binary=target/debug/neura
           if [[ "$RUNNER_OS" == "Windows" ]]; then binary="$binary.exe"; fi
+          python scripts/smoke.py --binary "$binary" --output target/neura-smoke.json
           python scripts/verify_data_workflow.py --binary "$binary"
+          python scripts/verify_labeling_configuration.py --binary "$binary" --output target/labeling-configuration.json

@@ -11,6 +11,7 @@ use std::{
 };
 
 pub const MAX_PROJECT_BYTES: usize = 8 * 1024 * 1024;
+pub const MAX_PROFILE_BYTES: usize = 2 * 1024 * 1024;
 pub const MAX_SAMPLES: usize = 5000;
 pub const MAX_TRACK_KEYFRAMES: usize = 256;
 pub const MAX_PROJECT_TRACK_KEYFRAMES: usize = 10_000;
@@ -23,7 +24,150 @@ pub struct Project {
     pub schema_version: u32,
     pub name: String,
     pub classes: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "present_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub labeling: Option<Labeling>,
     pub samples: Vec<Sample>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Labeling {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub instructions: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub class_settings: Vec<ClassSetting>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub profiles: Vec<ToolProfile>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClassSetting {
+    pub label: String,
+    #[serde(
+        default,
+        deserialize_with = "present_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub color: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ToolProfile {
+    pub kind: SampleKind,
+    pub tools: Vec<String>,
+    pub default_tool: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LabelingProfile {
+    pub schema_version: u32,
+    pub name: String,
+    pub classes: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "present_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub labeling: Option<Labeling>,
+}
+
+// Optional fields may be absent, but an explicitly supplied null is not a
+// configuration value. Keep JSON Schema, browser and Rust acceptance aligned.
+fn present_optional<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
+pub fn validate_configuration(profile: &LabelingProfile) -> Result<(), ValidationError> {
+    let error = |message| ValidationError::new("NR-LABEL-001", message);
+    if profile.schema_version != 1 || profile.name.trim().is_empty() || profile.name.len() > 256 {
+        return Err(error(
+            "Configuration requires schema_version 1 and a name of 1..256 UTF-8 bytes",
+        ));
+    }
+    let mut labels = HashSet::new();
+    if profile.classes.is_empty()
+        || profile.classes.len() > 128
+        || profile
+            .classes
+            .iter()
+            .any(|label| label.trim().is_empty() || label.len() > 128 || !labels.insert(label))
+    {
+        return Err(error(
+            "Declare 1..128 unique nonempty classes of at most 128 UTF-8 bytes",
+        ));
+    }
+    if let Some(settings) = &profile.labeling {
+        if settings.instructions.len() > 16384
+            || settings.class_settings.len() > 128
+            || settings.profiles.len() > 4
+        {
+            return Err(error("Configuration metadata exceeds its limit"));
+        }
+        let mut seen = HashSet::new();
+        for setting in &settings.class_settings {
+            if !labels.contains(&setting.label)
+                || !seen.insert(&setting.label)
+                || setting.description.len() > 2048
+                || setting.color.as_ref().is_some_and(|color| {
+                    color.len() != 7
+                        || !color.starts_with('#')
+                        || !color[1..].bytes().all(|byte| byte.is_ascii_hexdigit())
+                })
+            {
+                return Err(error(
+                    "Class settings require unique declared labels, #RRGGBB colors and descriptions of at most 2048 UTF-8 bytes",
+                ));
+            }
+        }
+        let mut kinds = HashSet::new();
+        for profile in &settings.profiles {
+            let allowed: &[&str] = match profile.kind {
+                SampleKind::Text => &["class", "text_span"],
+                SampleKind::Image => &["class", "box"],
+                SampleKind::Video => &["class", "segment", "frame_box", "video_track"],
+                SampleKind::Audio => &["class", "segment"],
+            };
+            let mut tools = HashSet::new();
+            if !kinds.insert(profile.kind as u8)
+                || profile.tools.is_empty()
+                || profile.tools.len() > allowed.len()
+                || profile
+                    .tools
+                    .iter()
+                    .any(|tool| !allowed.contains(&tool.as_str()) || !tools.insert(tool))
+                || !profile.tools.contains(&profile.default_tool)
+            {
+                return Err(error(
+                    "Each modality profile requires unique supported tools and an enabled default tool",
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+impl From<&Project> for LabelingProfile {
+    fn from(project: &Project) -> Self {
+        Self {
+            schema_version: project.schema_version,
+            name: project.name.clone(),
+            classes: project.classes.clone(),
+            labeling: project.labeling.clone(),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -262,6 +406,7 @@ pub fn video_track_box_at(target: &Target, time_ms: u64) -> Option<TrackBox> {
 }
 
 pub fn validate(project: &Project) -> Result<ValidationReport, ValidationError> {
+    validate_configuration(&LabelingProfile::from(project))?;
     let error = |message: &str| ValidationError::new("NR-LABEL-001", message);
     if project.schema_version != 1 {
         return Err(error("Unsupported annotation schema_version; expected 1"));
@@ -630,6 +775,20 @@ pub fn validate_edit(original: &Project, edited: &Project) -> Result<(), Validat
     Ok(())
 }
 
+/// A configuration transaction can rename classes and change annotations, but
+/// cannot replace/reorder source samples or alter their provenance/fingerprints.
+pub fn validate_configuration_edit(
+    original: &Project,
+    edited: &Project,
+) -> Result<(), ValidationError> {
+    validate(edited)?;
+    let mut expected = original.clone();
+    expected.name = edited.name.clone();
+    expected.classes = edited.classes.clone();
+    expected.labeling = edited.labeling.clone();
+    validate_edit(&expected, edited)
+}
+
 /// Store a complete project through a synced sibling file and rename.
 /// Cooperating Neura writers hold a persistent sibling advisory lock through the
 /// hash check and rename. The OS releases the lock when its file handle closes.
@@ -826,11 +985,56 @@ pub fn merge_proposals(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn configuration_rejects_null_fields_and_incompatible_tools() {
+        let valid = serde_json::json!({"schema_version":1,"name":"Profile","classes":["a"],"labeling":{"class_settings":[{"label":"a","color":"#Ab12EF"}]}});
+        let profile: LabelingProfile = serde_json::from_value(valid.clone()).unwrap();
+        validate_configuration(&profile).unwrap();
+        for malformed in [
+            serde_json::json!({"class_settings":null}),
+            serde_json::json!({"profiles":null}),
+            serde_json::json!({"class_settings":[{"label":"a","color":null}]}),
+        ] {
+            let mut input = valid.clone();
+            input["labeling"] = malformed;
+            assert!(serde_json::from_value::<LabelingProfile>(input).is_err());
+        }
+        for tools in [
+            serde_json::json!(["box"]),
+            serde_json::json!(["class", "class"]),
+            serde_json::json!([]),
+        ] {
+            let mut input = valid.clone();
+            input["labeling"] = serde_json::json!({"profiles":[{"kind":"audio","tools":tools,"default_tool":"class"}]});
+            assert!(validate_configuration(&serde_json::from_value(input).unwrap()).is_err());
+        }
+    }
+
+    #[test]
+    fn configuration_transaction_keeps_sources_immutable_and_preserves_annotation_metadata() {
+        let mut original = project();
+        original.samples[0]
+            .annotations
+            .push(annotation(Target::Class));
+        let mut edited = original.clone();
+        edited.classes[0] = "renamed".into();
+        edited.samples[0].annotations[0].label = "renamed".into();
+        validate_configuration_edit(&original, &edited).unwrap();
+        assert!(validate_edit(&original, &edited).is_err());
+        let mut changed_source = edited.clone();
+        changed_source.samples[0].source = Some("changed".into());
+        assert!(validate_configuration_edit(&original, &changed_source).is_err());
+        let before = original.samples[0].annotations[0].clone();
+        edited.samples[0].annotations[0].label = before.label.clone();
+        assert_eq!(edited.samples[0].annotations[0], before);
+    }
+
     fn project() -> Project {
         Project {
             schema_version: 1,
             name: "Review".into(),
             classes: vec!["good".into(), "bad".into()],
+            labeling: None,
             samples: vec![Sample {
                 id: "row-1".into(),
                 kind: SampleKind::Text,
@@ -1699,9 +1903,9 @@ mod tests {
         #[cfg(unix)]
         let linked = std::os::unix::fs::symlink(&canonical, &alias);
         if let Err(error) = linked {
-            assert_eq!(
-                error.kind(),
-                std::io::ErrorKind::PermissionDenied,
+            assert!(
+                error.kind() == std::io::ErrorKind::PermissionDenied
+                    || (cfg!(windows) && error.raw_os_error() == Some(1314)),
                 "{error}"
             );
             eprintln!("Skipping symlink assertions: creating a file symlink is not permitted");

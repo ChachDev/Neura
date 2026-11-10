@@ -4,3 +4,4 @@
 *.pyc
 **/.*.neura.lock
 /examples/data_training/model.safetensors
+/examples/next_token/model.safetensors

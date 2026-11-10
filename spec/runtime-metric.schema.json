@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:neura:runtime-metric:1",
+  "title": "Neura runtime metric event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["message_type", "schema_version", "name", "value", "step"],
+  "properties": {
+    "message_type": {"const": "metric"},
+    "schema_version": {"const": 1},
+    "name": {"type": "string", "pattern": "\\S"},
+    "value": {"type": "number"},
+    "step": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+  }
+}

@@ -141,7 +141,7 @@ fn imported_runtime_operation_error_keeps_original_utf8_crlf_span() {
     let fixture = Fixture::new();
     let module = "# Размеры 🧠\r\nfn loss(p: Tensor[f32, *], x: Tensor[f32, *]) -> Tensor[f32]:\r\n    return sum(p + x)\r\n";
     let path = fixture.write("guarded.nr", module);
-    fixture.write("main.nr", "from guarded import loss\nfn main() -> unit:\n    let n = 3\n    let result = value_and_grad(loss, tensor([1.0, 2.0]), zeros(n))\n");
+    fixture.write("main.nr", "from guarded import loss\nfn main() -> unit:\n    var n = 3\n    let result = value_and_grad(loss, tensor([1.0, 2.0]), zeros(n))\n");
     let loaded = fixture.load();
     assert_checkable(&loaded);
     let error = neura_runtime::run(&loaded.source, &loaded.program).unwrap_err();
@@ -183,7 +183,7 @@ fn imported_input_contract_error_stays_at_the_call_site() {
         "fixed.nr",
         "fn needs_three(x: Tensor[f32, 3]) -> unit:\n    return\n",
     );
-    let main = "from fixed import needs_three as take\nfn main() -> unit:\n    let n = 2\n    let x = zeros(n)\n    take(x)\n";
+    let main = "from fixed import needs_three as take\nfn main() -> unit:\n    var n = 2\n    let x = zeros(n)\n    take(x)\n";
     let path = fixture.write("main.nr", main);
     let loaded = fixture.load();
     assert_checkable(&loaded);
