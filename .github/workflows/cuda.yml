@@ -35,6 +35,7 @@ jobs:
       - name: Run CPU contracts and explicitly requested CUDA tests
         run: |
           cargo test --workspace --features cuda --locked
+          cargo test -p neura-runtime --features cuda --locked --lib cuda_host_read_materializes_only_the_logical_view_storage -- --ignored --test-threads=1
           cargo test -p neura-runtime --features cuda --locked --test cuda_parity -- --ignored --test-threads=1
           cargo test -p neura-runtime --features cuda --locked --test scalar_budget -- --ignored --test-threads=1
           cargo test -p neura-runtime --features cuda --locked --test accumulation -- --ignored --test-threads=1

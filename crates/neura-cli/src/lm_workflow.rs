@@ -1,8 +1,12 @@
-//! A bounded, inspectable byte-language-model workflow. Every model operation,
+//! A bounded, inspectable language-model workflow. Every model operation,
 //! gradient and optimizer update executes ordinary Neura source. The host owns
 //! document boundaries, deterministic sampling, immutable journals and reports.
 use neura_core::{Diagnostic, LoadedProgram};
-use neura_runtime::{DeviceInfo, DeviceRequest, ExecutionLimits, ExecutionSession, TensorData};
+use neura_data::tokenizer::ByteBpe;
+use neura_runtime::{
+    DeviceInfo, DeviceRequest, ExecutionLimits, ExecutionOptions, ExecutionSession, IntTensorData,
+    PreparedProgram, ResidentInput, ResidentValue,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -14,15 +18,17 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-const HELP: &str = "Neura: a bounded byte Transformer workflow\n\n  neura lm new <new-project> [--corpus documents.jsonl] [--width 8] [--context 16] [--blocks 1] [--heads 1] [--accumulate 2] [--seed 42] [--lr 0.01] [--warmup 4] [--json]\n  neura lm plan <project> [--device cpu|cuda|cuda:N] [--json]\n  neura lm train <project> <new-run> [--steps 20] [--device cpu|cuda|cuda:N] [--json]\n  neura lm resume <run> <new-run> --steps N [--json]\n  neura lm recover <interrupted-run> <new-run> [--json]\n  neura lm evaluate <run> [--split validation|test] [--json]\n  neura lm generate <run> --prompt TEXT [--tokens 64] [--temperature 0.8] [--seed 42] [--json]\n\nCorpus: UTF-8 JSONL, one {\"split\":\"train|validation|test\",\"text\":\"...\"} document per line.\nAll three splits must be nonempty. Duplicate documents are rejected before windowing.\nTraining defaults to CPU; explicit CUDA never falls back. Resume preserves the device.\nEach completed optimizer update is an immutable, checksum-verified generation.\nRecover tries older complete generations if the newest is damaged.\nThis is a small-model reference workflow; no mixed precision, KV cache or distributed training.\n";
+const HELP: &str = "Neura: a bounded resident Transformer workflow\n\n  neura lm new <new-project> [--corpus documents.jsonl] [--vocab 512] [--width 8] [--context 16] [--blocks 1] [--heads 1] [--accumulate 2] [--seed 42] [--lr 0.01] [--warmup 4] [--json]\n  neura lm plan <project> [--device cpu|cuda|cuda:N] [--json]\n  neura lm train <project> <new-run> [--steps 20] [--device cpu|cuda|cuda:N] [--json]\n  neura lm resume <run> <new-run> --steps N [--json]\n  neura lm recover <interrupted-run> <new-run> [--json]\n  neura lm evaluate <run> [--split validation|test] [--batch-size 4] [--json]\n  neura lm generate <run> --prompt TEXT [--tokens 64] [--temperature 0.8] [--seed 42] [--cache on|off] [--json]\n\nCorpus: UTF-8 JSONL, one {\"split\":\"train|validation|test\",\"text\":\"...\"} document per line.\nAll three splits must be nonempty. Duplicate documents and group_id leakage are rejected.\nCorpus is indexed from disk (64 MiB limit); --vocab trains byte BPE on the training split only.\nWithout --vocab, the byte tokenizer remains compatible with existing projects.\nTraining defaults to CPU; explicit CUDA never falls back. Resume preserves the device.\nEach completed optimizer update is an immutable, checksum-verified generation.\nRecover tries older complete generations if the newest is damaged.\nGenerated models support batched evaluation and a KV cache; edited models use their own forward.\nState remains resident between updates; inference loads weights once.\nThis is a small-model reference workflow; no mixed precision or distributed training.\n";
 const FORMAT: &str = "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1";
-const MAX_CORPUS: usize = 2 * 1024 * 1024;
+const BPE_FORMAT: &str = "neura-lm-v2.byte-bpe.window-v1.splitmix64-v1";
+const MAX_CORPUS: usize = 64 * 1024 * 1024;
 const MAX_SOURCE: usize = 1024 * 1024;
 const MAX_CHECKPOINT_MANIFEST: usize = 8 * 1024 * 1024;
-const MAX_DOCS: usize = 10_000;
 const MAX_UPDATES: u64 = 100_000;
 static NEXT: AtomicU64 = AtomicU64::new(0);
 type Result<T> = std::result::Result<T, String>;
+mod data;
+mod inference;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -33,6 +39,11 @@ struct Config {
     blocks: usize,
     #[serde(default = "one_head")]
     heads: usize,
+    #[serde(
+        default = "byte_vocabulary",
+        skip_serializing_if = "is_byte_vocabulary"
+    )]
+    vocab_size: usize,
     accumulate: usize,
     seed: u64,
     learning_rate: f32,
@@ -40,6 +51,12 @@ struct Config {
 }
 fn one_head() -> usize {
     1
+}
+fn byte_vocabulary() -> usize {
+    256
+}
+fn is_byte_vocabulary(value: &usize) -> bool {
+    *value == 256
 }
 
 impl Default for Config {
@@ -50,6 +67,7 @@ impl Default for Config {
             context: 16,
             blocks: 1,
             heads: 1,
+            vocab_size: 256,
             accumulate: 2,
             seed: 42,
             learning_rate: 0.01,
@@ -60,7 +78,9 @@ impl Default for Config {
 
 impl Config {
     fn validate(&self) -> Result<()> {
-        if self.format != FORMAT
+        if !matches!(self.format.as_str(), FORMAT | BPE_FORMAT)
+            || !(256..=4096).contains(&self.vocab_size)
+            || (self.format == FORMAT && self.vocab_size != 256)
             || !(2..=64).contains(&self.width)
             || !(2..=128).contains(&self.context)
             || !(1..=4).contains(&self.blocks)
@@ -83,7 +103,8 @@ impl Config {
     }
     fn parameters(&self) -> u64 {
         let w = self.width as u64;
-        (513 + self.context as u64) * w + self.blocks as u64 * (8 * w * w + 3 * w) + 256
+        let v = self.vocab_size as u64;
+        (2 * v + 1 + self.context as u64) * w + self.blocks as u64 * (8 * w * w + 3 * w) + v
     }
     fn lr(&self, next: u64) -> f32 {
         if self.warmup == 0 {
@@ -92,13 +113,6 @@ impl Config {
         let ratio = next as f64 / self.warmup as f64;
         self.learning_rate * ratio.min(1.0 / ratio.sqrt()) as f32
     }
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Document {
-    split: String,
-    text: String,
 }
 
 #[derive(Clone)]
@@ -110,7 +124,8 @@ struct Window {
 
 struct Project {
     config: Config,
-    documents: Vec<Document>,
+    corpus: data::Corpus,
+    tokenizer: ByteBpe,
     source: String,
     identity: String,
 }
@@ -134,6 +149,20 @@ struct Generation {
     cursor: usize,
     seed: u64,
     checkpoint_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    weights_sha256: Option<String>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TokenizerRecord {
+    format: String,
+    tokenizer: ByteBpe,
+    training_split_sha256: String,
+    training_sample_bytes: usize,
+    training_sample_documents: usize,
+    #[serde(default)]
+    training_sample_truncated_documents: usize,
 }
 
 struct Options {
@@ -148,6 +177,8 @@ struct Options {
     temperature: f64,
     seed: u64,
     split: String,
+    batch_size: usize,
+    cache: bool,
 }
 
 fn parse(command: &str, args: &[String]) -> Result<Options> {
@@ -163,6 +194,8 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
         temperature: 0.8,
         seed: 42,
         split: "test".into(),
+        batch_size: 4,
+        cache: true,
     };
     let mut seen = HashSet::new();
     let mut it = args.iter();
@@ -190,14 +223,15 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
                     | "--seed"
                     | "--lr"
                     | "--warmup"
+                    | "--vocab"
             ),
             "plan" => arg == "--device",
             "train" => matches!(arg.as_str(), "--steps" | "--device"),
             "resume" => arg == "--steps",
-            "evaluate" => arg == "--split",
+            "evaluate" => matches!(arg.as_str(), "--split" | "--batch-size"),
             "generate" => matches!(
                 arg.as_str(),
-                "--prompt" | "--tokens" | "--temperature" | "--seed"
+                "--prompt" | "--tokens" | "--temperature" | "--seed" | "--cache"
             ),
             _ => false,
         };
@@ -224,6 +258,18 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
             "--heads" => o.config.heads = value.parse().map_err(|_| invalid())?,
             "--accumulate" => o.config.accumulate = value.parse().map_err(|_| invalid())?,
             "--warmup" => o.config.warmup = value.parse().map_err(|_| invalid())?,
+            "--vocab" => {
+                o.config.vocab_size = value.parse().map_err(|_| invalid())?;
+                o.config.format = BPE_FORMAT.into();
+            }
+            "--batch-size" => o.batch_size = value.parse().map_err(|_| invalid())?,
+            "--cache" => {
+                o.cache = match value.as_str() {
+                    "on" => true,
+                    "off" => false,
+                    _ => return Err("--cache must be on or off".into()),
+                }
+            }
             "--lr" => o.config.learning_rate = value.parse().map_err(|_| invalid())?,
             "--steps" => o.steps = Some(value.parse().map_err(|_| invalid())?),
             "--prompt" => o.prompt = Some(value.clone()),
@@ -248,6 +294,9 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
         ));
     }
     o.config.validate()?;
+    if !(1..=32).contains(&o.batch_size) {
+        return Err("--batch-size must be in 1..32".into());
+    }
     if o.steps.is_some_and(|n| n > MAX_UPDATES) {
         return Err("--steps must be at most 100000".into());
     }
@@ -358,148 +407,171 @@ fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
         &serde_json::to_vec_pretty(value).map_err(|e| e.to_string())?,
     )
 }
-fn corpus(bytes: &[u8]) -> Result<Vec<Document>> {
-    let text = std::str::from_utf8(bytes).map_err(|e| e.to_string())?;
-    let mut docs = vec![];
-    let mut seen = HashSet::new();
-    let mut splits = [0; 3];
-    for (line, value) in text.lines().enumerate() {
-        if value.trim().is_empty() {
-            continue;
-        }
-        if docs.len() >= MAX_DOCS {
-            return Err("Corpus exceeds 10000 documents".into());
-        }
-        let mut doc: Document =
-            serde_json::from_str(value).map_err(|e| format!("Corpus line {}: {e}", line + 1))?;
-        doc.text = doc.text.replace("\r\n", "\n").trim().to_owned();
-        let index = match doc.split.as_str() {
-            "train" => 0,
-            "validation" => 1,
-            "test" => 2,
-            _ => return Err(format!("Unknown split on line {}", line + 1)),
-        };
-        if doc.text.len() < 2 {
-            return Err(format!(
-                "Document {} needs at least two UTF-8 bytes",
-                line + 1
-            ));
-        }
-        if !seen.insert(hash(doc.text.as_bytes())) {
-            return Err(format!(
-                "Duplicate normalized document on line {}; remove duplicates across and within splits",
-                line + 1
-            ));
-        }
-        splits[index] += 1;
-        docs.push(doc);
-    }
-    if splits.contains(&0) {
-        return Err(
-            "Corpus requires separate nonempty train, validation and test document splits".into(),
-        );
-    }
-    Ok(docs)
-}
 fn project(path: &Path) -> Result<Project> {
     let config_bytes = bounded(&path.join("config.json"), MAX_SOURCE)?;
     let config: Config = serde_json::from_slice(&config_bytes).map_err(|e| e.to_string())?;
     config.validate()?;
-    let data = bounded(&path.join("documents.jsonl"), MAX_CORPUS)?;
+    let tokenizer_bytes = if config.format == BPE_FORMAT {
+        Some(bounded(&path.join("tokenizer.json"), MAX_SOURCE)?)
+    } else {
+        None
+    };
+    let record: Option<TokenizerRecord> = tokenizer_bytes
+        .as_ref()
+        .map(|bytes| serde_json::from_slice(bytes).map_err(|e| e.to_string()))
+        .transpose()?;
+    if record.as_ref().is_some_and(|r| {
+        r.format != "neura.lm.tokenizer.v1" || r.tokenizer.vocab_size() != config.vocab_size
+    }) {
+        return Err("Tokenizer format/vocabulary differs from model config".into());
+    }
+    let tokenizer = record
+        .as_ref()
+        .map_or_else(ByteBpe::byte_only, |r| r.tokenizer.clone());
+    let corpus = data::Corpus::scan(&path.join("documents.jsonl"), &tokenizer)?;
+    if let Some(record) = &record
+        && record.training_split_sha256 != corpus.training_fingerprint()
+    {
+        return Err("Training documents changed after BPE training; create a new project/tokenizer from the revised training split".into());
+    }
     let source = String::from_utf8(bounded(&path.join("model.nr"), MAX_SOURCE)?)
         .map_err(|e| e.to_string())?;
     let parsed = neura_core::parse(&neura_core::Source::new(
         path.join("model.nr").to_string_lossy(),
         source.clone(),
     ))
-    .map_err(|diagnostics| {
-        diagnostics
-            .into_iter()
-            .map(|diagnostic| diagnostic.render())
+    .map_err(|ds| {
+        ds.into_iter()
+            .map(|d| d.render())
             .collect::<Vec<_>>()
             .join("\n")
     })?;
     if !parsed.imports.is_empty() {
         return Err("LM model.nr must be self-contained: imports are not supported by the LM snapshot workflow; place model functions and type aliases in model.nr".into());
     }
-    let identity = hash(
-        format!(
-            "{FORMAT}\n{}\n{}\n{}",
-            hash(&config_bytes),
-            hash(&data),
-            hash(source.as_bytes())
-        )
-        .as_bytes(),
+    let mut identity = format!(
+        "{}\n{}\n{}\n{}",
+        config.format,
+        hash(&config_bytes),
+        corpus.raw_sha256,
+        hash(source.as_bytes())
     );
-    let documents = corpus(&data)?;
-    let window_count = documents
+    if let Some(bytes) = &tokenizer_bytes {
+        identity.push_str(&format!("\n{}", hash(bytes)));
+    }
+    let identity = hash(identity.as_bytes());
+    let count: usize = ["train", "validation", "test"]
         .iter()
-        .map(|d| (d.text.len() - 1).div_ceil(config.context))
-        .sum::<usize>();
-    if window_count > 65_536 {
-        return Err("Corpus exceeds 65536 windows; reduce data or increase context".into());
+        .map(|split| corpus.window_count(config.context, split))
+        .collect::<Result<Vec<_>>>()?
+        .iter()
+        .sum();
+    if count > 1_000_000 {
+        return Err("Corpus exceeds one million windows; reduce data or increase context".into());
     }
     Ok(Project {
         config,
-        documents,
+        corpus,
+        tokenizer,
         source,
         identity,
     })
 }
-fn windows(p: &Project, split: &str) -> Vec<Window> {
-    let mut result = vec![];
-    for doc in p.documents.iter().filter(|d| d.split == split) {
-        let bytes = doc.text.as_bytes();
-        for start in (0..bytes.len() - 1).step_by(p.config.context) {
-            let valid = p.config.context.min(bytes.len() - start - 1);
-            let mut ids = vec![256; p.config.context];
-            let mut labels = vec![-1; p.config.context];
-            for i in 0..valid {
-                ids[i] = i64::from(bytes[start + i]);
-                labels[i] = i64::from(bytes[start + i + 1]);
-            }
-            result.push(Window { ids, labels, valid });
-        }
-    }
-    result
+
+fn windows<'a>(p: &'a Project, split: &str) -> Result<data::WindowSet<'a>> {
+    p.corpus
+        .windows(p.config.context, split, p.config.vocab_size as i64)
+}
+
+fn bpe_sample_limit(vocab: usize) -> usize {
+    // The reference trainer scans and replaces at most the original sample
+    // length per merge. Bound the sample to fit even without compression;
+    // increasing the corpus size must not make `new --vocab` exhaust its budget.
+    let passes = 1 + 2 * (vocab - neura_data::tokenizer::BASE_VOCAB_SIZE);
+    neura_data::tokenizer::MAX_TRAIN_BYTES.min(neura_data::tokenizer::MAX_TRAIN_WORK / passes)
 }
 
 fn create(o: &Options) -> Result<Value> {
-    let bytes = if let Some(path) = &o.corpus {
-        bounded(path, MAX_CORPUS)?
+    let scratch = Scratch::new()?;
+    let input = if let Some(path) = &o.corpus {
+        path.clone()
     } else {
-        concat!("{\"split\":\"train\",\"text\":\"Neura learns to predict the next byte. Small examples make errors visible.\"}\n",
+        let path = scratch.directory.join("worker.nr");
+        fs::write(&path, concat!("{\"split\":\"train\",\"text\":\"Neura learns to predict the next byte. Small examples make errors visible.\"}\n",
             "{\"split\":\"validation\",\"text\":\"A separate validation document measures predictions on unseen text.\"}\n",
-            "{\"split\":\"test\",\"text\":\"This held-out test document is reserved for final evaluation. Привет!\"}\n").as_bytes().to_vec()
+            "{\"split\":\"test\",\"text\":\"This held-out test document is reserved for final evaluation. Привет!\"}\n")).map_err(|e| e.to_string())?;
+        path
     };
-    corpus(&bytes)?;
+    let corpus = data::Corpus::scan(&input, &ByteBpe::byte_only())?;
+    let mut config = o.config.clone();
+    let record = if config.format == BPE_FORMAT {
+        let sample = corpus.training_sample(bpe_sample_limit(config.vocab_size), 10_000)?;
+        let documents: Vec<&[u8]> = sample.documents.iter().map(Vec::as_slice).collect();
+        let tokenizer = ByteBpe::train(&documents, config.vocab_size).map_err(|e| e.to_string())?;
+        config.vocab_size = tokenizer.vocab_size();
+        data::Corpus::scan(&input, &tokenizer)?;
+        Some(TokenizerRecord {
+            format: "neura.lm.tokenizer.v1".into(),
+            tokenizer,
+            training_split_sha256: corpus.training_fingerprint(),
+            training_sample_bytes: sample.byte_count,
+            training_sample_documents: sample.document_count,
+            training_sample_truncated_documents: sample.truncated_documents,
+        })
+    } else {
+        None
+    };
     fs::create_dir(&o.paths[0]).map_err(|e| format!("New project must not exist: {e}"))?;
-    write_json(&o.paths[0].join("config.json"), &o.config)?;
-    write_new(&o.paths[0].join("documents.jsonl"), &bytes)?;
+    write_json(&o.paths[0].join("config.json"), &config)?;
+    copy_corpus(&input, &o.paths[0].join("documents.jsonl"))?;
+    if let Some(record) = &record {
+        write_json(&o.paths[0].join("tokenizer.json"), record)?;
+    }
     write_new(
         &o.paths[0].join("model.nr"),
-        model_source(&o.config).as_bytes(),
+        model_source(&config).as_bytes(),
     )?;
-    write_new(&o.paths[0].join("README.md"), b"# Neura byte language model\n\nEdit documents.jsonl before training. Assign whole independent documents to train, validation and test. The starter documents only exercise the workflow; they do not demonstrate useful language quality.\n\nRun `neura lm plan .`, then `neura lm train . ../run --steps 20`, `neura lm evaluate ../run --split validation`, and `neura lm generate ../run --prompt Neura`.\n\nconfig.json and model.nr jointly define the architecture: changing dimensions requires updating both. All operations, automatic gradients and AdamW updates execute ordinary Neura source.\n")?;
+    write_new(&o.paths[0].join("README.md"), b"# Neura language model\n\nUse separate independent train, validation and test documents. Optional group_id keeps documents from one source in a single split. The starter corpus checks the workflow only.\n\nRun `neura lm plan .`, `neura lm train . ../run --steps 20`, `neura lm evaluate ../run --split validation --batch-size 4`, `neura lm generate ../run --prompt Neura --cache on`.\n\nBPE tokenizer.json is trained only on a bounded sample of train documents. If training documents change, create a new BPE project so provenance remains valid.\n")?;
+    if project(&o.paths[0])?.corpus.raw_sha256 != corpus.raw_sha256 {
+        return Err("Corpus changed while creating project".into());
+    }
     Ok(
-        json!({"status":"created","project":o.paths[0],"parameters":o.config.parameters(),"starter_corpus_is_quality_benchmark":false}),
+        json!({"status":"created","project":o.paths[0],"parameters":config.parameters(),"vocab_size":config.vocab_size,
+        "tokenizer":if record.is_some(){"byte_bpe"}else{"bytes"},"starter_corpus_is_quality_benchmark":false}),
     )
+}
+
+fn copy_corpus(source: &Path, destination: &Path) -> Result<()> {
+    let mut input = File::open(source)
+        .map_err(|e| e.to_string())?
+        .take(MAX_CORPUS as u64 + 1);
+    let mut output = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(destination)
+        .map_err(|e| e.to_string())?;
+    let copied = io::copy(&mut input, &mut output).map_err(|e| e.to_string())?;
+    if copied > MAX_CORPUS as u64 {
+        return Err("Corpus exceeds 64 MiB".into());
+    }
+    output.sync_all().map_err(|e| e.to_string())
 }
 
 fn model_source(c: &Config) -> String {
     let (w, t, f) = (c.width, c.context, c.width * 2);
+    let (v, input) = (c.vocab_size, c.vocab_size + 1);
     let mut s = format!(
-        "# Editable byte Transformer with configurable attention heads. Padding is input-only ID 256.\ntype Attention = ((\"query\", Tensor[f32, {w}, {w}]), (\"key\", Tensor[f32, {w}, {w}]), (\"value\", Tensor[f32, {w}, {w}]), (\"output\", Tensor[f32, {w}, {w}]))\ntype Feedforward = ((\"up_weight\", Tensor[f32, {w}, {f}]), (\"up_bias\", Tensor[f32, {f}]), (\"down_weight\", Tensor[f32, {f}, {w}]), (\"down_bias\", Tensor[f32, {w}]))\ntype Block = ((\"attention\", Attention), (\"feedforward\", Feedforward))\ntype Params = ((\"token_embedding\", Tensor[f32, 257, {w}]), (\"position_embedding\", Tensor[f32, {t}, {w}]), "
+        "# Editable byte Transformer with configurable attention heads. Padding is input-only ID {v}.\ntype Attention = ((\"query\", Tensor[f32, {w}, {w}]), (\"key\", Tensor[f32, {w}, {w}]), (\"value\", Tensor[f32, {w}, {w}]), (\"output\", Tensor[f32, {w}, {w}]))\ntype Feedforward = ((\"up_weight\", Tensor[f32, {w}, {f}]), (\"up_bias\", Tensor[f32, {f}]), (\"down_weight\", Tensor[f32, {f}, {w}]), (\"down_bias\", Tensor[f32, {w}]))\ntype Block = ((\"attention\", Attention), (\"feedforward\", Feedforward))\ntype Params = ((\"token_embedding\", Tensor[f32, {input}, {w}]), (\"position_embedding\", Tensor[f32, {t}, {w}]), "
     );
     for b in 0..c.blocks {
         s.push_str(&format!("(\"block{b}\", Block), "));
     }
-    s.push_str(&format!("(\"head\", ((\"weight\", Tensor[f32, {w}, 256]), (\"bias\", Tensor[f32, 256]))))\n\nfn initialize(seed: i64) -> Params:\n    return ((\"token_embedding\", randn(seed, 257, {w}) * 0.1), (\"position_embedding\", randn(seed + 1, {t}, {w}) * 0.05),\n"));
+    s.push_str(&format!("(\"head\", ((\"weight\", Tensor[f32, {w}, {v}]), (\"bias\", Tensor[f32, {v}]))))\n\nfn initialize(seed: i64) -> Params:\n    return ((\"token_embedding\", randn(seed, {input}, {w}) * 0.1), (\"position_embedding\", randn(seed + 1, {t}, {w}) * 0.05),\n"));
     for b in 0..c.blocks {
         let a = 2 + b * 6;
         s.push_str(&format!("        (\"block{b}\", ((\"attention\", ((\"query\", randn(seed + {a}, {w}, {w}) * 0.1), (\"key\", randn(seed + {}, {w}, {w}) * 0.1), (\"value\", randn(seed + {}, {w}, {w}) * 0.1), (\"output\", randn(seed + {}, {w}, {w}) * 0.1))), (\"feedforward\", ((\"up_weight\", randn(seed + {}, {w}, {f}) * 0.1), (\"up_bias\", zeros({f})), (\"down_weight\", randn(seed + {}, {f}, {w}) * 0.1), (\"down_bias\", zeros({w})))))),\n", a+1,a+2,a+3,a+4,a+5));
     }
-    s.push_str(&format!("        (\"head\", ((\"weight\", randn(seed + {}, {w}, 256) * 0.1), (\"bias\", zeros(256)))))\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, 256]:\n    let h0 = embedding(p.token_embedding, ids) + p.position_embedding\n",2+c.blocks*6));
+    s.push_str(&format!("        (\"head\", ((\"weight\", randn(seed + {}, {w}, {v}) * 0.1), (\"bias\", zeros({v})))))\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    let h0 = embedding(p.token_embedding, ids) + p.position_embedding\n",2+c.blocks*6));
     for b in 0..c.blocks {
         let (heads, d) = (c.heads, w / c.heads);
         s.push_str(&format!("    let n{b} = layer_norm(h{b})\n    let q{b} = transpose(reshape(n{b} @ p.block{b}.attention.query, 1, {t}, {heads}, {d}), 1, 2)\n    let k{b} = transpose(reshape(n{b} @ p.block{b}.attention.key, 1, {t}, {heads}, {d}), 1, 2)\n    let v{b} = transpose(reshape(n{b} @ p.block{b}.attention.value, 1, {t}, {heads}, {d}), 1, 2)\n    let attended{b} = reshape(transpose(causal_attention(q{b}, k{b}, v{b}), 1, 2), 1, {t}, {w})\n    let r{b} = h{b} + attended{b} @ p.block{b}.attention.output\n    let f{b} = relu(layer_norm(r{b}) @ p.block{b}.feedforward.up_weight + p.block{b}.feedforward.up_bias)\n    let h{} = r{b} + f{b} @ p.block{b}.feedforward.down_weight + p.block{b}.feedforward.down_bias\n",b+1));
@@ -571,20 +643,6 @@ fn quoted(path: &Path) -> Result<String> {
     )
     .map_err(|e| e.to_string())
 }
-fn output_path(path: &Path) -> Result<String> {
-    let parent = path
-        .parent()
-        .ok_or("Output path has no parent")?
-        .canonicalize()
-        .map_err(|e| e.to_string())?;
-    serde_json::to_string(
-        &parent
-            .join(path.file_name().ok_or("Output has no filename")?)
-            .to_string_lossy()
-            .replace('\\', "/"),
-    )
-    .map_err(|e| e.to_string())
-}
 fn run_program(session: &ExecutionSession, scratch: &Scratch, source: &str) -> Result<()> {
     let loaded = scratch.load(source)?;
     let mut observer = |event: &neura_runtime::RuntimeEvent| {
@@ -642,21 +700,24 @@ fn plan(o: &Options) -> Result<Value> {
         "hardware_probed":false,"code_executed":false,"architecture_parameter_estimate":params,
         "estimate_scope":"generated architecture; edited initialize/forward may change actual allocation","generated_source_matches":generated,
         "f32_weight_bytes":4*params,"adamw_moment_bytes":8*params,"gradient_bytes":4*params,
+        "corpus_tokens":{"train":p.corpus.token_count("train"),"validation":p.corpus.token_count("validation"),"test":p.corpus.token_count("test")},
         "accumulator_bytes":4*params,"known_tensor_storage_lower_bound_bytes":if generated {Some(20*params)}else{None},
         "activation_and_temporary_peak_bytes":Value::Null,"memory_fit_verified":false,
         "checkpoint_tensor_limit_bytes":8u64*1024*1024*1024,"checkpoint_manifest_limit_bytes":MAX_CHECKPOINT_MANIFEST,
-        "per_tensor_element_limit":4_194_304,"corpus_byte_limit":MAX_CORPUS,"window_count_limit":65_536,
+        "per_tensor_element_limit":4_194_304,"corpus_byte_limit":MAX_CORPUS,"window_count_limit":1_000_000,
         "context":p.config.context,"heads":p.config.heads,"blocks":p.config.blocks,"microbatch":1,"accumulate":p.config.accumulate,
-        "documents": {"train":p.documents.iter().filter(|d|d.split=="train").count(),"validation":p.documents.iter().filter(|d|d.split=="validation").count(),"test":p.documents.iter().filter(|d|d.split=="test").count()},
-        "windows":{"train":windows(&p,"train").len(),"validation":windows(&p,"validation").len(),"test":windows(&p,"test").len()},
+        "documents": {"train":p.corpus.documents("train"),"validation":p.corpus.documents("validation"),"test":p.corpus.documents("test")},
+        "windows":{"train":windows(&p,"train")?.len(),"validation":windows(&p,"validation")?.len(),"test":windows(&p,"test")?.len()},
+        "vocab_size":p.config.vocab_size,"tokenizer":if p.config.format==BPE_FORMAT {"byte_bpe"}else{"bytes"},
+        "resident_training":true,"kv_cache_supported":generated,"streaming_corpus":true,
         "execution_budget_per_update":{"max_steps":limits().max_steps,"cumulative_tensor_elements":limits().max_total_elements,"cumulative_matmul_work":limits().max_matmul_work},
-        "limitations":["f32 reference execution","fresh interpreter and checkpoint load per update/prediction","no GPU performance claim","no live-memory guarantee","no near-duplicate detection"]}),
+        "limitations":["f32 reference execution","no GPU performance claim","no live-memory guarantee","no near-duplicate detection","KV cache rebuilds on sliding absolute-position context"]}),
     )
 }
 
 fn read_run(path: &Path, p: &Project) -> Result<Run> {
     let r: Run = json_read(&path.join("run.json"))?;
-    if r.format != FORMAT || r.identity != p.identity || r.target_updates > MAX_UPDATES {
+    if r.format != p.config.format || r.identity != p.identity || r.target_updates > MAX_UPDATES {
         return Err("Run source/config/corpus identity mismatch or invalid run format".into());
     }
     neura_runtime::validate_device_info(&r.device).map_err(|d| d.message.clone())?;
@@ -675,9 +736,10 @@ fn validate_generation(
     g: &Generation,
     session: &ExecutionSession,
     scratch: &Scratch,
+    inference_only: bool,
 ) -> Result<()> {
-    let count = windows(p, "train").len();
-    if g.format != FORMAT
+    let count = windows(p, "train")?.len();
+    if g.format != p.config.format
         || g.identity != p.identity
         || g.seed != p.config.seed
         || g.step > MAX_UPDATES
@@ -690,7 +752,16 @@ fn validate_generation(
     if hash(&bounded(&checkpoint, MAX_CHECKPOINT_MANIFEST)?) != g.checkpoint_sha256 {
         return Err("Checkpoint manifest checksum mismatch".into());
     }
-    let source = format!(
+    if let Some(expected) = &g.weights_sha256 {
+        let path = gen_dir(run, g.step).join("weights.nckpt");
+        if hash(&bounded(&path, MAX_CHECKPOINT_MANIFEST)?) != *expected {
+            return Err("Inference weight manifest checksum mismatch".into());
+        }
+        if inference_only {
+            return Ok(());
+        }
+    }
+    let mut source = format!(
         "{}\nfn main() -> unit:\n{}    assert(state[3] == {})\n    assert(state[4] == {})\n    assert(state[5] == {})\n    assert(state[6] == {})\n    assert_finite(state[1])\n",
         p.source,
         restore(p, &checkpoint)?,
@@ -699,6 +770,13 @@ fn validate_generation(
         g.seed,
         g.cursor
     );
+    // A complete training generation includes its derived inference export.
+    // Verify blob payloads too: recovering an intact optimizer state alongside
+    // a broken weight export must not publish an unusable "complete" run.
+    if g.weights_sha256.is_some() {
+        source.push_str(&format!("    let inference_weights = load_checkpoint({}, initial)\n    assert_finite(inference_weights)\n",
+            quoted(&gen_dir(run, g.step).join("weights.nckpt"))?));
+    }
     run_program(session, scratch, &source)
 }
 
@@ -708,6 +786,7 @@ fn latest(
     session: &ExecutionSession,
     scratch: &Scratch,
     recover: bool,
+    inference_only: bool,
 ) -> Result<(Generation, Vec<String>)> {
     let mut entries = vec![];
     let mut errors = vec![];
@@ -735,7 +814,7 @@ fn latest(
             if g.step != step {
                 return Err("Generation directory/step mismatch".into());
             }
-            validate_generation(p, run, &g, session, scratch)?;
+            validate_generation(p, run, &g, session, scratch, inference_only)?;
             Ok(g)
         })();
         match candidate {
@@ -773,13 +852,23 @@ fn copy_checkpoint_tree(source: &Path, dest: &Path, depth: usize, bytes: &mut u6
         }
         let to = dest.join(entry.file_name());
         if kind.is_dir() {
-            if depth != 0 || entry.file_name() != ".checkpoint.nckpt.blobs" {
+            if depth != 0
+                || !matches!(
+                    entry.file_name().to_string_lossy().as_ref(),
+                    ".checkpoint.nckpt.blobs" | ".weights.nckpt.blobs"
+                )
+            {
                 return Err("Unexpected checkpoint directory".into());
             }
             copy_checkpoint_tree(&entry.path(), &to, depth + 1, bytes)?;
         } else if kind.is_file() {
             let name = entry.file_name().to_string_lossy().to_string();
-            if depth == 0 && !matches!(name.as_str(), "checkpoint.nckpt" | "generation.json") {
+            if depth == 0
+                && !matches!(
+                    name.as_str(),
+                    "checkpoint.nckpt" | "weights.nckpt" | "generation.json"
+                )
+            {
                 return Err("Unexpected checkpoint generation file".into());
             }
             let size = entry.metadata().map_err(|e| e.to_string())?.len();
@@ -789,8 +878,10 @@ fn copy_checkpoint_tree(source: &Path, dest: &Path, depth: usize, bytes: &mut u6
             *bytes = bytes
                 .checked_add(size)
                 .ok_or("Checkpoint byte count overflow")?;
-            if *bytes > 8 * 1024 * 1024 * 1024 + MAX_CHECKPOINT_MANIFEST as u64 {
-                return Err("Checkpoint exceeds 8 GiB tensor + manifest limit".into());
+            if *bytes > 16 * 1024 * 1024 * 1024 + 2 * MAX_CHECKPOINT_MANIFEST as u64 {
+                return Err(
+                    "Checkpoint and inference weights exceed 16 GiB + two manifests".into(),
+                );
             }
             let copied = fs::copy(entry.path(), to).map_err(|e| e.to_string())?;
             if copied != size {
@@ -804,7 +895,7 @@ fn copy_checkpoint_tree(source: &Path, dest: &Path, depth: usize, bytes: &mut u6
 }
 fn snapshot(source: &Path, dest: &Path, r: &Run) -> Result<()> {
     fs::create_dir(dest).map_err(|e| format!("Run destination must not exist: {e}"))?;
-    for name in ["config.json", "documents.jsonl", "model.nr"] {
+    for name in ["config.json", "model.nr"] {
         write_new(
             &dest.join(name),
             &bounded(
@@ -815,6 +906,16 @@ fn snapshot(source: &Path, dest: &Path, r: &Run) -> Result<()> {
                     MAX_SOURCE
                 },
             )?,
+        )?;
+    }
+    copy_corpus(
+        &source.join("documents.jsonl"),
+        &dest.join("documents.jsonl"),
+    )?;
+    if r.format == BPE_FORMAT {
+        write_new(
+            &dest.join("tokenizer.json"),
+            &bounded(&source.join("tokenizer.json"), MAX_SOURCE)?,
         )?;
     }
     fs::create_dir(dest.join("generations")).map_err(|e| e.to_string())?;
@@ -842,6 +943,10 @@ fn publish_generation(p: &Project, path: &Path, g: &mut Generation) -> Result<()
         &path.join("checkpoint.nckpt"),
         MAX_CHECKPOINT_MANIFEST,
     )?);
+    g.weights_sha256 = Some(hash(&bounded(
+        &path.join("weights.nckpt"),
+        MAX_CHECKPOINT_MANIFEST,
+    )?));
     // The runtime syncs the newly written checkpoint/shards before returning;
     // publication marks a complete generation for process-interruption recovery.
     write_json(&path.join("generation.pending"), g)?;
@@ -853,6 +958,107 @@ fn publish_generation(p: &Project, path: &Path, g: &mut Generation) -> Result<()
     if g.identity != p.identity {
         return Err("Internal LM identity mismatch".into());
     }
+    Ok(())
+}
+
+fn execution_options() -> ExecutionOptions {
+    ExecutionOptions {
+        limits: limits(),
+        ..ExecutionOptions::default()
+    }
+}
+
+fn resident_source(p: &Project) -> String {
+    let (t, a, v) = (p.config.context, p.config.accumulate, p.config.vocab_size);
+    let mut source = format!(
+        "{}\ntype ResidentLmState = (str, Params, (Params, Params, i64), i64, i64, i64, i64)\n\nfn lm_initial() -> ResidentLmState:\n    let initial = initialize({})\n    return {}\n\nfn lm_restore(path: str) -> ResidentLmState:\n    let initial = initialize({})\n    let state = load_checkpoint(path, {})\n    assert(state[0] == {})\n    assert(state[2][2] == state[3])\n    return state\n\nfn lm_weights(path: str) -> Params:\n    return load_checkpoint(path, initialize({}))\n\nfn lm_store(state: ResidentLmState, path: str, weights: str) -> unit:\n    save_checkpoint(path, state)\n    save_checkpoint(weights, state[1])\n\nfn lm_forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return forward(p, ids)\n\nfn lm_update(state: ResidentLmState, ids: Tensor[i64, {a}, {t}], labels: Tensor[i64, {a}, {t}], lr: f32, next: i64, epoch: i64, cursor: i64) -> ResidentLmState:\n    assert(next == state[3] + 1)\n    let p = state[1]\n    var accumulation = grad_accum_init(p)\n",
+        p.source,
+        p.config.seed,
+        template(p),
+        p.config.seed,
+        template(p),
+        serde_json::to_string(&p.identity).unwrap(),
+        p.config.seed
+    );
+    for i in 0..a {
+        source.push_str(&format!("    let ids{i} = narrow(ids, 0, {i}, 1)\n    let labels{i} = narrow(labels, 0, {i}, 1)\n    let (loss{i}, gradient{i}) = value_and_grad(loss, p, ids{i}, labels{i})\n    accumulation = grad_accum_add(accumulation, gradient{i}, count_valid(labels{i}, -1))\n    emit_metric(\"microbatch_loss_before_update\", item(loss{i}), next)\n"));
+    }
+    source.push_str("    let gradients = clip_grad_norm(grad_accum_mean(accumulation), 1.0)\n    let (updated, optimizer) = adamw(p, gradients, state[2], lr, 0.9, 0.999, 0.00000001, 0.01)\n    assert(optimizer[2] == next)\n    assert_finite(updated)\n    return (state[0], updated, optimizer, next, epoch, state[5], cursor)\n");
+    if p.source == model_source(&p.config) {
+        source.push_str(&inference::generated_source(&p.config));
+    }
+    source
+}
+
+fn prepare_resident(
+    p: &Project,
+    session: &ExecutionSession,
+    scratch: &Scratch,
+) -> Result<PreparedProgram> {
+    let loaded = scratch.load(&resident_source(p))?;
+    session
+        .prepare(&loaded.source, &loaded.program)
+        .map_err(|d| d.render())
+}
+
+fn call_resident(
+    session: &ExecutionSession,
+    prepared: &PreparedProgram,
+    name: &str,
+    args: &[ResidentInput<'_>],
+) -> Result<ResidentValue> {
+    let mut observer = |event: &neura_runtime::RuntimeEvent| {
+        let value = match event {
+            neura_runtime::RuntimeEvent::Metric { name, value, step } => {
+                json!({"message_type":"metric","name":name,"value":value,"step":step})
+            }
+            neura_runtime::RuntimeEvent::Print { text } => {
+                json!({"message_type":"program_output","text":text})
+            }
+        };
+        writeln!(io::stderr().lock(), "{value}").map_err(|e| e.to_string())
+    };
+    session
+        .call_prepared(
+            prepared,
+            name,
+            args,
+            execution_options(),
+            Some(&mut observer),
+        )
+        .map_err(|d| d.render())
+}
+
+fn native_path(path: &Path) -> Result<String> {
+    let parent = path
+        .parent()
+        .ok_or("Path requires a parent")?
+        .canonicalize()
+        .map_err(|e| e.to_string())?;
+    Ok(parent
+        .join(path.file_name().ok_or("Path requires a filename")?)
+        .to_string_lossy()
+        .into_owned())
+}
+
+fn store_resident(
+    session: &ExecutionSession,
+    prepared: &PreparedProgram,
+    state: &ResidentValue,
+    directory: &Path,
+) -> Result<()> {
+    let checkpoint = native_path(&directory.join("checkpoint.nckpt"))?;
+    let weights = native_path(&directory.join("weights.nckpt"))?;
+    call_resident(
+        session,
+        prepared,
+        "lm_store",
+        &[
+            ResidentInput::Value(state),
+            ResidentInput::Str(&checkpoint),
+            ResidentInput::Str(&weights),
+        ],
+    )?;
     Ok(())
 }
 
@@ -872,8 +1078,16 @@ fn train(command: &str, o: &Options) -> Result<Value> {
     let session =
         ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
             .map_err(|d| d.message.clone())?;
+    let prepared = prepare_resident(&p, &session, &scratch)?;
     let (prior, skipped) = if previous.is_some() {
-        let (g, skipped) = latest(&p, &o.paths[0], &session, &scratch, command == "recover")?;
+        let (g, skipped) = latest(
+            &p,
+            &o.paths[0],
+            &session,
+            &scratch,
+            command == "recover",
+            false,
+        )?;
         (Some(g), skipped)
     } else {
         (None, vec![])
@@ -890,87 +1104,112 @@ fn train(command: &str, o: &Options) -> Result<Value> {
         return Err("Target optimizer update must be <= 100000 and >= checkpoint step".into());
     }
     let run = Run {
-        format: FORMAT.into(),
+        format: p.config.format.clone(),
         identity: p.identity.clone(),
         device: session.info().clone(),
         target_updates: target,
     };
     snapshot(&o.paths[0], &o.paths[1], &run)?;
-    // Re-read the snapshot so a concurrently edited source is detected before executing it.
-    if project(&o.paths[1])?.identity != p.identity {
+    let snapshot_project = project(&o.paths[1])?;
+    if snapshot_project.identity != p.identity {
         return Err("Project changed while creating the run snapshot".into());
     }
+    // Read windows from the pinned snapshot, not the editable source directory.
+    let p = snapshot_project;
+    let mut state;
     let mut generation = if let Some(g) = prior {
         copy_tree(&gen_dir(&o.paths[0], g.step), &gen_dir(&o.paths[1], g.step))?;
-        validate_generation(&p, &o.paths[1], &g, &session, &scratch)?;
+        validate_generation(&p, &o.paths[1], &g, &session, &scratch, false)?;
+        let checkpoint = native_path(&gen_dir(&o.paths[1], g.step).join("checkpoint.nckpt"))?;
+        state = call_resident(
+            &session,
+            &prepared,
+            "lm_restore",
+            &[ResidentInput::Str(&checkpoint)],
+        )?;
         g
     } else {
         let path = gen_dir(&o.paths[1], 0);
         fs::create_dir(&path).map_err(|e| e.to_string())?;
-        let source = format!(
-            "{}\nfn main() -> unit:\n    let initial = initialize({})\n    assert_finite(initial)\n    save_checkpoint({}, {})\n",
-            p.source,
-            p.config.seed,
-            output_path(&path.join("checkpoint.nckpt"))?,
-            template(&p)
-        );
-        run_program(&session, &scratch, &source)?;
+        state = call_resident(&session, &prepared, "lm_initial", &[])?;
+        store_resident(&session, &prepared, &state, &path)?;
         let mut g = Generation {
-            format: FORMAT.into(),
+            format: p.config.format.clone(),
             identity: p.identity.clone(),
             step: 0,
             epoch: 0,
             cursor: 0,
             seed: p.config.seed,
             checkpoint_sha256: String::new(),
+            weights_sha256: None,
         };
         publish_generation(&p, &path, &mut g)?;
         g
     };
-    let data = windows(&p, "train");
+    let mut data = windows(&p, "train")?;
+    let mut order = permutation(data.len(), generation.seed, generation.epoch);
     while generation.step < target {
         let next = generation.step + 1;
         let dest = gen_dir(&o.paths[1], next);
         fs::create_dir(&dest).map_err(|e| e.to_string())?;
-        let checkpoint = gen_dir(&o.paths[1], generation.step).join("checkpoint.nckpt");
-        let mut source = format!(
-            "{}\nfn main() -> unit:\n{}    let p = state[1]\n    var accumulation = grad_accum_init(p)\n",
-            p.source,
-            restore(&p, &checkpoint)?
-        );
-        let mut epoch = generation.epoch;
-        let mut cursor = generation.cursor;
-        let mut tokens = 0;
-        for i in 0..p.config.accumulate {
-            let order = permutation(data.len(), generation.seed, epoch);
-            let window = &data[order[cursor]];
-            source.push_str(&format!("    let ids{i} = tensor_i64([{:?}])\n    let labels{i} = tensor_i64([{:?}])\n    let (loss{i}, gradient{i}) = value_and_grad(loss, p, ids{i}, labels{i})\n    accumulation = grad_accum_add(accumulation, gradient{i}, count_valid(labels{i}, -1))\n    emit_metric(\"microbatch_loss_before_update\", item(loss{i}), {next})\n",window.ids,window.labels));
+        let (mut epoch, mut cursor, mut tokens) = (generation.epoch, generation.cursor, 0);
+        let mut ids = IntTensorData {
+            shape: vec![p.config.accumulate, p.config.context],
+            values: Vec::new(),
+        };
+        let mut labels = IntTensorData {
+            shape: ids.shape.clone(),
+            values: Vec::new(),
+        };
+        for _ in 0..p.config.accumulate {
+            let window = data.get(order[cursor])?;
+            ids.values.extend(window.ids);
+            labels.values.extend(window.labels);
             tokens += window.valid;
             cursor += 1;
             if cursor == data.len() {
                 cursor = 0;
                 epoch += 1;
+                order = permutation(data.len(), generation.seed, epoch);
             }
         }
         let lr = p.config.lr(next);
-        source.push_str(&format!("    let gradients = clip_grad_norm(grad_accum_mean(accumulation), 1.0)\n    let (updated, optimizer) = adamw(p, gradients, state[2], {lr:?}, 0.9, 0.999, 0.00000001, 0.01)\n    assert(optimizer[2] == {next})\n    assert_finite(updated)\n    save_checkpoint({}, (state[0], updated, optimizer, {next}, {epoch}, {}, {cursor}))\n",output_path(&dest.join("checkpoint.nckpt"))?,generation.seed));
-        run_program(&session, &scratch, &source)?;
+        let updated = call_resident(
+            &session,
+            &prepared,
+            "lm_update",
+            &[
+                ResidentInput::Value(&state),
+                ResidentInput::I64Tensor(&ids),
+                ResidentInput::I64Tensor(&labels),
+                ResidentInput::Float(lr),
+                ResidentInput::Int(next as i64),
+                ResidentInput::Int(epoch as i64),
+                ResidentInput::Int(cursor as i64),
+            ],
+        )?;
+        store_resident(&session, &prepared, &updated, &dest)?;
         generation = Generation {
-            format: FORMAT.into(),
+            format: p.config.format.clone(),
             identity: p.identity.clone(),
             step: next,
             epoch,
             cursor,
             seed: generation.seed,
             checkpoint_sha256: String::new(),
+            weights_sha256: None,
         };
         injected_fault("before_publish", next)?;
         publish_generation(&p, &dest, &mut generation)?;
         injected_fault("after_publish", next)?;
-        writeln!(io::stderr().lock(),"{}",json!({"message_type":"lm_update","step":next,"learning_rate":lr,"valid_tokens":tokens,"epoch":epoch,"cursor":cursor})).map_err(|e|e.to_string())?;
+        state = updated;
+        writeln!(io::stderr().lock(), "{}", json!({"message_type":"lm_update","step":next,"learning_rate":lr,"valid_tokens":tokens,"epoch":epoch,"cursor":cursor})).map_err(|e| e.to_string())?;
     }
     Ok(
-        json!({"status":"complete","run":o.paths[1],"step":generation.step,"target_updates":target,"resumed_from_step":start,"updates_executed":target-start,"recovery_skipped_generations":skipped,"device":session.info(),"identity":p.identity,"checkpoint":gen_dir(&o.paths[1],generation.step).join("checkpoint.nckpt")}),
+        json!({"status":"complete","run":o.paths[1],"step":generation.step,"target_updates":target,"resumed_from_step":start,
+        "updates_executed":target-start,"recovery_skipped_generations":skipped,"device":session.info(),"identity":p.identity,
+        "checkpoint":gen_dir(&o.paths[1],generation.step).join("checkpoint.nckpt"),"resident_training":true,
+        "checkpoint_loads_in_update_loop":0,"training_program_preparations":1}),
     )
 }
 
@@ -987,37 +1226,124 @@ fn injected_fault(boundary: &str, step: u64) -> Result<()> {
     Ok(())
 }
 
-fn prediction(
-    p: &Project,
-    checkpoint: &Path,
-    ids: &[i64],
-    session: &ExecutionSession,
-    scratch: &Scratch,
-) -> Result<Vec<f32>> {
-    let source = format!(
-        "{}\nfn predict(input: Tensor[f32, 1]) -> Tensor[f32, 1, {}, 256]:\n{}    return forward(state[1], tensor_i64([{:?}]))\n",
-        p.source,
-        p.config.context,
-        restore(p, checkpoint)?,
-        ids
-    );
-    let loaded = scratch.load(&source)?;
-    let result = session
-        .call_tensor_function(
-            &loaded.source,
-            &loaded.program,
-            "predict",
-            &TensorData {
-                shape: vec![1],
-                values: vec![0.0],
-            },
-            limits(),
-        )
-        .map_err(|d| d.render())?;
-    if result.shape != [1, p.config.context, 256] || result.values.iter().any(|v| !v.is_finite()) {
-        return Err("Model returned invalid/non-finite logits".into());
+enum InferenceEngine<'a> {
+    Generated(inference::Predictor<'a>),
+    Edited {
+        session: &'a ExecutionSession,
+        program: PreparedProgram,
+        weights: ResidentValue,
+        context: usize,
+        vocab: usize,
+        stats: inference::InferenceStats,
+    },
+}
+impl<'a> InferenceEngine<'a> {
+    fn load(
+        p: &Project,
+        run: &Path,
+        g: &Generation,
+        session: &'a ExecutionSession,
+        scratch: &Scratch,
+    ) -> Result<Self> {
+        let program = prepare_resident(p, session, scratch)?;
+        let dir = gen_dir(run, g.step);
+        let weights = if g.weights_sha256.is_some() {
+            call_resident(
+                session,
+                &program,
+                "lm_weights",
+                &[ResidentInput::Str(&native_path(
+                    &dir.join("weights.nckpt"),
+                )?)],
+            )?
+        } else {
+            call_resident(
+                session,
+                &program,
+                "lm_restore",
+                &[ResidentInput::Str(&native_path(
+                    &dir.join("checkpoint.nckpt"),
+                )?)],
+            )?
+            .get(1)
+            .ok_or("Saved state has no model weights")?
+        };
+        if p.source == model_source(&p.config) {
+            Ok(Self::Generated(inference::Predictor::new(
+                session, program, weights, &p.config,
+            )))
+        } else {
+            Ok(Self::Edited {
+                session,
+                program,
+                weights,
+                context: p.config.context,
+                vocab: p.config.vocab_size,
+                stats: inference::InferenceStats::default(),
+            })
+        }
     }
-    Ok(result.values)
+    fn optimized(&self) -> bool {
+        matches!(self, Self::Generated(_))
+    }
+    fn batch(&mut self, rows: &[Vec<i64>]) -> Result<Vec<f32>> {
+        match self {
+            Self::Generated(predictor) => predictor.predict_batch(rows),
+            Self::Edited {
+                session,
+                program,
+                weights,
+                context,
+                vocab,
+                stats,
+            } => {
+                if rows.len() != 1 || rows[0].len() != *context {
+                    return Err("Edited models require one full context per evaluation call".into());
+                }
+                let input = IntTensorData {
+                    shape: vec![1, *context],
+                    values: rows[0].clone(),
+                };
+                let value = call_resident(
+                    session,
+                    program,
+                    "lm_forward",
+                    &[
+                        ResidentInput::Value(weights),
+                        ResidentInput::I64Tensor(&input),
+                    ],
+                )?;
+                if value.tensor_shape() != Some([1, *context, *vocab].as_slice()) {
+                    return Err("Edited model returned invalid logit shape".into());
+                }
+                let output = session
+                    .export_f32(&value, execution_options())
+                    .map_err(|d| d.render())?;
+                stats.uncached_calls += 1;
+                stats.exported_logit_elements += output.values.len() as u64;
+                Ok(output.values)
+            }
+        }
+    }
+    fn next(&mut self, tokens: &[i64], cache: bool) -> Result<Vec<f32>> {
+        if let Self::Generated(predictor) = self {
+            return predictor.next_logits(tokens, cache);
+        }
+        let Self::Edited { context, vocab, .. } = self else {
+            unreachable!()
+        };
+        let vocab = *vocab;
+        let mut ids = vec![vocab as i64; *context];
+        ids[..tokens.len()].copy_from_slice(tokens);
+        let output = self.batch(&[ids])?;
+        Ok(output[(tokens.len() - 1) * vocab..tokens.len() * vocab].to_vec())
+    }
+    fn stats(&self) -> &inference::InferenceStats {
+        match self {
+            Self::Generated(predictor) => predictor.stats(),
+            Self::Edited { stats, .. } => stats,
+        }
+    }
 }
 fn nll(logits: &[f32], label: usize) -> f64 {
     let maximum = logits.iter().copied().fold(f32::NEG_INFINITY, f32::max) as f64;
@@ -1037,31 +1363,40 @@ fn evaluation_context(
     )
     .map_err(|d| d.message.clone())?;
     let scratch = Scratch::new()?;
-    let (g, _) = latest(&p, path, &session, &scratch, false)?;
+    let (g, _) = latest(&p, path, &session, &scratch, false, true)?;
     Ok((p, r, session, scratch, g))
 }
 fn evaluate(o: &Options) -> Result<Value> {
     let (p, _, session, scratch, g) = evaluation_context(&o.paths[0])?;
-    let checkpoint = gen_dir(&o.paths[0], g.step).join("checkpoint.nckpt");
-    let data = windows(&p, &o.split);
+    let mut engine = InferenceEngine::load(&p, &o.paths[0], &g, &session, &scratch)?;
+    let batch_size = if engine.optimized() { o.batch_size } else { 1 };
+    let mut data = windows(&p, &o.split)?;
+    let vocab = p.config.vocab_size;
     let mut total = 0.0f64;
     let mut compensation = 0.0f64;
     let mut tokens = 0u64;
-    for window in &data {
-        let logits = prediction(&p, &checkpoint, &window.ids, &session, &scratch)?;
-        for i in 0..window.valid {
-            let value =
-                nll(&logits[i * 256..(i + 1) * 256], window.labels[i] as usize) - compensation;
-            let next = total + value;
-            compensation = (next - total) - value;
-            total = next;
-            tokens += 1;
+    for start in (0..data.len()).step_by(batch_size) {
+        let batch = (start..(start + batch_size).min(data.len()))
+            .map(|i| data.get(i))
+            .collect::<Result<Vec<_>>>()?;
+        let rows = batch.iter().map(|w| w.ids.clone()).collect::<Vec<_>>();
+        let logits = engine.batch(&rows)?;
+        for (row, window) in batch.iter().enumerate() {
+            for i in 0..window.valid {
+                let offset = (row * p.config.context + i) * vocab;
+                let value =
+                    nll(&logits[offset..offset + vocab], window.labels[i] as usize) - compensation;
+                let next = total + value;
+                compensation = (next - total) - value;
+                total = next;
+                tokens += 1;
+            }
         }
     }
     let mean = total / tokens as f64;
     let ppl = mean.exp();
     Ok(
-        json!({"status":"evaluated","split":o.split,"step":g.step,"identity":p.identity,"tokens":tokens,"windows":data.len(),"negative_log_likelihood_sum":total,"mean_token_nll":mean,"perplexity":if ppl.is_finite() { Some(ppl) } else { None },"perplexity_overflow":!ppl.is_finite(),"uniform_byte_baseline_nll":256.0f64.ln(),"uniform_byte_baseline_perplexity":256,"padding_excluded":true,"document_boundaries_preserved":true,"device":session.info()}),
+        json!({"status":"evaluated","split":o.split,"step":g.step,"identity":p.identity,"tokens":tokens,"windows":data.len(),"negative_log_likelihood_sum":total,"mean_token_nll":mean,"perplexity":if ppl.is_finite() { Some(ppl) } else { None },"perplexity_overflow":!ppl.is_finite(),"uniform_token_baseline_nll":(vocab as f64).ln(),"uniform_token_baseline_perplexity":vocab,"uniform_byte_baseline_nll":if p.config.format==FORMAT { Some(256.0f64.ln()) } else { None },"uniform_byte_baseline_perplexity":if p.config.format==FORMAT { Some(256) } else { None },"vocab_size":vocab,"tokenizer":if p.config.format==FORMAT { "byte" } else { "byte_bpe" },"padding_excluded":true,"document_boundaries_preserved":true,"batch_size":batch_size,"weights_only_load":g.weights_sha256.is_some(),"inference":engine.stats(),"device":session.info()}),
     )
 }
 fn sample(logits: &[f32], temperature: f64, state: &mut u64) -> usize {
@@ -1090,40 +1425,43 @@ fn sample(logits: &[f32], temperature: f64, state: &mut u64) -> usize {
 }
 fn generate(o: &Options) -> Result<Value> {
     let (p, _, session, scratch, g) = evaluation_context(&o.paths[0])?;
-    let checkpoint = gen_dir(&o.paths[0], g.step).join("checkpoint.nckpt");
+    let mut engine = InferenceEngine::load(&p, &o.paths[0], &g, &session, &scratch)?;
     let prompt = o.prompt.as_ref().unwrap();
-    let mut bytes = prompt.as_bytes().to_vec();
+    let mut ids = p
+        .tokenizer
+        .encode(prompt.as_bytes())
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .map(i64::from)
+        .collect::<Vec<_>>();
+    let prompt_tokens = ids.len();
     let mut rng = o.seed;
     for _ in 0..o.tokens {
-        let count = p.config.context.min(bytes.len());
-        let mut ids = vec![256; p.config.context];
-        for (out, b) in ids.iter_mut().zip(&bytes[bytes.len() - count..]) {
-            *out = i64::from(*b);
-        }
-        let logits = prediction(&p, &checkpoint, &ids, &session, &scratch)?;
-        bytes.push(sample(
-            &logits[(count - 1) * 256..count * 256],
-            o.temperature,
-            &mut rng,
-        ) as u8);
+        let start = ids.len().saturating_sub(p.config.context);
+        let logits = engine.next(&ids[start..], o.cache)?;
+        ids.push(sample(&logits, o.temperature, &mut rng) as i64);
     }
     // Byte models may generate invalid or incomplete UTF-8. Preserve the exact
     // IDs and decode the complete stream once, replacing invalid subsequences.
-    let generated = &bytes[prompt.len()..];
+    let generated_tokens = ids[prompt_tokens..]
+        .iter()
+        .map(|&id| id as u32)
+        .collect::<Vec<_>>();
+    let generated = p
+        .tokenizer
+        .decode(&generated_tokens)
+        .map_err(|e| e.to_string())?;
+    let mut bytes = prompt.as_bytes().to_vec();
+    bytes.extend_from_slice(&generated);
     let valid = std::str::from_utf8(&bytes).is_ok();
     Ok(
-        json!({"status":"generated","step":g.step,"identity":p.identity,"seed":o.seed,"temperature":o.temperature,"generated_bytes":generated,"generated_byte_count":generated.len(),"text":String::from_utf8_lossy(&bytes),"utf8_valid":valid,"decoding":"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained","device":session.info()}),
+        json!({"status":"generated","step":g.step,"identity":p.identity,"seed":o.seed,"temperature":o.temperature,"generated_tokens":generated_tokens,"generated_token_count":generated_tokens.len(),"generated_bytes":generated,"generated_byte_count":generated.len(),"text":String::from_utf8_lossy(&bytes),"utf8_valid":valid,"decoding":"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained","vocab_size":p.config.vocab_size,"tokenizer":if p.config.format==FORMAT { "byte" } else { "byte_bpe" },"cache_enabled":o.cache && engine.optimized(),"weights_only_load":g.weights_sha256.is_some(),"inference":engine.stats(),"device":session.info()}),
     )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn corpus_rejects_document_leakage_before_windowing() {
-        let duplicate=b"{\"split\":\"train\",\"text\":\"same\"}\n{\"split\":\"validation\",\"text\":\" same \"}\n{\"split\":\"test\",\"text\":\"other\"}";
-        assert!(corpus(duplicate).unwrap_err().contains("Duplicate"));
-    }
     #[test]
     fn nll_is_stable_and_token_weighted() {
         let logits = vec![0.0; 256];

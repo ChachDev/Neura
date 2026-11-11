@@ -77,6 +77,37 @@ pub(crate) fn scalar(x: f32, device: &Device) -> candle_core::Result<Tensor> {
     Tensor::new(x, device)
 }
 
+/// Candle downloads the entire backing storage for CUDA host reads. Even an
+/// already contiguous narrow view therefore needs a new logical-sized buffer.
+/// Callers reserve this copy before invoking the helper. CPU reads use layout
+/// offsets directly and need no such device copy.
+pub(crate) fn host_read_source(value: &Tensor) -> candle_core::Result<Tensor> {
+    let value = value.detach();
+    if value.device().is_cpu() {
+        Ok(value)
+    } else {
+        value.force_contiguous()
+    }
+}
+
+pub(crate) fn host_values<T: candle_core::WithDType>(
+    value: &Tensor,
+) -> candle_core::Result<Vec<T>> {
+    host_read_source(value)?.flatten_all()?.to_vec1::<T>()
+}
+
+pub(crate) fn host_scalar<T: candle_core::WithDType>(value: &Tensor) -> candle_core::Result<T> {
+    host_read_source(value)?.to_scalar::<T>()
+}
+
+pub(crate) fn host_value_copies(value: &Tensor) -> usize {
+    if value.device().is_cpu() {
+        1 + usize::from(!value.is_contiguous())
+    } else {
+        3
+    }
+}
+
 fn finite_mask(value: &Tensor) -> candle_core::Result<Tensor> {
     value.detach().abs()?.le(f64::from(f32::MAX))
 }
@@ -195,6 +226,47 @@ pub(crate) fn normalized_exp(
 mod tests {
     use super::*;
     use candle_core::Var;
+
+    #[test]
+    fn host_reads_preserve_offset_strided_empty_and_scalar_views() -> candle_core::Result<()> {
+        let base = Tensor::from_slice(&[1i64, 2, 3, 4, 5, 6], (2, 3), &Device::Cpu)?;
+        let strided = base.t()?.narrow(0, 1, 2)?;
+        assert_eq!(host_values::<i64>(&strided)?, [2, 5, 3, 6]);
+        assert_eq!(host_value_copies(&strided), 2);
+        let offset = base.flatten_all()?.narrow(0, 3, 2)?;
+        assert_eq!(host_values::<i64>(&offset)?, [4, 5]);
+        assert_eq!(host_value_copies(&offset), 1);
+        assert_eq!(
+            host_scalar::<i64>(&offset.narrow(0, 1, 1)?.reshape(())?)?,
+            5
+        );
+        assert!(host_values::<i64>(&base.narrow(0, 2, 0)?)?.is_empty());
+        Ok(())
+    }
+
+    #[cfg(feature = "cuda")]
+    #[test]
+    #[ignore = "requires an explicitly available real CUDA device"]
+    fn cuda_host_read_materializes_only_the_logical_view_storage() -> candle_core::Result<()> {
+        let ordinal = std::env::var("NEURA_TEST_CUDA_ORDINAL")
+            .map(|x| x.parse::<usize>().unwrap())
+            .unwrap_or(0);
+        let device = Device::new_cuda(ordinal)?;
+        let base = Tensor::from_vec((0i64..4096).collect::<Vec<_>>(), 4096, &device)?;
+        for start in [0, 2048] {
+            let view = base.narrow(0, start, 2)?;
+            assert!(view.is_contiguous());
+            let source = host_read_source(&view)?;
+            let (storage, layout) = source.storage_and_layout();
+            let candle_core::Storage::Cuda(storage) = &*storage else {
+                panic!("expected CUDA")
+            };
+            assert_eq!(storage.as_cuda_slice::<i64>()?.len(), 2);
+            assert_eq!(layout.start_offset(), 0);
+            assert_eq!(source.to_vec1::<i64>()?, [start as i64, start as i64 + 1]);
+        }
+        Ok(())
+    }
 
     #[test]
     fn resident_validation_reductions_cover_nonfinite_negative_and_empty_values()

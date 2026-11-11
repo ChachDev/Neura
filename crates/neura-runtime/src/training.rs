@@ -18,13 +18,17 @@ impl Interpreter<'_, '_> {
         diagnostic
     }
 
-    pub(super) fn f32_values(&self, tensor: &Tensor, span: Span) -> Result<Vec<f32>, Diagnostic> {
-        self.backend(
-            span,
-            tensor
-                .flatten_all()
-                .and_then(|value| value.to_vec1::<f32>()),
-        )
+    pub(super) fn f32_values(
+        &mut self,
+        tensor: &Tensor,
+        span: Span,
+    ) -> Result<Vec<f32>, Diagnostic> {
+        // CPU optimizer/validation callers already reserve their owned Vecs.
+        // A strided input additionally materializes a flattened tensor.
+        if self.device.is_cpu() && !tensor.is_contiguous() {
+            self.allocation(tensor.dims(), span)?;
+        }
+        self.backend(span, tensor::host_values::<f32>(tensor))
     }
 
     pub(super) fn outside_grad(&self, name: &str, span: Span) -> Result<(), Diagnostic> {
@@ -576,12 +580,9 @@ impl Interpreter<'_, '_> {
             Value::Tensor(tensor) => {
                 self.allocation(tensor.dims(), span)?;
                 if !self.device.is_cpu() {
-                    // D2H CPU storage and the returned owned Vec are separate;
-                    // a strided flatten may additionally copy on the device.
+                    // Exact-sized device source, CPU storage and returned Vec.
                     self.allocation(tensor.dims(), span)?;
-                    if !tensor.is_contiguous() {
-                        self.allocation(tensor.dims(), span)?;
-                    }
+                    self.allocation(tensor.dims(), span)?;
                 }
                 Ok(state::StateValue::Tensor {
                     shape: tensor.dims().to_vec(),

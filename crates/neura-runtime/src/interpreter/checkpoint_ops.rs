@@ -79,12 +79,9 @@ impl Interpreter<'_, '_> {
         Ok(())
     }
     fn reserve_checkpoint_tensor(&mut self, t: &Tensor, span: Span) -> Result<(), Diagnostic> {
-        // The host payload and device storage are separate at the I/O boundary.
-        let copies = if self.device.is_cpu() {
-            1
-        } else {
-            2 + usize::from(!t.is_contiguous())
-        };
+        // Include an exact-sized CUDA source before reading any view to the host.
+        // Loading uses the same conservative reservation as encoding.
+        let copies = tensor::host_value_copies(t);
         for _ in 0..copies {
             if t.dtype() == DType::I64 {
                 self.integer_allocation(t.dims(), span)?;
@@ -165,11 +162,11 @@ impl Interpreter<'_, '_> {
                 self.resident(t, span)?;
                 self.reserve_checkpoint_tensor(t, span)?;
                 if t.dtype()==DType::F32 {
-                    let values=self.backend(span,t.flatten_all().and_then(|t|t.to_vec1::<f32>()))?;
+                    let values=self.backend(span,tensor::host_values::<f32>(t))?;
                     if values.iter().any(|v|!v.is_finite()) {return Err(self.checkpoint_error(span,"Cannot checkpoint non-finite tensor values"))}
                     json!(["tensor_f32",t.dims(),hex_bits(values.iter().map(|v|u64::from(v.to_bits())),values.len(),8)])
                 } else if t.dtype()==DType::I64 {
-                    let values=self.backend(span,t.flatten_all().and_then(|t|t.to_vec1::<i64>()))?;
+                    let values=self.backend(span,tensor::host_values::<i64>(t))?;
                     json!(["tensor_i64",t.dims(),hex_bits(values.iter().map(|v|*v as u64),values.len(),16)])
                 } else {return Err(self.checkpoint_error(span,"Unsupported checkpoint tensor dtype"))}
             }

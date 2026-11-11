@@ -14,9 +14,13 @@ use crate::{
 
 mod binary_checkpoint_ops;
 mod checkpoint_ops;
+mod host_io;
 mod ml_ops;
 mod observability;
 mod parameter_tree;
+#[path = "resident.rs"]
+pub(crate) mod resident;
+mod sequence_ops;
 mod text_ops;
 #[path = "training.rs"]
 mod training;
@@ -241,22 +245,8 @@ impl<'a, 'out> Interpreter<'a, 'out> {
         if tensor.dtype() != DType::F32 {
             return Err(self.error(span, "NR-RUNTIME-004", "Tensor output must use f32"));
         }
-        self.allocation(tensor.dims(), span)?;
-        if !self.device.is_cpu() {
-            // Candle to_vec1 first reads the CUDA storage into CPU storage and
-            // then returns a distinct owned Vec. Flattening a strided output
-            // also materializes a device-contiguous tensor.
-            self.allocation(tensor.dims(), span)?;
-            if !tensor.is_contiguous() {
-                self.allocation(tensor.dims(), span)?;
-            }
-        }
-        let values = self.backend(
-            span,
-            tensor
-                .flatten_all()
-                .and_then(|tensor| tensor.to_vec1::<f32>()),
-        )?;
+        self.reserve_host_values(&tensor, span)?;
+        let values = self.backend(span, tensor::host_values::<f32>(&tensor))?;
         self.finite_boundary(&values, "output", span)?;
         Ok(TensorData {
             shape: tensor.dims().to_vec(),
@@ -1292,6 +1282,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
 
     fn builtin(&mut self, name: &str, args: Vec<Value>, span: Span) -> Result<Value, Diagnostic> {
         match name {
+            "narrow" | "concat" => self.sequence_builtin(name, &args, span),
             "emit_metric" | "assert_finite" => self.observation_builtin(name, &args, span),
             "tensor_i64" | "embedding" | "layer_norm" | "causal_attention" | "count_valid" => {
                 self.ml_builtin(name, &args, span)
@@ -1422,13 +1413,13 @@ impl<'a, 'out> Interpreter<'a, 'out> {
                 let entries = self.parameter_entries(&args[1], span)?;
                 // Account for the backend copy/serialization payload before performing I/O.
                 for (_, tensor) in &entries {
-                    self.allocation(tensor.dims(), span)?;
-                    if !self.device.is_cpu() {
-                        // Load reserves host codec output plus device upload;
-                        // save reserves the explicit CPU copy plus codec copy.
-                        // Both reservations precede file I/O.
+                    if name == "save_tensors" {
+                        // Exact-sized device source, CPU storage and codec Vec.
+                        // CPU strided serialization may also flatten a copy.
+                        self.reserve_host_values(tensor, span)?;
+                    } else {
                         self.allocation(tensor.dims(), span)?;
-                        if name == "save_tensors" && !tensor.is_contiguous() {
+                        if !self.device.is_cpu() {
                             self.allocation(tensor.dims(), span)?;
                         }
                     }
@@ -1725,10 +1716,15 @@ impl<'a, 'out> Interpreter<'a, 'out> {
                             "item requires a rank-zero Tensor",
                         ));
                     }
+                    self.reserve_host_scalar(&tensor, span)?;
                     return if tensor.dtype() == DType::I64 {
-                        Ok(Value::Int(self.backend(span, tensor.to_scalar::<i64>())?))
+                        Ok(Value::Int(
+                            self.backend(span, tensor::host_scalar::<i64>(&tensor))?,
+                        ))
                     } else {
-                        Ok(Value::Float(self.backend(span, tensor.to_scalar::<f32>())?))
+                        Ok(Value::Float(
+                            self.backend(span, tensor::host_scalar::<f32>(&tensor))?,
+                        ))
                     };
                 }
                 if name == "stop_gradient" {
@@ -1938,7 +1934,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
     }
 
     fn format_value(
-        &self,
+        &mut self,
         value: &Value,
         output: &mut String,
         limit: usize,
@@ -1953,32 +1949,35 @@ impl<'a, 'out> Interpreter<'a, 'out> {
             Value::Tensor(value) if value.dtype() == DType::I64 => {
                 self.resident(value, span)?;
                 if value.rank() == 0 {
-                    self.backend(span, value.to_scalar::<i64>())?.to_string()
+                    self.reserve_host_scalar(value, span)?;
+                    self.backend(span, tensor::host_scalar::<i64>(value))?
+                        .to_string()
                 } else if value.elem_count() > 32 {
                     format!("Tensor[i64, {:?}]", value.dims())
                 } else {
+                    self.reserve_host_values(value, span)?;
                     format!(
                         "Tensor(shape={:?}, values={:?})",
                         value.dims(),
-                        self.backend(span, value.flatten_all().and_then(|t| t.to_vec1::<i64>()))?
+                        self.backend(span, tensor::host_values::<i64>(value))?
                     )
                 }
             }
             Value::Tensor(value) if value.rank() == 0 => {
-                self.backend(span, value.to_scalar::<f32>())?.to_string()
+                self.reserve_host_scalar(value, span)?;
+                self.backend(span, tensor::host_scalar::<f32>(value))?
+                    .to_string()
             }
             Value::Tensor(value) => {
                 // Do not materialize an unbounded text representation of a large tensor.
                 if value.elem_count() > 256 {
                     format!("Tensor[f32, {:?}]", value.dims())
                 } else {
+                    self.reserve_host_values(value, span)?;
                     format!(
                         "Tensor(shape={:?}, values={:?})",
                         value.dims(),
-                        self.backend(
-                            span,
-                            value.flatten_all().and_then(|value| value.to_vec1::<f32>())
-                        )?
+                        self.backend(span, tensor::host_values::<f32>(value))?
                     )
                 }
             }

@@ -2158,6 +2158,109 @@ impl Checker<'_> {
                     Ty::Tensor(shape)
                 }
             }
+            "narrow" | "concat" => {
+                let count = if name == "narrow" { 4 } else { 3 };
+                if !self.arity(name, types.len(), count, span) {
+                    return Ty::Error;
+                }
+                let integer = matches!(&types[0], Ty::IntTensor(_));
+                let input = if integer {
+                    self.int_tensor_arg(&types[0], args[0].span)
+                } else {
+                    self.tensor_arg(&types[0], args[0].span)
+                };
+                let Some(mut shape) = input else {
+                    return Ty::Error;
+                };
+                let axis_arg = if name == "narrow" { 1 } else { 2 };
+                let Some(axis) =
+                    self.reduction_axis(&args[axis_arg], &types[axis_arg], shape.len(), env)
+                else {
+                    return Ty::Error;
+                };
+                if name == "narrow" {
+                    self.compatible(&Ty::Int, &types[2], args[2].span);
+                    self.compatible(&Ty::Int, &types[3], args[3].span);
+                    let start = constant_int(&args[2], env);
+                    let length = constant_int(&args[3], env);
+                    if start.is_some_and(|v| v < 0) || length.is_some_and(|v| v < 0) {
+                        self.error(
+                            span,
+                            "NR-SHAPE-121",
+                            "narrow start and length must be nonnegative",
+                            None,
+                            None,
+                        );
+                    } else if let (Some(start), Some(length), Dim::Known(size)) =
+                        (start, length, &shape[axis])
+                    {
+                        if (start as u64)
+                            .checked_add(length as u64)
+                            .is_none_or(|end| end > *size as u64)
+                        {
+                            self.error(
+                                span,
+                                "NR-SHAPE-121",
+                                "narrow range exceeds the selected axis",
+                                None,
+                                None,
+                            );
+                        }
+                    } else {
+                        self.require(Requirement::ValueDomain("narrow_bounds", "narrow requires 0 <= start and 0 <= length and start + length <= axis size"), span);
+                    }
+                    shape[axis] = match length {
+                        Some(n) if n >= 0 => Dim::Known(n as usize),
+                        _ => self.dynamic(),
+                    };
+                } else {
+                    let other = if integer {
+                        self.int_tensor_arg(&types[1], args[1].span)
+                    } else {
+                        self.tensor_arg(&types[1], args[1].span)
+                    };
+                    let Some(other) = other else { return Ty::Error };
+                    if other.len() != shape.len() {
+                        self.error(
+                            span,
+                            "NR-SHAPE-121",
+                            "concat requires matching tensor ranks and dtypes",
+                            None,
+                            None,
+                        );
+                        return Ty::Error;
+                    }
+                    for i in 0..shape.len() {
+                        if i != axis {
+                            self.require(
+                                Requirement::Equal(shape[i].clone(), other[i].clone()),
+                                span,
+                            );
+                        }
+                    }
+                    shape[axis] = match (&shape[axis], &other[axis]) {
+                        (Dim::Known(a), Dim::Known(b)) => match a.checked_add(*b) {
+                            Some(size) => Dim::Known(size),
+                            None => {
+                                self.error(
+                                    span,
+                                    "NR-SHAPE-121",
+                                    "concat axis size overflows",
+                                    None,
+                                    None,
+                                );
+                                return Ty::Error;
+                            }
+                        },
+                        _ => self.dynamic(),
+                    };
+                }
+                if integer {
+                    Ty::IntTensor(shape)
+                } else {
+                    Ty::Tensor(shape)
+                }
+            }
             "transpose" => {
                 if !matches!(types.len(), 1 | 3) {
                     self.error(

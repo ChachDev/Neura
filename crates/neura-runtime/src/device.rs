@@ -7,7 +7,7 @@ use candle_core::Device;
 use neura_core::{Diagnostic, Source, ast::Program};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use std::{fmt, str::FromStr};
+use std::{fmt, str::FromStr, sync::Arc};
 
 pub const CUDA_COMPILED: bool = cfg!(feature = "cuda");
 const MAX_CUDA_ORDINAL: usize = i32::MAX as usize;
@@ -139,11 +139,12 @@ pub fn validate_device_info(info: &DeviceInfo) -> Result<(), Diagnostic> {
 }
 
 /// Owns one Candle device/context, reused across runs and typed function calls.
-/// Each call gets a fresh execution budget; model tensors remain interpreter-
-/// local. A failed operation is returned, never retried on a different device.
+/// Each call gets a fresh execution budget. Prepared calls can retain immutable
+/// model tensors in session-bound handles. Failed operations never change device.
 #[derive(Debug)]
 pub struct ExecutionSession {
-    device: Device,
+    pub(crate) device: Device,
+    pub(crate) resident_identity: Arc<()>,
     info: DeviceInfo,
 }
 
@@ -183,7 +184,11 @@ impl ExecutionSession {
             backend: if cuda { "candle-cuda" } else { "candle-cpu" }.into(),
         };
         validate_device_info(&info)?;
-        Ok(Self { device, info })
+        Ok(Self {
+            device,
+            info,
+            resident_identity: Arc::new(()),
+        })
     }
 
     pub fn info(&self) -> &DeviceInfo {

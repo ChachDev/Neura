@@ -21,12 +21,7 @@ impl Interpreter<'_, '_> {
                     self.integer_allocation(labels.dims(), span)?;
                 }
                 self.integer_allocation(&[], span)?;
-                let labels = self.backend(
-                    span,
-                    labels
-                        .flatten_all()
-                        .and_then(|labels| labels.to_vec1::<i64>()),
-                )?;
+                let labels = self.backend(span, tensor::host_values::<i64>(&labels))?;
                 let count = labels.iter().filter(|&&label| label != ignore).count();
                 let count = i64::try_from(count).map_err(|_| {
                     self.error(span, "NR-RUNTIME-003", "Valid token count exceeds i64")
@@ -61,7 +56,9 @@ impl Interpreter<'_, '_> {
                 let mut shape = ids.dims().to_vec();
                 shape.push(weights.dims()[1]);
                 self.allocation(&shape, span)?;
-                for _ in 0..if self.device.is_cpu() { 3 } else { 6 } {
+                self.reserve_host_values(&ids, span)?;
+                // Converted U32 indices are owned on the host and uploaded on CUDA.
+                for _ in 0..if self.device.is_cpu() { 1 } else { 2 } {
                     self.allocation(ids.dims(), span)?;
                 }
                 Ok(Value::Tensor(
@@ -89,6 +86,7 @@ impl Interpreter<'_, '_> {
                 for _ in 0..5 {
                     self.allocation(labels.dims(), span)?;
                 }
+                self.reserve_host_values(&labels, span)?;
                 self.allocation(&[], span)?;
                 let loss =
                     self.backend(span, crate::ml::cross_entropy(&logits, &labels, ignore))?;

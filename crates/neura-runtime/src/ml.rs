@@ -4,7 +4,7 @@ use candle_core::{DType, Tensor};
 
 pub(crate) fn embedding(weights: &Tensor, ids: &Tensor) -> candle_core::Result<Tensor> {
     let (vocabulary, width) = weights.dims2()?;
-    let indices = ids.flatten_all()?.to_vec1::<i64>()?;
+    let indices = crate::tensor::host_values::<i64>(ids)?;
     if indices
         .iter()
         .any(|i| *i < 0 || *i as u64 >= vocabulary as u64)
@@ -34,7 +34,7 @@ pub(crate) fn cross_entropy(
             "cross_entropy label shape must match all logits axes except the class axis"
         )
     }
-    let ids = labels.flatten_all()?.to_vec1::<i64>()?;
+    let ids = crate::tensor::host_values::<i64>(labels)?;
     let mut active = 0usize;
     let mut indices = Vec::with_capacity(ids.len());
     let mut mask = Vec::with_capacity(ids.len());

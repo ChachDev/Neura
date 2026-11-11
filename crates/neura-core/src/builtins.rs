@@ -45,6 +45,8 @@ pub fn allowed_in_grad(name: &str) -> bool {
             | "zeros"
             | "reshape"
             | "transpose"
+            | "narrow"
+            | "concat"
             | "sum"
             | "mean"
             | "softmax"

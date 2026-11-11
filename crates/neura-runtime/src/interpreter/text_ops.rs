@@ -75,12 +75,9 @@ impl Interpreter<'_, '_> {
                 return Err(self.type_error(span, "rank-one Tensor[i64]", &args[0]));
             }
             self.resident(ids, span)?;
-            self.integer_allocation(ids.dims(), span)?;
-            if !self.device.is_cpu() {
-                self.integer_allocation(ids.dims(), span)?;
-            }
+            self.reserve_host_values(ids, span)?;
             self.charge_steps(ids.elem_count() as u64, span)?;
-            let ids = self.backend(span, ids.to_vec1::<i64>())?;
+            let ids = self.backend(span, tensor::host_values::<i64>(ids))?;
             let bytes = ids
                 .into_iter()
                 .filter(|v| *v != 256)

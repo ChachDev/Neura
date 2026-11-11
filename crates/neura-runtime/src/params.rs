@@ -89,7 +89,7 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
             let host_source = if tensor.device().is_cpu() {
                 Ok(tensor)
             } else {
-                tensor.contiguous()
+                tensor.force_contiguous()
             };
             host_source
                 .and_then(|tensor| tensor.to_device(&Device::Cpu))

@@ -122,7 +122,8 @@ fn cuda_training_matches_cpu_and_resumes_exactly_on_same_device() {
         shape: vec![2],
         values: vec![1.0, -2.0],
     };
-    for budget in [3, 7] {
+    // Two input copies and three exact-sized export copies of two elements.
+    for budget in [3, 9] {
         let limits = ExecutionLimits {
             max_total_elements: budget,
             ..ExecutionLimits::default()
@@ -141,7 +142,7 @@ fn cuda_training_matches_cpu_and_resumes_exactly_on_same_device() {
             "predict",
             &input,
             ExecutionLimits {
-                max_total_elements: 8,
+                max_total_elements: 10,
                 ..ExecutionLimits::default()
             },
         )

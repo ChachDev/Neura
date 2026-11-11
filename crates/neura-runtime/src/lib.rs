@@ -17,6 +17,7 @@ pub use device::{
     CUDA_COMPILED, DeviceInfo, DeviceRequest, ExecutionSession, inspect_device,
     validate_device_info,
 };
+pub use interpreter::resident::{IntTensorData, PreparedProgram, ResidentInput, ResidentValue};
 use neura_core::{Diagnostic, Source, ast::Program};
 
 /// Versioned stateless normal sampler. Native f64 transcendental implementations

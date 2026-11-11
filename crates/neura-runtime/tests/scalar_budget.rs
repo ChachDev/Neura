@@ -27,6 +27,11 @@ fn scalar_lift_cases(session: &ExecutionSession) {
         1
     };
     let total_elements = 2 + scalar_elements;
+    let print_elements = if session.info().selected == "cuda" {
+        3
+    } else {
+        1
+    };
     for expression in ["zeros(1) + 1.0", "1.0 + zeros(1)"] {
         let source = format!("fn main() -> unit:\n    print({expression})\n");
         // Tensor::new owns the lifted CPU scalar; CUDA also uploads a second
@@ -37,7 +42,7 @@ fn scalar_lift_cases(session: &ExecutionSession) {
         assert_eq!(actual["previous_total_elements"], total_elements - 1);
         assert_eq!(actual["requested_charge_elements"], 1);
         assert_eq!(
-            run(session, &source, total_elements).unwrap(),
+            run(session, &source, total_elements + print_elements).unwrap(),
             "Tensor(shape=[1], values=[1.0])\n"
         );
     }

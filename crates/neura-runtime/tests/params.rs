@@ -7,6 +7,33 @@ use serde_json::json;
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
+#[test]
+fn narrow_and_strided_views_roundtrip_all_host_serialization_boundaries() {
+    let fixture = Fixture::new();
+    let output = fixture
+        .run(
+            r#"fn main() -> unit:
+    let base = tensor([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+    let view = narrow(transpose(base), 0, 1, 2)
+    save_tensors("view.safetensors", view)
+    let weights = load_tensors("view.safetensors", zeros(2, 2))
+    save_state("view.nstate", (view, 3))
+    let restored = load_state("view.nstate", (zeros(2, 2), 0))
+    save_checkpoint("view.json", (view, narrow(tensor_i64([99, 7, 8, 99]), 0, 1, 2)))
+    let checkpoint = load_checkpoint("view.json", (zeros(2, 2), tensor_i64([0, 0])))
+    assert(item(mse(weights, view)) == 0.0)
+    assert(item(mse(restored[0], view)) == 0.0)
+    assert(item(mse(checkpoint[0], view)) == 0.0)
+    assert(restored[1] == 3)
+    print(checkpoint[1])
+    print(item(reshape(narrow(reshape(base, 6), 0, 4, 1))))
+    print(decode_tokens(narrow(tokenize("xABz"), 0, 1, 2)))
+"#,
+        )
+        .unwrap();
+    assert_eq!(output, "Tensor(shape=[2], values=[7, 8])\n5\nAB\n");
+}
+
 struct Fixture {
     root: PathBuf,
     temporary: PathBuf,
