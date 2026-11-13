@@ -2,6 +2,7 @@
 //!
 //! Resource budgets are conservative execution limits, not a process sandbox. All tensor
 //! values exposed to the language are immutable; differentiable calls use fresh leaves.
+mod backend;
 mod checkpoint;
 mod device;
 mod interpreter;
@@ -10,11 +11,18 @@ mod ml;
 mod optimizer;
 mod params;
 mod rng;
+mod rope;
 mod state;
 mod tensor;
+#[cfg(feature = "wgpu")]
+mod wgpu_backend;
+
+pub use backend::{
+    AdapterDetails, BackendAvailability, BackendCapabilities, BackendStats, available_backends,
+};
 
 pub use device::{
-    CUDA_COMPILED, DeviceInfo, DeviceRequest, ExecutionSession, inspect_device,
+    CUDA_COMPILED, DeviceInfo, DeviceRequest, ExecutionSession, WGPU_COMPILED, inspect_device,
     validate_device_info,
 };
 pub use interpreter::resident::{IntTensorData, PreparedProgram, ResidentInput, ResidentValue};

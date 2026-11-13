@@ -1,0 +1,49 @@
+name: Portable GPU correctness
+
+# Opt-in self-hosted hardware, never required for the ordinary CPU build.
+# Labels should designate a trusted machine with a non-NVIDIA GPU and its
+# Vulkan, DirectX 12 or Metal driver. No GPU driver installation occurs here.
+on:
+  workflow_dispatch:
+    inputs:
+      ordinal:
+        description: WGPU adapter ordinal (non-NVIDIA)
+        required: true
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  hardware:
+    runs-on: [self-hosted, wgpu]
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      NEURA_TEST_WGPU_ORDINAL: ${{ inputs.ordinal }}
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned toolchain
+        run: rustup show
+      - name: Build release
+        run: cargo build -p neura-cli --release --features wgpu --locked
+      - name: Check actual GPU primitives and gradients
+        run: cargo test -p neura-runtime --features wgpu --locked --test wgpu_hybrid -- --ignored --test-threads=1
+      - name: Check complete training workflows on that device
+        shell: bash
+        run: |
+          binary=target/release/neura
+          if [[ "$RUNNER_OS" == "Windows" ]]; then binary="$binary.exe"; fi
+          python scripts/verify_lm_extensions.py --binary "$binary" --device "wgpu-hybrid:$NEURA_TEST_WGPU_ORDINAL" --output target/wgpu-ci/lm-extensions.json
+      - name: Save evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wgpu-correctness-evidence
+          path: target/wgpu-ci/
+          if-no-files-found: warn

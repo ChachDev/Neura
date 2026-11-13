@@ -1,5 +1,8 @@
-//! Bounded document indexing and lazy token windows. The corpus index contains
-//! offsets and hashes, not document text or a materialized list of all windows.
+//! Bounded document indexing and lazy token windows. A disposable disk cache
+//! avoids repeated BPE while source validation and window order stay unchanged.
+#[path = "data_cache.rs"]
+mod cache;
+
 use super::{Result, Window};
 use neura_data::tokenizer::ByteBpe;
 use serde::{Deserialize, Serialize};
@@ -84,6 +87,7 @@ struct Record {
     split: Split,
     normalized_hash: [u8; 32],
     token_count: usize,
+    tokens: Option<cache::Location>,
 }
 
 pub(super) struct Corpus {
@@ -91,6 +95,8 @@ pub(super) struct Corpus {
     records: Vec<Record>,
     tokenizer: ByteBpe,
     stamp: Stamp,
+    token_cache: Option<cache::CacheFile>,
+    cache_status: &'static str,
     pub raw_sha256: String,
 }
 
@@ -100,7 +106,25 @@ impl Corpus {
         let path = path
             .canonicalize()
             .map_err(|e| format!("{}: {e}", path.display()))?;
-        let file = File::open(&path).map_err(|e| e.to_string())?;
+        let stamp = Stamp::from(&fs::metadata(&path).map_err(|e| e.to_string())?)?;
+        // Invalid/partial/old caches never change which source documents are
+        // accepted. Re-run the authoritative scan if any cached record fails.
+        if let Ok(reader) = cache::Reader::open(&path, stamp.length, tokenizer)
+            && let Ok(corpus) = Self::scan_pass(&path, tokenizer, Some(reader), None)
+        {
+            return Ok(corpus);
+        }
+        let writer = cache::Writer::create(&path, tokenizer).ok();
+        Self::scan_pass(&path, tokenizer, None, writer)
+    }
+
+    fn scan_pass(
+        path: &Path,
+        tokenizer: &ByteBpe,
+        mut token_reader: Option<cache::Reader>,
+        mut token_writer: Option<cache::Writer>,
+    ) -> Result<Self> {
+        let file = File::open(path).map_err(|e| e.to_string())?;
         let stamp = Stamp::from(&file.metadata().map_err(|e| e.to_string())?)?;
         let mut reader = BufReader::new(file);
         let mut records = Vec::new();
@@ -161,26 +185,41 @@ impl Corpus {
                     groups.insert(group, (split, line_number));
                 }
             }
-            let token_count = tokenizer
-                .encode(document.text.as_bytes())
-                .map_err(|e| format!("Corpus line {line_number}: {e}"))?
-                .len();
-            if token_count < 2 {
-                return Err(format!(
-                    "Corpus document on line {line_number} encodes to fewer than two tokens; use a longer document or a smaller BPE vocabulary"
-                ));
-            }
-            records.push(Record {
+            let mut record = Record {
                 offset: line_offset,
                 line_len: count,
                 split,
                 normalized_hash,
-                token_count,
-            });
+                token_count: 0,
+                tokens: None,
+            };
+            if let Some(reader) = &mut token_reader {
+                let location = reader.document(&record, document.text.as_bytes(), tokenizer)?;
+                record.token_count = location.count();
+                record.tokens = Some(location);
+            } else {
+                let tokens = tokenizer
+                    .encode(document.text.as_bytes())
+                    .map_err(|e| format!("Corpus line {line_number}: {e}"))?;
+                if tokens.len() < 2 {
+                    return Err(format!(
+                        "Corpus document on line {line_number} encodes to fewer than two tokens; use a longer document or a smaller BPE vocabulary"
+                    ));
+                }
+                record.token_count = tokens.len();
+                if let Some(writer) = &mut token_writer {
+                    match writer.document(&record, document.text.len(), &tokens) {
+                        Ok(location) => record.tokens = Some(location),
+                        // A full/readonly cache volume must not prevent training.
+                        Err(_) => token_writer = None,
+                    }
+                }
+            }
+            records.push(record);
         }
         if offset != stamp.length
             || Stamp::from(&reader.get_ref().metadata().map_err(|e| e.to_string())?)? != stamp
-            || Stamp::from(&fs::metadata(&path).map_err(|e| e.to_string())?)? != stamp
+            || Stamp::from(&fs::metadata(path).map_err(|e| e.to_string())?)? != stamp
         {
             return Err("Corpus changed while scanning".into());
         }
@@ -192,13 +231,49 @@ impl Corpus {
                 );
             }
         }
+        let raw_digest = raw_hash.finalize();
+        let raw_sha256: [u8; 32] = raw_digest.into();
+        let reused = token_reader.is_some();
+        let token_cache = if let Some(reader) = token_reader {
+            Some(reader.finish(raw_sha256)?)
+        } else {
+            token_writer.and_then(|writer| writer.finish(stamp.length, raw_sha256).ok())
+        };
+        let cache_status = if reused {
+            "reused"
+        } else if token_cache.is_some() {
+            "built"
+        } else {
+            "unavailable"
+        };
         Ok(Self {
-            path,
+            path: path.to_path_buf(),
             records,
             tokenizer: tokenizer.clone(),
             stamp,
-            raw_sha256: format!("{:x}", raw_hash.finalize()),
+            token_cache,
+            cache_status,
+            raw_sha256: format!("{raw_digest:x}"),
         })
+    }
+
+    pub(super) fn cache_report(&self) -> serde_json::Value {
+        serde_json::json!({
+            "format": "neura.lm.token-cache.v1",
+            "status": self.cache_status,
+            "documents": self.records.len(),
+            "tokenized_documents": if self.cache_status == "reused" { 0 } else { self.records.len() },
+            "persistent_bytes": self.token_cache.as_ref().map_or(0, |cache| cache.bytes),
+            "byte_limit": cache::MAX_BYTES,
+        })
+    }
+
+    /// Opportunistic snapshot acceleration. Cache failure is harmless because
+    /// the destination scan always validates or rebuilds this derived file.
+    pub(super) fn copy_cache_to(&self, destination: &Path) {
+        if let Some(cache) = &self.token_cache {
+            let _ = cache.copy_to(destination, &self.tokenizer);
+        }
     }
 
     fn unchanged(&self) -> Result<()> {
@@ -408,12 +483,27 @@ impl WindowSet<'_> {
             .is_none_or(|(cached, _)| *cached != document_index)
             || self.corpus.stamp.modified.is_none()
         {
-            let bytes = self.corpus.read_document(document_index)?;
-            let tokens = self
+            let record = &self.corpus.records[document_index];
+            // A validated cache can disappear or be corrupted after scan. Its
+            // captured per-document checksum prevents changed tokens leaking
+            // into a run; re-tokenize the source on a read failure.
+            let disk_tokens = self
                 .corpus
-                .tokenizer
-                .encode(&bytes)
-                .map_err(|e| e.to_string())?;
+                .token_cache
+                .as_ref()
+                .zip(record.tokens.as_ref())
+                .filter(|_| self.corpus.stamp.modified.is_some())
+                .and_then(|(cache, location)| cache.tokens(location).ok());
+            let tokens = match disk_tokens {
+                Some(tokens) => tokens,
+                None => {
+                    let bytes = self.corpus.read_document(document_index)?;
+                    self.corpus
+                        .tokenizer
+                        .encode(&bytes)
+                        .map_err(|e| e.to_string())?
+                }
+            };
             if tokens.len() != self.corpus.records[document_index].token_count {
                 return Err("Indexed document token count changed".into());
             }
@@ -435,8 +525,27 @@ impl WindowSet<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::lm_workflow::Scratch;
     use serde_json::json;
+
+    // The general LM Scratch owns only worker.nr. These tests additionally own
+    // one disposable cache file beside it, so clean it before Scratch::drop.
+    struct Scratch(crate::lm_workflow::Scratch);
+    impl Scratch {
+        fn new() -> Result<Self> {
+            crate::lm_workflow::Scratch::new().map(Self)
+        }
+    }
+    impl std::ops::Deref for Scratch {
+        type Target = crate::lm_workflow::Scratch;
+        fn deref(&self) -> &Self::Target {
+            &self.0
+        }
+    }
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_file(cache::path(&self.directory.join("worker.nr")));
+        }
+    }
 
     fn write(path: &Path, docs: &[serde_json::Value]) -> Vec<u8> {
         let bytes = docs
@@ -590,5 +699,195 @@ mod tests {
                 .unwrap()
                 .contains("fewer than two tokens")
         );
+    }
+
+    fn bpe_docs() -> Vec<serde_json::Value> {
+        vec![
+            json!({"split":"train","text":"  abab ababab abacus abcdef  ","group_id":"a"}),
+            json!({"split":"train","text":"a second document ababab abcdef","group_id":"a"}),
+            json!({"split":"validation","text":"held out validation ababab","group_id":"b"}),
+            json!({"split":"test","text":"held out test abcdef","group_id":"c"}),
+        ]
+    }
+
+    fn bpe() -> ByteBpe {
+        ByteBpe::train(
+            &[
+                b"abab ababab abacus abcdef",
+                b"a second document ababab abcdef",
+            ],
+            270,
+        )
+        .unwrap()
+    }
+
+    fn assert_reference_windows(corpus: &Corpus, documents: &[serde_json::Value]) {
+        for split in ["train", "validation", "test"] {
+            for context in [1, 3, 8, 128] {
+                let padding = i64::from(corpus.tokenizer.padding_id());
+                let mut windows = corpus.windows(context, split, padding).unwrap();
+                let mut expected = Vec::new();
+                for document in documents.iter().filter(|d| d["split"] == split) {
+                    let bytes = document["text"].as_str().unwrap().replace("\r\n", "\n");
+                    let tokens = corpus.tokenizer.encode(bytes.trim().as_bytes()).unwrap();
+                    for start in (0..tokens.len() - 1).step_by(context) {
+                        let valid = context.min(tokens.len() - start - 1);
+                        let mut ids = vec![padding; context];
+                        let mut labels = vec![-1; context];
+                        for i in 0..valid {
+                            ids[i] = i64::from(tokens[start + i]);
+                            labels[i] = i64::from(tokens[start + i + 1]);
+                        }
+                        expected.push((ids, labels, valid));
+                    }
+                }
+                assert_eq!(windows.len(), expected.len());
+                // Bounce across documents as epoch shuffling does.
+                for i in (0..expected.len()).rev().chain(0..expected.len()) {
+                    let window = windows.get(i).unwrap();
+                    assert_eq!((window.ids, window.labels, window.valid), expected[i]);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn persistent_bpe_cache_skips_encoding_and_preserves_all_windows_and_identity() {
+        let scratch = Scratch::new().unwrap();
+        let path = scratch.directory.join("worker.nr");
+        let docs = bpe_docs();
+        write(&path, &docs);
+        let cold = Corpus::scan(&path, &bpe()).unwrap();
+        assert_eq!(cold.cache_report()["status"], "built");
+        assert_eq!(cold.cache_report()["tokenized_documents"], docs.len());
+        assert_reference_windows(&cold, &docs);
+        let bytes = fs::read(cache::path(&path)).unwrap();
+        let warm = Corpus::scan(&path, &bpe()).unwrap();
+        assert_eq!(warm.cache_report()["status"], "reused");
+        assert_eq!(warm.cache_report()["tokenized_documents"], 0);
+        assert_eq!(warm.raw_sha256, cold.raw_sha256);
+        assert_eq!(warm.training_fingerprint(), cold.training_fingerprint());
+        assert_eq!(fs::read(cache::path(&path)).unwrap(), bytes);
+        assert_reference_windows(&warm, &docs);
+    }
+
+    #[test]
+    fn damaged_cache_is_rebuilt_without_trusting_counts_checksums_or_trailing_data() {
+        let scratch = Scratch::new().unwrap();
+        let path = scratch.directory.join("worker.nr");
+        let docs = bpe_docs();
+        write(&path, &docs);
+        Corpus::scan(&path, &bpe()).unwrap();
+        let cache_path = cache::path(&path);
+        let original = fs::read(&cache_path).unwrap();
+        let mut damaged = Vec::new();
+        damaged.push(original[..20].to_vec());
+        damaged.push(original[..original.len() - 1].to_vec());
+        let mut body = original.clone();
+        *body.last_mut().unwrap() ^= 1;
+        damaged.push(body);
+        let mut source_hash = original.clone();
+        source_hash[16] ^= 1;
+        damaged.push(source_hash);
+        let mut count = original.clone();
+        // Fixed 124-byte header + entry's 49-byte metadata prefix.
+        count[173..177].copy_from_slice(&u32::MAX.to_le_bytes());
+        damaged.push(count);
+        let mut trailing = original.clone();
+        trailing.extend_from_slice(b"unexpected trailing data");
+        damaged.push(trailing);
+        for bytes in damaged {
+            fs::write(&cache_path, bytes).unwrap();
+            let corpus = Corpus::scan(&path, &bpe()).unwrap();
+            assert_eq!(corpus.cache_report()["status"], "built");
+            assert_eq!(fs::read(&cache_path).unwrap(), original);
+            assert_reference_windows(&corpus, &docs);
+        }
+    }
+
+    #[test]
+    fn source_and_tokenizer_changes_invalidate_persistent_cache() {
+        let scratch = Scratch::new().unwrap();
+        let path = scratch.directory.join("worker.nr");
+        let mut docs = bpe_docs();
+        write(&path, &docs);
+        let initial = Corpus::scan(&path, &bpe()).unwrap();
+        let byte = Corpus::scan(&path, &ByteBpe::byte_only()).unwrap();
+        assert_eq!(byte.cache_report()["status"], "built");
+        assert_eq!(byte.raw_sha256, initial.raw_sha256);
+        assert_reference_windows(&byte, &docs);
+        assert!(byte.token_count("train") > initial.token_count("train"));
+        let before = fs::metadata(&path).unwrap().len();
+        docs[0]["text"] = json!("  cbcb cbcbcb cbacus abcdef  ");
+        write(&path, &docs);
+        assert_eq!(fs::metadata(&path).unwrap().len(), before);
+        let changed = Corpus::scan(&path, &ByteBpe::byte_only()).unwrap();
+        assert_eq!(changed.cache_report()["status"], "built");
+        assert_ne!(changed.raw_sha256, initial.raw_sha256);
+        assert_reference_windows(&changed, &docs);
+        // Cache presence must never bypass the original leakage validator.
+        docs[2]["group_id"] = json!("a");
+        write(&path, &docs);
+        assert!(
+            Corpus::scan(&path, &ByteBpe::byte_only())
+                .err()
+                .unwrap()
+                .contains("crosses splits")
+        );
+    }
+
+    #[test]
+    fn cache_disappearing_or_corrupting_after_scan_falls_back_to_source_tokens() {
+        let scratch = Scratch::new().unwrap();
+        let path = scratch.directory.join("worker.nr");
+        let docs = bpe_docs();
+        write(&path, &docs);
+        let corpus = Corpus::scan(&path, &bpe()).unwrap();
+        fs::write(cache::path(&path), b"broken").unwrap();
+        assert_reference_windows(&corpus, &docs);
+        fs::remove_file(cache::path(&path)).unwrap();
+        assert_reference_windows(&corpus, &docs);
+    }
+
+    #[test]
+    fn unavailable_cache_destination_preserves_read_only_fallback() {
+        let scratch = Scratch::new().unwrap();
+        let path = scratch.directory.join("worker.nr");
+        let docs = bpe_docs();
+        write(&path, &docs);
+        let cache_path = cache::path(&path);
+        // Portable write-refusal fixture, without assuming the test user lacks
+        // permission to change readonly files on each supported operating system.
+        fs::create_dir(&cache_path).unwrap();
+        let corpus = Corpus::scan(&path, &bpe()).unwrap();
+        assert_eq!(corpus.cache_report()["status"], "unavailable");
+        assert!(cache_path.is_dir());
+        assert_reference_windows(&corpus, &docs);
+        fs::remove_dir(&cache_path).unwrap();
+    }
+
+    #[test]
+    fn snapshot_cache_copy_is_revalidated_against_its_own_source() {
+        let source = Scratch::new().unwrap();
+        let destination = Scratch::new().unwrap();
+        let source_path = source.directory.join("worker.nr");
+        let destination_path = destination.directory.join("worker.nr");
+        let mut documents = bpe_docs();
+        write(&source_path, &documents);
+        write(&destination_path, &documents);
+        let corpus = Corpus::scan(&source_path, &bpe()).unwrap();
+        corpus.copy_cache_to(&destination_path);
+        let copied = Corpus::scan(&destination_path, &bpe()).unwrap();
+        assert_eq!(copied.cache_report()["status"], "reused");
+        assert_eq!(copied.raw_sha256, corpus.raw_sha256);
+        assert_reference_windows(&copied, &documents);
+        // A copied cache can never make the destination accept another corpus.
+        documents[1]["text"] = json!("a changed document that was not in the snapshot");
+        write(&destination_path, &documents);
+        corpus.copy_cache_to(&destination_path);
+        let changed = Corpus::scan(&destination_path, &bpe()).unwrap();
+        assert_eq!(changed.cache_report()["status"], "built");
+        assert_ne!(changed.raw_sha256, corpus.raw_sha256);
+        assert_reference_windows(&changed, &documents);
     }
 }

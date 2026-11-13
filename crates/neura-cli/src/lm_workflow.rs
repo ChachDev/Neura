@@ -18,8 +18,9 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-const HELP: &str = "Neura: a bounded resident Transformer workflow\n\n  neura lm new <new-project> [--corpus documents.jsonl] [--vocab 512] [--width 8] [--context 16] [--blocks 1] [--heads 1] [--accumulate 2] [--seed 42] [--lr 0.01] [--warmup 4] [--json]\n  neura lm plan <project> [--device cpu|cuda|cuda:N] [--json]\n  neura lm train <project> <new-run> [--steps 20] [--device cpu|cuda|cuda:N] [--json]\n  neura lm resume <run> <new-run> --steps N [--json]\n  neura lm recover <interrupted-run> <new-run> [--json]\n  neura lm evaluate <run> [--split validation|test] [--batch-size 4] [--json]\n  neura lm generate <run> --prompt TEXT [--tokens 64] [--temperature 0.8] [--seed 42] [--cache on|off] [--json]\n\nCorpus: UTF-8 JSONL, one {\"split\":\"train|validation|test\",\"text\":\"...\"} document per line.\nAll three splits must be nonempty. Duplicate documents and group_id leakage are rejected.\nCorpus is indexed from disk (64 MiB limit); --vocab trains byte BPE on the training split only.\nWithout --vocab, the byte tokenizer remains compatible with existing projects.\nTraining defaults to CPU; explicit CUDA never falls back. Resume preserves the device.\nEach completed optimizer update is an immutable, checksum-verified generation.\nRecover tries older complete generations if the newest is damaged.\nGenerated models support batched evaluation and a KV cache; edited models use their own forward.\nState remains resident between updates; inference loads weights once.\nThis is a small-model reference workflow; no mixed precision or distributed training.\n";
+const HELP: &str = "Neura: a bounded resident Transformer workflow\n\n  neura lm new <new-project> [--corpus documents.jsonl] [--vocab 512] [--width 8] [--context 16] [--blocks 1] [--heads 1] [--accumulate 2] [--seed 42] [--lr 0.01] [--warmup 4] [--json]\n  neura lm plan <project> [--device cpu|cuda:N|wgpu-hybrid:N] [--json]\n  neura lm train <project> <new-run> [--steps 20] [--device cpu|cuda:N|wgpu-hybrid:N] [--checkpoint-every 1] [--keep-last K] [--json]\n  neura lm resume <run> <new-run> --steps N [--device DEVICE] [--checkpoint-every N] [--keep-last K] [--json]\n  neura lm recover <interrupted-run> <new-run> [--device DEVICE] [--checkpoint-every N] [--keep-last K] [--json]\n  neura lm evaluate <run> [--split validation|test] [--batch-size 4] [--device DEVICE] [--json]\n  neura lm generate <run> --prompt TEXT [--tokens 64] [--temperature 0.8] [--seed 42] [--cache on|off] [--device DEVICE] [--json]\n\nCorpus: UTF-8 JSONL, one {\"split\":\"train|validation|test\",\"text\":\"...\"} document per line.\nAll three splits must be nonempty. Duplicate documents and group_id leakage are rejected.\nCorpus is indexed from disk (64 MiB limit); --vocab trains byte BPE on the training split only.\nWithout --vocab, the byte tokenizer remains compatible with existing projects.\nTraining defaults to CPU; explicit devices never fall back. WGPU hybrid executes matrix products on GPU and keeps tensor storage, other operations and optimizer on CPU. Resume defaults to the saved device; --device explicitly migrates into a new run.\nSaved generations are immutable and checksum-verified; --checkpoint-every defaults to 1.\n--keep-last K is opt-in and retains at least two complete generations in the new run.\nRecover tries older complete generations if the newest is damaged.\nGenerated models support batched evaluation and a KV cache; edited models use their own forward.\nState remains resident between updates; inference loads weights once.\nThis is a bounded reference workflow; no distributed training or quality guarantee.\n";
 const FORMAT: &str = "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1";
+const EXTENDED_HELP: &str = "\nArchitecture/precision: lm new <project> --architecture rope --context 512 [--precision f32|bf16-rounded]\n  RoPE requires even width/heads. Context up to 2048 subject to attention/logit tensor limits.\n  bf16-rounded rounds projection operands and results; public tensors and optimizer storage stay f32. Backward uses dtype-cast surrogate gradients.\n\n  neura lm adapt <base-run> <new-project> [--rank 4] [--alpha 8] [--corpus documents.jsonl] [--device DEVICE]\n  neura lm merge <adapter-run> <new-run> [--device DEVICE]\n  Adapt trains only Q/V low-rank matrices; the base remains frozen and checksum-pinned.\n  Merge exports standalone f32 weights with a fresh optimizer at step 0.\n";
 const BPE_FORMAT: &str = "neura-lm-v2.byte-bpe.window-v1.splitmix64-v1";
 const MAX_CORPUS: usize = 64 * 1024 * 1024;
 const MAX_SOURCE: usize = 1024 * 1024;
@@ -27,8 +28,11 @@ const MAX_CHECKPOINT_MANIFEST: usize = 8 * 1024 * 1024;
 const MAX_UPDATES: u64 = 100_000;
 static NEXT: AtomicU64 = AtomicU64::new(0);
 type Result<T> = std::result::Result<T, String>;
+mod adapters;
+mod architecture;
 mod data;
 mod inference;
+mod retention;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -48,6 +52,15 @@ struct Config {
     seed: u64,
     learning_rate: f32,
     warmup: u64,
+    #[serde(
+        default,
+        skip_serializing_if = "architecture::Architecture::is_default"
+    )]
+    architecture: architecture::Architecture,
+    #[serde(default, skip_serializing_if = "architecture::Precision::is_default")]
+    precision: architecture::Precision,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    adapter: Option<adapters::AdapterConfig>,
 }
 fn one_head() -> usize {
     1
@@ -72,6 +85,9 @@ impl Default for Config {
             seed: 42,
             learning_rate: 0.01,
             warmup: 4,
+            architecture: architecture::Architecture::default(),
+            precision: architecture::Precision::default(),
+            adapter: None,
         }
     }
 }
@@ -82,7 +98,6 @@ impl Config {
             || !(256..=4096).contains(&self.vocab_size)
             || (self.format == FORMAT && self.vocab_size != 256)
             || !(2..=64).contains(&self.width)
-            || !(2..=128).contains(&self.context)
             || !(1..=4).contains(&self.blocks)
             || self.heads == 0
             || self.heads > self.width
@@ -94,17 +109,28 @@ impl Config {
             || self.learning_rate == 0.0
             || self.warmup > MAX_UPDATES
         {
-            return Err("Invalid LM config: width 2..64, context 2..128, blocks 1..4, heads must divide width, accumulate 1..32, seed <= i64::MAX-32, finite lr in (0,1], warmup <= 100000".into());
+            return Err("Invalid LM config: width 2..64, context depends on architecture, blocks 1..4, heads must divide width, accumulate 1..32, seed <= i64::MAX-32, finite lr in (0,1], warmup <= 100000".into());
         }
         if self.lr(1) <= 0.0 || self.lr(MAX_UPDATES) <= 0.0 {
             return Err("Learning rate underflows f32 within the supported scheduler range".into());
         }
+        architecture::validate(self)?;
+        adapters::validate(self)?;
         Ok(())
     }
     fn parameters(&self) -> u64 {
         let w = self.width as u64;
         let v = self.vocab_size as u64;
-        (2 * v + 1 + self.context as u64) * w + self.blocks as u64 * (8 * w * w + 3 * w) + v
+        let positions = if self.architecture == architecture::Architecture::LearnedAbsolute {
+            self.context as u64
+        } else {
+            0
+        };
+        let adapters = self
+            .adapter
+            .as_ref()
+            .map_or(0, |a| 4 * self.blocks as u64 * w * a.rank as u64);
+        (2 * v + 1 + positions) * w + self.blocks as u64 * (8 * w * w + 3 * w) + v + adapters
     }
     fn lr(&self, next: u64) -> f32 {
         if self.warmup == 0 {
@@ -123,6 +149,7 @@ struct Window {
 }
 
 struct Project {
+    directory: PathBuf,
     config: Config,
     corpus: data::Corpus,
     tokenizer: ByteBpe,
@@ -137,6 +164,34 @@ struct Run {
     identity: String,
     device: DeviceInfo,
     target_updates: u64,
+    #[serde(default = "every_update", skip_serializing_if = "is_every_update")]
+    checkpoint_every: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    keep_last: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    parent: Option<RunParent>,
+}
+
+fn every_update() -> u64 {
+    1
+}
+fn is_every_update(value: &u64) -> bool {
+    *value == 1
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RunParent {
+    #[serde(default = "resume_operation")]
+    operation: String,
+    identity: String,
+    step: u64,
+    checkpoint_sha256: String,
+    device: DeviceInfo,
+    device_changed: bool,
+}
+fn resume_operation() -> String {
+    "resume".into()
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -163,6 +218,8 @@ struct TokenizerRecord {
     training_sample_documents: usize,
     #[serde(default)]
     training_sample_truncated_documents: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    active_corpus_train_sha256: Option<String>,
 }
 
 struct Options {
@@ -179,6 +236,10 @@ struct Options {
     split: String,
     batch_size: usize,
     cache: bool,
+    checkpoint_every: Option<u64>,
+    keep_last: Option<usize>,
+    rank: usize,
+    alpha: f32,
 }
 
 fn parse(command: &str, args: &[String]) -> Result<Options> {
@@ -196,6 +257,10 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
         split: "test".into(),
         batch_size: 4,
         cache: true,
+        checkpoint_every: None,
+        keep_last: None,
+        rank: 4,
+        alpha: 8.0,
     };
     let mut seen = HashSet::new();
     let mut it = args.iter();
@@ -224,14 +289,24 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
                     | "--lr"
                     | "--warmup"
                     | "--vocab"
+                    | "--architecture"
+                    | "--precision"
             ),
+            "adapt" => matches!(arg.as_str(), "--rank" | "--alpha" | "--corpus" | "--device"),
+            "merge" => arg == "--device",
             "plan" => arg == "--device",
-            "train" => matches!(arg.as_str(), "--steps" | "--device"),
-            "resume" => arg == "--steps",
-            "evaluate" => matches!(arg.as_str(), "--split" | "--batch-size"),
+            "train" | "resume" => matches!(
+                arg.as_str(),
+                "--steps" | "--device" | "--checkpoint-every" | "--keep-last"
+            ),
+            "recover" => matches!(
+                arg.as_str(),
+                "--device" | "--checkpoint-every" | "--keep-last"
+            ),
+            "evaluate" => matches!(arg.as_str(), "--split" | "--batch-size" | "--device"),
             "generate" => matches!(
                 arg.as_str(),
-                "--prompt" | "--tokens" | "--temperature" | "--seed" | "--cache"
+                "--prompt" | "--tokens" | "--temperature" | "--seed" | "--cache" | "--device"
             ),
             _ => false,
         };
@@ -256,6 +331,24 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
             "--context" => o.config.context = value.parse().map_err(|_| invalid())?,
             "--blocks" => o.config.blocks = value.parse().map_err(|_| invalid())?,
             "--heads" => o.config.heads = value.parse().map_err(|_| invalid())?,
+            "--architecture" => {
+                o.config.architecture = match value.as_str() {
+                    "learned-absolute" | "learned_absolute" => {
+                        architecture::Architecture::LearnedAbsolute
+                    }
+                    "rope" => architecture::Architecture::Rope,
+                    _ => return Err("--architecture must be learned-absolute or rope".into()),
+                }
+            }
+            "--precision" => {
+                o.config.precision = match value.as_str() {
+                    "f32" => architecture::Precision::F32,
+                    "bf16-rounded" | "bf16_rounded" => architecture::Precision::Bf16Rounded,
+                    _ => return Err("--precision must be f32 or bf16-rounded".into()),
+                }
+            }
+            "--rank" => o.rank = value.parse().map_err(|_| invalid())?,
+            "--alpha" => o.alpha = value.parse().map_err(|_| invalid())?,
             "--accumulate" => o.config.accumulate = value.parse().map_err(|_| invalid())?,
             "--warmup" => o.config.warmup = value.parse().map_err(|_| invalid())?,
             "--vocab" => {
@@ -272,6 +365,10 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
             }
             "--lr" => o.config.learning_rate = value.parse().map_err(|_| invalid())?,
             "--steps" => o.steps = Some(value.parse().map_err(|_| invalid())?),
+            "--checkpoint-every" => {
+                o.checkpoint_every = Some(value.parse().map_err(|_| invalid())?)
+            }
+            "--keep-last" => o.keep_last = Some(value.parse().map_err(|_| invalid())?),
             "--prompt" => o.prompt = Some(value.clone()),
             "--tokens" => o.tokens = value.parse().map_err(|_| invalid())?,
             "--temperature" => o.temperature = value.parse().map_err(|_| invalid())?,
@@ -283,7 +380,7 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
             _ => unreachable!(),
         }
     }
-    let paths = if matches!(command, "train" | "resume" | "recover") {
+    let paths = if matches!(command, "train" | "resume" | "recover" | "adapt" | "merge") {
         2
     } else {
         1
@@ -300,6 +397,7 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
     if o.steps.is_some_and(|n| n > MAX_UPDATES) {
         return Err("--steps must be at most 100000".into());
     }
+    validate_checkpoint_policy(o.checkpoint_every.unwrap_or(1), o.keep_last)?;
     if command == "resume" && o.steps.is_none() {
         return Err("resume requires --steps N (additional optimizer updates)".into());
     }
@@ -324,6 +422,7 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
 pub fn execute(args: &[String]) -> io::Result<u8> {
     if args.is_empty() || args == ["--help"] || args == ["-h"] {
         io::stdout().lock().write_all(HELP.as_bytes())?;
+        io::stdout().lock().write_all(EXTENDED_HELP.as_bytes())?;
         return Ok(0);
     }
     let json_mode = args.iter().any(|s| s == "--json");
@@ -331,7 +430,15 @@ pub fn execute(args: &[String]) -> io::Result<u8> {
         let command = args[0].as_str();
         if !matches!(
             command,
-            "new" | "plan" | "train" | "resume" | "recover" | "evaluate" | "generate"
+            "new"
+                | "plan"
+                | "train"
+                | "resume"
+                | "recover"
+                | "evaluate"
+                | "generate"
+                | "adapt"
+                | "merge"
         ) {
             return Err(format!("Unknown LM command {command}"));
         }
@@ -342,6 +449,8 @@ pub fn execute(args: &[String]) -> io::Result<u8> {
             "train" | "resume" | "recover" => train(command, &options),
             "evaluate" => evaluate(&options),
             "generate" => generate(&options),
+            "adapt" => adapters::create(&options),
+            "merge" => adapters::merge(&options),
             _ => unreachable!(),
         }
     })();
@@ -411,6 +520,7 @@ fn project(path: &Path) -> Result<Project> {
     let config_bytes = bounded(&path.join("config.json"), MAX_SOURCE)?;
     let config: Config = serde_json::from_slice(&config_bytes).map_err(|e| e.to_string())?;
     config.validate()?;
+    adapters::validate_project(path, &config)?;
     let tokenizer_bytes = if config.format == BPE_FORMAT {
         Some(bounded(&path.join("tokenizer.json"), MAX_SOURCE)?)
     } else {
@@ -430,7 +540,11 @@ fn project(path: &Path) -> Result<Project> {
         .map_or_else(ByteBpe::byte_only, |r| r.tokenizer.clone());
     let corpus = data::Corpus::scan(&path.join("documents.jsonl"), &tokenizer)?;
     if let Some(record) = &record
-        && record.training_split_sha256 != corpus.training_fingerprint()
+        && record
+            .active_corpus_train_sha256
+            .as_ref()
+            .unwrap_or(&record.training_split_sha256)
+            != &corpus.training_fingerprint()
     {
         return Err("Training documents changed after BPE training; create a new project/tokenizer from the revised training split".into());
     }
@@ -470,6 +584,7 @@ fn project(path: &Path) -> Result<Project> {
         return Err("Corpus exceeds one million windows; reduce data or increase context".into());
     }
     Ok(Project {
+        directory: path.canonicalize().map_err(|e| e.to_string())?,
         config,
         corpus,
         tokenizer,
@@ -517,6 +632,7 @@ fn create(o: &Options) -> Result<Value> {
             training_sample_bytes: sample.byte_count,
             training_sample_documents: sample.document_count,
             training_sample_truncated_documents: sample.truncated_documents,
+            active_corpus_train_sha256: None,
         })
     } else {
         None
@@ -558,6 +674,12 @@ fn copy_corpus(source: &Path, destination: &Path) -> Result<()> {
 }
 
 fn model_source(c: &Config) -> String {
+    if c.adapter.is_some() {
+        return adapters::model_source(c);
+    }
+    if !c.architecture.is_default() || !c.precision.is_default() {
+        return architecture::model_source(c);
+    }
     let (w, t, f) = (c.width, c.context, c.width * 2);
     let (v, input) = (c.vocab_size, c.vocab_size + 1);
     let mut s = format!(
@@ -662,6 +784,9 @@ fn run_program(session: &ExecutionSession, scratch: &Scratch, source: &str) -> R
     Ok(())
 }
 fn template(p: &Project) -> String {
+    if p.config.adapter.is_some() {
+        return adapters::template(p);
+    }
     format!(
         "({}, initial, adamw_init(initial), 0, 0, {}, 0)",
         serde_json::to_string(&p.identity).unwrap(),
@@ -669,6 +794,9 @@ fn template(p: &Project) -> String {
     )
 }
 fn restore(p: &Project, path: &Path) -> Result<String> {
+    if p.config.adapter.is_some() {
+        return adapters::restore(p, path);
+    }
     Ok(format!(
         "    let initial = initialize({})\n    let state = load_checkpoint({}, {})\n    assert(state[0] == {})\n    assert(state[2][2] == state[3])\n",
         p.config.seed,
@@ -682,6 +810,9 @@ fn gen_dir(run: &Path, step: u64) -> PathBuf {
 }
 
 fn check_model(p: &Project, scratch: &Scratch) -> Result<()> {
+    if p.config.adapter.is_some() {
+        return adapters::check_model(p, scratch);
+    }
     scratch.load(&format!("{}\nfn main() -> unit:\n    let p = initialize({})\n    let ids = tensor_i64([{:?}])\n    let output = forward(p, ids)\n    let value = value_and_grad(loss, p, ids, ids)\n",p.source,p.config.seed,vec![0;p.config.context]))?;
     Ok(())
 }
@@ -691,17 +822,18 @@ fn plan(o: &Options) -> Result<Value> {
     let scratch = Scratch::new()?;
     check_model(&p, &scratch)?;
     let request = o.device.as_deref().unwrap_or("cpu");
-    let unsupported = request.starts_with("cuda") && !neura_runtime::CUDA_COMPILED;
+    let unsupported = (request.starts_with("cuda") && !neura_runtime::CUDA_COMPILED)
+        || (request.starts_with("wgpu-hybrid") && !neura_runtime::WGPU_COMPILED);
     let params = p.config.parameters();
+    let trainable = adapters::trainable_parameters(&p.config);
     let generated = p.source == model_source(&p.config);
-    Ok(
-        json!({"status":"planned","identity":p.identity,"requested_device":request,
+    let mut report = json!({"status":"planned","identity":p.identity,"requested_device":request,
         "cuda_compiled":neura_runtime::CUDA_COMPILED,"device_supported_by_build":!unsupported,
         "hardware_probed":false,"code_executed":false,"architecture_parameter_estimate":params,
         "estimate_scope":"generated architecture; edited initialize/forward may change actual allocation","generated_source_matches":generated,
-        "f32_weight_bytes":4*params,"adamw_moment_bytes":8*params,"gradient_bytes":4*params,
+        "f32_weight_bytes":4*params,"adamw_moment_bytes":8*trainable,"gradient_bytes":4*trainable,
         "corpus_tokens":{"train":p.corpus.token_count("train"),"validation":p.corpus.token_count("validation"),"test":p.corpus.token_count("test")},
-        "accumulator_bytes":4*params,"known_tensor_storage_lower_bound_bytes":if generated {Some(20*params)}else{None},
+        "accumulator_bytes":4*trainable,"known_tensor_storage_lower_bound_bytes":if generated {Some(4*params+16*trainable)}else{None},
         "activation_and_temporary_peak_bytes":Value::Null,"memory_fit_verified":false,
         "checkpoint_tensor_limit_bytes":8u64*1024*1024*1024,"checkpoint_manifest_limit_bytes":MAX_CHECKPOINT_MANIFEST,
         "per_tensor_element_limit":4_194_304,"corpus_byte_limit":MAX_CORPUS,"window_count_limit":1_000_000,
@@ -711,8 +843,24 @@ fn plan(o: &Options) -> Result<Value> {
         "vocab_size":p.config.vocab_size,"tokenizer":if p.config.format==BPE_FORMAT {"byte_bpe"}else{"bytes"},
         "resident_training":true,"kv_cache_supported":generated,"streaming_corpus":true,
         "execution_budget_per_update":{"max_steps":limits().max_steps,"cumulative_tensor_elements":limits().max_total_elements,"cumulative_matmul_work":limits().max_matmul_work},
-        "limitations":["f32 reference execution","no GPU performance claim","no live-memory guarantee","no near-duplicate detection","KV cache rebuilds on sliding absolute-position context"]}),
-    )
+        "limitations":["f32 storage and accumulation","no GPU performance claim","no live-memory guarantee","no near-duplicate detection","KV cache rebuilds on sliding bounded-window context"]});
+    report["trainable_parameters"] = json!(trainable);
+    report["frozen_parameters"] = json!(params - trainable);
+    report["architecture"] = json!(p.config.architecture);
+    report["precision"] = json!(p.config.precision);
+    report["adapter"] = json!(p.config.adapter);
+    report["data_cache"] = p.corpus.cache_report();
+    report["wgpu_compiled"] = json!(neura_runtime::WGPU_COMPILED);
+    report["available_backends"] = json!(neura_runtime::available_backends());
+    Ok(report)
+}
+
+fn session_report(mut report: Value, session: &ExecutionSession) -> Result<Value> {
+    report["capabilities"] =
+        serde_json::to_value(session.capabilities()).map_err(|e| e.to_string())?;
+    report["backend_stats"] =
+        serde_json::to_value(session.backend_stats()).map_err(|e| e.to_string())?;
+    Ok(report)
 }
 
 fn read_run(path: &Path, p: &Project) -> Result<Run> {
@@ -721,7 +869,44 @@ fn read_run(path: &Path, p: &Project) -> Result<Run> {
         return Err("Run source/config/corpus identity mismatch or invalid run format".into());
     }
     neura_runtime::validate_device_info(&r.device).map_err(|d| d.message.clone())?;
+    validate_checkpoint_policy(r.checkpoint_every, r.keep_last)?;
+    if let Some(parent) = &r.parent {
+        neura_runtime::validate_device_info(&parent.device).map_err(|d| d.message.clone())?;
+        let provenance_valid = match parent.operation.as_str() {
+            "resume" | "recover" => {
+                parent.identity == r.identity && parent.step <= r.target_updates
+            }
+            "merge" => {
+                r.target_updates == 0 && parent.step <= MAX_UPDATES && p.config.adapter.is_none()
+            }
+            _ => false,
+        };
+        if !provenance_valid
+            || parent.identity.len() != 64
+            || !parent.identity.bytes().all(|b| b.is_ascii_hexdigit())
+            || parent.checkpoint_sha256.len() != 64
+            || !parent
+                .checkpoint_sha256
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit())
+            || parent.device_changed != (device_string(&parent.device) != device_string(&r.device))
+        {
+            return Err("Run parent provenance is inconsistent".into());
+        }
+    }
     Ok(r)
+}
+fn validate_checkpoint_policy(every: u64, keep: Option<usize>) -> Result<()> {
+    if !(1..=MAX_UPDATES).contains(&every) {
+        return Err("--checkpoint-every must be in 1..100000".into());
+    }
+    if keep.is_some_and(|n| !(2..=100_001).contains(&n)) {
+        return Err(
+            "--keep-last must be in 2..100001; at least two recovery generations are retained"
+                .into(),
+        );
+    }
+    Ok(())
 }
 fn device_string(info: &DeviceInfo) -> String {
     info.ordinal.map_or_else(
@@ -752,11 +937,13 @@ fn validate_generation(
     if hash(&bounded(&checkpoint, MAX_CHECKPOINT_MANIFEST)?) != g.checkpoint_sha256 {
         return Err("Checkpoint manifest checksum mismatch".into());
     }
+    adapters::validate_checkpoint(p, &checkpoint, false)?;
     if let Some(expected) = &g.weights_sha256 {
         let path = gen_dir(run, g.step).join("weights.nckpt");
         if hash(&bounded(&path, MAX_CHECKPOINT_MANIFEST)?) != *expected {
             return Err("Inference weight manifest checksum mismatch".into());
         }
+        adapters::validate_checkpoint(p, &path, true)?;
         if inference_only {
             return Ok(());
         }
@@ -871,6 +1058,13 @@ fn copy_checkpoint_tree(source: &Path, dest: &Path, depth: usize, bytes: &mut u6
             {
                 return Err("Unexpected checkpoint generation file".into());
             }
+            if depth == 1
+                && !name.strip_suffix(".bin").is_some_and(|digest| {
+                    digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit())
+                })
+            {
+                return Err("Unexpected checkpoint tensor-shard filename".into());
+            }
             let size = entry.metadata().map_err(|e| e.to_string())?.len();
             if size > MAX_CHECKPOINT_MANIFEST as u64 {
                 return Err("Checkpoint file exceeds the copying limit".into());
@@ -916,6 +1110,18 @@ fn snapshot(source: &Path, dest: &Path, r: &Run) -> Result<()> {
         write_new(
             &dest.join("tokenizer.json"),
             &bounded(&source.join("tokenizer.json"), MAX_SOURCE)?,
+        )?;
+    }
+    if source.join("base.nckpt").exists() {
+        write_new(
+            &dest.join("base.nckpt"),
+            &bounded(&source.join("base.nckpt"), MAX_CHECKPOINT_MANIFEST)?,
+        )?;
+        copy_checkpoint_tree(
+            &source.join(".base.nckpt.blobs"),
+            &dest.join(".base.nckpt.blobs"),
+            1,
+            &mut 0,
         )?;
     }
     fs::create_dir(dest.join("generations")).map_err(|e| e.to_string())?;
@@ -968,7 +1174,10 @@ fn execution_options() -> ExecutionOptions {
     }
 }
 
-fn resident_source(p: &Project) -> String {
+fn resident_source(p: &Project) -> Result<String> {
+    if p.config.adapter.is_some() {
+        return adapters::resident_source(p);
+    }
     let (t, a, v) = (p.config.context, p.config.accumulate, p.config.vocab_size);
     let mut source = format!(
         "{}\ntype ResidentLmState = (str, Params, (Params, Params, i64), i64, i64, i64, i64)\n\nfn lm_initial() -> ResidentLmState:\n    let initial = initialize({})\n    return {}\n\nfn lm_restore(path: str) -> ResidentLmState:\n    let initial = initialize({})\n    let state = load_checkpoint(path, {})\n    assert(state[0] == {})\n    assert(state[2][2] == state[3])\n    return state\n\nfn lm_weights(path: str) -> Params:\n    return load_checkpoint(path, initialize({}))\n\nfn lm_store(state: ResidentLmState, path: str, weights: str) -> unit:\n    save_checkpoint(path, state)\n    save_checkpoint(weights, state[1])\n\nfn lm_forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return forward(p, ids)\n\nfn lm_update(state: ResidentLmState, ids: Tensor[i64, {a}, {t}], labels: Tensor[i64, {a}, {t}], lr: f32, next: i64, epoch: i64, cursor: i64) -> ResidentLmState:\n    assert(next == state[3] + 1)\n    let p = state[1]\n    var accumulation = grad_accum_init(p)\n",
@@ -987,7 +1196,8 @@ fn resident_source(p: &Project) -> String {
     if p.source == model_source(&p.config) {
         source.push_str(&inference::generated_source(&p.config));
     }
-    source
+    source.push_str(&format!("\nfn lm_export_weights(p: Params, path: str) -> unit:\n    save_checkpoint(path, p)\n\nfn lm_from_weights(p: Params) -> ResidentLmState:\n    return ({}, p, adamw_init(p), 0, 0, {}, 0)\n",serde_json::to_string(&p.identity).unwrap(),p.config.seed));
+    Ok(source)
 }
 
 fn prepare_resident(
@@ -995,7 +1205,7 @@ fn prepare_resident(
     session: &ExecutionSession,
     scratch: &Scratch,
 ) -> Result<PreparedProgram> {
-    let loaded = scratch.load(&resident_source(p))?;
+    let loaded = scratch.load(&resident_source(p)?)?;
     session
         .prepare(&loaded.source, &loaded.program)
         .map_err(|d| d.render())
@@ -1071,10 +1281,12 @@ fn train(command: &str, o: &Options) -> Result<Value> {
     } else {
         Some(read_run(&o.paths[0], &p)?)
     };
-    let requested = previous
-        .as_ref()
-        .map(|r| device_string(&r.device))
-        .unwrap_or_else(|| o.device.clone().unwrap_or_else(|| "cpu".into()));
+    let requested = o.device.clone().unwrap_or_else(|| {
+        previous
+            .as_ref()
+            .map(|r| device_string(&r.device))
+            .unwrap_or_else(|| "cpu".into())
+    });
     let session =
         ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
             .map_err(|d| d.message.clone())?;
@@ -1108,8 +1320,27 @@ fn train(command: &str, o: &Options) -> Result<Value> {
         identity: p.identity.clone(),
         device: session.info().clone(),
         target_updates: target,
+        checkpoint_every: o
+            .checkpoint_every
+            .unwrap_or_else(|| previous.as_ref().map_or(1, |r| r.checkpoint_every)),
+        keep_last: o
+            .keep_last
+            .or_else(|| previous.as_ref().and_then(|r| r.keep_last)),
+        parent: previous
+            .as_ref()
+            .zip(prior.as_ref())
+            .map(|(r, g)| RunParent {
+                operation: command.into(),
+                identity: r.identity.clone(),
+                step: g.step,
+                checkpoint_sha256: g.checkpoint_sha256.clone(),
+                device: r.device.clone(),
+                device_changed: device_string(&r.device) != device_string(session.info()),
+            }),
     };
+    validate_checkpoint_policy(run.checkpoint_every, run.keep_last)?;
     snapshot(&o.paths[0], &o.paths[1], &run)?;
+    p.corpus.copy_cache_to(&o.paths[1].join("documents.jsonl"));
     let snapshot_project = project(&o.paths[1])?;
     if snapshot_project.identity != p.identity {
         return Err("Project changed while creating the run snapshot".into());
@@ -1131,7 +1362,18 @@ fn train(command: &str, o: &Options) -> Result<Value> {
     } else {
         let path = gen_dir(&o.paths[1], 0);
         fs::create_dir(&path).map_err(|e| e.to_string())?;
-        state = call_resident(&session, &prepared, "lm_initial", &[])?;
+        state = if p.config.adapter.is_some() {
+            call_resident(
+                &session,
+                &prepared,
+                "lm_initial",
+                &[ResidentInput::Str(&native_path(
+                    &p.directory.join("base.nckpt"),
+                )?)],
+            )?
+        } else {
+            call_resident(&session, &prepared, "lm_initial", &[])?
+        };
         store_resident(&session, &prepared, &state, &path)?;
         let mut g = Generation {
             format: p.config.format.clone(),
@@ -1146,12 +1388,14 @@ fn train(command: &str, o: &Options) -> Result<Value> {
         publish_generation(&p, &path, &mut g)?;
         g
     };
+    let mut retained = vec![generation.step];
+    let mut pruned = Vec::new();
+    let mut checkpoints_written = u64::from(previous.is_none());
     let mut data = windows(&p, "train")?;
     let mut order = permutation(data.len(), generation.seed, generation.epoch);
+    let mut last_checkpoint_step = generation.step;
     while generation.step < target {
         let next = generation.step + 1;
-        let dest = gen_dir(&o.paths[1], next);
-        fs::create_dir(&dest).map_err(|e| e.to_string())?;
         let (mut epoch, mut cursor, mut tokens) = (generation.epoch, generation.cursor, 0);
         let mut ids = IntTensorData {
             shape: vec![p.config.accumulate, p.config.context],
@@ -1188,7 +1432,6 @@ fn train(command: &str, o: &Options) -> Result<Value> {
                 ResidentInput::Int(cursor as i64),
             ],
         )?;
-        store_resident(&session, &prepared, &updated, &dest)?;
         generation = Generation {
             format: p.config.format.clone(),
             identity: p.identity.clone(),
@@ -1199,17 +1442,37 @@ fn train(command: &str, o: &Options) -> Result<Value> {
             checkpoint_sha256: String::new(),
             weights_sha256: None,
         };
-        injected_fault("before_publish", next)?;
-        publish_generation(&p, &dest, &mut generation)?;
-        injected_fault("after_publish", next)?;
+        injected_fault("after_update", next)?;
+        if next.is_multiple_of(run.checkpoint_every) || next == target {
+            let dest = gen_dir(&o.paths[1], next);
+            fs::create_dir(&dest).map_err(|e| e.to_string())?;
+            store_resident(&session, &prepared, &updated, &dest)?;
+            injected_fault("before_publish", next)?;
+            publish_generation(&p, &dest, &mut generation)?;
+            checkpoints_written += 1;
+            last_checkpoint_step = next;
+            injected_fault("after_publish", next)?;
+            retained.push(next);
+            if let Some(keep) = run.keep_last {
+                while retained.len() > keep {
+                    let step = retained[0];
+                    retention::remove_owned_generation(&o.paths[1], &p.identity, step)?;
+                    pruned.push(step);
+                    retained.remove(0);
+                }
+            }
+        }
         state = updated;
-        writeln!(io::stderr().lock(), "{}", json!({"message_type":"lm_update","step":next,"learning_rate":lr,"valid_tokens":tokens,"epoch":epoch,"cursor":cursor})).map_err(|e| e.to_string())?;
+        writeln!(io::stderr().lock(), "{}", json!({"message_type":"lm_update","step":next,"learning_rate":lr,"valid_tokens":tokens,"epoch":epoch,"cursor":cursor,"checkpoint_saved":last_checkpoint_step==next,"last_checkpoint_step":last_checkpoint_step})).map_err(|e| e.to_string())?;
     }
-    Ok(
+    session_report(
         json!({"status":"complete","run":o.paths[1],"step":generation.step,"target_updates":target,"resumed_from_step":start,
         "updates_executed":target-start,"recovery_skipped_generations":skipped,"device":session.info(),"identity":p.identity,
-        "checkpoint":gen_dir(&o.paths[1],generation.step).join("checkpoint.nckpt"),"resident_training":true,
-        "checkpoint_loads_in_update_loop":0,"training_program_preparations":1}),
+        "checkpoint":gen_dir(&o.paths[1],generation.step).join("checkpoint.nckpt"),"resident_training":true,"data_cache":p.corpus.cache_report(),
+        "checkpoint_loads_in_update_loop":0,"training_program_preparations":1,
+        "checkpoint_every":run.checkpoint_every,"keep_last":run.keep_last,"checkpoints_written":checkpoints_written,
+        "retained_generations":retained,"pruned_generations":pruned,"parent":run.parent}),
+        &session,
     )
 }
 
@@ -1269,6 +1532,16 @@ impl<'a> InferenceEngine<'a> {
             .ok_or("Saved state has no model weights")?
         };
         if p.source == model_source(&p.config) {
+            let weights = if p.config.adapter.is_some() {
+                call_resident(
+                    session,
+                    &program,
+                    "lm_inference_weights",
+                    &[ResidentInput::Value(&weights)],
+                )?
+            } else {
+                weights
+            };
             Ok(Self::Generated(inference::Predictor::new(
                 session, program, weights, &p.config,
             )))
@@ -1355,21 +1628,30 @@ fn nll(logits: &[f32], label: usize) -> f64 {
 }
 fn evaluation_context(
     path: &Path,
+    requested_device: Option<&str>,
 ) -> Result<(Project, Run, ExecutionSession, Scratch, Generation)> {
     let p = project(path)?;
     let r = read_run(path, &p)?;
-    let session = ExecutionSession::new(
-        DeviceRequest::parse(&device_string(&r.device)).map_err(|d| d.message.clone())?,
-    )
-    .map_err(|d| d.message.clone())?;
+    let requested = requested_device
+        .map(str::to_owned)
+        .unwrap_or_else(|| device_string(&r.device));
+    let session =
+        ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
+            .map_err(|d| d.message.clone())?;
     let scratch = Scratch::new()?;
     let (g, _) = latest(&p, path, &session, &scratch, false, true)?;
     Ok((p, r, session, scratch, g))
 }
 fn evaluate(o: &Options) -> Result<Value> {
-    let (p, _, session, scratch, g) = evaluation_context(&o.paths[0])?;
+    let (p, r, session, scratch, g) = evaluation_context(&o.paths[0], o.device.as_deref())?;
     let mut engine = InferenceEngine::load(&p, &o.paths[0], &g, &session, &scratch)?;
-    let batch_size = if engine.optimized() { o.batch_size } else { 1 };
+    let largest_tensor =
+        p.config.context * p.config.vocab_size.max(p.config.heads * p.config.context);
+    let batch_size = if engine.optimized() {
+        o.batch_size.min(4_194_304 / largest_tensor)
+    } else {
+        1
+    };
     let mut data = windows(&p, &o.split)?;
     let vocab = p.config.vocab_size;
     let mut total = 0.0f64;
@@ -1395,8 +1677,9 @@ fn evaluate(o: &Options) -> Result<Value> {
     }
     let mean = total / tokens as f64;
     let ppl = mean.exp();
-    Ok(
-        json!({"status":"evaluated","split":o.split,"step":g.step,"identity":p.identity,"tokens":tokens,"windows":data.len(),"negative_log_likelihood_sum":total,"mean_token_nll":mean,"perplexity":if ppl.is_finite() { Some(ppl) } else { None },"perplexity_overflow":!ppl.is_finite(),"uniform_token_baseline_nll":(vocab as f64).ln(),"uniform_token_baseline_perplexity":vocab,"uniform_byte_baseline_nll":if p.config.format==FORMAT { Some(256.0f64.ln()) } else { None },"uniform_byte_baseline_perplexity":if p.config.format==FORMAT { Some(256) } else { None },"vocab_size":vocab,"tokenizer":if p.config.format==FORMAT { "byte" } else { "byte_bpe" },"padding_excluded":true,"document_boundaries_preserved":true,"batch_size":batch_size,"weights_only_load":g.weights_sha256.is_some(),"inference":engine.stats(),"device":session.info()}),
+    session_report(
+        json!({"status":"evaluated","split":o.split,"step":g.step,"identity":p.identity,"tokens":tokens,"windows":data.len(),"negative_log_likelihood_sum":total,"mean_token_nll":mean,"perplexity":if ppl.is_finite() { Some(ppl) } else { None },"perplexity_overflow":!ppl.is_finite(),"uniform_token_baseline_nll":(vocab as f64).ln(),"uniform_token_baseline_perplexity":vocab,"uniform_byte_baseline_nll":if p.config.format==FORMAT { Some(256.0f64.ln()) } else { None },"uniform_byte_baseline_perplexity":if p.config.format==FORMAT { Some(256) } else { None },"vocab_size":vocab,"tokenizer":if p.config.format==FORMAT { "byte" } else { "byte_bpe" },"padding_excluded":true,"document_boundaries_preserved":true,"batch_size":batch_size,"weights_only_load":g.weights_sha256.is_some(),"inference":engine.stats(),"device":session.info(),"training_device":r.device,"data_cache":p.corpus.cache_report()}),
+        &session,
     )
 }
 fn sample(logits: &[f32], temperature: f64, state: &mut u64) -> usize {
@@ -1424,7 +1707,7 @@ fn sample(logits: &[f32], temperature: f64, state: &mut u64) -> usize {
     logits.len() - 1
 }
 fn generate(o: &Options) -> Result<Value> {
-    let (p, _, session, scratch, g) = evaluation_context(&o.paths[0])?;
+    let (p, r, session, scratch, g) = evaluation_context(&o.paths[0], o.device.as_deref())?;
     let mut engine = InferenceEngine::load(&p, &o.paths[0], &g, &session, &scratch)?;
     let prompt = o.prompt.as_ref().unwrap();
     let mut ids = p
@@ -1454,8 +1737,9 @@ fn generate(o: &Options) -> Result<Value> {
     let mut bytes = prompt.as_bytes().to_vec();
     bytes.extend_from_slice(&generated);
     let valid = std::str::from_utf8(&bytes).is_ok();
-    Ok(
-        json!({"status":"generated","step":g.step,"identity":p.identity,"seed":o.seed,"temperature":o.temperature,"generated_tokens":generated_tokens,"generated_token_count":generated_tokens.len(),"generated_bytes":generated,"generated_byte_count":generated.len(),"text":String::from_utf8_lossy(&bytes),"utf8_valid":valid,"decoding":"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained","vocab_size":p.config.vocab_size,"tokenizer":if p.config.format==FORMAT { "byte" } else { "byte_bpe" },"cache_enabled":o.cache && engine.optimized(),"weights_only_load":g.weights_sha256.is_some(),"inference":engine.stats(),"device":session.info()}),
+    session_report(
+        json!({"status":"generated","step":g.step,"identity":p.identity,"seed":o.seed,"temperature":o.temperature,"generated_tokens":generated_tokens,"generated_token_count":generated_tokens.len(),"generated_bytes":generated,"generated_byte_count":generated.len(),"text":String::from_utf8_lossy(&bytes),"utf8_valid":valid,"decoding":"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained","vocab_size":p.config.vocab_size,"tokenizer":if p.config.format==FORMAT { "byte" } else { "byte_bpe" },"cache_enabled":o.cache && engine.optimized(),"weights_only_load":g.weights_sha256.is_some(),"inference":engine.stats(),"device":session.info(),"training_device":r.device,"data_cache":p.corpus.cache_report()}),
+        &session,
     )
 }
 

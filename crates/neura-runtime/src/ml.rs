@@ -103,7 +103,17 @@ pub(crate) fn layer_norm(input: &Tensor, epsilon: f32) -> candle_core::Result<Te
     centered.broadcast_div(&denominator)?.to_dtype(DType::F32)
 }
 
+#[cfg(test)]
 pub(crate) fn causal_attention(q: &Tensor, k: &Tensor, v: &Tensor) -> candle_core::Result<Tensor> {
+    causal_attention_with_executor(q, k, v, &crate::backend::MatmulExecutor::Candle)
+}
+
+pub(crate) fn causal_attention_with_executor(
+    q: &Tensor,
+    k: &Tensor,
+    v: &Tensor,
+    executor: &crate::backend::MatmulExecutor,
+) -> candle_core::Result<Tensor> {
     let rank = q.rank();
     if rank < 2 || k.rank() != rank || v.rank() != rank {
         candle_core::bail!("causal_attention requires matching ranks >= 2")
@@ -119,16 +129,18 @@ pub(crate) fn causal_attention(q: &Tensor, k: &Tensor, v: &Tensor) -> candle_cor
             "causal_attention requires equal batch/time axes and equal nonempty Q/K widths"
         )
     }
-    let scores = q
-        .contiguous()?
-        .matmul(&k.transpose(rank - 2, rank - 1)?.contiguous()?)?
+    let scores = executor
+        .matmul(
+            &q.contiguous()?,
+            &k.transpose(rank - 2, rank - 1)?.contiguous()?,
+        )?
         .affine(1.0 / (width as f64).sqrt(), 0.0)?;
     let mask = (0..time)
         .flat_map(|row| (0..time).map(move |col| if col > row { f32::NEG_INFINITY } else { 0.0 }))
         .collect::<Vec<_>>();
     let mask = Tensor::from_vec(mask, (time, time), q.device())?;
     let scores = scores.broadcast_add(&mask)?;
-    normalized_exp(&scores, rank - 1, false)?.matmul(&v.contiguous()?)
+    executor.matmul(&normalized_exp(&scores, rank - 1, false)?, &v.contiguous()?)
 }
 
 #[cfg(test)]

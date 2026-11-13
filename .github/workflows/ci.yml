@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,3 +51,25 @@ jobs:
           python scripts/verify_text_resume.py --binary "$binary" --output target/text-resume-ci.json
           python scripts/verify_checkpoint_recovery.py --binary "$binary" --output target/checkpoint-recovery-ci.json
           python scripts/verify_custom_recovery.py --binary "$binary" --output target/custom-recovery-ci.json
+          python scripts/verify_lm_extensions.py --binary "$binary" --device cpu --output target/lm-extensions-ci.json
+
+  portable-build:
+    # Compilation and shader/host tests need no GPU. Hardware acceptance is
+    # intentionally separate and must explicitly select its actual adapter.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned toolchain
+        run: rustup show
+      - name: Check portable build and lint
+        run: cargo clippy --workspace --all-targets --features wgpu --locked -- -D warnings
+      - name: Validate shader and portable numerical contracts without a GPU
+        run: cargo test -p neura-runtime --features wgpu --locked --lib --test portable_math --test backend_capabilities

@@ -3,6 +3,8 @@
 **/__pycache__/
 *.pyc
 **/.*.neura.lock
+**/.*.neura-token-cache
+**/.*.neura-token-cache.*.pending
 /examples/data_training/model.safetensors
 /examples/training_state/training.nstate
 /examples/next_token/model.safetensors

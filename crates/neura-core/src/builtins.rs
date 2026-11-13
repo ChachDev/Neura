@@ -60,5 +60,7 @@ pub fn allowed_in_grad(name: &str) -> bool {
             | "cross_entropy"
             | "layer_norm"
             | "causal_attention"
+            | "matmul_bf16"
+            | "rope"
     )
 }

@@ -398,13 +398,11 @@ fn requested_session(options: &Options, default: DeviceRequest) -> Result<Execut
 
 fn saved_device_request(info: &DeviceInfo) -> Result<DeviceRequest> {
     neura_runtime::validate_device_info(info).map_err(runtime_error)?;
-    Ok(if info.selected == "cuda" {
-        DeviceRequest::Cuda {
-            ordinal: info.ordinal.expect("validated CUDA ordinal"),
-        }
-    } else {
-        DeviceRequest::Cpu
-    })
+    let selected = info.ordinal.map_or_else(
+        || info.selected.clone(),
+        |ordinal| format!("{}:{ordinal}", info.selected),
+    );
+    DeviceRequest::parse(&selected).map_err(runtime_error)
 }
 
 /// A complete staged directory is published with no replacement. Failed runs

@@ -116,6 +116,7 @@ pub(crate) struct Interpreter<'a, 'out> {
     observer: Option<&'out mut RuntimeObserver<'out>>,
     output_bytes: usize,
     device: Device,
+    matmul: crate::backend::MatmulExecutor,
     remaining_steps: u64,
     total_elements: u64,
     matmul_work: u64,
@@ -157,6 +158,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
             observer: None,
             output_bytes: 0,
             device: device.clone(),
+            matmul: crate::backend::MatmulExecutor::default(),
             remaining_steps: limits.max_steps,
             total_elements: 0,
             matmul_work: 0,
@@ -170,6 +172,11 @@ impl<'a, 'out> Interpreter<'a, 'out> {
 
     pub(crate) fn with_tensor_limit(mut self, limit: usize) -> Self {
         self.max_tensor_elements = limit;
+        self
+    }
+
+    pub(crate) fn with_matmul_executor(mut self, executor: crate::backend::MatmulExecutor) -> Self {
+        self.matmul = executor;
         self
     }
 
@@ -1174,7 +1181,10 @@ impl<'a, 'out> Interpreter<'a, 'out> {
                     self.backend(span, Tensor::zeros((m, n), DType::F32, &self.device))?,
                 ));
             }
-            return Ok(Value::Tensor(self.backend(span, a.matmul(&b))?));
+            self.reserve_matmul_transfers(a.dims(), b.dims(), &[m, n], span)?;
+            return Ok(Value::Tensor(
+                self.backend(span, self.matmul.matmul(&a, &b))?,
+            ));
         }
         if !matches!(op, Add | Sub | Mul | Div) {
             return Err(self.error(
@@ -1283,6 +1293,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
     fn builtin(&mut self, name: &str, args: Vec<Value>, span: Span) -> Result<Value, Diagnostic> {
         match name {
             "narrow" | "concat" => self.sequence_builtin(name, &args, span),
+            "rope" | "matmul_bf16" => self.portable_builtin(name, &args, span),
             "emit_metric" | "assert_finite" => self.observation_builtin(name, &args, span),
             "tensor_i64" | "embedding" | "layer_norm" | "causal_attention" | "count_valid" => {
                 self.ml_builtin(name, &args, span)

@@ -1,7 +1,7 @@
 //! Resident inference for the exact generated architecture. All tensor math is
 //! ordinary checked Neura code, including the optional immutable KV cache.
 //! Edited models must use their actual `forward` function in the parent module.
-use super::{Config, Result, limits};
+use super::{Config, Result, architecture, limits};
 use neura_runtime::{
     ExecutionOptions, ExecutionSession, IntTensorData, PreparedProgram, ResidentInput,
     ResidentValue,
@@ -37,6 +37,75 @@ pub(super) fn generated_source(c: &Config) -> String {
         c.blocks,
         cache_value(c)
     ));
+    specialize(c, source)
+}
+
+fn specialize(c: &Config, mut source: String) -> String {
+    if c.precision == architecture::Precision::Bf16Rounded {
+        for block in 0..c.blocks {
+            for (left, right) in [
+                (
+                    format!("n{block}"),
+                    format!("p.block{block}.attention.query"),
+                ),
+                (format!("n{block}"), format!("p.block{block}.attention.key")),
+                (
+                    format!("n{block}"),
+                    format!("p.block{block}.attention.value"),
+                ),
+                (
+                    format!("attended{block}"),
+                    format!("p.block{block}.attention.output"),
+                ),
+                (
+                    format!("layer_norm(r{block})"),
+                    format!("p.block{block}.feedforward.up_weight"),
+                ),
+                (
+                    format!("f{block}"),
+                    format!("p.block{block}.feedforward.down_weight"),
+                ),
+            ] {
+                source = source.replace(
+                    &format!("{left} @ {right}"),
+                    &architecture::matmul(c, &left, &right),
+                );
+            }
+        }
+        let left = format!("layer_norm(h{})", c.blocks);
+        source = source.replace(
+            &format!("{left} @ p.head.weight"),
+            &architecture::matmul(c, &left, "p.head.weight"),
+        );
+    }
+    if c.architecture == architecture::Architecture::Rope {
+        source = source
+            .replace(" + narrow(p.position_embedding, 0, 0, tokens)", "")
+            .replace(" + narrow(p.position_embedding, 0, position, 1)", "");
+        let mut result = String::new();
+        let mut step = false;
+        for line in source.lines() {
+            if line.starts_with("fn infer_step(") {
+                step = true;
+            }
+            let projection = line.trim_start().starts_with("let q")
+                || line.trim_start().starts_with("let k")
+                || line.trim_start().starts_with("let next_key");
+            if projection
+                && let Some((left, right)) = line.split_once(" = ")
+                && right.starts_with("transpose(")
+            {
+                result.push_str(&format!(
+                    "{left} = rope({right}, {}, 10000.0)\n",
+                    if step { "position" } else { "0" }
+                ));
+            } else {
+                result.push_str(line);
+                result.push('\n');
+            }
+        }
+        source = result;
+    }
     source
 }
 
@@ -442,5 +511,62 @@ mod tests {
         assert_eq!(predictor.stats().batch_calls, 4);
         assert!(predictor.predict_batch(&[vec![1, 2], vec![3]]).is_err());
         assert!(predictor.predict_batch(&[vec![-1]]).is_err());
+    }
+
+    #[test]
+    fn rope_cached_logits_preserve_bounded_window_semantics_across_multiple_layers() {
+        let config = Config {
+            width: 8,
+            heads: 2,
+            blocks: 2,
+            context: 4,
+            architecture: architecture::Architecture::Rope,
+            ..Config::default()
+        };
+        let session = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
+        let (program, weights) = fixture(&config, &session);
+        let mut predictor = Predictor::new(&session, program, weights, &config);
+        for prefix in [
+            &[65][..],
+            &[65, 66],
+            &[65, 66, 67],
+            &[65, 66, 67, 68],
+            &[66, 67, 68, 69],
+            &[67, 68, 69, 70],
+        ] {
+            let cached = predictor.next_logits(prefix, true).unwrap();
+            close(&cached, &predictor.next_logits(prefix, false).unwrap());
+            let mut padded = vec![256; config.context];
+            padded[..prefix.len()].copy_from_slice(prefix);
+            let input = IntTensorData {
+                shape: vec![1, config.context],
+                values: padded,
+            };
+            let original = session
+                .call_prepared(
+                    &predictor.program,
+                    "forward",
+                    &[
+                        ResidentInput::Value(&predictor.weights),
+                        ResidentInput::I64Tensor(&input),
+                    ],
+                    Predictor::options(),
+                    None,
+                )
+                .unwrap();
+            let original = session.export_f32(&original, Predictor::options()).unwrap();
+            let start = (prefix.len() - 1) * 256;
+            close(&cached, &original.values[start..start + 256]);
+        }
+        assert_eq!(predictor.stats().cached_steps, 3);
+        assert_eq!(predictor.stats().cache_rebuilds, 2);
+        let rows = vec![vec![65, 66, 67, 68], vec![12, 42, 99, 256]];
+        let batch = predictor.predict_batch(&rows).unwrap();
+        for (i, row) in rows.iter().enumerate() {
+            close(
+                &batch[i * 4 * 256..(i + 1) * 4 * 256],
+                &predictor.predict_batch(std::slice::from_ref(row)).unwrap(),
+            );
+        }
     }
 }

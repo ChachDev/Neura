@@ -4,11 +4,15 @@
 
 `neura lm` создаёт небольшую Transformer-модель на обычном Neura:
 именованные поля и типы, накопление градиентов по полезным токенам, AdamW,
-график learning rate, независимая оценка и генерация. Каждое обновление имеет
+график learning rate, независимая оценка и генерация. По умолчанию каждое обновление имеет
 контрольную точку; продолжение и восстановление выполняются в новой папке.
 Состояние модели хранится в памяти между обновлениями. Добавлены BPE-токенизатор
 (`lm new --vocab 512`), чтение корпуса по документам, пакетная оценка и KV cache
 для генерации штатной модели. Без `--vocab` сохраняется байтовый режим.
+Новые опции добавляют RoPE, f32 LoRA для Q/V, проверяемый дисковый кеш токенов,
+перенос сохранённого запуска на другое устройство и настройку частоты checkpoint.
+По умолчанию остаются CPU, f32, обучаемые абсолютные позиции и сохранение каждого
+шага; исходники прежних штатных проектов сохраняют совместимость.
 
 ```powershell
 ./target/debug/neura.exe lm new target/lm-project
@@ -21,17 +25,34 @@
 
 [Данные, настройки и восстановление](docs/lm-workflow.md) ·
 [BPE, состояние в памяти и кеш](docs/lm-scaling.md) ·
+[RoPE и контекст](docs/lm-context.md) ·
+[LoRA и объединение весов](docs/lm-adapters.md) ·
+[Дисковый кеш токенов](docs/lm-data-cache.md) ·
+[Перенос и политика сохранений](docs/lm-portability-and-recovery.md) ·
 [Бинарные контрольные точки](docs/binary-checkpoints.md).
-Это ограниченный CPU-сценарий для небольшой модели. Новый CUDA-сценарий
-подготовлен к отдельной проверке на NVIDIA; качество большой LLM и ускорение
-пока не подтверждены. Mixed precision и распределённое обучение
-ещё не реализованы.
+Это ограниченный сценарий для небольших моделей. Качество большой LLM,
+ускорение и аппаратная корректность новых путей CUDA/WGPU требуют отдельных
+измерений. `--precision bf16-rounded` округляет матричные проекции; хранение
+весов и оптимизатор остаются f32. Полного mixed precision и распределённого
+обучения пока нет.
+
+```powershell
+neura lm new target/rope-project --architecture rope --context 256 --width 16 --heads 4
+neura lm train target/rope-project target/rope-run --steps 20 --checkpoint-every 5 --keep-last 3
+neura lm adapt target/rope-run target/adapter-project --rank 2 --alpha 4
+neura lm train target/adapter-project target/adapter-run --steps 20
+neura lm merge target/adapter-run target/merged-run
+neura lm evaluate target/merged-run --device cpu --split validation
+```
+
+Выходные папки должны быть новыми. LoRA обучает только f32-поправки Q/V при
+замороженной базе; объединение создаёт обычную модель с новым оптимизатором.
 
 Собственный язык программирования для ML: `.nr` → проверка типов и форм → выполнение и обучение.
 
-Neura использует Python-подобный синтаксис, собственные lexer/parser, проверку типов и интерпретатор на Rust. `neura-core`, `neura-runtime` и `neura-data` — внутренние части реализации; программы пользователя пишутся на Neura и запускаются командой `neura run`. Python и его ML-пакеты для запуска не требуются. Вычисления и autodiff выполняет Candle через адаптер с правилами Neura: CPU по умолчанию, CUDA в опциональной сборке.
+Neura использует Python-подобный синтаксис, собственные lexer/parser, проверку типов и интерпретатор на Rust. `neura-core`, `neura-runtime` и `neura-data` — внутренние части реализации; программы пользователя пишутся на Neura и запускаются командой `neura run`. Python и его ML-пакеты для запуска не требуются. Вычисления и autodiff выполняет Candle через адаптер с правилами Neura: CPU по умолчанию, CUDA в опциональной сборке. Опциональный `wgpu-hybrid:N` выполняет матричные произведения и их backward на GPU, сохраняя тензоры, остальные операции и AdamW на CPU. Это гибридное исполнение с передачей данных на каждой матричной операции, без обещания ускорения.
 
-Текущая alpha обучает небольшие модели из CSV, TSV, JSONL и байтового текста, сохраняет веса и продолжает обучение в новом процессе. Подтверждённые классы текста можно подготовить в датасет, обучить обычной программой `.nr`, оценить и вернуть предложения модели в студию. Добавлен [учебный causal Transformer](examples/transformer_byte/README.md): byte IDs, embedding, attention и checkpoint с явным состоянием. Mixed precision и обучение больших LLM пока не реализованы; небольшой пример не доказывает качество большой языковой модели.
+Текущая alpha обучает небольшие модели из CSV, TSV, JSONL и байтового текста, сохраняет веса и продолжает обучение в новом процессе. Подтверждённые классы текста можно подготовить в датасет, обучить обычной программой `.nr`, оценить и вернуть предложения модели в студию. Добавлен [учебный causal Transformer](examples/transformer_byte/README.md): byte IDs, embedding, attention и checkpoint с явным состоянием. Полное mixed precision и обучение больших LLM пока не реализованы; небольшой пример не доказывает качество большой языковой модели.
 
 ## Содержание
 
@@ -58,6 +79,10 @@ cargo install --path crates/neura-cli --locked
 Установка помещает `neura` в Cargo bin directory; этот каталог должен присутствовать в PATH. До установки можно использовать `cargo run -p neura-cli --` вместо `neura`.
 
 Для NVIDIA CUDA собирайте `neura-cli` с `--features cuda`; нужны совместимые Toolkit/NVCC, C++ compiler и драйвер. [Сборка и выбор устройства](docs/device-training.md) описывают отдельную CUDA-сборку и её ограничения. CPU-сборка продолжает работать без CUDA Toolkit.
+
+Для гибридного WGPU-исполнения используйте `--features wgpu` и явный выбор
+`--device wgpu-hybrid:0`. Совместимость адаптера определяется при запуске;
+наличие feature не доказывает аппаратную поддержку. [Режимы и проверка](docs/portable-backends.md).
 
 ## Использование
 
@@ -189,7 +214,12 @@ neura text suggest ./tickets-run-001 examples/text_classification/unlabeled.json
 
 `text prepare --batch 4 --accumulate 3` накапливает mean-gradients по фактическому числу строк и обновляет параметры раз в окно, включая последнее неполное. API `dim` и `grad_accum_*` доступен обычным `.nr` программам. [Пример с 13 строками](examples/gradient_accumulation/README.md) показывает microbatches 4 и окна 12+1 без обещания ускорения или полного checkpoint.
 
-MLP использует фиксированные данные XOR и начальные параметры. Package manager, Python bridge и специальные `model`/`train` блоки пока не реализованы. CUDA не добавляет автоматически FP16/BF16, LoRA, multi-GPU или обучение LLM. Полная граница версии описана в [текущем subset](docs/implementation.md).
+`rope(x, offset, theta)` и `matmul_bf16(a, b)` доступны обычным `.nr` программам
+и участвуют в autodiff. BF16-rounded — явный режим округления проекций, а LoRA —
+отдельный f32-сценарий адаптации; ни один не включается автоматически при выборе GPU.
+MLP использует фиксированные данные XOR и начальные параметры. Package manager,
+Python bridge, специальные `model`/`train` блоки и multi-GPU пока не реализованы.
+Точные новые контракты описаны в [справочнике расширений](docs/language-extensions.md).
 
 ## Документация
 
@@ -203,6 +233,11 @@ MLP использует фиксированные данные XOR и нача
 - [Данные, обучение и разметка](docs/data-workflows.md)
 - [Классификация текста от разметки до предложений модели](docs/text-classification.md)
 - [CPU/CUDA, сборка и отчёты исполнения](docs/device-training.md)
+- [CPU, CUDA и гибридный WGPU: возможности и аппаратная проверка](docs/portable-backends.md)
+- [RoPE и ограничения длинного контекста](docs/lm-context.md)
+- [LoRA: замороженная база, адаптация и объединение](docs/lm-adapters.md)
+- [Проверяемый дисковый кеш токенов](docs/lm-data-cache.md)
+- [Перенос устройств, интервалы checkpoint и восстановление](docs/lm-portability-and-recovery.md)
 - [Фото, кадры видео и аудио](docs/media-labeling.md)
 - [Контракты данных и проверки разметки](docs/rfcs/0002-data-and-review.md)
 - [Исследование инструментов разметки](docs/research-data-labeling.md)
@@ -216,9 +251,12 @@ MLP использует фиксированные данные XOR и нача
 ## Участие
 
 [Автоматические проверки](.github/workflows/ci.yml) запускаются при push и pull
-request на Windows и Linux. Они собирают именно корневой workspace.
+request на Windows, Linux и macOS. Они собирают именно корневой workspace.
 [Проверка CUDA](.github/workflows/cuda.yml) запускается вручную на подготовленном
 Linux runner с NVIDIA и меткой `cuda`; обычная CPU-проверка не требует GPU.
+Для WGPU есть [отдельный workflow](.github/workflows/wgpu.yml). CPU-тесты и
+проверка шейдера без устройства не заменяют аппаратный запуск. Исторические
+CUDA-отчёты относятся к указанным в них бинарникам и не подтверждают новые пути v6.
 
 Проверки разметчика используют установленный Chrome, Edge или Chromium и Node 22+;
 браузер и пакеты не скачиваются. `NEURA_BROWSER` задаёт нестандартный путь браузера.

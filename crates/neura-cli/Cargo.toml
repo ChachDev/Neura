@@ -11,6 +11,7 @@ path = "src/main.rs"
 [features]
 default = []
 cuda = ["neura-runtime/cuda"]
+wgpu = ["neura-runtime/wgpu"]
 
 [dependencies]
 neura-core = { path = "../neura-core" }

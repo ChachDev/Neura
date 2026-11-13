@@ -7,6 +7,7 @@ publish.workspace = true
 [features]
 default = []
 cuda = ["candle-core/cuda"]
+wgpu = ["dep:wgpu", "dep:pollster"]
 
 [dependencies]
 neura-core = { path = "../neura-core" }
@@ -15,3 +16,5 @@ candle-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+wgpu = { version = "=26.0.1", optional = true, default-features = false, features = ["std", "wgsl", "vulkan", "dx12", "metal"] }
+pollster = { version = "=0.4.0", optional = true }

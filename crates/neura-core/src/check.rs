@@ -1880,6 +1880,81 @@ impl Checker<'_> {
                 self.require(Requirement::Nonempty(vec![last.clone()]), span);
                 Ty::Tensor(shape)
             }
+            "matmul_bf16" => {
+                if !self.arity(name, types.len(), 2, span) {
+                    return Ty::Error;
+                }
+                self.binary(BinaryOp::MatMul, &types[0], &types[1], span)
+            }
+            "rope" => {
+                if !self.arity(name, types.len(), 3, span) {
+                    return Ty::Error;
+                }
+                let Some(shape) = self.tensor_arg(&types[0], args[0].span) else {
+                    return Ty::Error;
+                };
+                self.compatible(&Ty::Int, &types[1], args[1].span);
+                self.compatible(&Ty::Float, &types[2], args[2].span);
+                if shape.len() != 4 {
+                    self.error(
+                        span,
+                        "NR-SHAPE-001",
+                        "rope requires shape [batch, heads, sequence, even head width]",
+                        None,
+                        Some(types[0].value()),
+                    );
+                    return Ty::Error;
+                }
+                if let Dim::Known(width) = shape[3] {
+                    if width == 0 || !width.is_multiple_of(2) {
+                        self.error(
+                            span,
+                            "NR-SHAPE-001",
+                            "rope head width must be positive and even",
+                            None,
+                            Some(json!({"head_width":width})),
+                        );
+                    }
+                } else {
+                    self.require(
+                        Requirement::ValueDomain(
+                            "rope_width",
+                            "rope head width is positive and even",
+                        ),
+                        span,
+                    );
+                }
+                let offset = constant_int(&args[1], env);
+                if offset.is_some_and(|n| !(0..=1_000_000).contains(&n))
+                    || matches!((offset, &shape[2]), (Some(n), Dim::Known(t)) if n >= 0 && (n as u64).saturating_add(*t as u64) > 1_000_000)
+                {
+                    self.error(
+                        args[1].span,
+                        "NR-SHAPE-001",
+                        "rope requires offset >= 0 and offset + sequence length <= 1000000",
+                        None,
+                        None,
+                    );
+                } else if offset.is_none() || !matches!(shape[2], Dim::Known(_)) {
+                    self.require(
+                        Requirement::ValueDomain(
+                            "rope_positions",
+                            "rope requires offset >= 0 and offset + sequence length <= 1000000",
+                        ),
+                        span,
+                    );
+                }
+                // Float expressions are deliberately not constant-folded by the
+                // checker. The runtime validates theta before making tensors.
+                self.require(
+                    Requirement::ValueDomain(
+                        "rope_theta",
+                        "rope theta is finite and greater than one",
+                    ),
+                    span,
+                );
+                Ty::Tensor(shape)
+            }
             "causal_attention" => {
                 if !self.arity(name, types.len(), 3, span) {
                     return Ty::Error;
@@ -3454,6 +3529,57 @@ fn constant_value(expr: &Expr, env: &Environment) -> Option<Constant> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bf16_matmul_preserves_batch_shape_contract_and_grad_subset() {
+        let valid = checked(
+            "fn loss(p: Tensor[f32, 2, 3], x: Tensor[f32, 5, 3, 4]) -> Tensor[f32]:\n    let y: Tensor[f32, 5, 2, 4] = matmul_bf16(p, x)\n    return sum(y)\nfn main() -> unit:\n    let g = value_and_grad(loss, zeros(2, 3), zeros(5, 3, 4))\n",
+        );
+        assert_eq!(
+            valid.status,
+            CheckStatus::Verified,
+            "{:?}",
+            valid.diagnostics
+        );
+        for expr in [
+            "matmul_bf16(zeros(2, 3), zeros(2, 4))",
+            "matmul_bf16(tensor_i64([[1, 2]]), zeros(2, 1))",
+            "matmul_bf16(zeros(2), zeros(2))",
+        ] {
+            assert_eq!(
+                checked(&format!("fn main() -> unit:\n    let x = {expr}\n")).status,
+                CheckStatus::Invalid
+            );
+        }
+    }
+
+    #[test]
+    fn rope_checks_static_shape_and_position_bounds_and_keeps_runtime_guards() {
+        let valid = checked(
+            "fn loss(p: Tensor[f32, 1, 2, 3, 4], offset: i64) -> Tensor[f32]:\n    return sum(rope(p, offset, 10000.0))\nfn main() -> unit:\n    let g = value_and_grad(loss, zeros(1, 2, 3, 4), 7)\n",
+        );
+        assert_ne!(
+            valid.status,
+            CheckStatus::Invalid,
+            "{:?}",
+            valid.diagnostics
+        );
+        assert!(valid.guards.iter().any(|g| g.kind == "rope_theta"));
+        for expr in [
+            "rope(zeros(1, 2, 3), 0, 10000.0)",
+            "rope(zeros(1, 2, 3, 3), 0, 10000.0)",
+            "rope(zeros(1, 2, 3, 0), 0, 10000.0)",
+            "rope(zeros(1, 2, 3, 4), -1, 10000.0)",
+            "rope(zeros(1, 2, 3, 4), 999999, 10000.0)",
+            "rope(zeros(1, 2, 3, 4), 0.0, 10000.0)",
+        ] {
+            assert_eq!(
+                checked(&format!("fn main() -> unit:\n    let x = {expr}\n")).status,
+                CheckStatus::Invalid,
+                "{expr}"
+            );
+        }
+    }
 
     #[test]
     fn weight_io_check_is_filesystem_free_and_preserves_prototype_shapes() {

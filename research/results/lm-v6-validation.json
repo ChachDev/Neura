@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-13T18:33:28.858902+00:00",
+  "status": "software_validation_passed_hardware_pending",
+  "scope": "Windows MSVC debug CPU execution and WGPU feature compilation/host tests; no NVIDIA or other GPU execution, no model-quality or performance certification",
+  "base_commit": "da9dacc6629cf97dbb081c672084f98b70d80a45",
+  "committed_staged_or_pushed_by_agent": false,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu_workspace": {
+    "passed": 547,
+    "failed": 0,
+    "ignored": 0,
+    "suites": 54,
+    "log": "target/v6-validation/workspace-tests.log"
+  },
+  "cpu_workspace_scope_note": "The full default workspace run preceded final formatting, CLI help clarification and equivalent chunks_exact-to-as_chunks lint fixes. The changed readers/math are retested in the build report, and final saved binaries are exercised by the LM and recovery gates below.",
+  "wgpu_runtime_on_cpu": {
+    "passed": 194,
+    "failed": 0,
+    "ignored": 2,
+    "suites": 24,
+    "log": "target/v6-validation/wgpu-runtime-tests.log"
+  },
+  "builds": {
+    "schema_version": 1,
+    "status": "passed",
+    "source_frozen": true,
+    "hardware_validation": {
+      "status": "not_run",
+      "gpu_sessions_initialized": 0,
+      "reason": "No confirmed non-NVIDIA adapter was available; hardware acceptance is separate.",
+      "unverified": [
+        "WGPU dispatch and driver execution",
+        "WGPU performance",
+        "CUDA hardware",
+        "macOS Metal hardware"
+      ]
+    },
+    "checks": [
+      {
+        "command": "cargo test --offline --locked -p neura-runtime --features wgpu",
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 194,
+        "ignored": 2,
+        "log": "target/v6-validation/wgpu-runtime-tests.log"
+      },
+      {
+        "command": "cargo test --offline --locked -p neura-runtime --features wgpu --lib wgpu_backend::tests",
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 2,
+        "ignored": 0,
+        "log": "target/v6-validation/wgpu-unit-final.log"
+      },
+      {
+        "command": "cargo test --offline --locked -p neura-runtime --test portable_math",
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 6,
+        "ignored": 0,
+        "log": "target/v6-validation/portable-math-final.log"
+      },
+      {
+        "command": "cargo test --offline --locked -p neura-cli --bin neura lm_workflow::data::tests",
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 13,
+        "ignored": 0,
+        "log": "target/v6-validation/data-unit-final.log"
+      },
+      {
+        "command": "cargo clippy --offline --locked --workspace --features neura-cli/wgpu --all-targets -- -D warnings",
+        "status": "passed",
+        "exit_code": 0,
+        "log": "target/v6-validation/wgpu-clippy.log"
+      },
+      {
+        "command": "cargo clippy --offline --locked --workspace --all-targets -- -D warnings",
+        "status": "passed",
+        "exit_code": 0,
+        "log": "target/v6-validation/default-clippy.log"
+      },
+      {
+        "command": "cargo fmt --all --check",
+        "status": "passed",
+        "exit_code": 0,
+        "log": "target/v6-validation/fmt-final.log"
+      },
+      {
+        "command": "cargo build --offline --locked -p neura-cli",
+        "status": "passed",
+        "exit_code": 0,
+        "log": "target/v6-validation/cpu-final-build.log"
+      },
+      {
+        "command": "cargo build --offline --locked -p neura-cli --features wgpu",
+        "status": "passed",
+        "exit_code": 0,
+        "log": "target/v6-validation/wgpu-final-build.log"
+      },
+      {
+        "command": "target/v6-validation/neura-cpu-final.exe doctor --device cpu --json",
+        "status": "passed",
+        "exit_code": 0,
+        "log": "target/v6-validation/cpu-final-doctor.json"
+      },
+      {
+        "command": "target/v6-validation/neura-cpu-final.exe doctor --device wgpu-hybrid:0 --json",
+        "status": "passed_expected_rejection",
+        "exit_code": 1,
+        "diagnostic": "NR-DEVICE-006",
+        "log": "target/v6-validation/cpu-disabled-wgpu.json"
+      },
+      {
+        "command": "target/v6-validation/neura-wgpu-final.exe doctor --device cpu --json",
+        "status": "passed",
+        "exit_code": 0,
+        "log": "target/v6-validation/wgpu-cpu-doctor.json"
+      },
+      {
+        "command": "cargo build --release --offline --locked -p neura-cli",
+        "status": "passed",
+        "exit_code": 0,
+        "log": "target/v6-validation/cpu-release-build.log",
+        "confirmation_log": "target/v6-validation/cpu-release-confirm.log"
+      }
+    ],
+    "artifacts": [
+      {
+        "path": "target/v6-validation/neura-cpu-final.exe",
+        "profile": "debug",
+        "features": [],
+        "sha256": "BA63C8CDF73A65EDEA7A665A2108F65ECF654E5641A2CB2F3784020ED8FF4ED0"
+      },
+      {
+        "path": "target/v6-validation/neura-wgpu-final.exe",
+        "profile": "debug",
+        "features": [
+          "wgpu"
+        ],
+        "sha256": "14CB48C31AC0FB0BD4000DF5747A309033DEBDB8E876D64760B48EE46B4AC178"
+      },
+      {
+        "path": "target/v6-validation/neura-cpu-release-final.exe",
+        "profile": "release",
+        "features": [],
+        "sha256": "921fa2181549cb40446dd44fa5c169c4cd9bd1b8b009de0c32409d737ac38ee2"
+      }
+    ],
+    "notes": [
+      "Test counts refer to separate runs and overlap; they are not a count of unique tests.",
+      "WGPU uses CPU tensor storage and optimizer with GPU matrix products and their backward; hardware execution remains unverified.",
+      "The Naga shader validator and CPU-side strided materialization tests do not initialize GPU hardware.",
+      "BF16 CPU/WGPU paths use rounded BF16 operands/output with F32 accumulation and surrogate cast gradients."
+    ]
+  },
+  "lm_cpu_final": {
+    "status": "passed",
+    "binary_sha256": "ba63c8cdf73a65edea7a665a2108f65ecf654e5641a2cb2f3784020ed8ff4ed0",
+    "requested_device": "cpu",
+    "command_count": 49,
+    "binary_unchanged": true,
+    "cuda_initialization_attempted": false,
+    "cuda_exercised": false,
+    "report": "target/v6-validation/lm-extensions-cpu-final.json",
+    "cases": [
+      "byte",
+      "bpe",
+      "rope",
+      "rope-bf16"
+    ],
+    "adapter_training_resume_merge": true,
+    "scope": "small deterministic workflow/rounding fixtures; not a large-LLM quality or memory benchmark"
+  },
+  "lm_wgpu_build_cpu_execution": {
+    "status": "passed",
+    "binary_sha256": "14cb48c31ac0fb0bd4000df5747a309033debdb8e876d64760b48ee46b4ac178",
+    "requested_device": "cpu",
+    "command_count": 49,
+    "binary_unchanged": true,
+    "cuda_initialization_attempted": false,
+    "cuda_exercised": false,
+    "report": "target/v6-validation/lm-extensions-wgpu-cpu.json",
+    "cases": [
+      "byte",
+      "bpe",
+      "rope",
+      "rope-bf16"
+    ],
+    "adapter_training_resume_merge": true,
+    "scope": "small deterministic workflow/rounding fixtures; not a large-LLM quality or memory benchmark"
+  },
+  "lm_cpu_release": {
+    "status": "passed",
+    "binary_sha256": "921fa2181549cb40446dd44fa5c169c4cd9bd1b8b009de0c32409d737ac38ee2",
+    "requested_device": "cpu",
+    "command_count": 49,
+    "binary_unchanged": true,
+    "cuda_initialization_attempted": false,
+    "cuda_exercised": false,
+    "report": "target/v6-validation/lm-extensions-cpu-release.json",
+    "cases": [
+      "byte",
+      "bpe",
+      "rope",
+      "rope-bf16"
+    ],
+    "adapter_training_resume_merge": true,
+    "scope": "small deterministic workflow/rounding fixtures; not a large-LLM quality or memory benchmark"
+  },
+  "v5_compatibility": {
+    "status": "passed",
+    "fixture_options": {
+      "heads": 2
+    },
+    "legacy_project_bytes_equal_v5": {
+      "config.json": true,
+      "model.nr": true,
+      "documents.jsonl": true
+    },
+    "eight_update_manifest_equal_v5": true,
+    "v5_resume_equal_v6_continuous": true,
+    "legacy_evaluation": {
+      "backend_stats": {
+        "gpu_matmul_dispatches": 0,
+        "host_download_bytes": 0,
+        "host_upload_bytes": 0
+      },
+      "batch_size": 4,
+      "capabilities": {
+        "adapter": null,
+        "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+        "error_fallback": false,
+        "full_gpu_execution": false,
+        "matmul_backward_execution": "cpu",
+        "matmul_execution": "cpu",
+        "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+        "optimizer_execution": "cpu",
+        "other_operations_execution": "cpu",
+        "schema_version": 1,
+        "tensor_storage": "cpu"
+      },
+      "data_cache": {
+        "byte_limit": 276935580,
+        "documents": 3,
+        "format": "neura.lm.token-cache.v1",
+        "persistent_bytes": 1243,
+        "status": "reused",
+        "tokenized_documents": 0
+      },
+      "device": {
+        "backend": "candle-cpu",
+        "cuda_compiled": false,
+        "fallback_reason": null,
+        "ordinal": null,
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "document_boundaries_preserved": true,
+      "identity": "ed6d45b323d69f2573570c5d52bff292f7de60d702bfda9cab99ab4461d0c158",
+      "inference": {
+        "batch_calls": 2,
+        "cache_rebuilds": 0,
+        "cached_steps": 0,
+        "exported_logit_elements": 20480,
+        "prefill_calls": 0,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "mean_token_nll": 5.03114214840573,
+      "negative_log_likelihood_sum": 332.0553817947782,
+      "padding_excluded": true,
+      "perplexity": 153.1077846810216,
+      "perplexity_overflow": false,
+      "split": "validation",
+      "status": "evaluated",
+      "step": 8,
+      "tokenizer": "byte",
+      "tokens": 66,
+      "training_device": {
+        "backend": "candle-cpu",
+        "cuda_compiled": false,
+        "fallback_reason": null,
+        "ordinal": null,
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "uniform_byte_baseline_nll": 5.545177444479562,
+      "uniform_byte_baseline_perplexity": 256,
+      "uniform_token_baseline_nll": 5.545177444479562,
+      "uniform_token_baseline_perplexity": 256,
+      "vocab_size": 256,
+      "weights_only_load": false,
+      "windows": 5
+    },
+    "binary_sha256": "ba63c8cdf73a65edea7a665a2108f65ecf654e5641a2cb2f3784020ed8ff4ed0"
+  },
+  "legacy_first_six": {
+    "binary_sha256": "524439c93c189a5772ea944fc219a3541cdfcb43cac1bc4c13a6f62212f2e323",
+    "report": "target/v6-validation/legacy/20261113-01/summary.json",
+    "passed_gates": [
+      {
+        "name": "smoke",
+        "status": "passed",
+        "exit_code": 0,
+        "report_counts": {},
+        "report_collection_lengths": {
+          "mlp_predictions": 4,
+          "cases": 27
+        },
+        "report_sha256": "cdad3e137aa9033848bfbcb7cd76a10bd231136931e1a1c57260276263ce71e9"
+      },
+      {
+        "name": "verify_data_workflow",
+        "status": "passed",
+        "exit_code": 0,
+        "report_counts": {},
+        "report_collection_lengths": {
+          "checks": 55
+        },
+        "report_sha256": "8c1fee0a2a252b3713768c7583ce1252fb91cb95767be8651eabc21a8e3dbbeb"
+      },
+      {
+        "name": "verify_labeling_configuration",
+        "status": "passed",
+        "exit_code": 0,
+        "report_counts": {},
+        "report_collection_lengths": {
+          "assertions": 14
+        },
+        "report_sha256": "1f06ab1499ef1f72dadbe3ed5674cea8a912a5a328ec8b068412c3a5b4503b07"
+      },
+      {
+        "name": "verify_numerics",
+        "status": "passed",
+        "exit_code": 0,
+        "report_counts": {
+          "count": 10
+        },
+        "report_collection_lengths": {
+          "runs": 1,
+          "commands": 1,
+          "binaries": 1
+        },
+        "report_sha256": "6033ff5a33492836781e050c063dd4e3f9c5e875c5870cd6df9f3abb6bee68ae"
+      },
+      {
+        "name": "verify_accumulation",
+        "status": "passed",
+        "exit_code": 0,
+        "report_counts": {
+          "count": 10
+        },
+        "report_collection_lengths": {
+          "runs": 1,
+          "commands": 1,
+          "binaries": 1
+        },
+        "report_sha256": "1427efa61af77fd7ea2194b545565296ae3138d3ed133e1f49f0764a51d696d6"
+      },
+      {
+        "name": "verify_text_resume",
+        "status": "passed",
+        "exit_code": 0,
+        "report_counts": {
+          "assertion_count": 17
+        },
+        "report_collection_lengths": {
+          "assertions": 17,
+          "commands": 62
+        },
+        "report_sha256": "c6df24b80f23119d1035c966284dcef441298c3e7e4fbbc1c7c97fb7a0a8a5da"
+      }
+    ],
+    "note": "These six gates passed before final formatting and equivalent byte-reader lint changes; the later checkpoint provenance failure in this superseded report is rerun separately below."
+  },
+  "legacy_recovery_final": {
+    "status": "passed",
+    "binary": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\neura-cpu-final.exe",
+    "binary_sha256": "ba63c8cdf73a65edea7a665a2108f65ecf654e5641a2cb2f3784020ed8ff4ed0",
+    "commands": [
+      {
+        "name": "verify_checkpoint_recovery",
+        "argv": [
+          "C:\\Users\\mansu\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+          "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\scripts\\verify_checkpoint_recovery.py",
+          "--binary",
+          "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\neura-cpu-final.exe",
+          "--output",
+          "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\final-20261113-01\\01-verify_checkpoint_recovery.json"
+        ],
+        "script_sha256": "3ce1e62c6c27ae62af0573b28d23ffe7028c0d432f60ccf7963bb01c1903ca32",
+        "log": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\final-20261113-01\\01-verify_checkpoint_recovery.log",
+        "report": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\final-20261113-01\\01-verify_checkpoint_recovery.json",
+        "exit_code": 0,
+        "elapsed_seconds": 312.2348660000134,
+        "binary_sha256_after": "ba63c8cdf73a65edea7a665a2108f65ecf654e5641a2cb2f3784020ed8ff4ed0",
+        "log_sha256": "466c4ece18923404cb9204937589e4bf1bec57e1178506287ac89da9b31977ba",
+        "report_sha256": "aab2b61d0257d784559958bd701173d27af109df8a76af7c5bc373401cb724fc",
+        "report_status": "passed",
+        "assertion_count": 47,
+        "cli_command_count": 86,
+        "source_changes": [],
+        "status": "passed"
+      },
+      {
+        "name": "verify_custom_recovery",
+        "argv": [
+          "C:\\Users\\mansu\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+          "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\scripts\\verify_custom_recovery.py",
+          "--binary",
+          "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\neura-cpu-final.exe",
+          "--output",
+          "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\final-20261113-01\\02-verify_custom_recovery.json"
+        ],
+        "script_sha256": "2ed77eee64b4ad7f41b4fbe6efee506a21be9b95ac0bd655792f89d6979c4ce5",
+        "log": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\final-20261113-01\\02-verify_custom_recovery.log",
+        "report": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\final-20261113-01\\02-verify_custom_recovery.json",
+        "exit_code": 0,
+        "elapsed_seconds": 291.45875109999906,
+        "binary_sha256_after": "ba63c8cdf73a65edea7a665a2108f65ecf654e5641a2cb2f3784020ed8ff4ed0",
+        "log_sha256": "19eecf1d2b3046cce983fce748bd590096ed9b10ae935880887004a9a5922c00",
+        "report_sha256": "1ea0207f807f02c1e7b6d280f8e008fc1d2e348e49b810cab84db166d3383437",
+        "report_status": "passed",
+        "assertion_count": 56,
+        "cli_command_count": 88,
+        "source_changes": [],
+        "status": "passed"
+      }
+    ],
+    "reports": [
+      "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\final-20261113-01\\01-verify_checkpoint_recovery.json",
+      "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\final-20261113-01\\02-verify_custom_recovery.json"
+    ],
+    "counts": {
+      "verify_checkpoint_recovery": 47,
+      "verify_custom_recovery": 56
+    },
+    "assertion_count": 103,
+    "cuda_exercised": false,
+    "gates_passed": 2,
+    "binary_sha256_after": "ba63c8cdf73a65edea7a665a2108f65ecf654e5641a2cb2f3784020ed8ff4ed0"
+  },
+  "final_sources_match_both_recovery_snapshots": true,
+  "node": {
+    "status": "passed",
+    "scripts_passed": 4,
+    "node": "v24.15.0",
+    "scripts": [
+      {
+        "name": "media_capture_races",
+        "exit_code": 0,
+        "elapsed_seconds": 0.8533866000361741,
+        "script_sha256": "8294885b6354e682bf1fea5caa81a0bd61697da817151e91e614851eff469e62",
+        "log_sha256": "986a5164f8217e11126d602afcbac9dc799bcefb15238bd0bddf3f928559fa4f",
+        "log": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\node-20261113-01\\01-media_capture_races.log",
+        "output": "PASS seekCallbacksCannotPairOldTimeWithNewPixels\nPASS unresolvedSeekCannotFallBackToRequestedTimeWithOldPixels\nPASS navigationCancelsCaptureAndMakesQueuedWorkInert\n3/3 media capture race regressions passed (actual HTML functions; controlled callbacks).\n"
+      },
+      {
+        "name": "labeling_configuration_helpers",
+        "exit_code": 0,
+        "elapsed_seconds": 1.0715839999029413,
+        "script_sha256": "7b7ae0cecfff8c61d5cc68489a287fb104794c3a21c65ff78bd016a91c9565c3",
+        "log_sha256": "fd5c6e3881add70439ed6977bb233c35bb7faa5776afdac35863bfff382cdc22",
+        "log": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\node-20261113-01\\02-labeling_configuration_helpers.log",
+        "output": "PASS prospectiveRenamedLabelsAreBudgetedBeforeMutation\nPASS prettySaveOverflowIsRejectedEvenWhenRequestFits\nPASS colorsRequireStringsAndOptionalVectorsRejectNull\nPASS swapThenReorderRenamesRecordsEvenWithIdenticalConfigurationAndSupportsUndo\n4/4 configuration helper regressions passed.\n"
+      },
+      {
+        "name": "video_track_math",
+        "exit_code": 0,
+        "elapsed_seconds": 0.274337200098671,
+        "script_sha256": "8c4180fcd6274798935fcfe91ad5a7271c9335016dd4a96be4b4dbf0635d7728",
+        "log_sha256": "18aacf69d045e45ff80f29dbbb6f4e7840492fec1377ba23edead43b696974ed",
+        "log": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\node-20261113-01\\03-video_track_math.log",
+        "output": "PASS heldEdgeTrimKeeps256PositionsAndAllCoordinates\nPASS slopedBoundaryTrimPreservesMotionAndExclusiveEnd\nPASS trimWithoutRemainingAnchorsHoldsHeadAndTailGeometry\nPASS cancelAcrossSamplesDoesNotLeakSharedAnnotationSelection\n4/4 video track helper regressions passed (actual HTML functions).\n"
+      },
+      {
+        "name": "label_studio_refresh",
+        "exit_code": 0,
+        "elapsed_seconds": 0.16560319997370243,
+        "script_sha256": "9a0aa27052abe8b919b1e2ce0814ca74d5edc680af681f83ed839f485767ee25",
+        "log_sha256": "8e074c5919ff378d6aed1f52048a34127183d6b57ad3c1a4d14524c326b22e34",
+        "log": "C:\\Users\\mansu\\OneDrive\\Документы\\GitHub\\Neura\\target\\v6-validation\\legacy\\node-20261113-01\\04-label_studio_refresh.log",
+        "output": "PASS: refresh preserves concurrent annotation/configuration/history edits, serializes requests and releases failures\n"
+      }
+    ]
+  },
+  "schemas": {
+    "status": "passed",
+    "device_schema_cases": 44,
+    "workflow_yaml_parse": "passed"
+  },
+  "hardware": {
+    "nvidia_cuda": "not_run",
+    "wgpu_gpu": "not_run",
+    "linux_macos_ci": "configured_not_run_locally"
+  },
+  "limitations": [
+    "WGPU executes matmul and its derivatives on GPU but stores tensors and executes other operations/AdamW on CPU.",
+    "BF16-rounded uses f32 public storage and dtype-cast surrogate gradients; it is not complete mixed-precision training.",
+    "LoRA trains f32 Q/V adapters on Neura-generated models; external pretrained import and adapter-only export are future work.",
+    "Long context uses quadratic attention and rebuilds KV cache when the bounded window slides.",
+    "Toy deterministic workflow checks do not establish large-model quality, hardware speed or memory fit."
+  ],
+  "superseded_attempts": [
+    {
+      "report": "target/v6-validation/lm-extensions-cpu.json",
+      "reason": "A resume command exceeded its wall-clock timeout; unchanged rerun passed all 49 commands in about 61 seconds. No conclusion about the interruption cause is asserted."
+    },
+    {
+      "report": "target/v6-validation/legacy/20261113-01/07-verify_checkpoint_recovery.json",
+      "reason": "All 47 functional assertions passed, but source-integrity check rejected concurrent formatting changes. Repeated after source freeze."
+    }
+  ],
+  "source_sha256": {
+    ".github/workflows/ci.yml": "4296bb798b8cf7cfbe296131ab1333513fe2394c92c32c9956b4ad06aa6f7cfa",
+    ".github/workflows/cuda.yml": "54f1936d1b0d1573c8fbe9b9a96897178225c227d66ec9025b8a186f3ad69be8",
+    ".github/workflows/wgpu.yml": "476d4a0028dc8dea8590bc67686757deaea76df717e190fba1e4b2d5501a8c00",
+    "Cargo.lock": "393f1eb60d21e848140b507620c2e80743142945a2cbc000745805953037fbf1",
+    "Cargo.toml": "6c96d238d704dd5e024a9826dbe096e04698f312f1e2a54e4b01ec95a6999df9",
+    "crates/neura-cli/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-cli/Cargo.toml": "965c8d4a29272c040f26e3dde7c03abd11ff5a27f714b838c69d642a2719ad2f",
+    "crates/neura-cli/src/checkpoint_journal.rs": "16d974c13fd74e3440ec7455852aad06c1046fcabdf3f886c7948074af1603be",
+    "crates/neura-cli/src/custom_model.rs": "42680c05db48154fb66479e088273ca6d8b7a432aa8db218c6fe650289858e70",
+    "crates/neura-cli/src/custom_model_state.rs": "27433d98a24eab1d8d60e117f202e19f4a16addb005dfda9b37a06ed684a3c6b",
+    "crates/neura-cli/src/data_workflow.rs": "8551f5a7bb995b6e386461fe4aed8bce5722e3fae8a0dc41a98adbbfa836b7f7",
+    "crates/neura-cli/src/label_server.rs": "cf202f6adfae50824c0e4a93cef5e958551802a682a7ada127fa6b347a903fee",
+    "crates/neura-cli/src/lm_workflow/adapters.rs": "805da3daca25e1861edd1b53b65ec324807da4648cf5903345bc8bb781b72104",
+    "crates/neura-cli/src/lm_workflow/architecture.rs": "0d12abc2d529895320c7e0f6990b4e9ba539624778bbd5a0fa35b04181edfe2a",
+    "crates/neura-cli/src/lm_workflow/data.rs": "61d7bac37e0e18bcbd73d91e52ee19f45b8c2ab4c1c74211922369ffc8ada95a",
+    "crates/neura-cli/src/lm_workflow/data_cache.rs": "1a3fbf844486172451facfcbb026ed50414e678d2dd52dfd52aadb9d03ae1577",
+    "crates/neura-cli/src/lm_workflow/inference.rs": "b956373a91f2524fc16a1d15cc8b342597a83e64c0608e872124959e90ccb32f",
+    "crates/neura-cli/src/lm_workflow/retention.rs": "f4957d8f20dad6359be0a4f872647eefb0b9a68a55ee1c653f20a2ade515ea5d",
+    "crates/neura-cli/src/lm_workflow.rs": "c89e2d8ea25b471830f26dbd1b812ac3dfeaab615a9522fac189dc4b40fe9d50",
+    "crates/neura-cli/src/main.rs": "1d239228c233af04f64c910beb7680fbc57093419d27eb97e4fa001e25a6d53f",
+    "crates/neura-cli/src/project.rs": "fc3c32cf15fa984be2410680de5bfba56667fe87fb570ef840f77361118eb626",
+    "crates/neura-cli/src/source_input.rs": "e8f54c7d38f665ce0489928a629fff4fc39f1d515d5c011b4ec5c0f93e904712",
+    "crates/neura-cli/src/text_workflow.rs": "559837223531cc5d317fc71be87a122031d4c53f5d8db273eaacdbe989409c2c",
+    "crates/neura-cli/tests/checkpoint_recovery.rs": "27aba8a0c7e22350c4e6859da299c71f1f413215edaca1b1262b66db2614ad39",
+    "crates/neura-cli/tests/custom_recovery.rs": "ea2f9a70b5074bf4d7e50fdba157d617b00456ea6b6fa08a72ad815a3f3b43c4",
+    "crates/neura-cli/tests/custom_trainer.rs": "4906d91e805df9077353d515ea9854326429e2c78f361b0515e3846b43f9d4d4",
+    "crates/neura-cli/tests/devices.rs": "ac4e8a8bf0c45635ed153b1f4d9802858dda11a79962d34e4be8ded1eac0d922",
+    "crates/neura-cli/tests/end_to_end.rs": "9b5b55ebcb2df51fa70fea8683223ed5472a5d2e87ae1e4631c2efef843e8df7",
+    "crates/neura-cli/tests/lm_adapters.rs": "fab75d9a0ad0962488cc034fa416263a977e27338121d4df21c24414d30eee67",
+    "crates/neura-cli/tests/lm_checkpoint_policy.rs": "3eabf6d5df63ae2c675f50f53e6b115f52c6a58a36203d4c2c1ddb7197f48df6",
+    "crates/neura-cli/tests/lm_data_cache.rs": "161557a53547db191df8b5351b57a0162195b32dcecdba81d2b1f1b687aba224",
+    "crates/neura-cli/tests/lm_scaling.rs": "89d5abc27ef096e54990862af23142f0779ba847f2a39a8102a805c3a2fa85bb",
+    "crates/neura-cli/tests/lm_workflow.rs": "73d007ad2089ba7ef8060261e183aca73c28bfc0e36711d6d2d88a7e9c090406",
+    "crates/neura-cli/tests/output_io.rs": "0b88b8ba96723dc8093a29b1c4fe9c61cc46d1b96746ed3d8785ef637dc1f852",
+    "crates/neura-cli/tests/project_names.rs": "5da273e32fa80aab07490239e1ab8bf3cdfa1c0ca1cd6aa39c5c73a6b9e89442",
+    "crates/neura-cli/tests/text_accumulation.rs": "a3f41c280970fb1432ab72a919d97e7ae094bafcf297e33feef85a4ade40d76b",
+    "crates/neura-cli/tests/text_boundaries.rs": "eb5b63dd59075a438b32c36a0088ae6cf7722cb4e4eb589d637d8abad3b24882",
+    "crates/neura-cli/tests/text_resume.rs": "4d025af85b5163446ee782b84590c54483663e142ef3e64fa62d131bc357f9d6",
+    "crates/neura-cli/tests/text_workflow.rs": "648934ce510248e32d0e7388d8a3bac02ff0ef9ed30743643c5fd3fbadea2fb8",
+    "crates/neura-cli/tests/training_stream.rs": "cbdc19bd3776ef876645504792d96567303f3000aa8c1de1b35e7e21a4744079",
+    "crates/neura-cli/tests/transformer_example.rs": "4eea1ad480ead599dd32406d25cec100bfe5edff7526278c388b9c5ab94cfce9",
+    "crates/neura-core/Cargo.toml": "12aab23f0a3adefdd5f928b1ad037db7b3d369eb6a661577c78d8b1939377d3a",
+    "crates/neura-core/src/ast.rs": "5accf7958f573f73ee8060d459dfd4fe30b3f0d0189fe21c7d5738e53a2f5560",
+    "crates/neura-core/src/builtins.rs": "f5d83b313a03cdddbb666f590332fc7007160d7163ab2e45a1a55c3b03fd5d6f",
+    "crates/neura-core/src/check.rs": "37a29aaa8e9d882c079d299ce2481685148cdabf6012869878e3d86c861fb791",
+    "crates/neura-core/src/diagnostics.rs": "024cad84449ef8691a54844e8bdaa9a2dee6b72bff63545f04dcdf3f048b89ec",
+    "crates/neura-core/src/lexer.rs": "bf9a49868752ebf5794f3ab59b2fb1e99ac3f7e3cdeddb752bdc860f33a79750",
+    "crates/neura-core/src/lib.rs": "cc5c897ca95a1b61b82391cd0aa2c31ccff0eb08ac103c7db3cdb66d2e3040c9",
+    "crates/neura-core/src/modules.rs": "bfaf6bace2d6e0b69d5500488b18a6e1a25aef693529514f8da32ad19ff5ebdc",
+    "crates/neura-core/src/parser.rs": "410fe49405caf4108981359bdf68761b035a58de8734e2a3723173756c738e2d",
+    "crates/neura-core/tests/gradient_accumulation.rs": "8141ffd01be5149c136be76644bc7c4ca8d5812b9315b4640093c7b38778be53",
+    "crates/neura-core/tests/training_ops.rs": "063cce76e3bdc531aec7fa25103b2c6aeee7b15b32c3c00097faca5e03963186",
+    "crates/neura-core/tests/type_aliases.rs": "79c4b8a60881880729d0fbb53ebc171cfabe50a476ebf758a08fb2713d26c02b",
+    "crates/neura-data/Cargo.toml": "6c229984106995bac5830bf54a446dacdd4cc8d423678675350ebced9b8b6106",
+    "crates/neura-data/src/annotations.rs": "9dc7452409a914e450dba7b2dfe24734351b807343485a9f03f26a5c2b4a855c",
+    "crates/neura-data/src/csv.rs": "e6bd4785a5c2f7c96d424e677a8e97ce0a1709c3c3f268e29ef8c1211cfc52af",
+    "crates/neura-data/src/lib.rs": "80164e64dcf08c6677f461f891cc3e9c28e6829473574ba19de0ead349cf2530",
+    "crates/neura-data/src/source.rs": "367d90c2ab7f1dac9fa98660903b260dd5284442b2ea553d55e0ca7e938aece0",
+    "crates/neura-data/src/text.rs": "72504daf3ffd41afe1fe8e33bd2cf65407ecc8a563f3c54c49824fb5f18b3787",
+    "crates/neura-data/src/tokenizer.rs": "e4203a3a743096078baa1295e048eb32cbca070b521f36ca825815ee1f272b5e",
+    "crates/neura-data/tests/csv_stream.rs": "37530e41782fc0b1b07fd390b342f122f54f45e5d13f42471f92b3060d636586",
+    "crates/neura-data/tests/source_stream.rs": "e367bc48666627d617f459563084f5a4dbb520d0a0ad0717e77c4d9d773cf90b",
+    "crates/neura-data/tests/text_prepare.rs": "9cca51f24c07b02d8f8b62dee92e5fbac646923df24be4428233efdeab1def51",
+    "crates/neura-runtime/build.rs": "f6c76047aaf1337b260ba93c3fd06548f5fa384852cbd82b29878adab69ea2cf",
+    "crates/neura-runtime/Cargo.toml": "2bdd890424d35006a5776a858e5139a81cdb8dac15ea8f8b92c4557ee2c63c69",
+    "crates/neura-runtime/src/backend.rs": "ef5bbc7fe3da239a52c7bba38801ab01417c64c4107f42973ba2c27ea40e7956",
+    "crates/neura-runtime/src/checkpoint.rs": "8e6766c8c6a39467788ebb52649509862a7749d549db0c4a5499664f332dfedc",
+    "crates/neura-runtime/src/device.rs": "631843a7f89a861542f59e323c9248554503a514c03e33cd1338e4c631436645",
+    "crates/neura-runtime/src/interpreter/binary_checkpoint_ops.rs": "a952a3db5c17094368c7f7c139225f2b3c5db571b2e5287aa3bb4a718d789232",
+    "crates/neura-runtime/src/interpreter/checkpoint_ops.rs": "c941eea760eed98549549fa8bdaebdee5e17d176018cb40b7108eeca0bbac9a8",
+    "crates/neura-runtime/src/interpreter/host_io.rs": "7783f31b05eeeed9e31c7cfb93d9786d106be33d8cf4440b4d908e529f7bcc2d",
+    "crates/neura-runtime/src/interpreter/ml_ops.rs": "b8d687229c6900de8227e59d2d8688d35258e0d2a64fa52c05034b9a182620ce",
+    "crates/neura-runtime/src/interpreter/observability.rs": "178d688688f7e27c7cc084322141736169ddd7ea983ab61c73508ecddff1e011",
+    "crates/neura-runtime/src/interpreter/parameter_tree.rs": "4c6bdafe6b602352edf9770aa37b2315a15dbae4c6683e25bd3650ae2e3cddfd",
+    "crates/neura-runtime/src/interpreter/sequence_ops.rs": "98095a7a826f33766bd0bd46dfe3544c33e627964c5689b57532173365ae4d70",
+    "crates/neura-runtime/src/interpreter/text_ops.rs": "2d53858209e81448a655a5432772255c122142df523af59285d6918bfc1ce338",
+    "crates/neura-runtime/src/interpreter.rs": "4d6a90e144394c3ab118d6843c12c1f65d8883da86df906cff0ef4537586a1aa",
+    "crates/neura-runtime/src/io.rs": "568435928e4b3bb6d663f97fd258f1d8df485a08d98b220681a7d997a8c7c6e3",
+    "crates/neura-runtime/src/lib.rs": "9382b96e4cecb67d7618f8f6c7d0e451b30a54cb85bd6a3e6f4ccb4f74cacd08",
+    "crates/neura-runtime/src/ml.rs": "da91cf3ccf4397a086db9f1f4b9e411af4b6e9fc0e9b57ed62b008bde5b6ae59",
+    "crates/neura-runtime/src/optimizer.rs": "5101ce11e617fc905981c33bbfe605b9daf322a13bcd1538ce7d38e24ac87b07",
+    "crates/neura-runtime/src/params.rs": "74193997d11fdf1892b8855b2ef944819ac268411ff92c80b5bf87b9a2e8ae0c",
+    "crates/neura-runtime/src/resident.rs": "924b8a8601daba13d7c74dcb315748d03627c0bb777333520d659b98b4aac9bb",
+    "crates/neura-runtime/src/rng.rs": "5faddfbf08cee9295226b34fcd79fe9b38723c8db8a6142856a1acad099df777",
+    "crates/neura-runtime/src/rope.rs": "584e6b50642b7ea03b54d51ca6ec565e34036d2024bae0fded8854a85ebf6276",
+    "crates/neura-runtime/src/state.rs": "103c07156e857338e2156fa724625214d20d17ad96eb630bd3f69adf7621c747",
+    "crates/neura-runtime/src/tensor.rs": "637801baa9dbe783af2aad83f23c461cfa764ed7f55146216a912e6946be336e",
+    "crates/neura-runtime/src/training.rs": "f55821d0a487de4ce8cbd4d5fa9f2621bdb9e05b2c45ee3eed4f9ec08981507c",
+    "crates/neura-runtime/src/wgpu_backend.rs": "0f009a6271462cd1b70e5575ccf85a5ae5d84d552c1da703d3802379b0b9508b",
+    "crates/neura-runtime/tests/accumulation.rs": "df9b0bfca37c29af3b5917b2830a74cc2808a3c2f53977a379697528d3988df8",
+    "crates/neura-runtime/tests/backend_capabilities.rs": "9855cef224964b95035e28aa5c1086f5496df9e534fead22d8208952b6b00cb8",
+    "crates/neura-runtime/tests/binary_checkpoints.rs": "34d26de0802a74a732211b57568a1e09b3c26211de3564754deb81ea6f7f2181",
+    "crates/neura-runtime/tests/checkpoint_resume.rs": "435429d3f4b6c572f012b77e641e7ca8e98ec59d65466a63bdfb4a9895a17c48",
+    "crates/neura-runtime/tests/csv_data.rs": "389a920da122c500fd15fc3b5a1bff156018ad71ef4e475427c2a4920cd9ffaa",
+    "crates/neura-runtime/tests/cuda_parity.rs": "2eca52134961473f61541c6fa93ef545fc9d790ee0552d3c76575abd5dc2ea87",
+    "crates/neura-runtime/tests/device_sessions.rs": "c87e35ee40f615b3d6f3db836fad9c6e65d8f108b206a80a13701286949d9315",
+    "crates/neura-runtime/tests/ml_io_negative.rs": "77248c478d23bd490b706ff7f5abdd43c48534767a453b5d31c43ba7ffd812e3",
+    "crates/neura-runtime/tests/ml_numerics.rs": "d1da818cc578bcb6169959bec463a6687d8d544795e2d68fa9759a842dee2fbd",
+    "crates/neura-runtime/tests/modules.rs": "d933cba60eb10b57dc9e6b723c65cbea24a58c42d560737ced4547a4c5667ff6",
+    "crates/neura-runtime/tests/params.rs": "f2e3e2c94b2f2347739f825ba75d399deab77b021d318b12a508372f711b4e85",
+    "crates/neura-runtime/tests/portable_math.rs": "ea42471cb30791ee1214778ff13c57493656f92c331c3acb9a9dbd98a7cf5424",
+    "crates/neura-runtime/tests/prediction.rs": "590fb3277da6a0b6dfc1fc3f0104bdb5ae6739c9b3dc19bc57cde7adc70d2fd3",
+    "crates/neura-runtime/tests/resident_sessions.rs": "106173a4f0ff1d27e443c4e1ebc698d4290ffd5c39fff85a10905c1145250ece",
+    "crates/neura-runtime/tests/runtime_extensions.rs": "0a32d8581a3378442383d165281d844a1fab33acc5057ba8b1fc053459042372",
+    "crates/neura-runtime/tests/scalar_budget.rs": "f4785e78f5ad0a63291421f20039e3630708028a5bcb1b4aa76afc0475fdb651",
+    "crates/neura-runtime/tests/sequence_ops.rs": "a6bbda03d2128673055b1992af897fbd3ce4b744b7c071b276f517c4f7a8f12e",
+    "crates/neura-runtime/tests/text_device_parity.rs": "513200a94b38d41d67cadd048621e0f10678edc51b51ab03adb7ab6e02292a69",
+    "crates/neura-runtime/tests/training_core.rs": "d5b8d3c7daeb2a8e380521139e207bd5ac6606e6b5f0918e2f235b921d51d924",
+    "crates/neura-runtime/tests/unified_data.rs": "b93d7ccdc975b60f529478efa22dd91847e722bf09ea870543a46bb363b36ab9",
+    "crates/neura-runtime/tests/value_resources.rs": "a343cdf8bfd761fdf8973c3136b866ce97a4472323df58ead8c09c0d768ae1d4",
+    "crates/neura-runtime/tests/wgpu_hybrid.rs": "52360db715b0573296125ed6d29e4afd08c3f6d4d6417b5187de49046bfe10d2",
+    "rust-toolchain.toml": "638924b15afb3b6f88b83713e356162659987378c6731a2ea3403b90e31ae0eb",
+    "scripts/benchmark_data.py": "edd9431a658d53956eaa664d10d81afac0e16bb36090730adc3a43d098dd4193",
+    "scripts/benchmark_training.py": "324a51cae66b2130ade9877eeaea25146ddd79a1b4bfbefa17ac60298778a265",
+    "scripts/smoke.py": "7ae1595faa2edf861de65df262d4b8b969bd1bb3fe0f448208fa5520ce4bc3ad",
+    "scripts/verify_accumulation.py": "537ddbd4014459152e0dd743990247e9dbb7308e91fa2f9e0e09b41c3dc07f2f",
+    "scripts/verify_checkpoint_recovery.py": "3ce1e62c6c27ae62af0573b28d23ffe7028c0d432f60ccf7963bb01c1903ca32",
+    "scripts/verify_cuda.py": "37cca4eb9f58eba61f1e3b5477b218fdb1d5f2836a1e536852bffdb4fe7ac7e6",
+    "scripts/verify_custom_recovery.py": "2ed77eee64b4ad7f41b4fbe6efee506a21be9b95ac0bd655792f89d6979c4ce5",
+    "scripts/verify_custom_trainer.py": "88323eacfbaaf970be980634809ccdd6e933543d752e389c6fcb662a4c808728",
+    "scripts/verify_data_workflow.py": "dc16162c89db7f35c062a4c63587e37cf84b594bef6bfcd770e783e9024f8856",
+    "scripts/verify_device_execution.py": "41232994f6274a92de391fa6fd486f7d6b41ca70d61ac1831c9f630841272828",
+    "scripts/verify_labeling_browser.py": "57ce20b7a5283b495568cfdf4205a00a0ae49ecadcdc44cd590ca3d49f49d108",
+    "scripts/verify_labeling_configuration.py": "1697ea2d8c3a5a50a2e51867a4ea18ac58712a2dacdb241ad6a4b65b34d44bda",
+    "scripts/verify_lm_extensions.py": "015004459b2254bbaf5fa9b4c2c3668e44d02527289ed84f683eccf608022b50",
+    "scripts/verify_numerics.py": "f3b99d05589e94a8e9d187750ba7df1bccc010f0ba2e4134042922165e34c74d",
+    "scripts/verify_text_resume.py": "7b907410ed168ff6df36d9dd71155578ccc8f87d5d0b5a6feb1e85c0ad642f6e",
+    "scripts/verify_text_workflow.py": "c12fdd99f7928024f115715b693ca5d6c870d1c83b8365b119af511c3075c055",
+    "scripts/verify_training_core.py": "48e1a59dd938384ed408352a00aa781fa762e61a0f96a852c61b99dbbd38f45e",
+    "spec/annotation-project.schema.json": "505766a0c141e5eae4c5c964df376dff571103a83263aa690f9e8912ff7cf43b",
+    "spec/annotation-proposal.schema.json": "e2a4251757b4ee70c08a3e224081d9b97f3052a59fb8a5440434d4162bfee851",
+    "spec/check-summary.schema.json": "fd7398af181cee7a964785d5531c90f7cc0ec233764f70d9e17a9b357ce28002",
+    "spec/checkpoint-generation.schema.json": "d5ba1a43e8188091717154b8474205ddcf850083826cc1cdc340459095912014",
+    "spec/checkpoint-journal.schema.json": "72f3db2461583f538341da7e1716f85b7ba33a0f0976be82e652660bad597fb6",
+    "spec/diagnostic.schema.json": "594318e62942ec70c97ee4a87be9961d7825ca7ca0391b48dbabf02a4e467100",
+    "spec/labeling-profile.schema.json": "16a54e9461f7a04e87685eb48eb2600af364cfdc06466da3f0d0b7714cc00090",
+    "spec/model-checkpoint-journal.schema.json": "5c2e23ab1ff76547d4d90d407b591f4075f89674086ce3693fc7381497e81fc6",
+    "spec/model-run.schema.json": "7ff4411c1534c4cf5fbcc3c25f0d81754fc0fabc7c71fad6af323a7e18706310",
+    "spec/project-created.schema.json": "e122a4490936a5e9faf1ff8f11e2179a90112456bf2a24773bc44adad236acdf",
+    "spec/runtime-metric.schema.json": "40b92accb2f4488f9f8543c051c24c0edaef8b0497fa5da5298d028ecdabd8cd",
+    "spec/text-dataset.schema.json": "c93b02b66a2d4ccd7796dd3326998c01b5d09f99bb7903b102af8b1f012f5f1e",
+    "spec/text-run.schema.json": "1fb876598b1a7bad4225418d33b3277cc3648a891ae76e5c777986a32109df3d"
+  }
+}

@@ -1,6 +1,8 @@
 //! One explicit device selection per session; no fallback during execution.
 use crate::{
-    ExecutionLimits, ExecutionOptions, RuntimeObserver, TensorData, interpreter::Interpreter,
+    ExecutionLimits, ExecutionOptions, RuntimeObserver, TensorData,
+    backend::{BackendCapabilities, BackendStats, MatmulExecutor},
+    interpreter::Interpreter,
     reject_imports,
 };
 use candle_core::Device;
@@ -10,6 +12,7 @@ use serde_json::json;
 use std::{fmt, str::FromStr, sync::Arc};
 
 pub const CUDA_COMPILED: bool = cfg!(feature = "cuda");
+pub const WGPU_COMPILED: bool = cfg!(feature = "wgpu");
 const MAX_CUDA_ORDINAL: usize = i32::MAX as usize;
 const MAX_FALLBACK_BYTES: usize = 4096;
 
@@ -21,6 +24,9 @@ pub enum DeviceRequest {
     Cuda {
         ordinal: usize,
     },
+    WgpuHybrid {
+        ordinal: usize,
+    },
 }
 
 impl DeviceRequest {
@@ -29,6 +35,7 @@ impl DeviceRequest {
             "cpu" => Ok(Self::Cpu),
             "auto" => Ok(Self::Auto),
             "cuda" => Ok(Self::Cuda { ordinal: 0 }),
+            "wgpu-hybrid" => Ok(Self::WgpuHybrid { ordinal: 0 }),
             _ => {
                 if let Some(number) = value.strip_prefix("cuda:")
                     && !number.is_empty()
@@ -38,9 +45,17 @@ impl DeviceRequest {
                 {
                     return Ok(Self::Cuda { ordinal });
                 }
+                if let Some(number) = value.strip_prefix("wgpu-hybrid:")
+                    && !number.is_empty()
+                    && number.bytes().all(|byte| byte.is_ascii_digit())
+                    && let Ok(ordinal) = number.parse::<usize>()
+                    && ordinal <= MAX_CUDA_ORDINAL
+                {
+                    return Ok(Self::WgpuHybrid { ordinal });
+                }
                 Err(problem(
                     "NR-DEVICE-001",
-                    "Device must be cpu, auto, cuda, or cuda:N with a nonnegative driver ordinal",
+                    "Device must be cpu, auto, cuda:N, or wgpu-hybrid:N with a nonnegative ordinal",
                     json!({"requested":value}),
                 ))
             }
@@ -59,6 +74,7 @@ impl fmt::Display for DeviceRequest {
             Self::Cpu => f.write_str("cpu"),
             Self::Auto => f.write_str("auto"),
             Self::Cuda { ordinal } => write!(f, "cuda:{ordinal}"),
+            Self::WgpuHybrid { ordinal } => write!(f, "wgpu-hybrid:{ordinal}"),
         }
     }
 }
@@ -115,6 +131,12 @@ pub fn validate_device_info(info: &DeviceInfo) -> Result<(), Diagnostic> {
                     .ordinal
                     .is_some_and(|ordinal| ordinal <= MAX_CUDA_ORDINAL)
         }
+        "wgpu-hybrid" => {
+            info.backend == "candle-cpu+wgpu-matmul"
+                && info
+                    .ordinal
+                    .is_some_and(|ordinal| ordinal <= MAX_CUDA_ORDINAL)
+        }
         _ => false,
     };
     let request_valid = match requested {
@@ -124,13 +146,20 @@ pub fn validate_device_info(info: &DeviceInfo) -> Result<(), Diagnostic> {
                 && info.ordinal == Some(ordinal)
                 && info.fallback_reason.is_none()
         }
+        DeviceRequest::WgpuHybrid { ordinal } => {
+            info.selected == "wgpu-hybrid"
+                && info.ordinal == Some(ordinal)
+                && info.fallback_reason.is_none()
+        }
         DeviceRequest::Auto if info.selected == "cuda" => {
             info.ordinal == Some(0) && info.fallback_reason.is_none()
         }
-        DeviceRequest::Auto => info
-            .fallback_reason
-            .as_ref()
-            .is_some_and(|reason| !reason.trim().is_empty() && reason.len() <= MAX_FALLBACK_BYTES),
+        DeviceRequest::Auto => {
+            info.selected == "cpu"
+                && info.fallback_reason.as_ref().is_some_and(|reason| {
+                    !reason.trim().is_empty() && reason.len() <= MAX_FALLBACK_BYTES
+                })
+        }
     };
     if !selection_valid || !request_valid {
         return Err(invalid());
@@ -145,35 +174,52 @@ pub fn validate_device_info(info: &DeviceInfo) -> Result<(), Diagnostic> {
 pub struct ExecutionSession {
     pub(crate) device: Device,
     pub(crate) resident_identity: Arc<()>,
+    pub(crate) matmul: MatmulExecutor,
     info: DeviceInfo,
 }
 
 impl ExecutionSession {
     pub fn new(request: DeviceRequest) -> Result<Self, Diagnostic> {
-        if let DeviceRequest::Cuda { ordinal } = request
+        if let DeviceRequest::Cuda { ordinal } | DeviceRequest::WgpuHybrid { ordinal } = request
             && ordinal > MAX_CUDA_ORDINAL
         {
             return Err(problem(
                 "NR-DEVICE-001",
-                "CUDA ordinal exceeds the driver ordinal range",
+                "Device ordinal exceeds the supported ordinal range",
                 json!({"requested":request.to_string()}),
             ));
         }
-        let (device, fallback_reason) = match request {
-            DeviceRequest::Cpu => (Device::Cpu, None),
-            DeviceRequest::Cuda { ordinal } => (initialize_cuda(ordinal)?, None),
+        let (device, fallback_reason, matmul) = match request {
+            DeviceRequest::Cpu => (Device::Cpu, None, MatmulExecutor::Candle),
+            DeviceRequest::Cuda { ordinal } => {
+                (initialize_cuda(ordinal)?, None, MatmulExecutor::Candle)
+            }
+            DeviceRequest::WgpuHybrid { ordinal } => (Device::Cpu, None, initialize_wgpu(ordinal)?),
             DeviceRequest::Auto => match initialize_cuda(0) {
-                Ok(device) => (device, None),
-                Err(error) => (Device::Cpu, Some(bounded_reason(error.message.as_str()))),
+                Ok(device) => (device, None, MatmulExecutor::Candle),
+                Err(error) => (
+                    Device::Cpu,
+                    Some(bounded_reason(error.message.as_str())),
+                    MatmulExecutor::Candle,
+                ),
             },
         };
         let cuda = device.is_cuda();
         let info = DeviceInfo {
             requested: request.to_string(),
-            selected: if cuda { "cuda" } else { "cpu" }.into(),
-            ordinal: if cuda {
+            selected: if matmul.is_hybrid() {
+                "wgpu-hybrid"
+            } else if cuda {
+                "cuda"
+            } else {
+                "cpu"
+            }
+            .into(),
+            ordinal: if cuda || matmul.is_hybrid() {
                 Some(match request {
-                    DeviceRequest::Cuda { ordinal } => ordinal,
+                    DeviceRequest::Cuda { ordinal } | DeviceRequest::WgpuHybrid { ordinal } => {
+                        ordinal
+                    }
                     _ => 0,
                 })
             } else {
@@ -181,18 +227,34 @@ impl ExecutionSession {
             },
             fallback_reason,
             cuda_compiled: CUDA_COMPILED,
-            backend: if cuda { "candle-cuda" } else { "candle-cpu" }.into(),
+            backend: if matmul.is_hybrid() {
+                "candle-cpu+wgpu-matmul"
+            } else if cuda {
+                "candle-cuda"
+            } else {
+                "candle-cpu"
+            }
+            .into(),
         };
         validate_device_info(&info)?;
         Ok(Self {
             device,
             info,
             resident_identity: Arc::new(()),
+            matmul,
         })
     }
 
     pub fn info(&self) -> &DeviceInfo {
         &self.info
+    }
+
+    pub fn capabilities(&self) -> BackendCapabilities {
+        self.matmul.capabilities(self.device.is_cuda())
+    }
+
+    pub fn backend_stats(&self) -> BackendStats {
+        self.matmul.stats()
     }
 
     pub fn synchronize(&self) -> Result<(), Diagnostic> {
@@ -252,6 +314,7 @@ impl ExecutionSession {
     ) -> Result<String, Diagnostic> {
         reject_imports(source, program)?;
         let runtime = Interpreter::with_device(source, program, options.limits, &self.device)
+            .with_matmul_executor(self.matmul.clone())
             .with_tensor_limit(options.max_tensor_elements);
         let result = match observer {
             Some(observer) => runtime.with_observer(observer).run()?,
@@ -273,6 +336,7 @@ impl ExecutionSession {
     ) -> Result<TensorData, Diagnostic> {
         reject_imports(source, program)?;
         let result = Interpreter::with_device(source, program, limits, &self.device)
+            .with_matmul_executor(self.matmul.clone())
             .call_tensor(name, input)?;
         self.synchronize()?;
         Ok(result)
@@ -291,6 +355,36 @@ fn bounded_reason(message: &str) -> String {
         end -= 1;
     }
     message[..end].to_owned()
+}
+
+#[cfg(not(feature = "wgpu"))]
+fn initialize_wgpu(ordinal: usize) -> Result<MatmulExecutor, Diagnostic> {
+    Err(problem(
+        "NR-DEVICE-006",
+        "WGPU hybrid support is not compiled into this Neura build",
+        json!({"requested":format!("wgpu-hybrid:{ordinal}"),"wgpu_compiled":false}),
+    ))
+}
+
+#[cfg(feature = "wgpu")]
+fn initialize_wgpu(ordinal: usize) -> Result<MatmulExecutor, Diagnostic> {
+    let result = std::panic::catch_unwind(|| crate::wgpu_backend::WgpuMatmul::new(ordinal));
+    match result {
+        Ok(Ok(executor)) => Ok(MatmulExecutor::Wgpu(Arc::new(executor))),
+        Ok(Err(reason)) => Err(problem(
+            "NR-DEVICE-007",
+            format!(
+                "Cannot initialize WGPU hybrid adapter {ordinal}: {}",
+                bounded_reason(&reason)
+            ),
+            json!({"requested":format!("wgpu-hybrid:{ordinal}"),"wgpu_compiled":true}),
+        )),
+        Err(_) => Err(problem(
+            "NR-DEVICE-007",
+            "WGPU hybrid initialization panicked; no CPU retry was performed",
+            json!({"requested":format!("wgpu-hybrid:{ordinal}"),"wgpu_compiled":true}),
+        )),
+    }
 }
 
 #[cfg(not(feature = "cuda"))]

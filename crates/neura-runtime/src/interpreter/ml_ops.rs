@@ -1,6 +1,69 @@
 use super::*;
 
 impl Interpreter<'_, '_> {
+    pub(super) fn portable_builtin(
+        &mut self,
+        name: &str,
+        args: &[Value],
+        span: Span,
+    ) -> Result<Value, Diagnostic> {
+        if name == "matmul_bf16" {
+            self.arity(name, args, 2, span)?;
+            let left = self.float_tensor_arg(&args[0], span)?;
+            let right = self.float_tensor_arg(&args[1], span)?;
+            // BF16 inputs, their widening in the CPU reference kernel, and
+            // output conversion are conservatively charged in f32 units.
+            for _ in 0..3 {
+                self.allocation(left.dims(), span)?;
+                self.allocation(right.dims(), span)?;
+            }
+            let left = self.backend(span, left.to_dtype(DType::BF16))?;
+            let right = self.backend(span, right.to_dtype(DType::BF16))?;
+            let Value::Tensor(product) = self.batched_matmul(&left, &right, span)? else {
+                unreachable!()
+            };
+            self.allocation(product.dims(), span)?;
+            self.allocation(product.dims(), span)?;
+            return Ok(Value::Tensor(
+                self.backend(span, product.to_dtype(DType::F32))?,
+            ));
+        }
+        self.arity(name, args, 3, span)?;
+        let input = self.float_tensor_arg(&args[0], span)?;
+        let (Value::Int(offset), Value::Float(theta)) = (&args[1], &args[2]) else {
+            return Err(self.error(
+                span,
+                "NR-ROPE-101",
+                "rope expects tensor, i64 offset, and f32 theta",
+            ));
+        };
+        let offset = usize::try_from(*offset).ok();
+        if input.rank() != 4
+            || input.dims()[3] == 0
+            || input.dims()[3] % 2 != 0
+            || !theta.is_finite()
+            || *theta <= 1.0
+            || offset
+                .and_then(|start| start.checked_add(input.dims()[2]))
+                .is_none_or(|end| end > crate::rope::MAX_POSITION)
+        {
+            return Err(self.error(span, "NR-ROPE-101", "rope requires [B,H,T,D] with positive even D, finite theta > 1, and 0 <= offset <= offset+T <= 1000000"));
+        }
+        // Reserve rotations, strided copies, trig tables, stacking, and AD
+        // scatter intermediates before computing any position constants.
+        for _ in 0..12 {
+            self.allocation(input.dims(), span)?;
+        }
+        let positions = [input.dims()[2], input.dims()[3] / 2];
+        for _ in 0..4 {
+            self.allocation(&positions, span)?;
+        }
+        Ok(Value::Tensor(self.backend(
+            span,
+            crate::rope::apply(&input, offset.unwrap(), *theta),
+        )?))
+    }
+
     pub(super) fn ml_builtin(
         &mut self,
         name: &str,
@@ -185,9 +248,12 @@ impl Interpreter<'_, '_> {
                 for shape in [q.dims(), k.dims(), v.dims()] {
                     self.allocation(shape, span)?;
                 }
-                Ok(Value::Tensor(
-                    self.backend(span, crate::ml::causal_attention(&q, &k, &v))?,
-                ))
+                self.reserve_matmul_transfers(q.dims(), k.dims(), &scores, span)?;
+                self.reserve_matmul_transfers(&scores, v.dims(), &output, span)?;
+                Ok(Value::Tensor(self.backend(
+                    span,
+                    crate::ml::causal_attention_with_executor(&q, &k, &v, &self.matmul),
+                )?))
             }
             _ => unreachable!("ML builtin dispatch"),
         }
@@ -309,11 +375,32 @@ impl Interpreter<'_, '_> {
         }
         let mut left = dims.clone();
         *left.last_mut().unwrap() = k;
-        let mut right = dims;
+        let mut right = dims.clone();
         let len = right.len();
         right[len - 2] = k;
         self.allocation(&left, span)?;
         self.allocation(&right, span)?;
-        Ok(Value::Tensor(self.backend(span, a.broadcast_matmul(b))?))
+        self.reserve_matmul_transfers(&left, &right, &dims, span)?;
+        Ok(Value::Tensor(self.backend(span, self.matmul.matmul(a, b))?))
+    }
+
+    pub(super) fn reserve_matmul_transfers(
+        &mut self,
+        left: &[usize],
+        right: &[usize],
+        output: &[usize],
+        span: Span,
+    ) -> Result<(), Diagnostic> {
+        if self.matmul.is_hybrid() {
+            // Contiguous host copies, serialized upload buffers, GPU operands,
+            // GPU result/readback buffers and decoded host result. The normal
+            // AD multiplier additionally covers both derivative products.
+            for _ in 0..4 {
+                self.allocation(left, span)?;
+                self.allocation(right, span)?;
+                self.allocation(output, span)?;
+            }
+        }
+        Ok(())
     }
 }

@@ -48,6 +48,7 @@ jobs:
           python3 scripts/verify_accumulation.py --binary target/release/neura --require-cuda --output target/cuda-ci/accumulation.json
           python3 scripts/verify_text_resume.py --binary target/release/neura --require-cuda --output target/cuda-ci/text-resume.json
           python3 scripts/verify_cuda.py --binary target/release/neura --device cuda:0 --output target/cuda-ci/transformer.json
+          python3 scripts/verify_lm_extensions.py --binary target/release/neura --device cuda:0 --output target/cuda-ci/lm-extensions.json
       - name: Save evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

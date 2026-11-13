@@ -136,13 +136,14 @@
       "properties": {
         "requested": {
           "type": "string",
-          "maxLength": 15,
-          "pattern": "^(cpu|auto|cuda:(0|[1-9][0-9]*))$"
+          "maxLength": 22,
+          "pattern": "^(cpu|auto|(cuda|wgpu-hybrid):(0|[1-9][0-9]*))$"
         },
         "selected": {
           "enum": [
             "cpu",
-            "cuda"
+            "cuda",
+            "wgpu-hybrid"
           ]
         },
         "ordinal": {
@@ -167,7 +168,8 @@
         "backend": {
           "enum": [
             "candle-cpu",
-            "candle-cuda"
+            "candle-cuda",
+            "candle-cpu+wgpu-matmul"
           ]
         }
       },
@@ -191,15 +193,34 @@
             }
           },
           "else": {
-            "properties": {
-              "ordinal": {
-                "type": "integer"
-              },
-              "backend": {
-                "const": "candle-cuda"
-              },
-              "cuda_compiled": {
-                "const": true
+            "if": {
+              "properties": {
+                "selected": {
+                  "const": "cuda"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ordinal": {
+                  "type": "integer"
+                },
+                "backend": {
+                  "const": "candle-cuda"
+                },
+                "cuda_compiled": {
+                  "const": true
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "ordinal": {
+                  "type": "integer"
+                },
+                "backend": {
+                  "const": "candle-cpu+wgpu-matmul"
+                }
               }
             }
           }
@@ -258,6 +279,41 @@
             "properties": {
               "selected": {
                 "const": "cuda"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "pattern": "^wgpu-hybrid:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "const": "wgpu-hybrid"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested": {
+                "const": "auto"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "enum": [
+                  "cpu",
+                  "cuda"
+                ]
               }
             }
           }

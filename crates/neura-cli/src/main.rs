@@ -15,7 +15,7 @@ use std::{
     time::Instant,
 };
 
-const HELP: &str = "Neura — experimental ML language\n\nUsage:\n  neura new <new-directory> [--json]\n  neura check <file.nr|directory> [--json] [--strict]\n  neura run <file.nr|directory> [--json] [--device cpu|auto|cuda|cuda:N] [--execution-report new.json] [--max-steps N] [--max-total-elements N] [--max-tensor-elements N] [--max-matmul-work N]\n  neura doctor [--device auto|cpu|cuda|cuda:N] [--json]\n  neura data --help\n  neura label --help\n  neura text --help\n  neura model --help\n  neura lm --help\n  neura --version\n\nnew creates CSV training, validation and prediction programs.\ntext prepares accepted labels, trains .nr programs, evaluates and proposes text classes.\nDirectories use main.nr. new never overwrites an existing path.\ncheck never executes the program. --strict rejects unresolved shape guards.\nrun defaults to CPU; an explicit device writes its selection to stderr.\nExecution reports describe successful synchronized runs and never overwrite a file.\nTensor element/work budgets are cumulative accounting, not measured live memory.\n--max-total-tensor-elements is an alias for --max-total-elements.\n--max-tensor-elements caps each tensor (default 4194304).\nProgram print and emit_metric events stream immediately; metrics use stderr.\nJSON check diagnostics and summary go to stdout; run/new diagnostics go to stderr.\n";
+const HELP: &str = "Neura — experimental ML language\n\nUsage:\n  neura new <new-directory> [--json]\n  neura check <file.nr|directory> [--json] [--strict]\n  neura run <file.nr|directory> [--json] [--device cpu|auto|cuda|cuda:N|wgpu-hybrid:N] [--execution-report new.json] [--max-steps N] [--max-total-elements N] [--max-tensor-elements N] [--max-matmul-work N]\n  neura doctor [--device auto|cpu|cuda|cuda:N|wgpu-hybrid:N] [--json]\n  neura data --help\n  neura label --help\n  neura text --help\n  neura model --help\n  neura lm --help\n  neura --version\n\nnew creates CSV training, validation and prediction programs.\ntext prepares accepted labels, trains .nr programs, evaluates and proposes text classes.\nDirectories use main.nr. new never overwrites an existing path.\ncheck never executes the program. --strict rejects unresolved shape guards.\nrun defaults to CPU; an explicit device writes its selection to stderr.\nExecution reports describe successful synchronized runs and never overwrite a file.\nTensor element/work budgets are cumulative accounting, not measured live memory.\n--max-total-tensor-elements is an alias for --max-total-elements.\n--max-tensor-elements caps each tensor (default 4194304).\nProgram print and emit_metric events stream immediately; metrics use stderr.\nJSON check diagnostics and summary go to stdout; run/new diagnostics go to stderr.\n";
 
 fn write_diagnostic(diagnostic: &Diagnostic, json_mode: bool, stdout: bool) -> io::Result<()> {
     let rendered = if json_mode {
@@ -124,7 +124,9 @@ fn execute(args: &[String]) -> io::Result<u8> {
                 "--device" if !seen_device => {
                     seen_device = true;
                     let Some(value) = arguments.next() else {
-                        return cli_error("--device requires cpu, auto, cuda or cuda:N".into());
+                        return cli_error(
+                            "--device requires cpu, auto, cuda:N or wgpu-hybrid:N".into(),
+                        );
                     };
                     request = value;
                 }
@@ -132,23 +134,25 @@ fn execute(args: &[String]) -> io::Result<u8> {
             }
         }
         return match neura_runtime::DeviceRequest::parse(request)
-            .and_then(neura_runtime::inspect_device)
+            .and_then(neura_runtime::ExecutionSession::new)
         {
-            Ok(info) => {
+            Ok(session) => {
+                let info = session.info();
                 if json_mode {
                     writeln!(
                         io::stdout().lock(),
                         "{}",
-                        json!({"message_type":"device_info","schema_version":1,"device":info})
+                        json!({"message_type":"device_info","schema_version":1,"device":info,
+                            "capabilities":session.capabilities(),"available_backends":neura_runtime::available_backends()})
                     )?;
                 } else {
                     writeln!(
                         io::stdout().lock(),
                         "Device: {} ({})",
-                        device_label(&info),
+                        device_label(info),
                         info.backend
                     )?;
-                    if let Some(reason) = info.fallback_reason {
+                    if let Some(reason) = &info.fallback_reason {
                         writeln!(io::stdout().lock(), "Auto fallback: {reason}")?;
                     }
                 }
@@ -178,7 +182,9 @@ fn execute(args: &[String]) -> io::Result<u8> {
             "--strict" if checking => strict = true,
             "--device" if !checking && !creating && device.is_none() => {
                 let Some(value) = arguments.next() else {
-                    return cli_error("--device requires cpu, auto, cuda or cuda:N".into());
+                    return cli_error(
+                        "--device requires cpu, auto, cuda:N or wgpu-hybrid:N".into(),
+                    );
                 };
                 device = Some(value.as_str());
             }
@@ -262,7 +268,7 @@ fn execute(args: &[String]) -> io::Result<u8> {
         };
     }
     // Device selection precedes loading/checking/executing user code. Strict
-    // CUDA requests can never execute program I/O on a fallback CPU.
+    // Explicit accelerator requests never execute user code on a fallback device.
     let session = if checking {
         None
     } else {
@@ -294,7 +300,7 @@ fn execute(args: &[String]) -> io::Result<u8> {
             writeln!(
                 io::stderr().lock(),
                 "{}",
-                json!({"message_type":"execution_device","schema_version":1,"device":session.info()})
+                json!({"message_type":"execution_device","schema_version":1,"device":session.info(),"capabilities":session.capabilities()})
             )?;
         } else {
             writeln!(
@@ -425,7 +431,7 @@ fn execute(args: &[String]) -> io::Result<u8> {
     match execution {
         Ok(_) => {
             if let Some(path) = report_destination {
-                let report = json!({"message_type":"execution_report","schema_version":1,"status":"success","device":session.info(),"elapsed_ms":elapsed_ms,"timing_scope":"synchronized_main_execution_excluding_device_initialization","synchronized":true,"limits":{"max_steps":limits.max_steps,"max_total_elements":limits.max_total_elements,"max_tensor_elements":max_tensor_elements,"max_matmul_work":limits.max_matmul_work}});
+                let report = json!({"message_type":"execution_report","schema_version":1,"status":"success","device":session.info(),"elapsed_ms":elapsed_ms,"timing_scope":"synchronized_main_execution_excluding_device_initialization","synchronized":true,"capabilities":session.capabilities(),"backend_stats":session.backend_stats(),"limits":{"max_steps":limits.max_steps,"max_total_elements":limits.max_total_elements,"max_tensor_elements":max_tensor_elements,"max_matmul_work":limits.max_matmul_work}});
                 if let Err(diagnostic) = text_workflow::write_new_json_report(&path, &report) {
                     write_diagnostic(&diagnostic, json_mode, false)?;
                     return Ok(2);

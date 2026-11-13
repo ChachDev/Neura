@@ -1,6 +1,21 @@
 # Текущая реализация Neura
 
-Текущие изменения и проверка переноса в дерево из `Neura-main.zip` описаны в [аудите 10 ноября 2026](import-audit-2026-11-10.md). Добавлены операции небольшого Transformer, именованные деревья параметров, явный checkpoint и потоковый вывод; их [контракты и ограничения](language-extensions.md) дополняют существующие сценарии `text/model`. Новая проверка проводится на CPU; исторические CUDA-отчёты не подтверждают добавленные операции. Общий порядок развития описан в [плане продукта](development-roadmap.md).
+Сводка v6 от 13 ноября 2026: добавлены RoPE, BF16-rounded проекции, f32 LoRA
+для Q/V, проверяемый дисковый кеш токенов, явный перенос устройства и интервалы
+checkpoint с opt-in retention. WGPU выполняет matmul и его backward на GPU;
+хранение тензоров, остальные операции и AdamW остаются на CPU. Это не полностью
+GPU-resident runtime и не полный mixed precision. Прежние CPU/f32/default source
+сохраняют совместимость. [Контракты языка](language-extensions.md),
+[исполнители](portable-backends.md), [RoPE](lm-context.md), [LoRA](lm-adapters.md),
+[кеш данных](lm-data-cache.md), [перенос и recovery](lm-portability-and-recovery.md).
+
+На текущем срезе выполнены default workspace: 547 passed, 0 failed, 0 ignored;
+сценарий из 49 CLI-команд для новых LM-возможностей на CPU; сравнение v5/v6 с точным совпадением
+манифеста после 8 шагов и продолжения 8→10 с непрерывным v6-обучением.
+[Сводный отчёт v6](../research/results/lm-v6-validation.json) фиксирует область
+приёмки; эти результаты не доказывают аппаратное исполнение CUDA/WGPU, ускорение
+или качество большой LLM. [Аудит переноса 10 ноября](import-audit-2026-11-10.md)
+и CUDA-отчёты ниже относятся к историческим срезам. [Следующие этапы](development-roadmap.md).
 
 Предыдущая локальная CPU release-сборка объединила epoch journal для text и custom
 models: `model train/resume/recover` используют обычные `.nr` forward/backward,
@@ -9,7 +24,12 @@ models: `model train/resume/recover` используют обычные `.nr` f
 своим историческим binaries. Полный [контракт собственных моделей](custom-model-training.md)
 ограничивает trainer, metadata, эффекты и границу восстановления.
 
-Реализация — Rust workspace из `neura-core`, `neura-runtime`, `neura-data` и `neura-cli`. Core выполняет лексический, синтаксический и семантический анализ. Runtime интерпретирует проверенное AST и вызывает Candle 0.11.1 на CPU либо выбранном CUDA device; отдельного HIR и компиляторных оптимизаций пока нет. Data содержит ограниченное потоковое чтение CSV и общий контракт разметки; CLI предоставляет команды и локальную студию.
+Реализация — Rust workspace из `neura-core`, `neura-runtime`, `neura-data` и
+`neura-cli`. Core выполняет лексический, синтаксический и семантический анализ.
+Runtime интерпретирует проверенное AST, используя Candle 0.11.1 и выбранный
+матричный исполнитель; отдельного HIR и оптимизирующего компилятора пока нет.
+Data содержит числовые readers, BPE и контракт разметки; CLI предоставляет
+рабочие сценарии, кеш корпуса и локальную студию.
 
 ## Поддержанный язык
 
@@ -19,7 +39,10 @@ models: `model train/resume/recover` используют обычные `.nr` f
 
 `let` неизменяем, `var` допускает переприсвоение. Tuple patterns и константные индексы поддерживаются; однородные непустые списки допускают динамический i64-индекс с проверкой границ. `if` принимает bool; `for` перебирает `range(n)` либо батчи Dataset. Пользовательские функции вызываются по имени с positional arguments. Некоторые tensor builtins принимают ограниченные именованные аргументы `axis` и `keepdims`.
 
-Не реализованы top-level constants, классы, closures, общие keyword arguments пользовательских функций, tensor indexing, slicing, comprehensions и chained comparisons. Неподдержанные конструкции должны отклоняться, без успешного summary.
+Не реализованы top-level constants, классы, closures, общие keyword arguments
+пользовательских функций, общий синтаксис tensor indexing/slicing, comprehensions
+и chained comparisons. Ограниченные срезы доступны через `narrow`, объединение —
+через `concat`. Неподдержанные конструкции отклоняются, без успешного summary.
 
 ## Модули
 
@@ -39,7 +62,14 @@ Tensor имеет f32 либо i64 dtype, устройство текущей с
 
 ## Устройства исполнения
 
-`ExecutionSession::new(DeviceRequest)` выбирает CPU, строгий CUDA ordinal либо auto и владеет контекстом Candle. Её `run` и `call_tensor_function` повторно используют устройство с новым бюджетом каждого вызова; успешное завершение синхронизируется. `run_with_observer` выдаёт события Print/Metric во время исполнения; `run_with_options` дополнительно принимает отдельный лимит размера одного тензора. Старые runtime-функции `run`, `run_with_limits` и `call_tensor_function` используют CPU для совместимости. CUDA включается Cargo feature `neura-cli/cuda` → `neura-runtime/cuda` → `candle-core/cuda`.
+`ExecutionSession::new(DeviceRequest)` выбирает CPU, строгий CUDA ordinal,
+`wgpu-hybrid:N` либо auto и владеет контекстом Candle и матричным исполнителем.
+В гибридном режиме контекст тензоров — CPU. Её `run` и `call_tensor_function`
+повторно используют сессию с новым бюджетом каждого вызова; успешное завершение
+синхронизируется. `run_with_observer` выдаёт Print/Metric во время исполнения;
+`run_with_options` принимает отдельный лимит одного тензора. Старые функции
+runtime без выбора устройства используют CPU. Features CLI `cuda` и `wgpu`
+включают соответствующие дополнительные исполнители.
 
 `prepare` и `call_prepared` позволяют удерживать проверенную программу и состояние
 между вызовами. `ResidentValue` содержит неизменяемое значение, привязанное к
@@ -48,9 +78,21 @@ Tensor имеет f32 либо i64 dtype, устройство текущей с
 сохраняются. `neura lm` использует этот путь для обучения, пакетной оценки и
 генерации с KV cache. [Границы и совместимость](lm-scaling.md).
 
-Auto пробует только ordinal 0 и может выбрать CPU при первоначальной недоступности, сохраняя причину. Строгий CUDA-запрос возвращает ошибку, не выполняя программу на CPU. Ни ошибка операции, ни OOM не создают fallback или повторное исполнение. `DeviceInfo` строго проверяет requested/selected/backend/ordinal, наличие CUDA в сборке и ограниченную причину fallback; этот metadata-контракт не является инвентаризацией оборудования.
+Auto пробует только CUDA ordinal 0 и может выбрать CPU при первоначальной
+недоступности, сохраняя причину; WGPU автоматически не выбирается. Строгий
+CUDA/WGPU-запрос возвращает ошибку при недоступности исполнителя. Ни ошибка
+операции, ни OOM не создают fallback или повторное исполнение. `DeviceInfo`
+проверяет requested/selected/backend/ordinal и причину fallback; `capabilities`
+описывает размещение операций, а `backend_stats` — успешные WGPU dispatches и
+передачи. Эти сведения не являются инвентаризацией всех GPU или измерением памяти.
 
-На host остаются bounded codecs, числовые readers, stateless RNG, входы/выходы типизированного API и извлечение значений для вывода. Полученные значения передаются выбранному устройству. Прежние CUDA cross-entropy с f32 soft targets и AdamW используют resident f64 вычисления с возвратом f32; полные рабочие тензоры не переносятся на CPU для этих вычислений. Эта характеристика не распространяется автоматически на новые операции с class IDs. Новые операции пока проверены здесь только на CPU. Это не mixed precision и не полностью асинхронный input pipeline. AMD/Metal, multi-GPU и распределённое обучение пока отсутствуют. [Выбор, сборка и исторические измерения](device-training.md).
+На host остаются bounded codecs, числовые readers, stateless RNG и явные
+входы/выходы. CUDA soft-target cross-entropy и AdamW используют resident f64
+вычисления с возвратом f32; integer IDs/labels имеют отдельные host-границы.
+WGPU-feature предлагает Vulkan/DirectX 12/Metal путь для matmul/backward,
+с CPU-хранением и остальными CPU-операциями. Это не полный mixed precision
+и не асинхронный pipeline. Нативные ROCm/DirectML, multi-GPU и distributed training
+не реализованы. [Выбор, сборка и исторические измерения](device-training.md).
 
 ## Дифференцирование
 
