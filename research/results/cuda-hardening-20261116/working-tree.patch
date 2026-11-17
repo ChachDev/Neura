@@ -1,0 +1,2118 @@
+diff --git a/crates/neura-cli/src/lm_workflow.rs b/crates/neura-cli/src/lm_workflow.rs
+index eb09b41..265cea2 100644
+--- a/crates/neura-cli/src/lm_workflow.rs
++++ b/crates/neura-cli/src/lm_workflow.rs
+@@ -468,7 +468,10 @@ pub fn execute(args: &[String]) -> io::Result<u8> {
+             Ok(0)
+         }
+         Err(message) => {
+-            let d = Diagnostic::external("NR-LM-001", "lm", message);
++            let d = match message.strip_prefix("NR-BF16-001: ") {
++                Some(message) => Diagnostic::external("NR-BF16-001", "lm", message),
++                None => Diagnostic::external("NR-LM-001", "lm", message),
++            };
+             if json_mode {
+                 writeln!(io::stderr().lock(), "{}", serde_json::to_string(&d)?)?;
+             } else {
+@@ -744,10 +747,38 @@ impl Scratch {
+ }
+ impl Drop for Scratch {
+     fn drop(&mut self) {
+-        let _ = fs::remove_file(self.directory.join("worker.nr"));
++        // This private directory owns these exact files. Pending cache files
++        // are exclusively owned/removed by cache::Writer; never glob or recurse
++        // through arbitrary entries if a failed operation left anything else.
++        let Some(metadata) = scratch_metadata(&self.directory) else {
++            return;
++        };
++        if !metadata.is_dir() {
++            return;
++        }
++        for name in ["worker.nr", ".worker.nr.neura-token-cache"] {
++            let path = self.directory.join(name);
++            if scratch_metadata(&path).is_some_and(|metadata| metadata.is_file()) {
++                let _ = fs::remove_file(path);
++            }
++        }
+         let _ = fs::remove_dir(&self.directory);
+     }
+ }
++fn scratch_metadata(path: &Path) -> Option<fs::Metadata> {
++    let metadata = fs::symlink_metadata(path).ok()?;
++    if metadata.file_type().is_symlink() {
++        return None;
++    }
++    #[cfg(windows)]
++    {
++        use std::os::windows::fs::MetadataExt;
++        if metadata.file_attributes() & 0x400 != 0 {
++            return None;
++        }
++    }
++    Some(metadata)
++}
+ fn limits() -> ExecutionLimits {
+     ExecutionLimits {
+         max_steps: 10_000_000,
+@@ -1174,6 +1205,15 @@ fn execution_options() -> ExecutionOptions {
+     }
+ }
+ 
++fn require_precision(config: &Config, session: &ExecutionSession) -> Result<()> {
++    if config.precision == architecture::Precision::Bf16Rounded {
++        session
++            .require_bf16_matmul()
++            .map_err(|diagnostic| format!("{}: {}", diagnostic.code, diagnostic.message))?;
++    }
++    Ok(())
++}
++
+ fn resident_source(p: &Project) -> Result<String> {
+     if p.config.adapter.is_some() {
+         return adapters::resident_source(p);
+@@ -1290,6 +1330,7 @@ fn train(command: &str, o: &Options) -> Result<Value> {
+     let session =
+         ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
+             .map_err(|d| d.message.clone())?;
++    require_precision(&p.config, &session)?;
+     let prepared = prepare_resident(&p, &session, &scratch)?;
+     let (prior, skipped) = if previous.is_some() {
+         let (g, skipped) = latest(
+@@ -1638,6 +1679,7 @@ fn evaluation_context(
+     let session =
+         ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
+             .map_err(|d| d.message.clone())?;
++    require_precision(&p.config, &session)?;
+     let scratch = Scratch::new()?;
+     let (g, _) = latest(&p, path, &session, &scratch, false, true)?;
+     Ok((p, r, session, scratch, g))
+@@ -1746,6 +1788,28 @@ fn generate(o: &Options) -> Result<Value> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    #[test]
++    fn scratch_removes_owned_cache_but_preserves_unknown_entries() {
++        let scratch = Scratch::new().unwrap();
++        let directory = scratch.directory.clone();
++        fs::write(directory.join("worker.nr"), "owned worker").unwrap();
++        fs::write(
++            directory.join(".worker.nr.neura-token-cache"),
++            "owned cache",
++        )
++        .unwrap();
++        fs::write(directory.join("unrelated.txt"), "preserve").unwrap();
++        drop(scratch);
++        assert!(!directory.join("worker.nr").exists());
++        assert!(!directory.join(".worker.nr.neura-token-cache").exists());
++        assert_eq!(
++            fs::read(directory.join("unrelated.txt")).unwrap(),
++            b"preserve"
++        );
++        fs::remove_file(directory.join("unrelated.txt")).unwrap();
++        fs::remove_dir(directory).unwrap();
++    }
++
+     #[test]
+     fn nll_is_stable_and_token_weighted() {
+         let logits = vec![0.0; 256];
+diff --git a/crates/neura-runtime/src/backend.rs b/crates/neura-runtime/src/backend.rs
+index 1156bd3..9df6d8b 100644
+--- a/crates/neura-runtime/src/backend.rs
++++ b/crates/neura-runtime/src/backend.rs
+@@ -82,7 +82,18 @@ pub(crate) enum MatmulExecutor {
+ impl MatmulExecutor {
+     pub(crate) fn matmul(&self, left: &Tensor, right: &Tensor) -> candle_core::Result<Tensor> {
+         match self {
+-            Self::Candle => left.broadcast_matmul(right),
++            Self::Candle => {
++                #[cfg(feature = "cuda")]
++                if left.device().is_cuda() {
++                    // Preserve the original broadcast graph before normalizing
++                    // strided cache views for CUDA GEMM. In particular, making
++                    // lhs contiguous earlier changes BF16 batch reductions.
++                    return broadcast_matmul_with(left, right, |a, b| {
++                        a.contiguous()?.matmul(&b.contiguous()?)
++                    });
++                }
++                left.broadcast_matmul(right)
++            }
+             #[cfg(feature = "wgpu")]
+             Self::Wgpu(executor) => hybrid_broadcast_matmul(left, right, |left, right| {
+                 crate::wgpu_backend::matmul(executor, left, right)
+@@ -106,12 +117,8 @@ impl MatmulExecutor {
+         }
+     }
+ 
+-    pub(crate) fn capabilities(&self, cuda: bool) -> BackendCapabilities {
+-        let (location, bf16) = if cuda {
+-            ("cuda", "candle-bf16-kernel-hardware-dependent")
+-        } else {
+-            ("cpu", "emulated-bf16-input-output-f32-accumulation")
+-        };
++    pub(crate) fn capabilities(&self, cuda: bool, bf16_matmul: String) -> BackendCapabilities {
++        let location = if cuda { "cuda" } else { "cpu" };
+         let mut info = BackendCapabilities {
+             schema_version: 1,
+             tensor_storage: location.into(),
+@@ -120,7 +127,7 @@ impl MatmulExecutor {
+             other_operations_execution: location.into(),
+             optimizer_execution: location.into(),
+             numerical_contract: "neura.f32-storage-f64-sensitive-operations.v1".into(),
+-            bf16_matmul: bf16.into(),
++            bf16_matmul,
+             full_gpu_execution: cuda,
+             error_fallback: false,
+             adapter: None,
+@@ -152,25 +159,33 @@ fn hybrid_broadcast_matmul(
+     if dtype != right.dtype() || !matches!(dtype, DType::F32 | DType::BF16) {
+         candle_core::bail!("WGPU hybrid matmul requires matching f32 or bf16 operands")
+     }
++    broadcast_matmul_with(left, right, |a, b| {
++        product_f32(&a.to_dtype(DType::F32)?, &b.to_dtype(DType::F32)?)?.to_dtype(dtype)
++    })
++}
++
++/// Mirror Candle's broadcast/reshape decisions on the original operands, then
++/// let the selected executor prepare the final equal-batch matrix product.
++#[cfg(any(feature = "cuda", feature = "wgpu", test))]
++fn broadcast_matmul_with(
++    left: &Tensor,
++    right: &Tensor,
++    product: impl Fn(&Tensor, &Tensor) -> candle_core::Result<Tensor>,
++) -> candle_core::Result<Tensor> {
+     let (left_rank, right_rank) = (left.rank(), right.rank());
+     if left_rank < 2 || right_rank < 2 || left.dims()[left_rank - 1] != right.dims()[right_rank - 2]
+     {
+-        candle_core::bail!("hybrid matmul requires [...,M,K] @ [...,K,N]")
++        candle_core::bail!("matmul requires [...,M,K] @ [...,K,N]")
+     }
+     let batch = crate::tensor::broadcast_shape(
+         &left.dims()[..left_rank - 2],
+         &right.dims()[..right_rank - 2],
+     )
+-    .ok_or_else(|| {
+-        candle_core::Error::Msg("hybrid matmul batch dimensions do not broadcast".into())
+-    })?;
++    .ok_or_else(|| candle_core::Error::Msg("matmul batch dimensions do not broadcast".into()))?;
+     let mut left_shape = batch.clone();
+     left_shape.extend_from_slice(&left.dims()[left_rank - 2..]);
+     let mut right_shape = batch;
+     right_shape.extend_from_slice(&right.dims()[right_rank - 2..]);
+-    let product = |a: &Tensor, b: &Tensor| {
+-        product_f32(&a.to_dtype(DType::F32)?, &b.to_dtype(DType::F32)?)?.to_dtype(dtype)
+-    };
+     match (
+         left_shape.as_slice() != left.dims(),
+         right_shape.as_slice() != right.dims(),
+@@ -201,6 +216,71 @@ mod tests {
+     use super::*;
+     use candle_core::{Device, Var};
+ 
++    #[test]
++    fn bf16_layout_normalization_preserves_original_broadcast_branch() -> candle_core::Result<()> {
++        let left = Var::from_vec(
++            vec![1.1f32, 1.1, 1.1, 1.1, 1.2, 1.2, 1.2, 1.2],
++            (2, 2, 2),
++            &Device::Cpu,
++        )?;
++        let right = Var::from_vec(vec![1.0f32; 2], (2, 1), &Device::Cpu)?;
++        let a = left.to_dtype(DType::BF16)?.transpose(1, 2)?;
++        let b = right.to_dtype(DType::BF16)?;
++        assert!(!a.is_contiguous());
++
++        let reference = a.broadcast_matmul(&b)?.to_dtype(DType::F32)?;
++        // Model CUDA's layout preparation with a CPU product. The original
++        // strided lhs must choose batched GEMM before it becomes contiguous.
++        let normalized = broadcast_matmul_with(&a, &b, |a, b| {
++            assert_eq!(a.dims(), &[2, 2, 2]);
++            a.contiguous()?.matmul(&b.contiguous()?)
++        })?
++        .to_dtype(DType::F32)?;
++        let premature = a.contiguous()?.broadcast_matmul(&b)?.to_dtype(DType::F32)?;
++        let expected_values = vec![2.203125, 2.203125, 2.40625, 2.40625];
++        for output in [&reference, &normalized, &premature] {
++            assert_eq!(output.flatten_all()?.to_vec1::<f32>()?, expected_values);
++        }
++        let expected = reference.affine(1.2, 0.0)?.sum_all()?.backward()?;
++        let actual = normalized.affine(1.2, 0.0)?.sum_all()?.backward()?;
++        for variable in [&left, &right] {
++            assert_eq!(
++                actual
++                    .get(variable)
++                    .unwrap()
++                    .flatten_all()?
++                    .to_vec1::<f32>()?,
++                expected
++                    .get(variable)
++                    .unwrap()
++                    .flatten_all()?
++                    .to_vec1::<f32>()?
++            );
++        }
++        // Independent BF16 arithmetic: each batch rounds 2*a*BF16(1.2),
++        // then their BF16 reduction rounds again before the f32 boundary.
++        assert_eq!(
++            actual
++                .get(&right)
++                .unwrap()
++                .flatten_all()?
++                .to_vec1::<f32>()?,
++            vec![5.5625; 2]
++        );
++        // An early contiguous copy incorrectly enables Candle's rank-two-rhs
++        // flatten optimization and rounds only after the combined product.
++        let premature = premature.affine(1.2, 0.0)?.sum_all()?.backward()?;
++        assert_eq!(
++            premature
++                .get(&right)
++                .unwrap()
++                .flatten_all()?
++                .to_vec1::<f32>()?,
++            vec![5.53125; 2]
++        );
++        Ok(())
++    }
++
+     #[test]
+     fn hybrid_bf16_rounding_precedes_the_same_broadcast_reductions_as_candle()
+     -> candle_core::Result<()> {
+diff --git a/crates/neura-runtime/src/device.rs b/crates/neura-runtime/src/device.rs
+index 4d8dc1a..3790fa8 100644
+--- a/crates/neura-runtime/src/device.rs
++++ b/crates/neura-runtime/src/device.rs
+@@ -175,6 +175,7 @@ pub struct ExecutionSession {
+     pub(crate) device: Device,
+     pub(crate) resident_identity: Arc<()>,
+     pub(crate) matmul: MatmulExecutor,
++    pub(crate) bf16_support: Arc<crate::bf16::Bf16Support>,
+     info: DeviceInfo,
+ }
+ 
+@@ -242,6 +243,7 @@ impl ExecutionSession {
+             info,
+             resident_identity: Arc::new(()),
+             matmul,
++            bf16_support: Arc::new(crate::bf16::Bf16Support::default()),
+         })
+     }
+ 
+@@ -250,7 +252,23 @@ impl ExecutionSession {
+     }
+ 
+     pub fn capabilities(&self) -> BackendCapabilities {
+-        self.matmul.capabilities(self.device.is_cuda())
++        self.matmul.capabilities(
++            self.device.is_cuda(),
++            self.bf16_support.capability(&self.device),
++        )
++    }
++
++    /// Require the complete BF16 matmul contract, including broadcasting and
++    /// gradients, on this session's existing device. Results are cached; an
++    /// unsupported BF16 graph never changes the f32 session's selected device.
++    pub fn require_bf16_matmul(&self) -> Result<(), Diagnostic> {
++        self.bf16_support.require(&self.device).map_err(|reason| {
++            problem(
++                "NR-BF16-001",
++                crate::bf16::unavailable_message(&reason),
++                json!({"device":self.info,"operation":"matmul_bf16","reason":reason}),
++            )
++        })
+     }
+ 
+     pub fn backend_stats(&self) -> BackendStats {
+@@ -315,6 +333,7 @@ impl ExecutionSession {
+         reject_imports(source, program)?;
+         let runtime = Interpreter::with_device(source, program, options.limits, &self.device)
+             .with_matmul_executor(self.matmul.clone())
++            .with_bf16_support(self.bf16_support.clone())
+             .with_tensor_limit(options.max_tensor_elements);
+         let result = match observer {
+             Some(observer) => runtime.with_observer(observer).run()?,
+@@ -337,6 +356,7 @@ impl ExecutionSession {
+         reject_imports(source, program)?;
+         let result = Interpreter::with_device(source, program, limits, &self.device)
+             .with_matmul_executor(self.matmul.clone())
++            .with_bf16_support(self.bf16_support.clone())
+             .call_tensor(name, input)?;
+         self.synchronize()?;
+         Ok(result)
+diff --git a/crates/neura-runtime/src/interpreter.rs b/crates/neura-runtime/src/interpreter.rs
+index 54138f3..131bb57 100644
+--- a/crates/neura-runtime/src/interpreter.rs
++++ b/crates/neura-runtime/src/interpreter.rs
+@@ -117,6 +117,7 @@ pub(crate) struct Interpreter<'a, 'out> {
+     output_bytes: usize,
+     device: Device,
+     matmul: crate::backend::MatmulExecutor,
++    bf16_support: Arc<crate::bf16::Bf16Support>,
+     remaining_steps: u64,
+     total_elements: u64,
+     matmul_work: u64,
+@@ -159,6 +160,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
+             output_bytes: 0,
+             device: device.clone(),
+             matmul: crate::backend::MatmulExecutor::default(),
++            bf16_support: Arc::new(crate::bf16::Bf16Support::default()),
+             remaining_steps: limits.max_steps,
+             total_elements: 0,
+             matmul_work: 0,
+@@ -180,6 +182,25 @@ impl<'a, 'out> Interpreter<'a, 'out> {
+         self
+     }
+ 
++    pub(crate) fn with_bf16_support(mut self, support: Arc<crate::bf16::Bf16Support>) -> Self {
++        self.bf16_support = support;
++        self
++    }
++
++    pub(super) fn require_bf16_matmul(&self, span: Span) -> Result<(), Diagnostic> {
++        self.bf16_support.require(&self.device).map_err(|reason| {
++            self.error(
++                span,
++                "NR-BF16-001",
++                crate::bf16::unavailable_message(&reason),
++            )
++            .with_values(
++                json!({"bf16_matmul":"supported"}),
++                json!({"device":format!("{:?}",self.device.location()),"reason":reason}),
++            )
++        })
++    }
++
+     pub(crate) fn with_observer(mut self, observer: &'out mut RuntimeObserver<'out>) -> Self {
+         self.observer = Some(observer);
+         self
+@@ -1181,6 +1202,16 @@ impl<'a, 'out> Interpreter<'a, 'out> {
+                     self.backend(span, Tensor::zeros((m, n), DType::F32, &self.device))?,
+                 ));
+             }
++            if self.device.is_cuda() {
++                // Batched products already reserve broadcast-sized operand
++                // buffers. Rank-two products also need to charge CUDA layout
++                // materialization before the executor allocates those copies.
++                for operand in [&a, &b] {
++                    if !operand.is_contiguous() {
++                        self.allocation(operand.dims(), span)?;
++                    }
++                }
++            }
+             self.reserve_matmul_transfers(a.dims(), b.dims(), &[m, n], span)?;
+             return Ok(Value::Tensor(
+                 self.backend(span, self.matmul.matmul(&a, &b))?,
+diff --git a/crates/neura-runtime/src/interpreter/ml_ops.rs b/crates/neura-runtime/src/interpreter/ml_ops.rs
+index 148c979..d6a13d7 100644
+--- a/crates/neura-runtime/src/interpreter/ml_ops.rs
++++ b/crates/neura-runtime/src/interpreter/ml_ops.rs
+@@ -11,12 +11,23 @@ impl Interpreter<'_, '_> {
+             self.arity(name, args, 2, span)?;
+             let left = self.float_tensor_arg(&args[0], span)?;
+             let right = self.float_tensor_arg(&args[1], span)?;
++            let (shape, contraction) = self.matmul_shape(&left, &right, span)?;
+             // BF16 inputs, their widening in the CPU reference kernel, and
+             // output conversion are conservatively charged in f32 units.
+             for _ in 0..3 {
+                 self.allocation(left.dims(), span)?;
+                 self.allocation(right.dims(), span)?;
+             }
++            // Empty products are exactly zero in the public f32 contract.
++            // Handle them before any BF16 cast or capability probe: CUDA casts
++            // cannot launch a zero-element grid, and no BF16 kernel is needed.
++            if contraction == 0 || shape.contains(&0) {
++                let result = self.batched_matmul(&left, &right, span)?;
++                self.allocation(&shape, span)?;
++                self.allocation(&shape, span)?;
++                return Ok(result);
++            }
++            self.require_bf16_matmul(span)?;
+             let left = self.backend(span, left.to_dtype(DType::BF16))?;
+             let right = self.backend(span, right.to_dtype(DType::BF16))?;
+             let Value::Tensor(product) = self.batched_matmul(&left, &right, span)? else {
+@@ -336,12 +347,12 @@ impl Interpreter<'_, '_> {
+         Ok(())
+     }
+ 
+-    pub(super) fn batched_matmul(
+-        &mut self,
++    fn matmul_shape(
++        &self,
+         a: &Tensor,
+         b: &Tensor,
+         span: Span,
+-    ) -> Result<Value, Diagnostic> {
++    ) -> Result<(Vec<usize>, usize), Diagnostic> {
+         let ar = a.rank();
+         let br = b.rank();
+         if ar < 2 || br < 2 || a.dims()[ar - 1] != b.dims()[br - 2] {
+@@ -355,11 +366,25 @@ impl Interpreter<'_, '_> {
+             .ok_or_else(|| {
+                 self.error(span, "NR-SHAPE-103", "Matmul batch axes cannot broadcast")
+             })?;
+-        let batch = dims.iter().try_fold(1u64, |n, d| n.checked_mul(*d as u64));
+         let m = a.dims()[ar - 2];
+         let k = a.dims()[ar - 1];
+         let n = b.dims()[br - 1];
+         dims.extend([m, n]);
++        Ok((dims, k))
++    }
++
++    pub(super) fn batched_matmul(
++        &mut self,
++        a: &Tensor,
++        b: &Tensor,
++        span: Span,
++    ) -> Result<Value, Diagnostic> {
++        let (dims, k) = self.matmul_shape(a, b, span)?;
++        let rank = dims.len();
++        let (m, n) = (dims[rank - 2], dims[rank - 1]);
++        let batch = dims[..rank - 2]
++            .iter()
++            .try_fold(1u64, |n, d| n.checked_mul(*d as u64));
+         let count = self.allocation(&dims, span)?;
+         self.charge_matmul(
+             batch
+diff --git a/crates/neura-runtime/src/io.rs b/crates/neura-runtime/src/io.rs
+index 12bafed..6ec9a80 100644
+--- a/crates/neura-runtime/src/io.rs
++++ b/crates/neura-runtime/src/io.rs
+@@ -108,8 +108,12 @@ mod tests {
+     fn missing_source_is_an_error_and_preserves_previous_destination() {
+         let fixture = Fixture::new();
+         fs::remove_file(&fixture.source).unwrap();
++        let started = std::time::Instant::now();
+         let error = atomic_replace(&fixture.source, &fixture.destination).unwrap_err();
+         assert_eq!(error.kind(), io::ErrorKind::NotFound);
++        // Missing files are unrelated to Windows sharing errors and must not
++        // consume the 1275 ms retry schedule.
++        assert!(started.elapsed() < std::time::Duration::from_secs(1));
+         assert_eq!(
+             fs::read(&fixture.destination).unwrap(),
+             b"previous valid generation"
+diff --git a/crates/neura-runtime/src/lib.rs b/crates/neura-runtime/src/lib.rs
+index 37d69c2..d267df8 100644
+--- a/crates/neura-runtime/src/lib.rs
++++ b/crates/neura-runtime/src/lib.rs
+@@ -3,6 +3,7 @@
+ //! Resource budgets are conservative execution limits, not a process sandbox. All tensor
+ //! values exposed to the language are immutable; differentiable calls use fresh leaves.
+ mod backend;
++mod bf16;
+ mod checkpoint;
+ mod device;
+ mod interpreter;
+diff --git a/crates/neura-runtime/src/params.rs b/crates/neura-runtime/src/params.rs
+index 510c2ac..0316f50 100644
+--- a/crates/neura-runtime/src/params.rs
++++ b/crates/neura-runtime/src/params.rs
+@@ -1,7 +1,7 @@
+ //! Bounded, copied safetensors weight files. This is not a training checkpoint.
+-use std::collections::{HashMap, HashSet};
++use std::collections::{BTreeMap, HashSet};
+ use std::fs::{File, OpenOptions};
+-use std::io::{Read, Seek, SeekFrom};
++use std::io::{Read, Seek, SeekFrom, Write};
+ use std::path::{Path, PathBuf};
+ use std::sync::atomic::{AtomicU64, Ordering};
+ 
+@@ -13,6 +13,7 @@ pub(crate) const MAX_TENSORS: usize = 1024;
+ const MAX_HEADER_BYTES: u64 = 1024 * 1024;
+ static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
+ 
++#[derive(Debug)]
+ pub(crate) struct FileError {
+     pub code: &'static str,
+     pub message: String,
+@@ -56,6 +57,134 @@ impl Drop for OwnedTemp {
+     }
+ }
+ 
++fn weight_header(path: &Path, tensors: &BTreeMap<String, Tensor>) -> Result<Vec<u8>, FileError> {
++    #[derive(serde::Serialize)]
++    struct TensorInfo<'a> {
++        dtype: &'static str,
++        shape: &'a [usize],
++        data_offsets: [u64; 2],
++    }
++
++    struct Header(Vec<u8>);
++    impl Write for Header {
++        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
++            if bytes.len() > MAX_HEADER_BYTES as usize - self.0.len() {
++                return Err(std::io::Error::new(
++                    std::io::ErrorKind::InvalidInput,
++                    "Serialized weight header exceeds 1 MiB",
++                ));
++            }
++            self.0.extend_from_slice(bytes);
++            Ok(bytes.len())
++        }
++
++        fn flush(&mut self) -> std::io::Result<()> {
++            Ok(())
++        }
++    }
++
++    // All stored tensors are f32, so lexical key ordering matches Candle's
++    // dtype-alignment/key ordering, including the TensorInfo field order.
++    let mut offset = 0;
++    let metadata: BTreeMap<_, _> = tensors
++        .iter()
++        .map(|(key, tensor)| {
++            let start = offset;
++            offset += tensor.elem_count() as u64 * 4;
++            (
++                key,
++                TensorInfo {
++                    dtype: "F32",
++                    shape: tensor.dims(),
++                    data_offsets: [start, offset],
++                },
++            )
++        })
++        .collect();
++    let mut header = Header(Vec::new());
++    serde_json::to_writer(&mut header, &metadata).map_err(|problem| {
++        error(
++            path,
++            "NR-PARAMS-004",
++            format!("Cannot encode bounded weight header: {problem}"),
++        )
++    })?;
++    let padded = header.0.len().next_multiple_of(8);
++    if padded > MAX_HEADER_BYTES as usize {
++        return Err(error(
++            path,
++            "NR-PARAMS-004",
++            "Serialized weight header exceeds 1 MiB",
++        ));
++    }
++    header.0.resize(padded, b' ');
++    Ok(header.0)
++}
++
++fn write_weights(
++    path: &Path,
++    file: &mut File,
++    tensors: &BTreeMap<String, Tensor>,
++    header: &[u8],
++) -> Result<(), FileError> {
++    file.write_all(&(header.len() as u64).to_le_bytes())
++        .and_then(|()| file.write_all(header))
++        .map_err(|problem| io_error(path, problem))?;
++    // One logical-sized codec Vec at a time, as already reserved by the
++    // interpreter. A full encoded-file Vec would add another payload copy.
++    let mut encoded = [0u8; 16 * 1024];
++    for tensor in tensors.values() {
++        let values = tensor
++            .flatten_all()
++            .and_then(|tensor| tensor.to_vec1::<f32>())
++            .map_err(|problem| {
++                error(
++                    path,
++                    "NR-PARAMS-001",
++                    format!("Weight serialization failed: {problem}"),
++                )
++            })?;
++        for chunk in values.chunks(encoded.len() / 4) {
++            for (value, bytes) in chunk.iter().zip(encoded.as_chunks_mut::<4>().0) {
++                bytes.copy_from_slice(&value.to_bits().to_le_bytes());
++            }
++            file.write_all(&encoded[..chunk.len() * 4])
++                .map_err(|problem| io_error(path, problem))?;
++        }
++    }
++    Ok(())
++}
++
++fn publish_weights(path: &Path, mut temporary: OwnedTemp, mut file: File) -> Result<(), FileError> {
++    let written = file
++        .metadata()
++        .map_err(|problem| io_error(path, problem))?
++        .len();
++    if written > MAX_FILE_BYTES {
++        return Err(error(
++            path,
++            "NR-PARAMS-004",
++            "Serialized weight file exceeds 64 MiB",
++        ));
++    }
++    let mut prefix = [0u8; 8];
++    file.seek(SeekFrom::Start(0))
++        .and_then(|_| file.read_exact(&mut prefix))
++        .map_err(|problem| io_error(path, problem))?;
++    if !(2..=MAX_HEADER_BYTES).contains(&u64::from_le_bytes(prefix)) {
++        return Err(error(
++            path,
++            "NR-PARAMS-004",
++            "Serialized weight header exceeds 1 MiB",
++        ));
++    }
++    file.sync_all().map_err(|problem| io_error(path, problem))?;
++    drop(file);
++    crate::io::atomic_replace(&temporary.path, path).map_err(|problem| io_error(path, problem))?;
++    temporary.committed = true;
++    Ok(())
++}
++
+ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileError> {
+     let bytes = values
+         .iter()
+@@ -79,10 +208,10 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
+             "Weight payload exceeds the 64 MiB file budget",
+         ));
+     }
+-    // Transfer explicitly at this I/O boundary. Candle's safetensors View
+-    // unwraps a device-to-host copy internally; keeping only CPU tensors here
+-    // lets a failed CUDA transfer return a diagnostic before touching the file.
+-    let tensors: HashMap<_, _> = values
++    // Transfer once before touching the file, so device-copy errors remain
++    // diagnostics and retries of publication never repeat GPU transfers.
++    // The streaming codec below only flattens already owned CPU tensors.
++    let tensors: BTreeMap<_, _> = values
+         .iter()
+         .map(|(key, tensor)| {
+             let tensor = tensor.detach();
+@@ -103,6 +232,7 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
+                 })
+         })
+         .collect::<Result<_, _>>()?;
++    let header = weight_header(path, &tensors)?;
+     let parent = path.parent().unwrap_or_else(|| Path::new("."));
+     let name = path.file_name().ok_or_else(|| {
+         io_error(
+@@ -141,55 +271,17 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
+             Err(problem) => return Err(io_error(path, problem)),
+         }
+     }
+-    let (mut temporary, file) = owned.ok_or_else(|| {
++    let (temporary, mut file) = owned.ok_or_else(|| {
+         error(
+             path,
+             "NR-PARAMS-001",
+             "Cannot reserve a unique temporary weight file",
+         )
+     })?;
+-    // The dependency atomically replaces this reserved path. Windows requires
+-    // the reservation handle to be closed before that replacement.
+-    drop(file);
+-    // Candle's serializer sorts same-dtype keys; physical map insertion order is irrelevant.
+-    safetensors::save(&tensors, &temporary.path).map_err(|problem| {
+-        error(
+-            path,
+-            "NR-PARAMS-001",
+-            format!("Weight serialization failed: {problem}"),
+-        )
+-    })?;
+-    let mut file = OpenOptions::new()
+-        .read(true)
+-        .write(true)
+-        .open(&temporary.path)
+-        .map_err(|problem| io_error(path, problem))?;
+-    let written = file
+-        .metadata()
+-        .map_err(|problem| io_error(path, problem))?
+-        .len();
+-    if written > MAX_FILE_BYTES {
+-        return Err(error(
+-            path,
+-            "NR-PARAMS-004",
+-            "Serialized weight file exceeds 64 MiB",
+-        ));
+-    }
+-    let mut prefix = [0u8; 8];
+-    file.read_exact(&mut prefix)
+-        .map_err(|problem| io_error(path, problem))?;
+-    if !(2..=MAX_HEADER_BYTES).contains(&u64::from_le_bytes(prefix)) {
+-        return Err(error(
+-            path,
+-            "NR-PARAMS-004",
+-            "Serialized weight header exceeds 1 MiB",
+-        ));
+-    }
+-    file.sync_all().map_err(|problem| io_error(path, problem))?;
+-    drop(file);
+-    crate::io::atomic_replace(&temporary.path, path).map_err(|problem| io_error(path, problem))?;
+-    temporary.committed = true;
+-    Ok(())
++    // Write through the reserved handle. There is no dependency-owned inner
++    // tempfile/persist operation outside our bounded atomic_replace retry.
++    write_weights(path, &mut file, &tensors, &header)?;
++    publish_weights(path, temporary, file)
+ }
+ 
+ fn validate_header(
+@@ -342,3 +434,200 @@ pub(crate) fn load(path: &Path, expected: &[(String, Tensor)]) -> Result<Vec<Ten
+         })
+         .collect()
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::{collections::HashMap, fs};
++
++    struct Fixture(PathBuf);
++
++    impl Fixture {
++        fn new() -> Self {
++            let path = std::env::temp_dir().join(format!(
++                "neura-streamed-weights-{}-{}-{}",
++                std::process::id(),
++                NEXT_TEMP.fetch_add(1, Ordering::Relaxed),
++                std::time::SystemTime::now()
++                    .duration_since(std::time::UNIX_EPOCH)
++                    .unwrap()
++                    .as_nanos()
++            ));
++            fs::create_dir(&path).unwrap();
++            Self(path)
++        }
++
++        fn destination(&self) -> PathBuf {
++            self.0.join("weights.safetensors")
++        }
++
++        #[cfg(windows)]
++        fn reader_without_delete_sharing(path: &Path) -> File {
++            use std::os::windows::fs::OpenOptionsExt;
++            OpenOptions::new()
++                .read(true)
++                .share_mode(3) // READ | WRITE, deliberately without DELETE.
++                .open(path)
++                .unwrap()
++        }
++    }
++
++    impl Drop for Fixture {
++        fn drop(&mut self) {
++            // No recursion or symlink following: every regular child is an
++            // experiment file in this fixture's unique temporary directory.
++            if let Ok(entries) = fs::read_dir(&self.0) {
++                for entry in entries.flatten() {
++                    if entry.file_type().is_ok_and(|kind| kind.is_file()) {
++                        let _ = fs::remove_file(entry.path());
++                    }
++                }
++            }
++            let _ = fs::remove_dir(&self.0);
++        }
++    }
++
++    #[test]
++    fn streamed_weights_match_candle_bytes_for_shapes_views_and_key_order() {
++        let fixture = Fixture::new();
++        let mut values = vec![
++            (
++                "z".into(),
++                Tensor::new(&[-0.0f32, f32::from_bits(0x7fc0_1234)], &Device::Cpu).unwrap(),
++            ),
++            (
++                "view".into(),
++                Tensor::new(&[[1.0f32, 2.0, 3.0], [4.0, 5.0, 6.0]], &Device::Cpu)
++                    .unwrap()
++                    .transpose(0, 1)
++                    .unwrap(),
++            ),
++            (
++                "scalar".into(),
++                Tensor::new(f32::INFINITY, &Device::Cpu).unwrap(),
++            ),
++            (
++                "empty".into(),
++                Tensor::zeros((0, 2), DType::F32, &Device::Cpu).unwrap(),
++            ),
++            (
++                "escaped\"\\é".into(),
++                Tensor::new(&[1.25f32], &Device::Cpu).unwrap(),
++            ),
++        ];
++        let reference = fixture.0.join("candle.safetensors");
++        let tensors: HashMap<_, _> = values.iter().cloned().collect();
++        safetensors::save(&tensors, &reference).unwrap();
++        save(&fixture.destination(), &values).unwrap();
++        let expected = fs::read(&reference).unwrap();
++        assert_eq!(fs::read(fixture.destination()).unwrap(), expected);
++        values.reverse();
++        save(&fixture.destination(), &values).unwrap();
++        assert_eq!(fs::read(fixture.destination()).unwrap(), expected);
++        let loaded = load(&fixture.destination(), &values).unwrap();
++        for ((_, expected), actual) in values.iter().zip(loaded) {
++            let bits = |tensor: &Tensor| {
++                tensor
++                    .flatten_all()
++                    .unwrap()
++                    .to_vec1::<f32>()
++                    .unwrap()
++                    .into_iter()
++                    .map(f32::to_bits)
++                    .collect::<Vec<_>>()
++            };
++            assert_eq!(bits(expected), bits(&actual));
++        }
++    }
++
++    #[test]
++    fn oversized_streamed_header_refuses_before_touching_previous_weights() {
++        let fixture = Fixture::new();
++        fs::write(fixture.destination(), b"previous weights").unwrap();
++        let values = vec![(
++            "\"".repeat(MAX_HEADER_BYTES as usize),
++            Tensor::new(1.0f32, &Device::Cpu).unwrap(),
++        )];
++        let error = save(&fixture.destination(), &values).unwrap_err();
++        assert_eq!(error.code, "NR-PARAMS-004");
++        assert_eq!(
++            fs::read(fixture.destination()).unwrap(),
++            b"previous weights"
++        );
++        assert_eq!(fs::read_dir(&fixture.0).unwrap().count(), 1);
++    }
++
++    #[test]
++    #[cfg(windows)]
++    fn reserved_temp_reader_can_span_streaming_and_single_publication() {
++        let fixture = Fixture::new();
++        let destination = fixture.destination();
++        fs::write(&destination, b"previous weights").unwrap();
++        let tensors: BTreeMap<_, _> = [(
++            "weight".into(),
++            Tensor::new(&[1.0f32, 2.0], &Device::Cpu).unwrap(),
++        )]
++        .into_iter()
++        .collect();
++        let header = weight_header(&destination, &tensors).unwrap();
++        let temporary = OwnedTemp {
++            path: fixture.0.join("reserved.tmp"),
++            committed: false,
++        };
++        let mut file = OpenOptions::new()
++            .read(true)
++            .write(true)
++            .create_new(true)
++            .open(&temporary.path)
++            .unwrap();
++        let reader = Fixture::reader_without_delete_sharing(&temporary.path);
++        // This is the original failing window: the reserved path is readable
++        // but cannot be replaced. Writing its owned handle must still work.
++        write_weights(&destination, &mut file, &tensors, &header).unwrap();
++        assert_eq!(fs::read(&destination).unwrap(), b"previous weights");
++        let released = std::thread::spawn(move || {
++            std::thread::sleep(std::time::Duration::from_millis(100));
++            drop(reader);
++        });
++        let result = publish_weights(&destination, temporary, file);
++        released.join().unwrap();
++        result.unwrap();
++        assert!(!fixture.0.join("reserved.tmp").exists());
++        assert_eq!(fs::read_dir(&fixture.0).unwrap().count(), 1);
++        let expected: Vec<_> = tensors.into_iter().collect();
++        assert_eq!(
++            load(&destination, &expected).unwrap()[0]
++                .to_vec1::<f32>()
++                .unwrap(),
++            [1.0, 2.0]
++        );
++    }
++
++    #[test]
++    #[cfg(windows)]
++    fn persistent_destination_reader_is_bounded_and_cleans_only_owned_temp() {
++        let fixture = Fixture::new();
++        let destination = fixture.destination();
++        fs::write(&destination, b"previous weights").unwrap();
++        let reader = Fixture::reader_without_delete_sharing(&destination);
++        let values = vec![(
++            "weight".into(),
++            Tensor::new(&[3.0f32, 4.0], &Device::Cpu).unwrap(),
++        )];
++        let started = std::time::Instant::now();
++        let error = save(&destination, &values).unwrap_err();
++        assert_eq!(error.code, "NR-PARAMS-001");
++        assert!(started.elapsed() >= std::time::Duration::from_millis(1275));
++        assert!(started.elapsed() < std::time::Duration::from_secs(5));
++        assert_eq!(fs::read(&destination).unwrap(), b"previous weights");
++        assert_eq!(fs::read_dir(&fixture.0).unwrap().count(), 1);
++        drop(reader);
++        save(&destination, &values).unwrap();
++        assert_eq!(
++            load(&destination, &values).unwrap()[0]
++                .to_vec1::<f32>()
++                .unwrap(),
++            [3.0, 4.0]
++        );
++    }
++}
+diff --git a/crates/neura-runtime/src/resident.rs b/crates/neura-runtime/src/resident.rs
+index 946eed3..49af7bd 100644
+--- a/crates/neura-runtime/src/resident.rs
++++ b/crates/neura-runtime/src/resident.rs
+@@ -170,6 +170,7 @@ impl ExecutionSession {
+             &self.device,
+         )
+         .with_matmul_executor(self.matmul.clone())
++        .with_bf16_support(self.bf16_support.clone())
+         .with_tensor_limit(options.max_tensor_elements);
+         if let Some(observer) = observer {
+             runtime = runtime.with_observer(observer);
+@@ -250,6 +251,7 @@ impl ExecutionSession {
+         };
+         let mut runtime = Interpreter::with_device(&source, &program, options.limits, &self.device)
+             .with_matmul_executor(self.matmul.clone())
++            .with_bf16_support(self.bf16_support.clone())
+             .with_tensor_limit(options.max_tensor_elements);
+         let span = Span::default();
+         runtime.tick(span)?;
+diff --git a/crates/neura-runtime/tests/cuda_parity.rs b/crates/neura-runtime/tests/cuda_parity.rs
+index 587dee9..d7fc9c8 100644
+--- a/crates/neura-runtime/tests/cuda_parity.rs
++++ b/crates/neura-runtime/tests/cuda_parity.rs
+@@ -107,6 +107,152 @@ fn parity_fixtures_check_and_execute_on_cpu() {
+     run(&cpu, &relu_source()).unwrap();
+ }
+ 
++fn cached_attention_layout_source() -> Source {
++    Source::new(
++        "cached_attention_layout.nr",
++        r#"fn cached_heads(past: Tensor[f32, 2, 4], next: Tensor[f32, 1, 4]) -> Tensor[f32, 1, 2, 3, 2]:
++    let cached = transpose(reshape(past, 1, 2, 2, 2), 1, 2)
++    let appended = transpose(reshape(next, 1, 1, 2, 2), 1, 2)
++    return concat(cached, appended, 2)
++fn weighted_scores(p: (Tensor[f32, 2, 4], Tensor[f32, 1, 4], Tensor[f32, 1, 4])) -> Tensor[f32]:
++    let query = transpose(reshape(p[2], 1, 1, 2, 2), 1, 2)
++    let keys = cached_heads(p[0], p[1])
++    let scores = query @ transpose(keys, 2, 3)
++    return sum(scores * tensor([[[[1.0, 2.0, 3.0]], [[4.0, 5.0, 6.0]]]]))
++fn weighted_values(p: (Tensor[f32, 2, 4], Tensor[f32, 1, 4], Tensor[f32, 1, 3])) -> Tensor[f32]:
++    let probabilities = reshape(p[2], 1, 1, 1, 3)
++    let attended = probabilities @ cached_heads(p[0], p[1])
++    return sum(attended * tensor([[[[1.0, 2.0]], [[3.0, 4.0]]]]))
++fn main() -> unit:
++    let past = tensor([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])
++    let next = tensor([[9.0, 10.0, 11.0, 12.0]])
++    let query = tensor([[1.0, 2.0, 3.0, 4.0]])
++    let cached = transpose(reshape(past, 1, 2, 2, 2), 1, 2)
++    let appended = transpose(reshape(next, 1, 1, 2, 2), 1, 2)
++    let keys = concat(cached, appended, 2)
++    let q = transpose(reshape(query, 1, 1, 2, 2), 1, 2)
++    let scores = q @ transpose(keys, 2, 3)
++    assert(item(mse(scores, tensor([[[[5.0, 17.0, 29.0]], [[25.0, 53.0, 81.0]]]]))) == 0.0)
++    let probabilities = tensor([[[[0.25, 0.25, 0.5]], [[0.25, 0.25, 0.5]]]])
++    let attended = probabilities @ keys
++    assert(item(mse(attended, tensor([[[[6.0, 7.0]], [[8.0, 9.0]]]]))) == 0.0)
++    let (score_value, score_gradient) = value_and_grad(weighted_scores, (past, next, query))
++    assert(item(score_value) == 977.0)
++    assert(item(mse(score_gradient[0], tensor([[1.0, 2.0, 12.0, 16.0], [2.0, 4.0, 15.0, 20.0]]))) == 0.0)
++    assert(item(mse(score_gradient[1], tensor([[3.0, 6.0, 18.0, 24.0]]))) == 0.0)
++    assert(item(mse(score_gradient[2], tensor([[38.0, 44.0, 113.0, 128.0]]))) == 0.0)
++    let (value, gradient) = value_and_grad(weighted_values, (past, next, tensor([[0.25, 0.25, 0.5]])))
++    assert(item(value) == 80.0)
++    assert(item(mse(gradient[0], tensor([[0.25, 0.5, 0.75, 1.0], [0.25, 0.5, 0.75, 1.0]]))) == 0.0)
++    assert(item(mse(gradient[1], tensor([[0.5, 1.0, 1.5, 2.0]]))) == 0.0)
++    assert(item(mse(gradient[2], tensor([[30.0, 70.0, 110.0]]))) == 0.0)
++"#,
++    )
++}
++
++#[test]
++fn cached_attention_layouts_and_weighted_gradients_execute_on_cpu() {
++    let cpu = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
++    run(&cpu, &cached_attention_layout_source()).unwrap();
++}
++
++#[cfg(feature = "cuda")]
++#[test]
++#[ignore = "requires explicitly requested working CUDA hardware"]
++fn cuda_cached_attention_layouts_and_weighted_gradients_match_independent_values() {
++    // QK uses dL/dQ = W K and dL/dK = W^T Q. V uses dL/dV = P^T W;
++    // its shared probabilities must reduce dL/dP = W V^T over both heads.
++    // Integer and binary-fraction inputs make every expected value exact f32.
++    run(&gpu(), &cached_attention_layout_source()).unwrap();
++}
++
++#[cfg(feature = "cuda")]
++#[test]
++#[ignore = "requires explicitly requested working CUDA hardware"]
++fn cuda_rank_two_layout_copies_are_reserved_before_matmul() {
++    let gpu = gpu();
++    for (left, right, views, expected) in [
++        (
++            "transpose(tensor([[1.0, 2.0], [3.0, 4.0]]))",
++            "tensor([[5.0, 6.0], [7.0, 8.0]])",
++            1u64,
++            "Tensor(shape=[2, 2], values=[26.0, 30.0, 38.0, 44.0])\n",
++        ),
++        (
++            "tensor([[1.0, 2.0], [3.0, 4.0]])",
++            "transpose(tensor([[5.0, 6.0], [7.0, 8.0]]))",
++            1,
++            "Tensor(shape=[2, 2], values=[17.0, 23.0, 39.0, 53.0])\n",
++        ),
++        (
++            "transpose(tensor([[1.0, 2.0], [3.0, 4.0]]))",
++            "transpose(tensor([[5.0, 6.0], [7.0, 8.0]]))",
++            2,
++            "Tensor(shape=[2, 2], values=[23.0, 31.0, 34.0, 46.0])\n",
++        ),
++    ] {
++        let body = format!(
++            "fn main() -> unit:\n    let left = {left}\n    let right = {right}\n    let product = left @ right\n"
++        );
++        let source = Source::new("layout_budget.nr", format!("{body}    print(\"done\")\n"));
++        let program = parse(&source).unwrap();
++        assert!(matches!(
++            check(&source, &program).status,
++            CheckStatus::Verified | CheckStatus::Guarded
++        ));
++        // Both literals reserve four host and four uploaded elements: 16.
++        // Every transpose view reserves four more, then the output reserves 4.
++        // CUDA additionally materializes each strided operand: 4 per view.
++        let output_budget = 20 + 4 * views;
++        let required = output_budget + 4 * views;
++        for budget in [output_budget, required - 1] {
++            let error = gpu
++                .run(
++                    &source,
++                    &program,
++                    ExecutionLimits {
++                        max_total_elements: budget,
++                        ..ExecutionLimits::default()
++                    },
++                )
++                .unwrap_err();
++            assert_eq!(error.code, "NR-RUNTIME-003", "{left} @ {right}");
++            assert_eq!(error.primary_span.as_ref().unwrap().line_start, 4);
++            let actual = error.actual.as_ref().unwrap();
++            let previous = output_budget + (budget - output_budget) / 4 * 4;
++            assert_eq!(actual["previous_total_elements"], previous);
++            assert_eq!(actual["requested_charge_elements"], 4);
++        }
++        assert_eq!(
++            gpu.run(
++                &source,
++                &program,
++                ExecutionLimits {
++                    max_total_elements: required,
++                    ..ExecutionLimits::default()
++                },
++            )
++            .unwrap(),
++            "done\n"
++        );
++        let source = Source::new("layout_values.nr", format!("{body}    print(product)\n"));
++        let program = parse(&source).unwrap();
++        // Printing four CUDA values reserves three four-element host copies.
++        assert_eq!(
++            gpu.run(
++                &source,
++                &program,
++                ExecutionLimits {
++                    max_total_elements: required + 12,
++                    ..ExecutionLimits::default()
++                },
++            )
++            .unwrap(),
++            expected
++        );
++    }
++}
++
+ #[cfg(feature = "cuda")]
+ #[test]
+ #[ignore = "requires explicitly requested working CUDA hardware"]
+diff --git a/docs/device-training.md b/docs/device-training.md
+index 2ea344d..5d07c03 100644
+--- a/docs/device-training.md
++++ b/docs/device-training.md
+@@ -124,6 +124,16 @@ causal attention. CUDA ReLU сохраняет соглашения Neura в н
+ автоматического loss scaling и гарантии экономии VRAM нет. Для сравнения
+ backend нужны численные допуски; межплатформенная побитовая идентичность не обещана.
+ 
++Для CUDA BF16 runtime заранее проверяет полный набор forward/backward/broadcast
++на текущем устройстве и собранных kernels. `doctor.capabilities.bf16_matmul`
++отличает проверенный контракт от `unsupported-...` с причиной. Неподдерживаемый
++`bf16-rounded` в LM возвращает `NR-BF16-001` до создания папки train/resume/recover
++и до результата evaluate/generate. Это не отключает F32 на том же GPU и не
++переключает вычисления на CPU. CPU/WGPU поддерживают программный BF16-путь.
++В `verify_lm_extensions.py` корректный отказ имеет отдельный итог
++`passed_with_unsupported_bf16` и `bf16_exercised: false`; `--require-bf16`
++требует численного BF16-прогона и завершает такую проверку ошибкой.
++
+ Границы host/device явны в реализации: литералы, CSV-батчи и stateless `randn`
+ создаются на host. `item`, `print`, экспорт tensor API, safetensors и checkpoint
+ требуют ограниченного чтения либо копирования на host. CUDA soft-target CE,
+diff --git a/docs/portable-backends.md b/docs/portable-backends.md
+index 7f64ce1..49cc1e3 100644
+--- a/docs/portable-backends.md
++++ b/docs/portable-backends.md
+@@ -71,8 +71,13 @@ WGPU-вариант и проверяет WGSL-шейдер и границы ч
+ результат матричного произведения в BF16. Master weights, optimizer state и
+ публичное хранение остаются f32. CPU-путь Candle выполняет BF16 GEMM через
+ расширение в f32; WGPU также использует программное округление и f32-ядро.
+-CUDA-путь использует доступную реализацию Candle BF16; его поддержку и скорость
+-нужно проверять на конкретной машине.
++CUDA-путь проверяет собранные Candle BF16 kernels и небольшой граф с forward,
++backward и broadcasting на выбранном устройстве. Наличие CUDA или один успешный
++BF16 GEMM ещё не подтверждают весь этот контракт. Результат кешируется в сессии;
++`capabilities.bf16_matmul` сообщает
++`candle-bf16-forward-backward-broadcast-verified` либо
++`unsupported-candle-bf16-forward-backward-broadcast: ...` с причиной отказа.
++CPU и WGPU используют программное округление и сохраняют поддержку BF16.
+ 
+ Backward использует принятую для преобразований dtype surrogate-производную,
+ а не математическую производную дискретного квантования. Порядок округлений
+@@ -84,6 +89,13 @@ attention, нормализации, состояния и чувствител
+ нынешние правила. LoRA в этом этапе использует f32. Это экспериментальный
+ численный режим, а не обещание полного BF16-хранения или экономии VRAM.
+ 
++Перед `lm train/resume/recover` этот режим проверяется до создания выходной
++папки запуска; `evaluate/generate` проверяют его до загрузки весов и выдачи
++результата. Неподдерживаемое устройство возвращает `NR-BF16-001`. F32 на том же
++CUDA-устройстве продолжает работать; автоматического перехода BF16 на CPU нет.
++Для приложений runtime ту же проверку предоставляет
++`ExecutionSession::require_bf16_matmul()`.
++
+ ## Приёмка на доступной машине
+ 
+ ```powershell
+@@ -104,6 +116,20 @@ Bash, установленный вместе с Git, и Python в PATH.
+ Скрипт сохраняет команды, stderr/stdout, контрольную сумму бинарника и созданные
+ запуски. Он проверяет BPE, RoPE, BF16-rounded, LoRA, merge, батчи, KV cache,
+ редкие сохранения, точное продолжение на одном backend и явное чтение весов
+-на CPU. Это маленькие искусственные примеры корректности; оценка качества
++на CPU. Для KV cache проверяются холодные префиксы длиной 1, 2 и 3 токена с двумя
++головами, явные `on/off` и режим по умолчанию, расширение и перестроение окна.
++F32 и LoRA выполняются перед отдельным BF16-этапом.
++
++На устройстве с полным BF16-контрактом успешный итог — `status: passed`,
++`bf16_exercised: true`. Если CUDA BF16 недоступен, скрипт требует именно
++`NR-BF16-001`, отсутствие выходных запусков и неизменность исходного проекта и
++CPU-checkpoint для train/resume/recover/evaluate/generate. Такой итог отдельно
++помечается `passed_with_unsupported_bf16`, `bf16_status: unsupported`,
++`bf16_exercised: false`; он подтверждает корректный отказ, а не численную
++BF16-проверку на GPU. Флаг `--require-bf16` в этом случае даёт общий `failed` и
++ненулевой код выхода. Другие ошибки, включая необработанную ошибку CUDA kernel,
++не считаются ожидаемым отказом.
++
++Это маленькие искусственные примеры корректности; оценка качества
+ большой языковой модели и длительные аппаратные нагрузочные испытания остаются
+ отдельными экспериментами.
+diff --git a/scripts/benchmark_training.py b/scripts/benchmark_training.py
+index e613867..66dac30 100644
+--- a/scripts/benchmark_training.py
++++ b/scripts/benchmark_training.py
+@@ -22,7 +22,8 @@ from verify_device_execution import (ROOT, TIMING_SCOPE, Harness, compare_tensor
+                                      validate_device)
+ 
+ ATOL, RTOL = 3e-4, 3e-3
+-LIMITS = {'max_steps':10000000, 'max_total_elements':2000000000, 'max_matmul_work':100000000000}
++LIMITS = {'max_steps':10000000, 'max_total_elements':2000000000,
++          'max_matmul_work':100000000000, 'max_tensor_elements':4194304}
+ WORKLOADS = [
+     {'name':'tiny_linear_ce_adamw','batch':32,'features':32,'classes':4,'steps':12,'optimizer':'adamw','loss':'cross_entropy','lr':0.01},
+     {'name':'medium_mlp_ce_adamw','batch':128,'features':128,'hidden':128,'classes':16,'steps':20,'optimizer':'adamw','loss':'cross_entropy','lr':0.01},
+diff --git a/scripts/verify_lm_extensions.py b/scripts/verify_lm_extensions.py
+index eb4651f..1e4de99 100644
+--- a/scripts/verify_lm_extensions.py
++++ b/scripts/verify_lm_extensions.py
+@@ -4,6 +4,9 @@ Default --device cpu performs no GPU probe. Pass an explicit device on its
+ machine to exercise that backend; failures are never replaced by CPU success.
+ This small deterministic fixture validates contracts, not general LLM quality,
+ large-model memory fit, or production performance. Python 3.10+, stdlib only.
++F32 cache/LoRA checks run before the separate BF16 gate. Unsupported CUDA BF16
++must report NR-BF16-001 before publication; that is recorded as unsupported,
++not numerical BF16 coverage. Use --require-bf16 to require actual BF16 execution.
+ """
+ import argparse
+ import hashlib
+@@ -34,13 +37,24 @@ class Runner:
+         self.commands = []
+         (artifacts / 'commands').mkdir()
+ 
+-    def run(self, *args):
++    def run(self, *args, expected_rejection=None):
+         command = [str(self.binary), *map(str, args), '--json']
+         receipt = {'command': command}
++        if expected_rejection is not None:
++            receipt['expected_rejection'] = expected_rejection
+         started = time.monotonic()
+         try:
+             output = subprocess.run(command, capture_output=True, encoding='utf-8', timeout=self.timeout)
+             receipt.update(returncode=output.returncode, stdout=output.stdout, stderr=output.stderr)
++            if expected_rejection is not None:
++                if output.returncode == 0 or output.stdout.strip():
++                    raise AssertionError(f'Expected {expected_rejection} without a success result: {command}')
++                diagnostics = [json.loads(line) for line in output.stderr.splitlines() if line.strip()]
++                if (len(diagnostics) != 1 or diagnostics[0].get('message_type') != 'diagnostic'
++                        or diagnostics[0].get('code') != expected_rejection):
++                    raise AssertionError(f'Expected exact {expected_rejection}, got: {output.stderr}')
++                receipt['expected_rejection_verified'] = True
++                return {'status': 'unsupported', 'diagnostic': diagnostics[0]}
+             if output.returncode:
+                 raise RuntimeError(f'Command failed: {command}: {output.stderr}')
+             return json.loads(output.stdout)
+@@ -53,14 +67,19 @@ class Runner:
+             (self.artifacts / 'commands' / f'{len(self.commands):03}.json').write_text(
+                 json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+ 
+-    def lm(self, *args):
+-        return self.run('lm', *args)
++    def lm(self, *args, expected_rejection=None):
++        return self.run('lm', *args, expected_rejection=expected_rejection)
+ 
+ 
+ def checkpoint(run, step, name='checkpoint.nckpt'):
+     return run / 'generations' / f'{step:010}' / name
+ 
+ 
++def file_hashes(directory):
++    return {path.relative_to(directory).as_posix(): digest(path)
++            for path in sorted(directory.rglob('*')) if path.is_file()}
++
++
+ def selected(info, requested):
+     expected = requested.split(':')[0]
+     if info['selected'] != expected or info.get('fallback_reason') is not None:
+@@ -69,15 +88,72 @@ def selected(info, requested):
+         raise AssertionError(f'Device ordinal mismatch: {requested}: {info}')
+ 
+ 
+-def workflow(runner, root, corpus, device, name, options):
++def cache_acceptance(runner, run, device, name):
++    config = json.loads((run / 'config.json').read_text(encoding='utf-8'))
++    if config['heads'] != 2 or config['context'] != 8:
++        raise AssertionError('Cache fixture requires two heads and context eight')
++    tokenizer_path = run / 'tokenizer.json'
++    merges = set()
++    if tokenizer_path.exists():
++        tokenizer = json.loads(tokenizer_path.read_text(encoding='utf-8'))['tokenizer']
++        merges = {(m['left'], m['right']) for m in tokenizer['merges']}
++    cases = []
++    # A cold multi-token prefill creates a different K/V layout from extending
++    # a one-token prefill. Uppercase pairs are absent from this fixture's BPE
++    # training text; guard that fact rather than silently testing fewer tokens.
++    for prompt in ('a', 'AZ', 'AZQ'):
++        prefix = list(prompt.encode('utf-8'))
++        if any(pair in merges for pair in zip(prefix, prefix[1:])):
++            raise AssertionError(f'{name}: cache prompt {prompt!r} no longer has {len(prefix)} tokens')
++        modes = {}
++        reference = None
++        for mode in ('off', 'on', 'default'):
++            args = ['generate', run, '--device', device, '--prompt', prompt,
++                    '--tokens', 12, '--temperature', 0]
++            # The CLI supports on/off. Omitting --cache tests its real default;
++            # do not pass an unsupported "auto" selector or mask its failure.
++            if mode != 'default':
++                args.extend(['--cache', mode])
++            result = runner.lm(*args)
++            selected(result['device'], device)
++            if result['generated_token_count'] != 12:
++                raise AssertionError(f'{name}/{prompt}/{mode}: incomplete generation')
++            if reference is None:
++                reference = result['generated_tokens']
++            elif result['generated_tokens'] != reference:
++                raise AssertionError(f'{name}/{prompt}/{mode}: this greedy cache fixture differs')
++            stats = result['inference']
++            enabled = mode != 'off'
++            if result['cache_enabled'] != enabled:
++                raise AssertionError(f'{name}/{prompt}/{mode}: wrong cache selection')
++            if enabled:
++                if stats['cached_steps'] != config['context'] - len(prefix) or stats['cache_rebuilds'] == 0:
++                    raise AssertionError(f'{name}/{prompt}/{mode}: cold prefix/extension/window rebuild not exercised: {stats}')
++            elif stats['uncached_calls'] != 12 or stats['cached_steps'] != 0:
++                raise AssertionError(f'{name}/{prompt}/{mode}: uncached inference path not exercised: {stats}')
++            modes[mode] = {'cache_enabled': result['cache_enabled'],
++                           'inference': stats, 'device': result['device']}
++        cases.append({'prompt': prompt, 'prefix_tokens': len(prefix),
++                      'generated_tokens': reference, 'modes': modes})
++    return cases
++
++
++def workflow(runner, root, corpus, device, name, options, expected_bf16_rejection=False):
+     project, full, part, resumed = (root / f'{name}-{suffix}' for suffix in ('project', 'full', 'part', 'resumed'))
+     runner.lm('new', project, '--corpus', corpus, '--width', 4, '--heads', 2,
+               '--blocks', 2, '--context', 8, '--accumulate', 1, *options)
+     warm = runner.lm('plan', project, '--device', device)
+     if warm['data_cache']['status'] != 'reused' or warm['data_cache']['tokenized_documents'] != 0:
+         raise AssertionError('Warm plan repeated tokenization')
++    source_before = file_hashes(project) if expected_bf16_rejection else None
+     train = runner.lm('train', project, full, '--steps', 4, '--checkpoint-every', 3,
+-                     '--keep-last', 2, '--device', device)
++                     '--keep-last', 2, '--device', device,
++                     expected_rejection='NR-BF16-001' if expected_bf16_rejection else None)
++    if expected_bf16_rejection:
++        if full.exists() or file_hashes(project) != source_before:
++            raise AssertionError('Unsupported BF16 published a run or modified the source project')
++        return None, {'name': name, 'status': 'unsupported', 'bf16_exercised': False,
++                      'rejection': train, 'run_published': False, 'source_unchanged': True}
+     selected(train['device'], device)
+     if device.startswith('wgpu-hybrid'):
+         stats = train['backend_stats']
+@@ -90,19 +166,46 @@ def workflow(runner, root, corpus, device, name, options):
+     one = runner.lm('evaluate', full, '--split', 'validation', '--batch-size', 1)
+     batch = runner.lm('evaluate', full, '--split', 'validation', '--batch-size', 3)
+     close(one['mean_token_nll'], batch['mean_token_nll'])
+-    cached = runner.lm('generate', full, '--prompt', 'a', '--tokens', 12, '--temperature', 0, '--cache', 'on')
+-    uncached = runner.lm('generate', full, '--prompt', 'a', '--tokens', 12, '--temperature', 0, '--cache', 'off')
+-    if cached['generated_tokens'] != uncached['generated_tokens']:
+-        raise AssertionError(f'{name}: this greedy cache fixture differs')
++    cache_cases = cache_acceptance(runner, full, device, name)
+     # Portable weights are explicitly opened on CPU, preserving training metadata.
+     cpu = runner.lm('evaluate', full, '--split', 'validation', '--device', 'cpu')
+     selected(cpu['device'], 'cpu')
+     close(cpu['mean_token_nll'], one['mean_token_nll'], 0.02 if 'bf16' in name else 1e-3)
+-    return full, {'name': name, 'train': train, 'evaluation': batch,
+-                  'cpu_evaluation': cpu, 'cache': cached['inference'],
++    return full, {'name': name, 'status': 'passed', 'train': train, 'evaluation': batch,
++                  'cpu_evaluation': cpu, 'cache': cache_cases[0]['modes']['on']['inference'],
++                  'cache_cases': cache_cases,
+                   'checkpoint_sha256': digest(checkpoint(full, 4))}
+ 
+ 
++def unsupported_bf16_acceptance(runner, root, device, training_rejection):
++    # A real CPU-produced BF16 checkpoint exercises migration and inference
++    # preflight without claiming that the unsupported GPU ran BF16 mathematics.
++    project = root / 'rope-bf16-project'
++    cpu_run = root / 'bf16-cpu-reference'
++    cpu = runner.lm('train', project, cpu_run, '--steps', 1, '--device', 'cpu')
++    selected(cpu['device'], 'cpu')
++    project_before, run_before = file_hashes(project), file_hashes(cpu_run)
++    rejections = {'train': training_rejection['rejection']}
++    for operation in ('resume', 'recover'):
++        destination = root / f'bf16-rejected-{operation}'
++        args = [operation, cpu_run, destination, '--device', device]
++        if operation == 'resume':
++            args.extend(['--steps', 1])
++        rejections[operation] = runner.lm(*args, expected_rejection='NR-BF16-001')
++        if destination.exists():
++            raise AssertionError(f'Unsupported BF16 {operation} published a destination')
++    rejections['evaluate'] = runner.lm('evaluate', cpu_run, '--device', device,
++                                        expected_rejection='NR-BF16-001')
++    rejections['generate'] = runner.lm('generate', cpu_run, '--device', device,
++                                        '--prompt', 'AZ', '--tokens', 2,
++                                        expected_rejection='NR-BF16-001')
++    if file_hashes(project) != project_before or file_hashes(cpu_run) != run_before:
++        raise AssertionError('Unsupported BF16 changed the project or saved CPU run')
++    return {'status': 'unsupported', 'bf16_exercised_on_requested_device': False,
++            'cpu_reference': {'device': cpu['device'], 'step': cpu['step']},
++            'expected_rejections': rejections, 'output_published': False, 'source_unchanged': True}
++
++
+ def adaptation(runner, root, base, device):
+     project, full, part, resumed, merged = (root / f'adapter-{s}' for s in ('project', 'full', 'part', 'resumed', 'merged'))
+     created = runner.lm('adapt', base, project, '--rank', 2, '--alpha', 4, '--device', device)
+@@ -113,13 +216,15 @@ def adaptation(runner, root, base, device):
+     runner.lm('resume', part, resumed, '--steps', 2)
+     if checkpoint(full, 4).read_bytes() != checkpoint(resumed, 4).read_bytes():
+         raise AssertionError('Adapter continuation differs from continuous execution')
++    cache_cases = cache_acceptance(runner, full, device, 'adapter')
+     merged_report = runner.lm('merge', full, merged, '--device', device)
+     original = runner.lm('evaluate', full, '--split', 'validation')
+     standalone = runner.lm('evaluate', merged, '--split', 'validation')
+     close(original['mean_token_nll'], standalone['mean_token_nll'])
+     runner.lm('resume', merged, root / 'merged-continued', '--steps', 1, '--device', 'cpu')
+     return {'configuration': created, 'merged': merged_report, 'evaluation': original,
+-            'standalone_evaluation': standalone, 'checkpoint_sha256': digest(checkpoint(full, 4))}
++            'standalone_evaluation': standalone, 'cache_cases': cache_cases,
++            'checkpoint_sha256': digest(checkpoint(full, 4))}
+ 
+ 
+ def main():
+@@ -128,6 +233,8 @@ def main():
+     parser.add_argument('--device', default='cpu')
+     parser.add_argument('--output', required=True, type=Path)
+     parser.add_argument('--timeout', default=180, type=float)
++    parser.add_argument('--require-bf16', action='store_true',
++                        help='Fail unless the requested device executes the numerical BF16 workflow')
+     args = parser.parse_args()
+     if args.device == 'auto' or not math.isfinite(args.timeout) or args.timeout <= 0:
+         parser.error('Use an explicit device and a positive finite timeout')
+@@ -144,7 +251,10 @@ def main():
+               'platform': platform.platform(), 'python': platform.python_version(),
+               'scope': 'small deterministic workflow/rounding fixtures; not a large-LLM quality or memory benchmark',
+               'cuda_initialization_attempted': args.device.startswith('cuda'),
+-              'cuda_exercised': False, 'artifacts': str(artifacts)}
++              'cuda_exercised': False, 'artifacts': str(artifacts),
++              'f32_cache_acceptance': 'not_run', 'bf16_status': 'not_run',
++              'bf16_supported': None, 'bf16_exercised': None,
++              'bf16_required': args.require_bf16}
+     started = time.monotonic()
+     code = 0
+     try:
+@@ -152,6 +262,11 @@ def main():
+         selected(doctor['device'], args.device)
+         report['device'] = doctor
+         report['cuda_exercised'] = args.device.startswith('cuda')
++        bf16_capability = doctor['capabilities']['bf16_matmul']
++        unsupported_bf16 = bf16_capability.startswith('unsupported-candle-bf16-forward-backward-broadcast:')
++        if unsupported_bf16 and not args.device.startswith('cuda'):
++            raise AssertionError('CPU/WGPU BF16 support unexpectedly unavailable')
++        report['bf16_supported'] = not unsupported_bf16
+         corpus = artifacts / 'corpus.jsonl'
+         documents = [
+             {'split': 'train', 'text': 'abab abab abab abab training alpha'},
+@@ -161,17 +276,38 @@ def main():
+         ]
+         corpus.write_text(''.join(json.dumps(d) + '\n' for d in documents), encoding='utf-8')
+         cases = [('byte', []), ('bpe', ['--vocab', 268]),
+-                 ('rope', ['--architecture', 'rope']),
+-                 ('rope-bf16', ['--architecture', 'rope', '--precision', 'bf16-rounded'])]
++                 ('rope', ['--architecture', 'rope'])]
+         report['workflows'] = []
++        report['f32_cache_acceptance'] = 'running'
+         bases = {}
+         for name, options in cases:
+             base, result = workflow(runner, artifacts, corpus, args.device, name, options)
+             bases[name] = base
+             report['workflows'].append(result)
+         report['adapter'] = adaptation(runner, artifacts, bases['rope'], args.device)
+-        report['status'] = 'passed'
++        report['f32_cache_acceptance'] = 'passed'
++        report['bf16_status'] = 'running'
++        _, result = workflow(runner, artifacts, corpus, args.device, 'rope-bf16',
++                             ['--architecture', 'rope', '--precision', 'bf16-rounded'],
++                             expected_bf16_rejection=unsupported_bf16)
++        report['workflows'].append(result)
++        if unsupported_bf16:
++            report['bf16_rejection_acceptance'] = unsupported_bf16_acceptance(
++                runner, artifacts, args.device, result)
++            report['bf16_status'] = 'unsupported'
++            report['bf16_exercised'] = False
++            if args.require_bf16:
++                raise RuntimeError('--require-bf16 requested numerical BF16 coverage, but this device/build is unsupported')
++            report['status'] = 'passed_with_unsupported_bf16'
++        else:
++            report['bf16_status'] = 'passed'
++            report['bf16_exercised'] = True
++            report['status'] = 'passed'
+     except Exception as error:
++        if report['f32_cache_acceptance'] == 'running':
++            report['f32_cache_acceptance'] = 'failed'
++        if report['bf16_status'] == 'running':
++            report['bf16_status'] = 'failed'
+         report['status'] = 'failed'
+         report['error'] = str(error)
+         code = 1
+--- /dev/null
++++ b/crates/neura-cli/tests/lm_precision_preflight.rs
+@@ -0,0 +1,296 @@
++use serde_json::Value;
++use std::{
++    collections::BTreeMap,
++    fs,
++    path::{Path, PathBuf},
++    process::{Command, Output},
++    time::{SystemTime, UNIX_EPOCH},
++};
++
++struct Fixture(PathBuf);
++impl Fixture {
++    fn new() -> Self {
++        let root = std::env::temp_dir().join(format!(
++            "neura-lm-precision-{}-{}",
++            std::process::id(),
++            SystemTime::now()
++                .duration_since(UNIX_EPOCH)
++                .unwrap()
++                .as_nanos()
++        ));
++        fs::create_dir(&root).unwrap();
++        Self(root)
++    }
++
++    fn path(&self, name: &str) -> PathBuf {
++        self.0.join(name)
++    }
++
++    fn bf16_project(&self) -> PathBuf {
++        let project = self.path("bf16-project");
++        good(&[
++            "new",
++            s(&project),
++            "--architecture",
++            "rope",
++            "--precision",
++            "bf16-rounded",
++            "--width",
++            "4",
++            "--heads",
++            "2",
++            "--context",
++            "4",
++            "--accumulate",
++            "1",
++        ]);
++        project
++    }
++}
++
++impl Drop for Fixture {
++    fn drop(&mut self) {
++        let _ = fs::remove_dir_all(&self.0);
++    }
++}
++
++fn s(path: &Path) -> &str {
++    path.to_str().unwrap()
++}
++
++fn invoke(args: &[&str]) -> Output {
++    Command::new(env!("CARGO_BIN_EXE_neura"))
++        .arg("lm")
++        .args(args)
++        .arg("--json")
++        .env_remove("NEURA_LM_TEST_FAULT")
++        .output()
++        .unwrap()
++}
++
++fn good(args: &[&str]) -> Value {
++    let output = invoke(args);
++    assert!(
++        output.status.success(),
++        "{args:?}: {}",
++        String::from_utf8_lossy(&output.stderr)
++    );
++    serde_json::from_slice(&output.stdout).unwrap()
++}
++
++fn inventory(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
++    fn collect(root: &Path, path: &Path, files: &mut BTreeMap<PathBuf, Vec<u8>>) {
++        for entry in fs::read_dir(path).unwrap() {
++            let entry = entry.unwrap();
++            if entry.file_type().unwrap().is_dir() {
++                collect(root, &entry.path(), files);
++            } else {
++                files.insert(
++                    entry.path().strip_prefix(root).unwrap().to_path_buf(),
++                    fs::read(entry.path()).unwrap(),
++                );
++            }
++        }
++    }
++    let mut files = BTreeMap::new();
++    collect(root, root, &mut files);
++    files
++}
++
++fn rejects_without_publishing(
++    f: &Fixture,
++    project: &Path,
++    run: &Path,
++    device: &str,
++    code: Option<&str>,
++) {
++    let project_before = inventory(project);
++    let run_before = inventory(run);
++    for operation in ["train", "resume", "recover"] {
++        let target = f.path(&format!("rejected-{operation}"));
++        let source = if operation == "train" { project } else { run };
++        let mut args = vec![operation, s(source), s(&target), "--device", device];
++        if operation != "recover" {
++            args.extend(["--steps", "1"]);
++        }
++        let output = invoke(&args);
++        assert!(!output.status.success(), "{operation} accepted {device}");
++        assert!(output.stdout.is_empty());
++        assert!(
++            !target.exists(),
++            "{operation} published before device/precision preflight"
++        );
++        let diagnostic: Value = serde_json::from_slice(&output.stderr).unwrap();
++        if let Some(code) = code {
++            assert_eq!(diagnostic["code"], code);
++        }
++    }
++    for operation in ["evaluate", "generate"] {
++        let mut args = vec![operation, s(run), "--device", device];
++        if operation == "generate" {
++            args.extend(["--prompt", "AZ", "--tokens", "2"]);
++        }
++        let output = invoke(&args);
++        assert!(!output.status.success(), "{operation} accepted {device}");
++        assert!(output.stdout.is_empty());
++        let diagnostic: Value = serde_json::from_slice(&output.stderr).unwrap();
++        if let Some(code) = code {
++            assert_eq!(diagnostic["code"], code);
++        }
++    }
++    assert_eq!(inventory(project), project_before);
++    assert_eq!(inventory(run), run_before);
++}
++
++#[test]
++fn starter_projects_remove_temporary_token_cache_on_success_and_failure() {
++    let f = Fixture::new();
++    let temporary = f.path("temporary");
++    fs::create_dir(&temporary).unwrap();
++    for (name, bpe) in [("byte", false), ("bpe", true)] {
++        let project = f.path(name);
++        for success in [true, false] {
++            let mut command = Command::new(env!("CARGO_BIN_EXE_neura"));
++            command
++                .args(["lm", "new", s(&project), "--json"])
++                .env("TEMP", &temporary)
++                .env("TMP", &temporary)
++                .env("TMPDIR", &temporary)
++                .env_remove("NEURA_LM_TEST_FAULT");
++            if bpe {
++                command.args(["--vocab", "260"]);
++            }
++            let output = command.output().unwrap();
++            assert_eq!(
++                output.status.success(),
++                success,
++                "{}",
++                String::from_utf8_lossy(&output.stderr)
++            );
++            assert!(
++                fs::read_dir(&temporary).unwrap().next().is_none(),
++                "lm new left temporary worker/cache/pending artifacts"
++            );
++        }
++    }
++}
++
++#[test]
++fn cpu_bf16_preflight_allows_training_resume_recovery_and_inference() {
++    let f = Fixture::new();
++    let project = f.bf16_project();
++    let run = f.path("cpu-run");
++    let trained = good(&[
++        "train",
++        s(&project),
++        s(&run),
++        "--steps",
++        "1",
++        "--device",
++        "cpu",
++    ]);
++    assert_eq!(trained["device"]["selected"], "cpu");
++    let evaluated = good(&["evaluate", s(&run), "--device", "cpu"]);
++    assert!(evaluated["mean_token_nll"].as_f64().unwrap().is_finite());
++    let generated = good(&[
++        "generate",
++        s(&run),
++        "--device",
++        "cpu",
++        "--prompt",
++        "AZ",
++        "--tokens",
++        "2",
++    ]);
++    assert_eq!(generated["generated_token_count"], 2);
++    let resumed = f.path("cpu-resumed");
++    assert_eq!(
++        good(&[
++            "resume",
++            s(&run),
++            s(&resumed),
++            "--steps",
++            "1",
++            "--device",
++            "cpu"
++        ])["step"],
++        2
++    );
++    let recovered = f.path("cpu-recovered");
++    assert_eq!(
++        good(&["recover", s(&run), s(&recovered), "--device", "cpu"])["updates_executed"],
++        0
++    );
++}
++
++#[cfg(not(feature = "cuda"))]
++#[test]
++fn unavailable_explicit_cuda_never_publishes_a_bf16_run_or_inference_result() {
++    let f = Fixture::new();
++    let project = f.bf16_project();
++    let run = f.path("cpu-run");
++    good(&[
++        "train",
++        s(&project),
++        s(&run),
++        "--steps",
++        "0",
++        "--device",
++        "cpu",
++    ]);
++    rejects_without_publishing(&f, &project, &run, "cuda:0", None);
++}
++
++#[cfg(feature = "cuda")]
++#[test]
++#[ignore = "requires a CUDA device without full BF16 support; set NEURA_TEST_CUDA_ORDINAL"]
++fn unsupported_cuda_bf16_is_rejected_before_publication_and_f32_still_works() {
++    let ordinal: usize = std::env::var("NEURA_TEST_CUDA_ORDINAL")
++        .unwrap_or_else(|_| "0".into())
++        .parse()
++        .unwrap();
++    let device = format!("cuda:{ordinal}");
++    let session =
++        neura_runtime::ExecutionSession::new(neura_runtime::DeviceRequest::Cuda { ordinal })
++            .unwrap();
++    let rejection = session.require_bf16_matmul().expect_err(
++        "select a CUDA device/build without the complete BF16 contract for this rejection test",
++    );
++    assert_eq!(rejection.code, "NR-BF16-001");
++    let f = Fixture::new();
++    let project = f.bf16_project();
++    let run = f.path("cpu-run");
++    good(&[
++        "train",
++        s(&project),
++        s(&run),
++        "--steps",
++        "0",
++        "--device",
++        "cpu",
++    ]);
++    rejects_without_publishing(&f, &project, &run, &device, Some("NR-BF16-001"));
++    let f32_project = f.path("f32-project");
++    good(&[
++        "new",
++        s(&f32_project),
++        "--width",
++        "4",
++        "--context",
++        "4",
++        "--accumulate",
++        "1",
++    ]);
++    let f32_run = f.path("f32-cuda-run");
++    let report = good(&[
++        "train",
++        s(&f32_project),
++        s(&f32_run),
++        "--steps",
++        "1",
++        "--device",
++        &device,
++    ]);
++    assert_eq!(report["device"]["selected"], "cuda");
++    assert!(report["device"]["fallback_reason"].is_null());
++}
+--- /dev/null
++++ b/crates/neura-runtime/src/bf16.rs
+@@ -0,0 +1,177 @@
++//! Session-scoped acceptance of the complete BF16 matmul graph.
++//!
++//! A CUDA context can execute f32 while its compiled Candle PTX lacks BF16
++//! copy, reduction, or backward kernels. Do not infer support from a GPU name
++//! or compute capability alone, and never retry an unsupported graph on CPU.
++use candle_core::Device;
++use std::sync::OnceLock;
++
++#[derive(Debug, Default)]
++pub(crate) struct Bf16Support {
++    cuda: OnceLock<Result<(), String>>,
++}
++
++impl Bf16Support {
++    pub(crate) fn require(&self, device: &Device) -> Result<(), String> {
++        if !device.is_cuda() {
++            return Ok(());
++        }
++        self.cached_cuda_check(|| {
++            #[cfg(feature = "cuda")]
++            {
++                // Backend panics must propagate: a panic while a Candle module
++                // lock is held can poison that context, so it cannot safely be
++                // recategorized as an ordinary unsupported BF16 capability.
++                probe_cuda(device)
++            }
++            #[cfg(not(feature = "cuda"))]
++            {
++                Err("CUDA support is not compiled into this Neura build".to_owned())
++            }
++        })
++    }
++
++    fn cached_cuda_check(&self, probe: impl FnOnce() -> Result<(), String>) -> Result<(), String> {
++        self.cuda.get_or_init(probe).clone()
++    }
++
++    pub(crate) fn capability(&self, device: &Device) -> String {
++        if !device.is_cuda() {
++            return "emulated-bf16-input-output-f32-accumulation".into();
++        }
++        match self.require(device) {
++            Ok(()) => "candle-bf16-forward-backward-broadcast-verified".into(),
++            Err(reason) => format!("unsupported-candle-bf16-forward-backward-broadcast: {reason}"),
++        }
++    }
++}
++
++pub(crate) fn unavailable_message(reason: &str) -> String {
++    format!(
++        "BF16 matmul, including gradients and broadcasting, is unavailable for this CUDA build/context: {reason}. Use f32 precision or a compatible CUDA build/device with the required BF16 kernels; no CPU fallback was performed"
++    )
++}
++
++#[cfg(feature = "cuda")]
++fn probe_cuda(device: &Device) -> Result<(), String> {
++    use candle_core::{DType, Tensor, Var, cuda_backend::kernels};
++
++    let cuda = device.as_cuda_device().map_err(|error| error.to_string())?;
++    // These are actual compiled symbols. A newer GPU cannot restore kernels
++    // omitted when the binary's PTX was built for an older architecture.
++    let required = [
++        ("cast_f32_bf16", &kernels::CAST),
++        ("cast_bf16_f32", &kernels::CAST),
++        ("badd_bf16", &kernels::BINARY),
++        ("ucopy_bf16", &kernels::UNARY),
++        ("copy2d_bf16", &kernels::FILL),
++        ("const_set_bf16", &kernels::FILL),
++        ("sum_bf16", &kernels::REDUCE),
++        ("fast_sum_bf16", &kernels::REDUCE),
++        ("fast_sum_small_bf16", &kernels::REDUCE),
++    ];
++    let mut missing = Vec::new();
++    for (name, module) in required {
++        if let Err(error) = cuda.get_or_load_func(name, module) {
++            missing.push(format!("{name}: {error}"));
++        }
++    }
++    if !missing.is_empty() {
++        return Err(format!(
++            "required compiled CUDA kernels are unavailable ({})",
++            missing.join("; ")
++        ));
++    }
++
++    // Check cuBLAS and the actual dtype/copy/reduction/backward graph as well
++    // as symbol presence. The entire probe uses only a few dozen elements.
++    let result = (|| -> candle_core::Result<()> {
++        let parameter = Var::from_vec(vec![1.0f32], (1, 1), device)?;
++        let right = Tensor::from_vec(vec![1.1f32, 1.2], (2, 1, 1), device)?;
++        let left = parameter.to_dtype(DType::BF16)?;
++        let right = right.to_dtype(DType::BF16)?;
++        let product = crate::backend::MatmulExecutor::Candle
++            .matmul(&left, &right)?
++            .to_dtype(DType::F32)?;
++        let values = product.flatten_all()?.to_vec1::<f32>()?;
++        if values != [1.1015625, 1.203125] {
++            candle_core::bail!("BF16 broadcast forward probe returned unexpected values {values:?}")
++        }
++        let gradients = product.affine(1.2, 0.0)?.sum_all()?.backward()?;
++        let gradient = gradients
++            .get(&parameter)
++            .ok_or_else(|| {
++                candle_core::Error::Msg("BF16 probe parameter gradient is missing".into())
++            })?
++            .flatten_all()?
++            .to_vec1::<f32>()?;
++        if gradient != [2.78125] {
++            candle_core::bail!(
++                "BF16 broadcast backward probe returned unexpected values {gradient:?}"
++            )
++        }
++        device.synchronize()?;
++        Ok(())
++    })();
++    result.map_err(|error| format!("native CUDA BF16 graph probe failed: {error}"))
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::sync::atomic::{AtomicUsize, Ordering};
++
++    #[test]
++    fn cpu_emulation_requires_no_cuda_probe_and_retains_the_capability_contract() {
++        let support = Bf16Support::default();
++        support.require(&Device::Cpu).unwrap();
++        assert_eq!(
++            support.capability(&Device::Cpu),
++            "emulated-bf16-input-output-f32-accumulation"
++        );
++        assert!(support.cuda.get().is_none());
++    }
++
++    #[test]
++    fn cpu_session_public_bf16_preflight_preserves_its_selected_device() {
++        let session = crate::ExecutionSession::new(crate::DeviceRequest::Cpu).unwrap();
++        let before = session.info().clone();
++        session.require_bf16_matmul().unwrap();
++        session.require_bf16_matmul().unwrap();
++        assert_eq!(session.info(), &before);
++        assert_eq!(
++            session.capabilities().bf16_matmul,
++            "emulated-bf16-input-output-f32-accumulation"
++        );
++    }
++
++    #[test]
++    fn successful_cuda_acceptance_is_cached_once() {
++        let support = Bf16Support::default();
++        let calls = AtomicUsize::new(0);
++        for _ in 0..3 {
++            support
++                .cached_cuda_check(|| {
++                    calls.fetch_add(1, Ordering::Relaxed);
++                    Ok(())
++                })
++                .unwrap();
++        }
++        assert_eq!(calls.load(Ordering::Relaxed), 1);
++    }
++
++    #[test]
++    fn missing_kernels_remain_cached_without_retry_or_emulation() {
++        let support = Bf16Support::default();
++        let failure = support.cached_cuda_check(|| Err("missing badd_bf16".into()));
++        assert_eq!(failure.as_ref().unwrap_err(), "missing badd_bf16");
++        assert_eq!(
++            support.cached_cuda_check(|| panic!("unsupported CUDA must not be retried")),
++            failure
++        );
++        let message = unavailable_message(failure.as_ref().unwrap_err());
++        assert!(message.contains("missing badd_bf16"));
++        assert!(message.contains("Use f32 precision or a compatible CUDA build/device"));
++        assert!(message.contains("no CPU fallback"));
++    }
++}
+--- /dev/null
++++ b/crates/neura-runtime/tests/bf16_execution.rs
+@@ -0,0 +1,142 @@
++use neura_core::{CheckStatus, Diagnostic, Source, check, parse};
++use neura_runtime::{DeviceRequest, ExecutionLimits, ExecutionSession};
++
++fn run(session: &ExecutionSession, text: &str, elements: u64) -> Result<String, Diagnostic> {
++    let source = Source::new("bf16-execution.nr", text);
++    let program = parse(&source).unwrap();
++    let checked = check(&source, &program);
++    assert!(
++        matches!(checked.status, CheckStatus::Verified | CheckStatus::Guarded),
++        "{:?}",
++        checked.diagnostics
++    );
++    session.run(
++        &source,
++        &program,
++        ExecutionLimits {
++            max_total_elements: elements,
++            ..ExecutionLimits::default()
++        },
++    )
++}
++
++const EMPTY_PRODUCTS: &str = r#"fn empty_loss(p: Tensor[f32,2,3]) -> Tensor[f32]:
++    return sum(matmul_bf16(narrow(p,1,0,0), zeros(0,4)))
++fn main() -> unit:
++    let contraction = matmul_bf16(zeros(2,0),zeros(0,3))
++    assert(dim(contraction,0) == 2)
++    assert(dim(contraction,1) == 3)
++    assert(item(sum(contraction + 1.0)) == 6.0)
++    let batch = matmul_bf16(zeros(0,2,3),zeros(3,4))
++    assert(dim(batch,0) == 0)
++    assert(dim(batch,1) == 2)
++    assert(dim(batch,2) == 4)
++    assert(item(sum(batch)) == 0.0)
++    let rows = matmul_bf16(zeros(0,2),zeros(2,3))
++    assert(dim(rows,0) == 0)
++    assert(dim(rows,1) == 3)
++    let columns = matmul_bf16(zeros(2,3),zeros(3,0))
++    assert(dim(columns,0) == 2)
++    assert(dim(columns,1) == 0)
++    let (value, gradient) = value_and_grad(empty_loss, tensor([[1.0,2.0,3.0],[4.0,5.0,6.0]]))
++    assert(item(value) == 0.0)
++    assert(item(mse(gradient,zeros(2,3))) == 0.0)
++    print("empty products and gradients passed")
++"#;
++
++const SUPPORTED_PRODUCT: &str = r#"fn loss(p: Tensor[f32,2,2]) -> Tensor[f32]:
++    let weights = tensor([[[2.0,0.0],[0.0,3.0]],[[1.0,0.0],[0.0,1.0]]])
++    return sum(matmul_bf16(reshape(p,1,2,2),weights))
++fn main() -> unit:
++    let (value, gradient) = value_and_grad(loss,tensor([[1.0,2.0],[3.0,4.0]]))
++    assert(item(value) == 36.0)
++    assert(item(mse(gradient,tensor([[3.0,4.0],[3.0,4.0]]))) == 0.0)
++    print("supported forward, broadcast and gradients passed")
++"#;
++
++#[test]
++fn cpu_bf16_support_and_empty_products_preserve_the_f32_contract() {
++    let cpu = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
++    cpu.require_bf16_matmul().unwrap();
++    assert_eq!(
++        run(&cpu, EMPTY_PRODUCTS, 1_000_000).unwrap(),
++        "empty products and gradients passed\n"
++    );
++    assert_eq!(
++        run(&cpu, SUPPORTED_PRODUCT, 1_000_000).unwrap(),
++        "supported forward, broadcast and gradients passed\n"
++    );
++}
++
++fn empty_budget(session: &ExecutionSession) {
++    let source = "fn main() -> unit:\n    let product = matmul_bf16(zeros(2,0),zeros(0,3))\n    print(\"done\")\n";
++    // Six output elements plus both existing six-element output charges;
++    // all operands and input conversion reservations have zero elements.
++    assert_eq!(run(session, source, 17).unwrap_err().code, "NR-RUNTIME-003");
++    assert_eq!(run(session, source, 18).unwrap(), "done\n");
++}
++
++#[test]
++fn empty_bf16_products_keep_the_conservative_output_budget() {
++    empty_budget(&ExecutionSession::new(DeviceRequest::Cpu).unwrap());
++}
++
++#[cfg(feature = "cuda")]
++fn gpu() -> ExecutionSession {
++    let ordinal = std::env::var("NEURA_TEST_CUDA_ORDINAL")
++        .map(|s| s.parse().unwrap())
++        .unwrap_or(0);
++    let session = ExecutionSession::new(DeviceRequest::Cuda { ordinal })
++        .expect("explicit CUDA tests require working hardware");
++    assert_eq!(session.info().selected, "cuda");
++    assert_eq!(session.info().ordinal, Some(ordinal));
++    assert!(session.info().fallback_reason.is_none());
++    session
++}
++
++#[cfg(feature = "cuda")]
++#[test]
++#[ignore = "requires explicitly requested working CUDA hardware"]
++fn cuda_empty_bf16_products_need_no_bf16_kernels_and_keep_the_budget() {
++    let gpu = gpu();
++    // Populate the same capability cache that doctor/preflight uses. Empty
++    // products must still succeed when this build rejects nonempty BF16.
++    let _ = gpu.require_bf16_matmul();
++    assert_eq!(
++        run(&gpu, EMPTY_PRODUCTS, 1_000_000).unwrap(),
++        "empty products and gradients passed\n"
++    );
++    empty_budget(&gpu);
++}
++
++#[cfg(feature = "cuda")]
++#[test]
++#[ignore = "requires explicitly requested working CUDA hardware"]
++fn cuda_bf16_support_is_checked_before_nonempty_operations_without_cpu_fallback() {
++    let gpu = gpu();
++    match gpu.require_bf16_matmul() {
++        Ok(()) => assert_eq!(
++            run(&gpu, SUPPORTED_PRODUCT, 1_000_000).unwrap(),
++            "supported forward, broadcast and gradients passed\n"
++        ),
++        Err(error) => {
++            assert_eq!(error.code, "NR-BF16-001");
++            assert!(error.message.contains("f32"));
++            let source = "fn main() -> unit:\n    print(matmul_bf16(zeros(2,2),zeros(2,2)))\n";
++            let error = run(&gpu, source, 1_000_000).unwrap_err();
++            assert_eq!(error.code, "NR-BF16-001");
++            assert_eq!(error.primary_span.as_ref().unwrap().line_start, 2);
++        }
++    }
++    assert_eq!(
++        run(
++            &gpu,
++            "fn main() -> unit:\n    print(item(sum(zeros(2,2) + 1.0)))\n",
++            1000
++        )
++        .unwrap(),
++        "4\n"
++    );
++    assert_eq!(gpu.info().selected, "cuda");
++    assert!(gpu.info().fallback_reason.is_none());
++}

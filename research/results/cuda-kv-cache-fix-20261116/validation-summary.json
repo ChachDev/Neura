@@ -1,0 +1,142 @@
+{
+  "format": "neura.cuda.kv_cache.fix.validation.v1",
+  "started_at_utc": "2026-11-16T17:31:45.349585+00:00",
+  "binary": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+  "binary_sha256": "fc764010795215bb8f761332ddbf9c6bad5be345c688ea7dc1bb719b376e659b",
+  "source_sha256": {
+    "crates/neura-runtime/src/backend.rs": "474f8ab4b8e3e0de5cbf4fd06541134ad19576538bb02600dc61976c5308917b",
+    "crates/neura-runtime/src/interpreter.rs": "f76a06ecfc2655a3142e0b10c7d6710ff016e099fac5b851dccf83fd486cbfbc",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5e4962256aef6d61a3c240bd6da41fde1859e8f482160f12015d5ba10d0ca644",
+    "scripts/verify_lm_extensions.py": "f2be147c4aea65c97c0fd30ab8fa05c1ecb52385c157642401ec834dd3838b29"
+  },
+  "checks": [
+    {
+      "name": "runtime-default",
+      "command": [
+        "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--release",
+        "--features",
+        "cuda",
+        "--locked",
+        "--target-dir",
+        "target/cuda-audit",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 67.65078959998209,
+      "log": "target\\cuda-cache-fix-20261116\\runtime-default.log",
+      "tests": {
+        "passed": 193,
+        "failed": 0,
+        "ignored": 9
+      }
+    },
+    {
+      "name": "runtime-hardware",
+      "command": [
+        "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--release",
+        "--features",
+        "cuda",
+        "--locked",
+        "--target-dir",
+        "target/cuda-audit",
+        "--",
+        "--ignored",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 5.464401099947281,
+      "log": "target\\cuda-cache-fix-20261116\\runtime-hardware.log",
+      "tests": {
+        "passed": 9,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    {
+      "name": "transformer",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "scripts/verify_cuda.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--device",
+        "cuda:0",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-cache-fix-20261116\\transformer.json"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 27.3392055000877,
+      "log": "target\\cuda-cache-fix-20261116\\transformer.log"
+    },
+    {
+      "name": "lm-extensions",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "scripts/verify_lm_extensions.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--device",
+        "cuda:0",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-cache-fix-20261116\\lm-extensions.json"
+      ],
+      "exit_code": 1,
+      "status": "failed",
+      "elapsed_seconds": 40.855363599956036,
+      "log": "target\\cuda-cache-fix-20261116\\lm-extensions.log"
+    },
+    {
+      "name": "numerics",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "scripts/verify_numerics.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--require-cuda",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-cache-fix-20261116\\numerics.json"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 1.0234221999999136,
+      "log": "target\\cuda-cache-fix-20261116\\numerics.log"
+    },
+    {
+      "name": "cuda-clippy",
+      "command": [
+        "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--release",
+        "--features",
+        "cuda",
+        "--locked",
+        "--target-dir",
+        "target/cuda-audit",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 11.788747000042349,
+      "log": "target\\cuda-cache-fix-20261116\\cuda-clippy.log"
+    }
+  ],
+  "binary_unchanged": true,
+  "source_unchanged": true,
+  "status": "failed"
+}

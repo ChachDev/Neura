@@ -124,6 +124,16 @@ causal attention. CUDA ReLU сохраняет соглашения Neura в н�
 автоматического loss scaling и гарантии экономии VRAM нет. Для сравнения
 backend нужны численные допуски; межплатформенная побитовая идентичность не обещана.
 
+Для CUDA BF16 runtime заранее проверяет полный набор forward/backward/broadcast
+на текущем устройстве и собранных kernels. `doctor.capabilities.bf16_matmul`
+отличает проверенный контракт от `unsupported-...` с причиной. Неподдерживаемый
+`bf16-rounded` в LM возвращает `NR-BF16-001` до создания папки train/resume/recover
+и до результата evaluate/generate. Это не отключает F32 на том же GPU и не
+переключает вычисления на CPU. CPU/WGPU поддерживают программный BF16-путь.
+В `verify_lm_extensions.py` корректный отказ имеет отдельный итог
+`passed_with_unsupported_bf16` и `bf16_exercised: false`; `--require-bf16`
+требует численного BF16-прогона и завершает такую проверку ошибкой.
+
 Границы host/device явны в реализации: литералы, CSV-батчи и stateless `randn`
 создаются на host. `item`, `print`, экспорт tensor API, safetensors и checkpoint
 требуют ограниченного чтения либо копирования на host. CUDA soft-target CE,

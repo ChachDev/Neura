@@ -1,0 +1,552 @@
+{
+  "format": "neura.project.cuda.audit.v1",
+  "generated_at_utc": "2026-11-16T17:21:44.932988+00:00",
+  "client_local_date": "2026-11-16",
+  "client_timezone": "Asia/Qyzylorda",
+  "status": "hardware_acceptance_failed_with_verified_f32_training_and_portability",
+  "summary_ru": "CUDA f32-обучение, RoPE и перенос состояния CPU↔CUDA подтверждены на GTX 1650 Ti. Полная GPU-приёмка не пройдена: KV-кеш генерации, пустые BF16 операции и доступность BF16 backward/broadcast требуют исправлений. Отдельно обнаружены Windows retry gap, устаревшая проверка benchmark metadata и утечка временного кеша.",
+  "commit": "4a54b23d7e35370a0ff553622c3b16d981934532",
+  "source_integrity": {
+    "production_sources_modified": false,
+    "changed_source_files": [],
+    "verified_source_files": 114,
+    "cpu_debug_binary_unchanged": true,
+    "cuda_binary_unchanged": true,
+    "committed_or_pushed": false
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "nvidia_smi": "NVIDIA GeForce GTX 1650 Ti, 7.5, 617.42, 4096 MiB",
+    "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "toolkit": "CUDA Toolkit 13.2.1 / nvcc 13.2.78; official NVIDIA package SHA-256 verified",
+    "cuda_build_target": "sm_75",
+    "driver": "617.42",
+    "build_environment": {
+      "CUDA_PATH": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\cuda-13.2.1",
+      "CUDA_COMPUTE_CAP": "75",
+      "NVCC_PREPEND_FLAGS": "-Xcompiler=/Zc:preprocessor -Xcompiler=/MD",
+      "CUDAFORGE_THREADS": "2",
+      "CARGO_BUILD_JOBS": "2",
+      "VCTOOLSVERSION": "14.51.36231",
+      "WINDOWSSDKVERSION": "10.0.26100.0\\"
+    },
+    "build_elapsed": "11m 45s",
+    "system_driver_or_global_environment_modified": false
+  },
+  "binaries": {
+    "cpu": {
+      "path": "target/debug/neura.exe",
+      "sha256": "b98671ca10bf096911c152f8f3f97f5876a48f25dcb7d23e2c5c33c2ba1802a9",
+      "profile": "debug",
+      "features": "default (no cuda/wgpu)",
+      "built_by": "cargo test --workspace --locked"
+    },
+    "cuda": {
+      "path": "target/cuda-audit/release/neura.exe",
+      "sha256": "472d5665387d1b47b3a618e6bf9044dbe5fd947a946a0e078c4ef7a104e88c92",
+      "profile": "release",
+      "features": [
+        "cuda"
+      ]
+    }
+  },
+  "validation": {
+    "cpu": {
+      "status": "passed",
+      "workspace_tests": {
+        "passed": 547,
+        "failed": 0,
+        "ignored": 0
+      },
+      "fmt": "passed",
+      "strict_clippy": "passed",
+      "verification_commands": 16,
+      "details": "cpu-summary.json"
+    },
+    "cuda_build": "passed",
+    "cuda_strict_clippy": "passed",
+    "cuda_runtime_cpu_contracts": {
+      "passed": 191,
+      "failed": 0,
+      "ignored_hardware": 7
+    },
+    "explicit_cuda_runtime_hardware_tests": {
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0
+    },
+    "device_execution": {
+      "status": "passed",
+      "assertions": 7,
+      "cuda_exercised": true
+    },
+    "independent_numerics": {
+      "status": "passed",
+      "checks": 20,
+      "cuda_exercised": true
+    },
+    "accumulation": {
+      "status": "passed",
+      "cuda_exercised": true
+    },
+    "portable_primitives": {
+      "status": "failed",
+      "processes": 20,
+      "passed_processes": 16,
+      "failed_processes": 4,
+      "all_cpu_probes_passed": true,
+      "all_rope_cuda_probes_passed": true,
+      "failed_cuda_probes": [
+        "bf16_2x2_rounding_and_gradient",
+        "bf16_broadcast_rounds_gradient_before_reduction",
+        "bf16_contraction_zero",
+        "bf16_batch_zero"
+      ]
+    },
+    "official_transformer_gate": {
+      "status": "failed",
+      "completed_checks": 4,
+      "reason": "CUDA cached inference stride failure"
+    },
+    "official_lm_extensions": {
+      "status": "failed",
+      "completed_workflows": [
+        "byte",
+        "bpe",
+        "rope"
+      ],
+      "reason": "BF16-rounded CUDA training unsupported in this sm_75 build; GPU LoRA separately tested"
+    },
+    "lm_portability": {
+      "status": "passed",
+      "cases_passed": 17,
+      "cases_failed": 0,
+      "commands": 46,
+      "coverage": "Both CPU→CUDA and CUDA→CPU resume/recover for RoPE and f32 LoRA; continuous controls, copied optimizer/checkpoint integrity, frozen base, same-CUDA exact continuation, merge, cache fixture with one-token prefix"
+    },
+    "text_resume": {
+      "first_run": "failed with Windows access denied during serialization",
+      "unmodified_rerun": "passed",
+      "rerun_checks": 29,
+      "underlying_original_lock_owner": "unknown"
+    },
+    "counts_overlap": true
+  },
+  "performance": {
+    "status": "passed",
+    "repetitions": 3,
+    "original_benchmark_script": "failed due to report metadata mismatch; retained separately",
+    "compatibility_wrapper": "benchmark_training_compat.py; expected metadata only, no workload changes",
+    "scope": "Paired fresh-process CPU/CUDA measurements on the same release binary; synchronized main excludes device initialization; full process includes startup, initialization, saving and teardown; ordinary persistent driver caches retained.",
+    "peak_memory_measured": false,
+    "results": [
+      {
+        "workload": "tiny_linear_ce_adamw",
+        "configuration": {
+          "name": "tiny_linear_ce_adamw",
+          "batch": 32,
+          "features": 32,
+          "classes": 4,
+          "steps": 12,
+          "optimizer": "adamw",
+          "loss": "cross_entropy",
+          "lr": 0.01
+        },
+        "cpu_main_ms_median": 6.4146,
+        "cuda_main_ms_median": 70.8433,
+        "cpu_process_ms_median": 94.57039996050298,
+        "cuda_process_ms_median": 448.99400003487244,
+        "cpu_over_cuda_main_ratio": 0.09054631842390176,
+        "cpu_over_cuda_process_ratio": 0.21062731340097618,
+        "numerical_parity": {
+          "values_compared": 132,
+          "max_abs_error": 0.0,
+          "max_fraction_of_tolerance": 0.0,
+          "atol": 0.0003,
+          "rtol": 0.003
+        }
+      },
+      {
+        "workload": "medium_mlp_ce_adamw",
+        "configuration": {
+          "name": "medium_mlp_ce_adamw",
+          "batch": 128,
+          "features": 128,
+          "hidden": 128,
+          "classes": 16,
+          "steps": 20,
+          "optimizer": "adamw",
+          "loss": "cross_entropy",
+          "lr": 0.01
+        },
+        "cpu_main_ms_median": 38.7976,
+        "cuda_main_ms_median": 139.659,
+        "cpu_process_ms_median": 148.03340000798926,
+        "cuda_process_ms_median": 457.3796999757178,
+        "cpu_over_cuda_main_ratio": 0.27780236146614257,
+        "cpu_over_cuda_process_ratio": 0.32365537870580685,
+        "numerical_parity": {
+          "values_compared": 18576,
+          "max_abs_error": 2.0876526832580566e-05,
+          "max_fraction_of_tolerance": 0.034788528283900375,
+          "atol": 0.0003,
+          "rtol": 0.003
+        }
+      },
+      {
+        "workload": "heavier_matmul_mse_sgd",
+        "configuration": {
+          "name": "heavier_matmul_mse_sgd",
+          "batch": 256,
+          "features": 512,
+          "classes": 256,
+          "steps": 12,
+          "optimizer": "sgd",
+          "loss": "mse",
+          "lr": 0.03
+        },
+        "cpu_main_ms_median": 80.399,
+        "cuda_main_ms_median": 61.7259,
+        "cpu_process_ms_median": 174.61879999609664,
+        "cuda_process_ms_median": 363.9301999937743,
+        "cpu_over_cuda_main_ratio": 1.3025164477148166,
+        "cpu_over_cuda_process_ratio": 0.4798139863058461,
+        "numerical_parity": {
+          "values_compared": 131328,
+          "max_abs_error": 7.450580596923828e-09,
+          "max_fraction_of_tolerance": 1.5268306033235707e-05,
+          "atol": 0.0003,
+          "rtol": 0.003
+        }
+      }
+    ],
+    "interpretation_ru": "В тяжёлом matmul-тесте синхронизированное исполнение main быстрее на CUDA примерно в 1.3 раза. Полный процесс на всех трёх малых синтетических задачах медленнее CPU. Общего ускорения обучения больших моделей этот тест не доказывает."
+  },
+  "findings": [
+    {
+      "id": "CUDA-001",
+      "severity": "P1",
+      "status": "confirmed",
+      "title_ru": "CUDA-генерация с KV-кешем падает после многотокенного префикса",
+      "source": [
+        {
+          "path": "crates/neura-cli/src/lm_workflow/inference.rs",
+          "line": 33
+        },
+        {
+          "path": "crates/neura-cli/src/lm_workflow/inference.rs",
+          "line": 119
+        },
+        {
+          "path": "crates/neura-runtime/src/backend.rs",
+          "line": 85
+        }
+      ],
+      "trigger": "heads=2, width=4, prefix AZ, at least two generated tokens; reproduced with byte, BPE, RoPE and LoRA models",
+      "observed": "All four CUDA cache-on generation commands fail with unsupported matmul strides. All four cache-off commands succeed. Independent QK and probability-times-V minimal fixtures pass on CPU and fail on CUDA.",
+      "cause": "Cached K/V transpose and concat views reach raw CUDA GEMM without contiguous materialization; full causal_attention already materializes its operands.",
+      "workaround": "--cache off",
+      "recommendation": "Normalize layout for both cached products Q @ K^T and probabilities @ V, preserving graph, budgets and device placement. Add real CUDA tests with initial tokenized prefix lengths 2 and 3, multiple heads, both architectures and LoRA.",
+      "history": "Cached step is also present in v5; this audit does not claim v6 introduced it.",
+      "evidence": [
+        "cuda-cache-layout-recheck.json",
+        "cuda-cache-layout-analysis.json",
+        "transformer.json"
+      ]
+    },
+    {
+      "id": "CUDA-002",
+      "severity": "P2",
+      "status": "confirmed",
+      "title_ru": "Пустой BF16 matmul вызывает недопустимый CUDA launch",
+      "source": [
+        {
+          "path": "crates/neura-runtime/src/interpreter/ml_ops.rs",
+          "line": 20
+        }
+      ],
+      "trigger": "matmul_bf16(zeros(2,0),zeros(0,3)) or an empty batch",
+      "observed": "CUDA_ERROR_INVALID_VALUE; ordinary matmul on identical shapes and CPU BF16 both pass.",
+      "cause": "BF16 casts run before the existing empty contraction guard, producing a zero-grid CUDA launch.",
+      "recommendation": "Validate and handle empty shapes before dtype conversion; retain allocation/work accounting and add CUDA regressions.",
+      "evidence": [
+        "portable-cuda-primitives.json"
+      ]
+    },
+    {
+      "id": "CUDA-003",
+      "severity": "P2",
+      "status": "confirmed_build_target_limitation_and_missing_preflight",
+      "title_ru": "BF16 backward и broadcast недоступны в текущей sm_75-сборке; отсутствует ранняя проверка",
+      "source": [
+        {
+          "path": "crates/neura-runtime/src/backend.rs",
+          "line": 109
+        },
+        {
+          "path": "crates/neura-runtime/src/interpreter/ml_ops.rs",
+          "line": 20
+        },
+        {
+          "path": "crates/neura-cli/src/lm_workflow.rs",
+          "line": 1290
+        }
+      ],
+      "observed": "Simple BF16 2x2 forward succeeds and rounds correctly, but backward and broadcast fail with CUDA_ERROR_NOT_FOUND. LM bf16-rounded training also fails. This is not a blanket failure of CUDA or every BF16 operation.",
+      "cause": "Candle PTX targeted at sm_75 contains BF16 casts, but excludes badd_bf16, ucopy_bf16 and further BF16 helpers under __CUDA_ARCH__ >= 800 guards.",
+      "workaround": "Use f32 for this CUDA build; the CPU BF16 emulation passes its tests.",
+      "recommendation": "Probe and cache availability of required compiled BF16 kernels and execution paths; report supported forward/backward capabilities and reject unsupported LM precision before creating a run. GPU compute capability alone does not establish what kernels are inside the executable.",
+      "evidence": [
+        "portable-cuda-primitives.json",
+        "bf16-ptx-static-evidence.json",
+        "lm-extensions.json"
+      ]
+    },
+    {
+      "id": "IO-001",
+      "severity": "P2",
+      "status": "retry_gap_confirmed_original_lock_owner_unknown",
+      "title_ru": "Сохранение весов уязвимо к краткой блокировке временного файла Windows",
+      "source": [
+        {
+          "path": "crates/neura-runtime/src/params.rs",
+          "line": 155
+        },
+        {
+          "path": "crates/neura-runtime/src/io.rs",
+          "line": 8
+        }
+      ],
+      "observed": "Initial CUDA text-resume gate failed with NR-PARAMS-001 / os error 5 during serialization; unmodified rerun passed 29 checks. A controlled CPU-only lock of an experiment-owned temporary reproduced the same failure in 27.8 ms, while preserving the previous destination.",
+      "cause": "Inner safetensors NamedTempFile.persist is outside the later outer atomic_replace retry. No evidence of a CUDA computation failure, persistent mmap reference or known antivirus ownership.",
+      "recommendation": "Cover transient inner serialization/persist sharing errors with bounded retries or serialize bytes and use the project atomic writer. Preserve original destination and clean temporary files safely.",
+      "evidence": [
+        "text-resume-first-failure.json",
+        "text-resume-rerun.json",
+        "serialization-lock-probe.json",
+        "serialization-io-analysis.json"
+      ]
+    },
+    {
+      "id": "TEST-001",
+      "severity": "P3",
+      "status": "confirmed",
+      "title_ru": "Штатный benchmark прекращается на новом поле отчёта limits",
+      "source": [
+        {
+          "path": "scripts/benchmark_training.py",
+          "line": 25
+        },
+        {
+          "path": "scripts/benchmark_training.py",
+          "line": 84
+        }
+      ],
+      "observed": "Original script fails with Measured execution budgets differ because execution reports now include max_tensor_elements.",
+      "audit_compatibility_change": "A separate audit-only wrapper adds the actual default max_tensor_elements=4194304 to expected metadata. Original script and production sources remain unchanged. Workloads, CLI budgets, steps, tolerances, pairing, synchronization and repetitions are identical.",
+      "recommendation": "Update expected report budget metadata while continuing to validate all declared limits.",
+      "evidence": [
+        "training-benchmark-original-failure.json",
+        "training-benchmark-compat.json",
+        "benchmark_training_compat.py"
+      ]
+    },
+    {
+      "id": "CLEANUP-001",
+      "severity": "P3",
+      "status": "confirmed",
+      "title_ru": "lm new без --corpus оставляет временный кеш токенов",
+      "source": [
+        {
+          "path": "crates/neura-cli/src/lm_workflow.rs",
+          "line": 614
+        },
+        {
+          "path": "crates/neura-cli/src/lm_workflow.rs",
+          "line": 745
+        }
+      ],
+      "observed": "A 1243-byte .worker.nr.neura-token-cache remains in a temporary directory after starter project creation.",
+      "recommendation": "Clean generated token cache and related owned temporary artifacts together with the starter corpus.",
+      "evidence": [
+        "lm-static-audit.json"
+      ]
+    }
+  ],
+  "recommended_order": [
+    "CUDA-001",
+    "CUDA-003",
+    "CUDA-002",
+    "IO-001",
+    "TEST-001",
+    "CLEANUP-001"
+  ],
+  "verified_local_workaround": {
+    "device": "cuda:0",
+    "precision": "f32",
+    "generation": "--cache off"
+  },
+  "not_measured": [
+    "Peak live RAM/VRAM",
+    "Long training stability or OOM behavior",
+    "Large LLM quality and throughput",
+    "Other NVIDIA architectures",
+    "WGPU hardware",
+    "Multi-GPU"
+  ],
+  "reproduce_examples": [
+    "python research/results/audit-20261116/cuda_env_command.py target/cuda-audit/release/neura.exe doctor --device cuda:0 --json",
+    "python research/results/audit-20261116/cuda_env_command.py target/cuda-audit/release/neura.exe run research/results/audit-20261116/cuda_cache_layout_repro.nr --device cuda:0 --json",
+    "python research/results/audit-20261116/cuda_env_command.py python research/results/audit-20261116/portable_cuda_probes.py --binary target/cuda-audit/release/neura.exe --device cuda:0 --output target/recheck-portable.json",
+    "python research/results/audit-20261116/cuda_env_command.py python research/results/audit-20261116/lm_portability_probe.py --binary target/cuda-audit/release/neura.exe --cuda-device cuda:0 --blocks 2 --output target/recheck-portability.json"
+  ],
+  "evidence_directory": "research/results/audit-20261116",
+  "evidence": [
+    {
+      "path": "research/results/audit-20261116/cpu-summary.json",
+      "sha256": "7e446f3e0e5dc35cc235b89f7e9f262cc28e41b97891d9f3ea296a03b57f2489",
+      "bytes": 9848
+    },
+    {
+      "path": "research/results/audit-20261116/serialization-lock-probe.json",
+      "sha256": "d2aaed8039e181c972018a0bfcc80467974598eb5c010bb55fe61978555f6afd",
+      "bytes": 4405
+    },
+    {
+      "path": "research/results/audit-20261116/serialization-io-analysis.json",
+      "sha256": "9a132f472bf24b6d665cd260405da18e0ce4f38c2432d7afb265aab5bf2b7891",
+      "bytes": 6623
+    },
+    {
+      "path": "research/results/audit-20261116/lm-static-audit.json",
+      "sha256": "0ced13cae88cfc582197e826dbec51f72e0ed140c792247538ea0c161567556c",
+      "bytes": 1751
+    },
+    {
+      "path": "research/results/audit-20261116/toolkit-setup.json",
+      "sha256": "f6605f4995ad15bacc4fd56b8c3ec5eff2641697b6431eb49b3096d6119939b9",
+      "bytes": 3602
+    },
+    {
+      "path": "research/results/audit-20261116/cuda-validation-summary.json",
+      "sha256": "79cc08deb8372cb210bcc5d23fe9776f157b89d9080bc92c3836a9c54217932c",
+      "bytes": 9864
+    },
+    {
+      "path": "research/results/audit-20261116/device-execution.json",
+      "sha256": "02565c1002794bf23623c662156e111f62c60ef6ae971908778e1fc643fe4fe7",
+      "bytes": 26055
+    },
+    {
+      "path": "research/results/audit-20261116/numerics.json",
+      "sha256": "caf254a2db69b6dc055117a6d19ef12c56d964a7b9166ad9b27b1e89c758df55",
+      "bytes": 30447
+    },
+    {
+      "path": "research/results/audit-20261116/accumulation.json",
+      "sha256": "60efc367d11902aba04fa58e5d600f7bc2b366f16ae3f8fd9079cd5d78492353",
+      "bytes": 22880
+    },
+    {
+      "path": "research/results/audit-20261116/text-resume-first-failure.json",
+      "sha256": "bfbc60fca68c0122f47e7acdd8e0e26f785edc5f0a98c0c8af9808bb8825819f",
+      "bytes": 67716
+    },
+    {
+      "path": "research/results/audit-20261116/text-resume-rerun.json",
+      "sha256": "b5b2abcd61e83f1ce1688cf060b231f08cd77080bd5f60d59630f45cb0d35890",
+      "bytes": 70206
+    },
+    {
+      "path": "research/results/audit-20261116/transformer.json",
+      "sha256": "1362a333c9931918be864a7f60465233f60a4be7f36427563dce41ad3bb713d0",
+      "bytes": 3578
+    },
+    {
+      "path": "research/results/audit-20261116/lm-extensions.json",
+      "sha256": "167c8f50084aacf6203b887582858af5e096f128d470c38cdd6a56ea4abe7750",
+      "bytes": 25531
+    },
+    {
+      "path": "research/results/audit-20261116/lm-portability-cuda.json",
+      "sha256": "e8b884ee437b73885f8f3e9a64439e39599eddf3fde74e333c1213e1fe739212",
+      "bytes": 160837
+    },
+    {
+      "path": "research/results/audit-20261116/portable-cuda-primitives.json",
+      "sha256": "b0ca07adf00ab5fcc221889fb30e63041136caafcc0d03a637422fd5a510157f",
+      "bytes": 91939
+    },
+    {
+      "path": "research/results/audit-20261116/bf16-ptx-static-evidence.json",
+      "sha256": "dc561b05e1aecae425e4758a27fbc4944e6662d45b3c95e8ba34c7087bf23e64",
+      "bytes": 682
+    },
+    {
+      "path": "research/results/audit-20261116/cuda-cache-layout-analysis.json",
+      "sha256": "bd528c44fd76902dacdde975e288683987625e61c04251fa1e128df60c2e3083",
+      "bytes": 4964
+    },
+    {
+      "path": "research/results/audit-20261116/cuda-cache-layout-recheck.json",
+      "sha256": "36f58c09ec182896e774d54d234d07aa7412ee97b101707d80baa8c3af0f79b4",
+      "bytes": 20348
+    },
+    {
+      "path": "research/results/audit-20261116/training-benchmark-original-failure.json",
+      "sha256": "bcdc4a729f343aeec515e6383fb5537f9d93eea9bd54e54349aab3111497487b",
+      "bytes": 15317
+    },
+    {
+      "path": "research/results/audit-20261116/training-benchmark-compat.json",
+      "sha256": "9ee4606ab5e8abceeb6900901a54130e7ffedf131bc3d011a42b99452a2cfc87",
+      "bytes": 93011
+    },
+    {
+      "path": "research/results/audit-20261116/cuda_cache_layout_repro.nr",
+      "sha256": "af6b3c00956700bd8b87b07ecd4974cf46c51635fb766d4f0a0a8b1694179da3",
+      "bytes": 658
+    },
+    {
+      "path": "research/results/audit-20261116/cuda_cache_value_layout_repro.nr",
+      "sha256": "d8990a63a88b58daaad734684b409b6f293555931f5d72a0849f736d2f0c042f",
+      "bytes": 622
+    },
+    {
+      "path": "research/results/audit-20261116/portable_cuda_probes.py",
+      "sha256": "18e750a9326ac1794334c44e4966940c6ead367e09a78846e2405c1128d26a15",
+      "bytes": 16318
+    },
+    {
+      "path": "research/results/audit-20261116/lm_portability_probe.py",
+      "sha256": "364f210a41adfe6a105669f28ab66006a57beac8ac0f4fe8f39d43fb6e2c7f9f",
+      "bytes": 26491
+    },
+    {
+      "path": "research/results/audit-20261116/cuda_env_command.py",
+      "sha256": "61c9f8e0c886fff7bb2538cae97f89edf1d90109593c8c4f2f32b611876d2fee",
+      "bytes": 1514
+    },
+    {
+      "path": "research/results/audit-20261116/benchmark_training_compat.py",
+      "sha256": "da2891d4c657d364d098091c1a849c97dc7bf9d73982a691e57ea236e3373888",
+      "bytes": 658
+    },
+    {
+      "path": "research/results/audit-20261116/cuda-build.log",
+      "sha256": "721b2d5dad57311bff76480fa615718841c24035af6bd1f0c1411fb089e43140",
+      "bytes": 5503
+    },
+    {
+      "path": "research/results/audit-20261116/runtime-hardware-tests.log",
+      "sha256": "59b618728b3b68d1d37b349805563dd7e4a6e4f7955a206f959902b87f9e017c",
+      "bytes": 5712
+    },
+    {
+      "path": "research/results/audit-20261116/cuda-clippy.log",
+      "sha256": "10fe5e36dfc75e6343931994bf0794f5ab4ac6f71bd685316d34c26f4031967d",
+      "bytes": 4029
+    }
+  ],
+  "raw_artifacts_and_command_logs": "target/audit-20261116; those target files may be removed by cargo clean, while this report and copied evidence are outside target."
+}

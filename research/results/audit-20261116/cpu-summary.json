@@ -1,0 +1,319 @@
+{
+  "format": "neura.audit.cpu.v1",
+  "generated_at_utc": "2026-11-16T17:05:12.875280+00:00",
+  "status": "passed",
+  "scope": "Local Windows CPU correctness, compiler/lint and CLI workflows using a fresh default-feature debug binary. No GPU execution, performance or peak RAM/VRAM claim.",
+  "workspace_root": "C:\\Users\\Chach\\Documents\\GitHub\\Neura",
+  "source_revision": "4a54b23d7e35370a0ff553622c3b16d981934532",
+  "git_status_porcelain_at_completion": "",
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.13.15",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo_executable": "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+    "path_prepend_for_rust_commands": "C:\\Users\\Chach\\.cargo\\bin",
+    "python_environment": {
+      "PYTHONUTF8": "1",
+      "PYTHONIOENCODING": "utf-8"
+    }
+  },
+  "binary": {
+    "path": "target/debug/neura.exe",
+    "sha256": "b98671ca10bf096911c152f8f3f97f5876a48f25dcb7d23e2c5c33c2ba1802a9",
+    "profile": "debug",
+    "features": "default (no cuda/wgpu)",
+    "built_by": "cargo test --workspace --locked"
+  },
+  "integrity": {
+    "source_inventory_report": "target/audit-20261116/cpu/smoke.json",
+    "source_file_count": 172,
+    "source_changes_since_smoke": [],
+    "binary_unchanged_since_smoke": true
+  },
+  "verification_command_count": 16,
+  "checks": [
+    {
+      "name": "formatting",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "log": "target/audit-20261116/cpu/fmt.log"
+    },
+    {
+      "name": "workspace_tests",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "log": "target/audit-20261116/cpu/workspace-tests.log",
+      "counts": {
+        "groups": 54,
+        "passed": 547,
+        "failed": 0,
+        "ignored": 0,
+        "includes_doctests": true
+      }
+    },
+    {
+      "name": "strict_clippy",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "log": "target/audit-20261116/cpu/clippy.log"
+    },
+    {
+      "name": "media_capture_races",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tests/media_capture_races.mjs"
+      ],
+      "count": 3,
+      "count_unit": "regression_cases",
+      "log": "target/audit-20261116/cpu/media_capture_races.log"
+    },
+    {
+      "name": "labeling_configuration_helpers",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tests/labeling_configuration_helpers.mjs"
+      ],
+      "count": 4,
+      "count_unit": "regression_cases",
+      "log": "target/audit-20261116/cpu/labeling_configuration_helpers.log"
+    },
+    {
+      "name": "video_track_math",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tests/video_track_math.mjs"
+      ],
+      "count": 4,
+      "count_unit": "regression_cases",
+      "log": "target/audit-20261116/cpu/video_track_math.log"
+    },
+    {
+      "name": "label_studio_refresh",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tests/label_studio_refresh.mjs"
+      ],
+      "count": 1,
+      "count_unit": "suite",
+      "log": "target/audit-20261116/cpu/label_studio_refresh.log"
+    },
+    {
+      "name": "smoke",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/smoke.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/smoke.json"
+      ],
+      "log": "target/audit-20261116/cpu/smoke.log",
+      "report": "target/audit-20261116/cpu/smoke.json",
+      "count": 27,
+      "count_unit": "CLI_cases",
+      "mlp_final_mse": 4.4764192e-13,
+      "mlp_predictions": [
+        -0.99999917,
+        0.9999993,
+        0.9999995,
+        -0.9999994
+      ]
+    },
+    {
+      "name": "verify_numerics",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/verify_numerics.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/verify_numerics.json"
+      ],
+      "log": "target/audit-20261116/cpu/verify_numerics.log",
+      "report": "target/audit-20261116/cpu/verify_numerics.json",
+      "count": 10,
+      "count_unit": "mathematical_case_device_checks",
+      "cuda_requested": false,
+      "cuda_exercised": false,
+      "max_gradient_abs_error": 1.183732865062126e-07
+    },
+    {
+      "name": "verify_accumulation",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/verify_accumulation.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/verify_accumulation.json"
+      ],
+      "log": "target/audit-20261116/cpu/verify_accumulation.log",
+      "report": "target/audit-20261116/cpu/verify_accumulation.json",
+      "count": 10,
+      "count_unit": "mathematical_case_device_checks",
+      "cuda_requested": false,
+      "cuda_exercised": false,
+      "max_abs_error": 2.9802322387695312e-08
+    },
+    {
+      "name": "verify_lm_extensions",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/verify_lm_extensions.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/verify_lm_extensions.json",
+        "--device",
+        "cpu"
+      ],
+      "log": "target/audit-20261116/cpu/verify_lm_extensions.log",
+      "report": "target/audit-20261116/cpu/verify_lm_extensions.json",
+      "count": 49,
+      "count_unit": "CLI_commands",
+      "workflows": [
+        "byte",
+        "bpe",
+        "rope",
+        "rope-bf16",
+        "lora-adaptation-and-merge"
+      ]
+    },
+    {
+      "name": "verify_data_workflow",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/verify_data_workflow.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/verify_data_workflow.json"
+      ],
+      "log": "target/audit-20261116/cpu/verify_data_workflow.log",
+      "report": "target/audit-20261116/cpu/verify_data_workflow.json",
+      "count": 55,
+      "count_unit": "workflow_checks"
+    },
+    {
+      "name": "verify_labeling_configuration",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/verify_labeling_configuration.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/verify_labeling_configuration.json"
+      ],
+      "log": "target/audit-20261116/cpu/verify_labeling_configuration.log",
+      "report": "target/audit-20261116/cpu/verify_labeling_configuration.json",
+      "count": 14,
+      "count_unit": "assertions"
+    },
+    {
+      "name": "verify_text_resume",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/verify_text_resume.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/verify_text_resume.json"
+      ],
+      "log": "target/audit-20261116/cpu/verify_text_resume.log",
+      "report": "target/audit-20261116/cpu/verify_text_resume.json",
+      "count": 17,
+      "count_unit": "assertions",
+      "command_count": 62
+    },
+    {
+      "name": "verify_checkpoint_recovery",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/verify_checkpoint_recovery.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/verify_checkpoint_recovery.json"
+      ],
+      "log": "target/audit-20261116/cpu/verify_checkpoint_recovery.log",
+      "report": "target/audit-20261116/cpu/verify_checkpoint_recovery.json",
+      "count": 47,
+      "count_unit": "assertions",
+      "command_count": 86
+    },
+    {
+      "name": "verify_custom_recovery",
+      "status": "passed",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "scripts/verify_custom_recovery.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/audit-20261116/cpu/verify_custom_recovery.json"
+      ],
+      "log": "target/audit-20261116/cpu/verify_custom_recovery.log",
+      "report": "target/audit-20261116/cpu/verify_custom_recovery.json",
+      "count": 56,
+      "count_unit": "assertions",
+      "command_count": 88
+    }
+  ],
+  "overlapping_coverage": true,
+  "count_note": "Rust totals are 547 passed / 0 failed / 0 ignored including doctests. Additional gates overlap these contracts and use different count units; do not sum all counts as unique tests.",
+  "ci_observation": "CUDA hardware CI is workflow_dispatch only on a self-hosted Linux CUDA runner; push/PR defaults cover CPU and portable compilation.",
+  "source_edits_by_cpu_audit": false,
+  "toolchain_or_system_dependency_installation_by_cpu_audit": false,
+  "followup_artifacts": [
+    "target/audit-20261116/cpu/serialization-io-analysis.json",
+    "target/audit-20261116/cpu/serialization-lock-probe.json"
+  ]
+}

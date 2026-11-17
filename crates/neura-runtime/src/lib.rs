@@ -3,6 +3,7 @@
 //! Resource budgets are conservative execution limits, not a process sandbox. All tensor
 //! values exposed to the language are immutable; differentiable calls use fresh leaves.
 mod backend;
+mod bf16;
 mod checkpoint;
 mod device;
 mod interpreter;

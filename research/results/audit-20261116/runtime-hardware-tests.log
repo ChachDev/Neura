@@ -1,0 +1,152 @@
+    Finished `release` profile [optimized] target(s) in 0.34s
+     Running unittests src\lib.rs (target/cuda-audit\release\deps\neura_runtime-b0c8c580da579c87.exe)
+
+running 1 test
+test tensor::tests::cuda_host_read_materializes_only_the_logical_view_storage ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.21s
+
+     Running tests\accumulation.rs (target/cuda-audit\release\deps\accumulation-b6575447ced28e96.exe)
+
+running 1 test
+test cuda_accumulation_remains_resident_and_matches_full_batch_updates ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.26s
+
+     Running tests\backend_capabilities.rs (target/cuda-audit\release\deps\backend_capabilities-10026e26ebaa2847.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests\binary_checkpoints.rs (target/cuda-audit\release\deps\binary_checkpoints-ff099156872e7330.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests\checkpoint_resume.rs (target/cuda-audit\release\deps\checkpoint_resume-e17b9b29733c6870.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests\csv_data.rs (target/cuda-audit\release\deps\csv_data-d89a337c441bb3ec.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests\cuda_parity.rs (target/cuda-audit\release\deps\cuda_parity-8e7d68a2461b1f72.exe)
+
+running 3 tests
+test cuda_loss_validation_and_gradient_overflow_keep_source_diagnostics ... ok
+test cuda_relu_noncontiguous_zero_nan_and_sgd_have_cpu_conventions ... ok
+test cuda_training_matches_cpu_and_resumes_exactly_on_same_device ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.36s
+
+     Running tests\device_sessions.rs (target/cuda-audit\release\deps\device_sessions-663098e988d7645d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests\ml_io_negative.rs (target/cuda-audit\release\deps\ml_io_negative-adb97df2d9650fac.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests\ml_numerics.rs (target/cuda-audit\release\deps\ml_numerics-d397f5ffae40c0c4.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests\modules.rs (target/cuda-audit\release\deps\modules-3774d492f9b446e6.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests\params.rs (target/cuda-audit\release\deps\params-4ef6a938a814462b.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests\portable_math.rs (target/cuda-audit\release\deps\portable_math-d1f3de0253559be9.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests\prediction.rs (target/cuda-audit\release\deps\prediction-cb2b55762f811452.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests\resident_sessions.rs (target/cuda-audit\release\deps\resident_sessions-6f9ee3d9537d1848.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests\runtime_extensions.rs (target/cuda-audit\release\deps\runtime_extensions-24b549388cc4cc54.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests\scalar_budget.rs (target/cuda-audit\release\deps\scalar_budget-2cfe36a1125bd19d.exe)
+
+running 1 test
+test cuda_scalar_lifts_obey_the_same_logical_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.20s
+
+     Running tests\sequence_ops.rs (target/cuda-audit\release\deps\sequence_ops-0d58a228ef21f72f.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests\text_device_parity.rs (target/cuda-audit\release\deps\text_device_parity-963dbf75daf1c1b1.exe)
+
+running 1 test
+test cuda_training_gradients_and_checkpoint_match_cpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.61s
+
+     Running tests\training_core.rs (target/cuda-audit\release\deps\training_core-06a27251fc245dd8.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests\unified_data.rs (target/cuda-audit\release\deps\unified_data-8c8b861a7af4aba4.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests\value_resources.rs (target/cuda-audit\release\deps\value_resources-5542d0c951062c7d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests\wgpu_hybrid.rs (target/cuda-audit\release\deps\wgpu_hybrid-4d760c72faccc624.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests neura_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

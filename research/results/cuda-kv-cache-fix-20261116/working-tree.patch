@@ -1,0 +1,462 @@
+diff --git a/crates/neura-runtime/src/backend.rs b/crates/neura-runtime/src/backend.rs
+index 1156bd3..9ed6a81 100644
+--- a/crates/neura-runtime/src/backend.rs
++++ b/crates/neura-runtime/src/backend.rs
+@@ -82,7 +82,18 @@ pub(crate) enum MatmulExecutor {
+ impl MatmulExecutor {
+     pub(crate) fn matmul(&self, left: &Tensor, right: &Tensor) -> candle_core::Result<Tensor> {
+         match self {
+-            Self::Candle => left.broadcast_matmul(right),
++            Self::Candle => {
++                #[cfg(feature = "cuda")]
++                if left.device().is_cuda() {
++                    // Preserve the original broadcast graph before normalizing
++                    // strided cache views for CUDA GEMM. In particular, making
++                    // lhs contiguous earlier changes BF16 batch reductions.
++                    return broadcast_matmul_with(left, right, |a, b| {
++                        a.contiguous()?.matmul(&b.contiguous()?)
++                    });
++                }
++                left.broadcast_matmul(right)
++            }
+             #[cfg(feature = "wgpu")]
+             Self::Wgpu(executor) => hybrid_broadcast_matmul(left, right, |left, right| {
+                 crate::wgpu_backend::matmul(executor, left, right)
+@@ -152,25 +163,33 @@ fn hybrid_broadcast_matmul(
+     if dtype != right.dtype() || !matches!(dtype, DType::F32 | DType::BF16) {
+         candle_core::bail!("WGPU hybrid matmul requires matching f32 or bf16 operands")
+     }
++    broadcast_matmul_with(left, right, |a, b| {
++        product_f32(&a.to_dtype(DType::F32)?, &b.to_dtype(DType::F32)?)?.to_dtype(dtype)
++    })
++}
++
++/// Mirror Candle's broadcast/reshape decisions on the original operands, then
++/// let the selected executor prepare the final equal-batch matrix product.
++#[cfg(any(feature = "cuda", feature = "wgpu", test))]
++fn broadcast_matmul_with(
++    left: &Tensor,
++    right: &Tensor,
++    product: impl Fn(&Tensor, &Tensor) -> candle_core::Result<Tensor>,
++) -> candle_core::Result<Tensor> {
+     let (left_rank, right_rank) = (left.rank(), right.rank());
+     if left_rank < 2 || right_rank < 2 || left.dims()[left_rank - 1] != right.dims()[right_rank - 2]
+     {
+-        candle_core::bail!("hybrid matmul requires [...,M,K] @ [...,K,N]")
++        candle_core::bail!("matmul requires [...,M,K] @ [...,K,N]")
+     }
+     let batch = crate::tensor::broadcast_shape(
+         &left.dims()[..left_rank - 2],
+         &right.dims()[..right_rank - 2],
+     )
+-    .ok_or_else(|| {
+-        candle_core::Error::Msg("hybrid matmul batch dimensions do not broadcast".into())
+-    })?;
++    .ok_or_else(|| candle_core::Error::Msg("matmul batch dimensions do not broadcast".into()))?;
+     let mut left_shape = batch.clone();
+     left_shape.extend_from_slice(&left.dims()[left_rank - 2..]);
+     let mut right_shape = batch;
+     right_shape.extend_from_slice(&right.dims()[right_rank - 2..]);
+-    let product = |a: &Tensor, b: &Tensor| {
+-        product_f32(&a.to_dtype(DType::F32)?, &b.to_dtype(DType::F32)?)?.to_dtype(dtype)
+-    };
+     match (
+         left_shape.as_slice() != left.dims(),
+         right_shape.as_slice() != right.dims(),
+@@ -201,6 +220,71 @@ mod tests {
+     use super::*;
+     use candle_core::{Device, Var};
+ 
++    #[test]
++    fn bf16_layout_normalization_preserves_original_broadcast_branch() -> candle_core::Result<()> {
++        let left = Var::from_vec(
++            vec![1.1f32, 1.1, 1.1, 1.1, 1.2, 1.2, 1.2, 1.2],
++            (2, 2, 2),
++            &Device::Cpu,
++        )?;
++        let right = Var::from_vec(vec![1.0f32; 2], (2, 1), &Device::Cpu)?;
++        let a = left.to_dtype(DType::BF16)?.transpose(1, 2)?;
++        let b = right.to_dtype(DType::BF16)?;
++        assert!(!a.is_contiguous());
++
++        let reference = a.broadcast_matmul(&b)?.to_dtype(DType::F32)?;
++        // Model CUDA's layout preparation with a CPU product. The original
++        // strided lhs must choose batched GEMM before it becomes contiguous.
++        let normalized = broadcast_matmul_with(&a, &b, |a, b| {
++            assert_eq!(a.dims(), &[2, 2, 2]);
++            a.contiguous()?.matmul(&b.contiguous()?)
++        })?
++        .to_dtype(DType::F32)?;
++        let premature = a.contiguous()?.broadcast_matmul(&b)?.to_dtype(DType::F32)?;
++        let expected_values = vec![2.203125, 2.203125, 2.40625, 2.40625];
++        for output in [&reference, &normalized, &premature] {
++            assert_eq!(output.flatten_all()?.to_vec1::<f32>()?, expected_values);
++        }
++        let expected = reference.affine(1.2, 0.0)?.sum_all()?.backward()?;
++        let actual = normalized.affine(1.2, 0.0)?.sum_all()?.backward()?;
++        for variable in [&left, &right] {
++            assert_eq!(
++                actual
++                    .get(variable)
++                    .unwrap()
++                    .flatten_all()?
++                    .to_vec1::<f32>()?,
++                expected
++                    .get(variable)
++                    .unwrap()
++                    .flatten_all()?
++                    .to_vec1::<f32>()?
++            );
++        }
++        // Independent BF16 arithmetic: each batch rounds 2*a*BF16(1.2),
++        // then their BF16 reduction rounds again before the f32 boundary.
++        assert_eq!(
++            actual
++                .get(&right)
++                .unwrap()
++                .flatten_all()?
++                .to_vec1::<f32>()?,
++            vec![5.5625; 2]
++        );
++        // An early contiguous copy incorrectly enables Candle's rank-two-rhs
++        // flatten optimization and rounds only after the combined product.
++        let premature = premature.affine(1.2, 0.0)?.sum_all()?.backward()?;
++        assert_eq!(
++            premature
++                .get(&right)
++                .unwrap()
++                .flatten_all()?
++                .to_vec1::<f32>()?,
++            vec![5.53125; 2]
++        );
++        Ok(())
++    }
++
+     #[test]
+     fn hybrid_bf16_rounding_precedes_the_same_broadcast_reductions_as_candle()
+     -> candle_core::Result<()> {
+diff --git a/crates/neura-runtime/src/interpreter.rs b/crates/neura-runtime/src/interpreter.rs
+index 54138f3..018ad0f 100644
+--- a/crates/neura-runtime/src/interpreter.rs
++++ b/crates/neura-runtime/src/interpreter.rs
+@@ -1181,6 +1181,16 @@ impl<'a, 'out> Interpreter<'a, 'out> {
+                     self.backend(span, Tensor::zeros((m, n), DType::F32, &self.device))?,
+                 ));
+             }
++            if self.device.is_cuda() {
++                // Batched products already reserve broadcast-sized operand
++                // buffers. Rank-two products also need to charge CUDA layout
++                // materialization before the executor allocates those copies.
++                for operand in [&a, &b] {
++                    if !operand.is_contiguous() {
++                        self.allocation(operand.dims(), span)?;
++                    }
++                }
++            }
+             self.reserve_matmul_transfers(a.dims(), b.dims(), &[m, n], span)?;
+             return Ok(Value::Tensor(
+                 self.backend(span, self.matmul.matmul(&a, &b))?,
+diff --git a/crates/neura-runtime/tests/cuda_parity.rs b/crates/neura-runtime/tests/cuda_parity.rs
+index 587dee9..d7fc9c8 100644
+--- a/crates/neura-runtime/tests/cuda_parity.rs
++++ b/crates/neura-runtime/tests/cuda_parity.rs
+@@ -107,6 +107,152 @@ fn parity_fixtures_check_and_execute_on_cpu() {
+     run(&cpu, &relu_source()).unwrap();
+ }
+ 
++fn cached_attention_layout_source() -> Source {
++    Source::new(
++        "cached_attention_layout.nr",
++        r#"fn cached_heads(past: Tensor[f32, 2, 4], next: Tensor[f32, 1, 4]) -> Tensor[f32, 1, 2, 3, 2]:
++    let cached = transpose(reshape(past, 1, 2, 2, 2), 1, 2)
++    let appended = transpose(reshape(next, 1, 1, 2, 2), 1, 2)
++    return concat(cached, appended, 2)
++fn weighted_scores(p: (Tensor[f32, 2, 4], Tensor[f32, 1, 4], Tensor[f32, 1, 4])) -> Tensor[f32]:
++    let query = transpose(reshape(p[2], 1, 1, 2, 2), 1, 2)
++    let keys = cached_heads(p[0], p[1])
++    let scores = query @ transpose(keys, 2, 3)
++    return sum(scores * tensor([[[[1.0, 2.0, 3.0]], [[4.0, 5.0, 6.0]]]]))
++fn weighted_values(p: (Tensor[f32, 2, 4], Tensor[f32, 1, 4], Tensor[f32, 1, 3])) -> Tensor[f32]:
++    let probabilities = reshape(p[2], 1, 1, 1, 3)
++    let attended = probabilities @ cached_heads(p[0], p[1])
++    return sum(attended * tensor([[[[1.0, 2.0]], [[3.0, 4.0]]]]))
++fn main() -> unit:
++    let past = tensor([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])
++    let next = tensor([[9.0, 10.0, 11.0, 12.0]])
++    let query = tensor([[1.0, 2.0, 3.0, 4.0]])
++    let cached = transpose(reshape(past, 1, 2, 2, 2), 1, 2)
++    let appended = transpose(reshape(next, 1, 1, 2, 2), 1, 2)
++    let keys = concat(cached, appended, 2)
++    let q = transpose(reshape(query, 1, 1, 2, 2), 1, 2)
++    let scores = q @ transpose(keys, 2, 3)
++    assert(item(mse(scores, tensor([[[[5.0, 17.0, 29.0]], [[25.0, 53.0, 81.0]]]]))) == 0.0)
++    let probabilities = tensor([[[[0.25, 0.25, 0.5]], [[0.25, 0.25, 0.5]]]])
++    let attended = probabilities @ keys
++    assert(item(mse(attended, tensor([[[[6.0, 7.0]], [[8.0, 9.0]]]]))) == 0.0)
++    let (score_value, score_gradient) = value_and_grad(weighted_scores, (past, next, query))
++    assert(item(score_value) == 977.0)
++    assert(item(mse(score_gradient[0], tensor([[1.0, 2.0, 12.0, 16.0], [2.0, 4.0, 15.0, 20.0]]))) == 0.0)
++    assert(item(mse(score_gradient[1], tensor([[3.0, 6.0, 18.0, 24.0]]))) == 0.0)
++    assert(item(mse(score_gradient[2], tensor([[38.0, 44.0, 113.0, 128.0]]))) == 0.0)
++    let (value, gradient) = value_and_grad(weighted_values, (past, next, tensor([[0.25, 0.25, 0.5]])))
++    assert(item(value) == 80.0)
++    assert(item(mse(gradient[0], tensor([[0.25, 0.5, 0.75, 1.0], [0.25, 0.5, 0.75, 1.0]]))) == 0.0)
++    assert(item(mse(gradient[1], tensor([[0.5, 1.0, 1.5, 2.0]]))) == 0.0)
++    assert(item(mse(gradient[2], tensor([[30.0, 70.0, 110.0]]))) == 0.0)
++"#,
++    )
++}
++
++#[test]
++fn cached_attention_layouts_and_weighted_gradients_execute_on_cpu() {
++    let cpu = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
++    run(&cpu, &cached_attention_layout_source()).unwrap();
++}
++
++#[cfg(feature = "cuda")]
++#[test]
++#[ignore = "requires explicitly requested working CUDA hardware"]
++fn cuda_cached_attention_layouts_and_weighted_gradients_match_independent_values() {
++    // QK uses dL/dQ = W K and dL/dK = W^T Q. V uses dL/dV = P^T W;
++    // its shared probabilities must reduce dL/dP = W V^T over both heads.
++    // Integer and binary-fraction inputs make every expected value exact f32.
++    run(&gpu(), &cached_attention_layout_source()).unwrap();
++}
++
++#[cfg(feature = "cuda")]
++#[test]
++#[ignore = "requires explicitly requested working CUDA hardware"]
++fn cuda_rank_two_layout_copies_are_reserved_before_matmul() {
++    let gpu = gpu();
++    for (left, right, views, expected) in [
++        (
++            "transpose(tensor([[1.0, 2.0], [3.0, 4.0]]))",
++            "tensor([[5.0, 6.0], [7.0, 8.0]])",
++            1u64,
++            "Tensor(shape=[2, 2], values=[26.0, 30.0, 38.0, 44.0])\n",
++        ),
++        (
++            "tensor([[1.0, 2.0], [3.0, 4.0]])",
++            "transpose(tensor([[5.0, 6.0], [7.0, 8.0]]))",
++            1,
++            "Tensor(shape=[2, 2], values=[17.0, 23.0, 39.0, 53.0])\n",
++        ),
++        (
++            "transpose(tensor([[1.0, 2.0], [3.0, 4.0]]))",
++            "transpose(tensor([[5.0, 6.0], [7.0, 8.0]]))",
++            2,
++            "Tensor(shape=[2, 2], values=[23.0, 31.0, 34.0, 46.0])\n",
++        ),
++    ] {
++        let body = format!(
++            "fn main() -> unit:\n    let left = {left}\n    let right = {right}\n    let product = left @ right\n"
++        );
++        let source = Source::new("layout_budget.nr", format!("{body}    print(\"done\")\n"));
++        let program = parse(&source).unwrap();
++        assert!(matches!(
++            check(&source, &program).status,
++            CheckStatus::Verified | CheckStatus::Guarded
++        ));
++        // Both literals reserve four host and four uploaded elements: 16.
++        // Every transpose view reserves four more, then the output reserves 4.
++        // CUDA additionally materializes each strided operand: 4 per view.
++        let output_budget = 20 + 4 * views;
++        let required = output_budget + 4 * views;
++        for budget in [output_budget, required - 1] {
++            let error = gpu
++                .run(
++                    &source,
++                    &program,
++                    ExecutionLimits {
++                        max_total_elements: budget,
++                        ..ExecutionLimits::default()
++                    },
++                )
++                .unwrap_err();
++            assert_eq!(error.code, "NR-RUNTIME-003", "{left} @ {right}");
++            assert_eq!(error.primary_span.as_ref().unwrap().line_start, 4);
++            let actual = error.actual.as_ref().unwrap();
++            let previous = output_budget + (budget - output_budget) / 4 * 4;
++            assert_eq!(actual["previous_total_elements"], previous);
++            assert_eq!(actual["requested_charge_elements"], 4);
++        }
++        assert_eq!(
++            gpu.run(
++                &source,
++                &program,
++                ExecutionLimits {
++                    max_total_elements: required,
++                    ..ExecutionLimits::default()
++                },
++            )
++            .unwrap(),
++            "done\n"
++        );
++        let source = Source::new("layout_values.nr", format!("{body}    print(product)\n"));
++        let program = parse(&source).unwrap();
++        // Printing four CUDA values reserves three four-element host copies.
++        assert_eq!(
++            gpu.run(
++                &source,
++                &program,
++                ExecutionLimits {
++                    max_total_elements: required + 12,
++                    ..ExecutionLimits::default()
++                },
++            )
++            .unwrap(),
++            expected
++        );
++    }
++}
++
+ #[cfg(feature = "cuda")]
+ #[test]
+ #[ignore = "requires explicitly requested working CUDA hardware"]
+diff --git a/scripts/verify_lm_extensions.py b/scripts/verify_lm_extensions.py
+index eb4651f..b23a19c 100644
+--- a/scripts/verify_lm_extensions.py
++++ b/scripts/verify_lm_extensions.py
+@@ -4,6 +4,8 @@ Default --device cpu performs no GPU probe. Pass an explicit device on its
+ machine to exercise that backend; failures are never replaced by CPU success.
+ This small deterministic fixture validates contracts, not general LLM quality,
+ large-model memory fit, or production performance. Python 3.10+, stdlib only.
++F32 cache/LoRA checks run before the separate BF16 gate, so unsupported BF16
++hardware still records the completed F32 coverage and fails the overall gate.
+ """
+ import argparse
+ import hashlib
+@@ -69,6 +71,56 @@ def selected(info, requested):
+         raise AssertionError(f'Device ordinal mismatch: {requested}: {info}')
+ 
+ 
++def cache_acceptance(runner, run, device, name):
++    config = json.loads((run / 'config.json').read_text(encoding='utf-8'))
++    if config['heads'] != 2 or config['context'] != 8:
++        raise AssertionError('Cache fixture requires two heads and context eight')
++    tokenizer_path = run / 'tokenizer.json'
++    merges = set()
++    if tokenizer_path.exists():
++        tokenizer = json.loads(tokenizer_path.read_text(encoding='utf-8'))['tokenizer']
++        merges = {(m['left'], m['right']) for m in tokenizer['merges']}
++    cases = []
++    # A cold multi-token prefill creates a different K/V layout from extending
++    # a one-token prefill. Uppercase pairs are absent from this fixture's BPE
++    # training text; guard that fact rather than silently testing fewer tokens.
++    for prompt in ('a', 'AZ', 'AZQ'):
++        prefix = list(prompt.encode('utf-8'))
++        if any(pair in merges for pair in zip(prefix, prefix[1:])):
++            raise AssertionError(f'{name}: cache prompt {prompt!r} no longer has {len(prefix)} tokens')
++        modes = {}
++        reference = None
++        for mode in ('off', 'on', 'default'):
++            args = ['generate', run, '--device', device, '--prompt', prompt,
++                    '--tokens', 12, '--temperature', 0]
++            # The CLI supports on/off. Omitting --cache tests its real default;
++            # do not pass an unsupported "auto" selector or mask its failure.
++            if mode != 'default':
++                args.extend(['--cache', mode])
++            result = runner.lm(*args)
++            selected(result['device'], device)
++            if result['generated_token_count'] != 12:
++                raise AssertionError(f'{name}/{prompt}/{mode}: incomplete generation')
++            if reference is None:
++                reference = result['generated_tokens']
++            elif result['generated_tokens'] != reference:
++                raise AssertionError(f'{name}/{prompt}/{mode}: this greedy cache fixture differs')
++            stats = result['inference']
++            enabled = mode != 'off'
++            if result['cache_enabled'] != enabled:
++                raise AssertionError(f'{name}/{prompt}/{mode}: wrong cache selection')
++            if enabled:
++                if stats['cached_steps'] != config['context'] - len(prefix) or stats['cache_rebuilds'] == 0:
++                    raise AssertionError(f'{name}/{prompt}/{mode}: cold prefix/extension/window rebuild not exercised: {stats}')
++            elif stats['uncached_calls'] != 12 or stats['cached_steps'] != 0:
++                raise AssertionError(f'{name}/{prompt}/{mode}: uncached inference path not exercised: {stats}')
++            modes[mode] = {'cache_enabled': result['cache_enabled'],
++                           'inference': stats, 'device': result['device']}
++        cases.append({'prompt': prompt, 'prefix_tokens': len(prefix),
++                      'generated_tokens': reference, 'modes': modes})
++    return cases
++
++
+ def workflow(runner, root, corpus, device, name, options):
+     project, full, part, resumed = (root / f'{name}-{suffix}' for suffix in ('project', 'full', 'part', 'resumed'))
+     runner.lm('new', project, '--corpus', corpus, '--width', 4, '--heads', 2,
+@@ -90,16 +142,14 @@ def workflow(runner, root, corpus, device, name, options):
+     one = runner.lm('evaluate', full, '--split', 'validation', '--batch-size', 1)
+     batch = runner.lm('evaluate', full, '--split', 'validation', '--batch-size', 3)
+     close(one['mean_token_nll'], batch['mean_token_nll'])
+-    cached = runner.lm('generate', full, '--prompt', 'a', '--tokens', 12, '--temperature', 0, '--cache', 'on')
+-    uncached = runner.lm('generate', full, '--prompt', 'a', '--tokens', 12, '--temperature', 0, '--cache', 'off')
+-    if cached['generated_tokens'] != uncached['generated_tokens']:
+-        raise AssertionError(f'{name}: this greedy cache fixture differs')
++    cache_cases = cache_acceptance(runner, full, device, name)
+     # Portable weights are explicitly opened on CPU, preserving training metadata.
+     cpu = runner.lm('evaluate', full, '--split', 'validation', '--device', 'cpu')
+     selected(cpu['device'], 'cpu')
+     close(cpu['mean_token_nll'], one['mean_token_nll'], 0.02 if 'bf16' in name else 1e-3)
+     return full, {'name': name, 'train': train, 'evaluation': batch,
+-                  'cpu_evaluation': cpu, 'cache': cached['inference'],
++                  'cpu_evaluation': cpu, 'cache': cache_cases[0]['modes']['on']['inference'],
++                  'cache_cases': cache_cases,
+                   'checkpoint_sha256': digest(checkpoint(full, 4))}
+ 
+ 
+@@ -113,13 +163,15 @@ def adaptation(runner, root, base, device):
+     runner.lm('resume', part, resumed, '--steps', 2)
+     if checkpoint(full, 4).read_bytes() != checkpoint(resumed, 4).read_bytes():
+         raise AssertionError('Adapter continuation differs from continuous execution')
++    cache_cases = cache_acceptance(runner, full, device, 'adapter')
+     merged_report = runner.lm('merge', full, merged, '--device', device)
+     original = runner.lm('evaluate', full, '--split', 'validation')
+     standalone = runner.lm('evaluate', merged, '--split', 'validation')
+     close(original['mean_token_nll'], standalone['mean_token_nll'])
+     runner.lm('resume', merged, root / 'merged-continued', '--steps', 1, '--device', 'cpu')
+     return {'configuration': created, 'merged': merged_report, 'evaluation': original,
+-            'standalone_evaluation': standalone, 'checkpoint_sha256': digest(checkpoint(full, 4))}
++            'standalone_evaluation': standalone, 'cache_cases': cache_cases,
++            'checkpoint_sha256': digest(checkpoint(full, 4))}
+ 
+ 
+ def main():
+@@ -144,7 +196,8 @@ def main():
+               'platform': platform.platform(), 'python': platform.python_version(),
+               'scope': 'small deterministic workflow/rounding fixtures; not a large-LLM quality or memory benchmark',
+               'cuda_initialization_attempted': args.device.startswith('cuda'),
+-              'cuda_exercised': False, 'artifacts': str(artifacts)}
++              'cuda_exercised': False, 'artifacts': str(artifacts),
++              'f32_cache_acceptance': 'not_run', 'bf16_status': 'not_run'}
+     started = time.monotonic()
+     code = 0
+     try:
+@@ -161,17 +214,27 @@ def main():
+         ]
+         corpus.write_text(''.join(json.dumps(d) + '\n' for d in documents), encoding='utf-8')
+         cases = [('byte', []), ('bpe', ['--vocab', 268]),
+-                 ('rope', ['--architecture', 'rope']),
+-                 ('rope-bf16', ['--architecture', 'rope', '--precision', 'bf16-rounded'])]
++                 ('rope', ['--architecture', 'rope'])]
+         report['workflows'] = []
++        report['f32_cache_acceptance'] = 'running'
+         bases = {}
+         for name, options in cases:
+             base, result = workflow(runner, artifacts, corpus, args.device, name, options)
+             bases[name] = base
+             report['workflows'].append(result)
+         report['adapter'] = adaptation(runner, artifacts, bases['rope'], args.device)
++        report['f32_cache_acceptance'] = 'passed'
++        report['bf16_status'] = 'running'
++        _, result = workflow(runner, artifacts, corpus, args.device, 'rope-bf16',
++                             ['--architecture', 'rope', '--precision', 'bf16-rounded'])
++        report['workflows'].append(result)
++        report['bf16_status'] = 'passed'
+         report['status'] = 'passed'
+     except Exception as error:
++        if report['f32_cache_acceptance'] == 'running':
++            report['f32_cache_acceptance'] = 'failed'
++        if report['bf16_status'] == 'running':
++            report['bf16_status'] = 'failed'
+         report['status'] = 'failed'
+         report['error'] = str(error)
+         code = 1

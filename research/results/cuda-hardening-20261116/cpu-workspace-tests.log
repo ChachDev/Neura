@@ -1,0 +1,903 @@
+   Compiling neura-runtime v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-runtime)
+   Compiling neura-cli v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-cli)
+    Finished `test` profile [unoptimized] target(s) in 30.80s
+     Running unittests src\main.rs (target\debug\deps\neura-5c25e305fc2e7704.exe)
+
+running 44 tests
+test label_server::tests::byte_ranges_support_seek_suffix_and_reject_invalid_or_multiple_ranges ... ok
+test lm_workflow::architecture::tests::long_context_is_bounded_before_attention_allocation ... ok
+test lm_workflow::data::tests::documents_compressed_to_one_token_are_rejected_with_actionable_error ... ok
+test lm_workflow::data::tests::oversized_line_is_rejected_before_unbounded_read ... ok
+test lm_workflow::data::tests::changed_corpus_invalidates_the_cached_document ... ok
+test lm_workflow::data::tests::groups_cannot_cross_splits_and_normalized_duplicates_are_rejected ... ok
+test lm_workflow::data::tests::training_sample_excludes_heldout_and_fingerprint_ignores_order ... ok
+test lm_workflow::data::tests::unavailable_cache_destination_preserves_read_only_fallback ... ok
+test lm_workflow::data::tests::streamed_windows_preserve_document_boundaries_padding_and_raw_identity ... ok
+test lm_workflow::tests::generated_parameter_count_includes_input_padding_but_not_output_padding ... ok
+test lm_workflow::tests::nll_is_stable_and_token_weighted ... ok
+test lm_workflow::tests::sampler_and_scheduler_are_resume_independent ... ok
+test lm_workflow::tests::scheduler_underflow_is_rejected_before_creating_a_run ... ok
+test lm_workflow::retention::tests::owned_generation_is_removed_without_touching_other_run_content ... ok
+test lm_workflow::retention::tests::linked_blob_directory_refuses_pruning_without_touching_its_target ... ok
+test lm_workflow::adapters::tests::adapter_gradient_crosses_a_frozen_later_block_and_matches_finite_difference ... ok
+test text_workflow::custom_model::state::tests::recipe_contract_bounds_and_update_plan_are_checked ... ok
+test lm_workflow::data::tests::persistent_bpe_cache_skips_encoding_and_preserves_all_windows_and_identity ... ok
+test text_workflow::custom_model::state::tests::native_decoder_rejects_ambiguous_or_incompatible_nodes ... ok
+test text_workflow::tests::argmax_is_finite_and_ties_keep_training_class_order ... ok
+test lm_workflow::inference::tests::batched_logits_match_independent_rows_for_multiple_heads_and_variable_vocabulary ... ok
+test lm_workflow::tests::scratch_removes_owned_cache_but_preserves_unknown_entries ... ok
+test text_workflow::tests::generated_model_is_real_checked_neura_with_bounded_workflow_io ... ok
+test text_workflow::tests::generator_settings_reject_nonfinite_and_unbounded_inputs ... ok
+test lm_workflow::data::tests::cache_disappearing_or_corrupting_after_scan_falls_back_to_source_tokens ... ok
+test text_workflow::tests::inference_cannot_save_weights_through_a_helper ... ok
+test text_workflow::tests::receipt_metric_f64_values_round_trip_without_changing_the_digest ... ok
+test text_workflow::tests::directory_publication_waits_for_a_short_lived_windows_reader ... ok
+test text_workflow::tests::staged_publication_does_not_replace_a_concurrently_created_empty_directory ... ok
+test text_workflow::tests::state_io_is_pinned_and_cannot_be_hidden_in_prediction_helpers ... ok
+test text_workflow::tests::failed_snapshot_points_to_prepared_code_only_when_its_bytes_still_match ... ok
+test text_workflow::custom_model::state::tests::probe_requires_initial_adamw_tree_and_supported_envelope ... ok
+test lm_workflow::retention::tests::wrong_generation_identity_or_step_refuses_pruning_without_unpublishing ... ok
+test text_workflow::custom_model::state::tests::safetensors_rejects_unknown_duplicate_and_invalid_header_data ... ok
+test lm_workflow::inference::tests::cached_logits_match_full_forward_through_prefix_growth_and_window_shifts ... ok
+test lm_workflow::data::tests::snapshot_cache_copy_is_revalidated_against_its_own_source ... ok
+test lm_workflow::retention::tests::unexpected_files_or_directories_refuse_pruning_without_partial_deletion ... ok
+test text_workflow::custom_model::state::tests::training_state_requires_exact_weights_moments_and_boundary ... ok
+test lm_workflow::inference::tests::rope_cached_logits_preserve_bounded_window_semantics_across_multiple_layers ... ok
+test lm_workflow::data::tests::source_and_tokenizer_changes_invalidate_persistent_cache ... ok
+test lm_workflow::data::tests::damaged_cache_is_rebuilt_without_trusting_counts_checksums_or_trailing_data ... ok
+test text_workflow::tests::persistent_windows_sharing_failure_returns_without_publishing_or_losing_source ... ok
+test data_workflow::tests::proposal_buffer_refuses_the_first_over_budget_line_without_mutation ... ok
+test lm_workflow::data::tests::legacy_byte_document_larger_than_one_mib_remains_readable ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running tests\checkpoint_recovery.rs (target\debug\deps\checkpoint_recovery-0cdd73e548c0da61.exe)
+
+running 8 tests
+test unavailable_explicit_recovery_device_is_rejected_before_reading_journal ... ok
+test starting_a_journal_never_replaces_an_existing_directory_or_modifies_the_source ... ok
+test another_process_cannot_recover_a_journal_while_its_writer_lock_is_held ... ok
+test strict_journal_schema_and_pinned_code_data_settings_are_checked_before_publication ... ok
+test torn_or_corrupt_published_generation_is_refused_without_destroying_durable_checkpoint ... ok
+test resume_journal_preserves_parent_and_recovery_refuses_existing_or_nested_destination ... ok
+test incomplete_generation_is_never_applied_and_final_generation_needs_no_extra_update ... ok
+test adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss has been running for over 60 seconds
+test adamw_and_sgd_recover_in_new_processes_without_replayed_updates_or_tail_loss ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 66.76s
+
+     Running tests\custom_recovery.rs (target\debug\deps\custom_recovery-256a8ed62a0b5c68.exe)
+
+running 11 tests
+test zero_epochs_device_errors_and_overlapping_destinations_do_not_publish ... ok
+test custom_entry_rejects_model_effects_shapes_and_changed_trainer_before_publication ... ok
+test custom_recovery_uses_the_same_exclusive_process_writer_lock ... ok
+test strict_completed_parent_receipt_and_inventory_are_checked_before_resume_publication ... ok
+test changed_inventory_and_unknown_or_incompatible_plan_are_refused_without_mutation ... ok
+test deliberate_exit_during_first_epoch_restarts_literal_initialization_without_a_generation ... ok
+test deliberate_process_exit_after_a_real_update_discards_the_incomplete_epoch ... ok
+test epoch_zero_and_unpublished_states_never_replace_a_completed_generation ... ok
+test both_models_recover_across_four_new_processes_and_match_direct_uninterrupted_training ... ok
+test completed_run_resume_chain_uses_native_state_and_preserves_all_parents ... ok
+test native_payload_and_checkpoint_corruption_are_rejected_even_when_rehashed ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.64s
+
+     Running tests\custom_trainer.rs (target\debug\deps\custom_trainer-04d45f030769ac7f.exe)
+
+running 14 tests
+test a_tiny_learning_rate_mismatch_is_rejected_without_squared_difference_underflow ... ok
+test scaffold_and_both_models_use_identical_importable_trainer_source ... ok
+test differentiated_model_effects_are_rejected_transitively_before_execution ... ok
+test mutable_model_configuration_is_rejected_before_training ... ok
+test an_extra_model_contract_member_fails_static_validation_before_execution ... ok
+test incompatible_parameter_and_loss_shapes_fail_before_any_training_artifact_is_written ... ok
+test invalid_native_versions_structure_and_parameter_shapes_preserve_existing_artifacts ... ok
+test independent_process_resume_and_zero_epoch_roundtrip_match_uninterrupted_training ... ok
+test single_epoch_adapter_reports_a_flushed_boundary_and_matches_uninterrupted_training ... ok
+test inconsistent_epoch_or_optimizer_counters_are_rejected_even_for_zero_epoch_resume ... ok
+test changed_model_contract_and_recipe_are_rejected_before_an_optimizer_update ... ok
+test epoch_adapter_flushes_exact_and_partial_accumulation_windows_for_different_batch_sizes ... ok
+test all_model_hooks_reject_transitive_io_and_rng_before_any_execution ... ok
+test both_default_models_finish_their_validation_assertions_and_predict_in_a_new_process ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+
+     Running tests\devices.rs (target\debug\deps\devices-d61e772dab15e6b9.exe)
+
+running 4 tests
+test unavailable_strict_cuda_does_not_execute_user_program_or_publish_training ... ok
+test legacy_stdout_is_unchanged_and_explicit_device_report_is_separate_and_no_replace ... ok
+test doctor_describes_selection_and_auto_fallback_without_claiming_gpu_availability ... ok
+test text_run_records_actual_device_and_inference_defaults_to_saved_selection ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.01s
+
+     Running tests\end_to_end.rs (target\debug\deps\end_to_end-102536bc0225d5c1.exe)
+
+running 19 tests
+test check_does_not_emit_program_stdout ... ok
+test missing_files_are_source_less_json_errors ... ok
+test mlp_gradients_match_an_independent_analytic_oracle ... ok
+test imported_check_errors_keep_the_original_file_hash_and_local_line ... ok
+test check_json_is_structured_and_known_shape_error_never_runs ... ok
+test imported_runtime_errors_and_missing_modules_follow_json_stream_contract ... ok
+test dynamic_shapes_are_reported_and_enforced ... ok
+test hello_functions_and_tensor_forward_execute ... ok
+test new_refuses_existing_files_and_directories_without_overwriting_them ... ok
+test run_step_budget_is_explicit_and_validated ... ok
+test unified_scan_preserves_values_and_partial_batches_for_all_table_adapters ... ok
+test one_input_imports_a_mixed_folder_and_inspection_does_not_fake_decoders ... ok
+test native_unified_data_program_trains_the_same_model_from_three_formats ... ok
+test new_project_checks_and_trains_with_spaces_and_unicode_in_its_path ... ok
+test next_token_model_trains_and_predicts_in_a_fresh_process ... ok
+test annotation_sources_hit_the_builder_budget_before_opening_later_files ... ok
+test scalar_and_mlp_training_complete_their_numeric_assertions ... ok
+test expanding_keyword_rules_refuse_the_budget_without_changing_the_project ... ok
+test modular_mlp_matches_the_single_file_training_result ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.78s
+
+     Running tests\lm_adapters.rs (target\debug\deps\lm_adapters-d6388b8869be6ce5.exe)
+
+running 3 tests
+test rope_long_context_trains_and_invalid_attention_shapes_fail_before_output ... ok
+test rope_bpe_adaptation_keeps_tokenizer_provenance_with_a_new_corpus ... ok
+test adapter_only_updates_preserve_base_resume_exactly_and_merge_standalone ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.31s
+
+     Running tests\lm_checkpoint_policy.rs (target\debug\deps\lm_checkpoint_policy-bff115858de0f9a3.exe)
+
+running 4 tests
+test checkpoint_policy_edges_are_bounded_and_final_save_is_mandatory ... ok
+test explicit_cpu_inference_and_migration_can_open_foreign_device_metadata ... ok
+test sparse_checkpoints_retention_and_resume_preserve_exact_cpu_state ... ok
+test interruption_between_saves_and_corrupt_latest_replay_deterministically ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.27s
+
+     Running tests\lm_data_cache.rs (target\debug\deps\lm_data_cache-724f2e0239506ef1.exe)
+
+running 2 tests
+test blocked_cache_destination_keeps_source_workflow_usable ... ok
+test fresh_process_cache_rebuild_preserves_identity_and_exact_resume ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+
+     Running tests\lm_precision_preflight.rs (target\debug\deps\lm_precision_preflight-8375d7fa321e12e6.exe)
+
+running 3 tests
+test starter_projects_remove_temporary_token_cache_on_success_and_failure ... ok
+test unavailable_explicit_cuda_never_publishes_a_bf16_run_or_inference_result ... ok
+test cpu_bf16_preflight_allows_training_resume_recovery_and_inference ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+
+     Running tests\lm_scaling.rs (target\debug\deps\lm_scaling-85018a819fc5f99d.exe)
+
+running 5 tests
+test edited_model_uses_its_actual_forward_and_reports_unoptimized_inference ... ok
+test weight_only_inference_does_not_load_optimizer_shards ... ok
+test generated_resident_inference_batches_preserve_metrics_and_cache_is_optional ... ok
+test recovery_replays_when_latest_completed_generation_has_a_missing_weights_blob ... ok
+test bpe_training_excludes_heldout_and_resume_is_exact_in_fresh_process ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.51s
+
+     Running tests\lm_workflow.rs (target\debug\deps\lm_workflow-55718af9ac22130a.exe)
+
+running 8 tests
+test imported_model_is_rejected_before_creating_run_directory ... ok
+test unsupported_autodiff_model_is_rejected_before_creating_run_directory ... ok
+test explicit_cuda_failure_does_not_fall_back_or_create_a_run ... ok
+test duplicate_splits_and_unknown_config_are_rejected_before_training ... ok
+test heldout_nll_matches_independent_uniform_reference_and_padding_is_excluded ... ok
+test configurable_multiple_blocks_execute_through_neura_autodiff ... ok
+test interrupted_before_and_after_publication_recovers_exactly_in_new_process ... ok
+test fresh_process_resume_and_recovery_match_continuous_updates ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.75s
+
+     Running tests\output_io.rs (target\debug\deps\output_io-9c506216ab96ba4a.exe)
+
+running 4 tests
+test broken_check_stdout_is_an_io_error_with_a_json_diagnostic ... ok
+test closed_stderr_does_not_panic_when_reporting_an_output_error ... ok
+test broken_program_stdout_uses_the_same_io_error_contract ... ok
+test broken_metric_stderr_preserves_cli_io_exit_code ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests\project_names.rs (target\debug\deps\project_names-5b119676ccc12d3b.exe)
+
+running 1 test
+test created_and_csv_imported_project_titles_fit_utf8_budget_for_valid_unicode_filenames ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\text_accumulation.rs (target\debug\deps\text_accumulation-40a865d21de4ad7d.exe)
+
+running 3 tests
+test windows_larger_than_the_dataset_still_update_once_per_epoch ... ok
+test invalid_accumulation_refuses_publication_and_explicit_one_keeps_default_code ... ok
+test generated_microbatches_match_full_batches_including_both_epoch_tails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.83s
+
+     Running tests\text_boundaries.rs (target\debug\deps\text_boundaries-11b8078b1cc12785.exe)
+
+running 4 tests
+test failed_training_cleans_its_stage_without_publishing_or_modifying_prepared_data ... ok
+test stale_csv_blocks_a_new_run_and_never_replaces_an_existing_destination ... ok
+test unused_training_class_and_reordered_target_superset_preserve_confirmed_sources ... ok
+test imported_forward_is_snapshotted_and_module_drift_is_rejected_before_evaluation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.00s
+
+     Running tests\text_resume.rs (target\debug\deps\text_resume-cbf02a1624da57bb.exe)
+
+running 5 tests
+test explicit_unavailable_resume_device_is_rejected_before_reading_parent ... ok
+test required_progress_fields_and_coherent_checkpoint_tampering_are_rejected ... ok
+test edited_programs_train_but_do_not_claim_generated_resume_contract ... ok
+test resume_failures_preserve_parent_and_never_publish_or_replace ... ok
+test both_generated_recipes_resume_exactly_after_flushed_epoch_tails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.00s
+
+     Running tests\text_workflow.rs (target\debug\deps\text_workflow-4ca72abdc2ec2bc0.exe)
+
+running 4 tests
+test cumulative_work_limits_are_independent_and_existing_defaults_remain ... ok
+test text_recipes_validate_options_and_keep_the_sgd_baseline_explicit ... ok
+test text_suggest_cannot_publish_inside_its_saved_run_even_through_parent_aliases ... ok
+test prepared_text_runs_train_predict_and_import_reviewable_proposals ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.97s
+
+     Running tests\training_stream.rs (target\debug\deps\training_stream-ad98440db34fc867.exe)
+
+running 4 tests
+test human_shape_guards_show_original_file_and_line ... ok
+test progress_and_metrics_survive_runtime_error_without_publishing_success_report ... ok
+test metric_function_remains_callable_and_success_report_records_actual_limits ... ok
+test tensor_budget_and_total_alias_do_not_bypass_other_limits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\transformer_example.rs (target\debug\deps\transformer_example-5a9576ae605e6e92.exe)
+
+running 1 test
+test byte_transformer_trains_and_fresh_process_resume_matches_continuous_training ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running unittests src\lib.rs (target\debug\deps\neura_core-3dee677618bf7fe5.exe)
+
+running 110 tests
+test check::tests::assertions_accept_an_optional_string_message ... ok
+test check::tests::axis_reductions_preserve_unreduced_shape_and_normalize_negative_axes ... ok
+test check::tests::dataset_argument_obligations_retain_selected_widths ... ok
+test check::tests::csv_column_and_batch_contracts_and_grad_effects_are_checked ... ok
+test check::tests::batched_matmul_and_transpose_prove_result_shapes ... ok
+test check::tests::bf16_matmul_preserves_batch_shape_contract_and_grad_subset ... ok
+test check::tests::callee_shape_preconditions_are_checked_with_actual_arguments ... ok
+test check::tests::classification_loss_using_log_softmax_is_differentiable ... ok
+test check::tests::csv_dataset_check_is_filesystem_free_and_tracks_literal_widths ... ok
+test check::tests::differentiated_functions_cannot_read_or_write_weights_transitively ... ok
+test check::tests::errors_have_structured_types_and_source_spans ... ok
+test check::tests::axis_operations_reject_wrong_arity_and_non_tensor_inputs ... ok
+test check::tests::independent_unknown_dimensions_need_a_guard ... ok
+test check::tests::gradients_require_scalar_loss_and_transitive_purity ... ok
+test check::tests::homogeneous_list_indices_depend_on_type_not_literal_syntax ... ok
+test check::tests::axis_reduction_empty_contract_depends_only_on_selected_axis ... ok
+test check::tests::item_and_control_flow_are_rejected_inside_gradients ... ok
+test check::tests::inferred_mutable_shapes_are_fixed_but_explicit_wildcards_can_change ... ok
+test check::tests::embedding_classification_and_attention_have_shape_and_ad_contracts ... ok
+test check::tests::known_matrix_shapes_are_proven_and_mismatches_rejected ... ok
+test check::tests::integer_tensor_contracts_keep_dtype_and_shape_bindings ... ok
+test check::tests::loop_analysis_accounts_for_later_iterations ... ok
+test check::tests::keepdims_preserves_rank_and_requires_known_bool ... ok
+test check::tests::immutable_scalar_constants_preserve_shapes_axes_and_index_checks ... ok
+test check::tests::metric_value_constraints_are_reported_as_runtime_guards ... ok
+test check::tests::model_metric_function_remains_available_and_emission_is_distinct ... ok
+test check::tests::mutation_does_not_preserve_stale_dynamic_shape_identity ... ok
+test check::tests::diagnostic_limit_includes_the_terminal_analysis_record ... ok
+test check::tests::named_binders_are_scoped_and_checked_at_calls ... ok
+test check::tests::metric_and_finite_checks_have_types_and_transitive_effect_restrictions ... ok
+test check::tests::scalar_reshape_and_explicit_numeric_conversion ... ok
+test check::tests::alias_created_type_depth_is_bounded_even_with_shallow_ast_nodes ... ok
+test check::tests::scalar_user_function_arguments_and_loop_indices_are_typed ... ok
+test check::tests::tensor_literals_are_rectangular_and_mse_does_not_broadcast ... ok
+test check::tests::type_diagnostics_do_not_claim_a_device_before_session_selection ... ok
+test check::tests::rope_checks_static_shape_and_position_bounds_and_keeps_runtime_guards ... ok
+test check::tests::list_types_survive_branch_loop_and_nested_joins ... ok
+test check::tests::optimizer_state_and_checkpoints_preserve_named_parameter_tree_types ... ok
+test check::tests::deep_acyclic_function_graphs_fail_without_overflowing_the_checker_stack ... ok
+test check::tests::unified_data_reads_are_rejected_through_differentiated_helpers ... ok
+test check::tests::reduction_axes_require_constant_in_bounds_integer_expressions ... ok
+test check::tests::validates_dead_branches_and_return_paths ... ok
+test check::tests::user_facing_shape_names_preserve_internal_proof_identity ... ok
+test check::tests::token_stream_shapes_are_explicit_and_text_effects_stay_outside_autodiff ... ok
+test check::tests::unified_data_rejects_bad_selectors_arity_and_argument_types ... ok
+test diagnostics::tests::bom_is_in_byte_offsets_and_hash_but_not_display_columns ... ok
+test diagnostics::tests::bundle_boundaries_empty_files_and_nested_bundles_are_unambiguous ... ok
+test check::tests::reused_broadcast_dimensions_stop_before_exponential_tree_expansion ... ok
+test diagnostics::tests::bundled_spans_keep_original_utf8_offsets_hashes_and_lines ... ok
+test check::tests::zero_broadcast_and_empty_reduction_contracts ... ok
+test diagnostics::tests::positions_match_lexer_newlines_for_cr_lf_crlf_unicode_and_bom ... ok
+test diagnostics::tests::source_spans_use_utf8_bytes_and_unicode_scalar_columns ... ok
+test lexer::tests::blank_comments_and_continuations_do_not_change_indentation ... ok
+test lexer::tests::crlf_bom_unicode_and_no_final_newline_preserve_bytes ... ok
+test check::tests::weight_io_check_is_filesystem_free_and_preserves_prototype_shapes ... ok
+test lexer::tests::identifiers_accept_exact_ascii_and_unicode_byte_boundaries ... ok
+test lexer::tests::malformed_indentation_tabs_and_delimiters_are_diagnostics ... ok
+test lexer::tests::identifier_byte_limit_applies_to_function_shape_type_local_and_import_roles ... ok
+test lexer::tests::module_dots_do_not_change_float_literal_tokenization ... ok
+test lexer::tests::overlong_identifiers_are_not_copied_into_tokens_or_diagnostics ... ok
+test lexer::tests::scientific_numbers_and_escapes_are_lexed ... ok
+test check::tests::unified_data_widths_are_proven_without_reading_any_source_format ... ok
+test check::tests::repeated_callee_obligations_remain_a_bounded_dag_with_callsite_guards ... ok
+test modules::tests::canonical_containment_and_identifier_validation_reject_escape ... ok
+test modules::tests::imported_bare_cr_spans_retain_real_source_hash_bytes_and_lines ... ok
+test modules::tests::imported_gradient_function_and_transitive_helpers_are_rewritten ... ok
+test check::tests::guard_record_limit_does_not_turn_incomplete_analysis_into_verified ... ok
+test diagnostics::tests::sparse_index_matches_reference_at_every_byte_and_bounds_scan_distance ... ok
+test modules::tests::imported_symbolic_guards_use_source_names_and_original_spans ... ok
+test modules::tests::imported_losses_keep_axis_operations_as_builtins ... ok
+test modules::tests::imports_aliases_and_diamond_dependencies_have_one_function_copy ... ok
+test lexer::tests::long_shape_identifier_alias_program_fails_before_static_type_cloning ... ok
+test modules::tests::nested_modules_resolve_relative_to_the_importing_file ... ok
+test modules::tests::rewriting_respects_parameters_locals_initializers_and_block_scopes ... ok
+test modules::tests::imported_training_modules_share_the_new_builtin_registry ... ok
+test modules::tests::missing_root_and_invalid_utf8_do_not_fabricate_spans ... ok
+test modules::tests::imported_aliases_are_namespaced_and_keep_their_original_error_spans ... ok
+test parser::tests::deep_input_is_rejected_without_stack_overflow ... ok
+test modules::tests::symlink_to_a_file_outside_the_entry_directory_is_rejected ... ok
+test parser::tests::duplicate_import_aliases_remain_available_to_semantic_validation ... ok
+test parser::tests::imports_inside_functions_and_implicit_namespaces_are_unsupported ... ok
+test parser::tests::malformed_import_module_names_and_aliases_are_syntax_errors ... ok
+test modules::tests::private_helpers_and_imported_main_are_namespaced ... ok
+test modules::tests::unknown_module_references_cannot_capture_root_functions ... ok
+test modules::tests::parse_and_type_diagnostics_keep_real_file_bytes_and_hashes ... ok
+test parser::tests::errors_recover_at_independent_top_level_functions ... ok
+test parser::tests::explicit_imports_can_surround_function_declarations ... ok
+test parser::tests::precedence_associativity_calls_and_indexing ... ok
+test parser::tests::recovery_retains_diagnostics_at_later_imports_and_functions ... ok
+test parser::tests::parenthesized_imports_allow_comments_multiline_and_trailing_comma ... ok
+test modules::tests::file_and_import_depth_limits_are_diagnostic ... ok
+test parser::tests::signed_i64_boundaries_are_not_rounded ... ok
+test parser::tests::shipped_programs_are_valid_syntax_even_when_their_shapes_are_invalid ... ok
+test parser::tests::typed_function_shape_parameters_and_tensor_types ... ok
+test parser::tests::reduction_keywords_normalize_to_positional_arguments ... ok
+test parser::tests::reduction_keywords_reject_duplicates_missing_axes_and_bad_order ... ok
+test parser::tests::malformed_token_sequences_never_panic_and_report_valid_spans ... ok
+test modules::tests::cycles_missing_files_exports_reexports_and_duplicate_aliases_are_errors ... ok
+test parser::tests::tuple_and_list_shapes_remain_distinct ... ok
+test parser::tests::unicode_spans_cover_the_original_expression ... ok
+test parser::tests::tuple_patterns_training_loop_and_nested_blocks ... ok
+test parser::tests::unsupported_constructs_have_an_explicit_status_code ... ok
+test modules::tests::unimported_aliases_cannot_capture_root_types_and_imports_do_not_reexport ... ok
+test modules::tests::loader_rewrite_and_rebase_fit_a_one_mib_stack_at_allowed_import_depth ... ok
+test check::tests::reused_tuple_and_list_types_are_bounded_before_exponential_cloning ... ok
+test check::tests::new_type_variants_and_optimizer_results_obey_target_resource_budgets ... ok
+test modules::tests::cached_diamond_subtrees_cannot_bypass_import_depth_limits ... ok
+test check::tests::repeated_environment_copies_consume_the_overall_static_work_budget ... ok
+test modules::tests::module_count_and_total_source_byte_budgets_are_enforced ... ok
+test check::tests::overall_constraint_work_has_a_terminal_diagnostic ... ok
+
+test result: ok. 110 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests\gradient_accumulation.rs (target\debug\deps\gradient_accumulation-09f885848e12ba65.exe)
+
+running 7 tests
+test dataset_tail_size_and_weighted_gradient_types_are_filesystem_free ... ok
+test symbolic_accumulator_shapes_become_exact_callsite_constraints ... ok
+test accumulator_state_preserves_scalar_empty_and_flat_tuple_tensor_types ... ok
+test metadata_and_accumulator_calls_are_forbidden_through_differentiated_helpers ... ok
+test tensor_axis_metadata_has_an_integer_type_and_validates_rank_without_execution ... ok
+test accumulator_arity_structure_counts_and_exact_shapes_are_checked ... ok
+test imported_accumulator_calls_resolve_and_new_builtin_aliases_are_reserved ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\training_ops.rs (target\debug\deps\training_ops-bbd2393dad1b9e81.exe)
+
+running 9 tests
+test recursive_adamw_parameter_groups_preserve_nested_moment_types ... ok
+test seeded_random_shapes_and_scalar_seed_contract_are_checked_without_execution ... ok
+test adamw_state_is_an_ordinary_tuple_and_both_call_forms_preserve_parameter_shapes ... ok
+test random_optimizer_and_checkpoint_effects_are_rejected_through_differentiated_helpers ... ok
+test cross_entropy_requires_exact_nonempty_rank_two_shapes_and_preserves_soft_target_gradients ... ok
+test nested_checkpoint_types_are_preserved_without_touching_missing_files ... ok
+test adamw_rejects_broadcast_gradients_malformed_moments_and_wrong_hyperparameter_types ... ok
+test checkpoint_tree_depth_and_leaf_limits_match_the_runtime_boundary ... ok
+test imported_functions_keep_builtin_calls_and_cannot_shadow_new_operation_names ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\type_aliases.rs (target\debug\deps\type_aliases-8d45f3156e757ce1.exe)
+
+running 9 tests
+test aliases_are_closed_and_reject_cycles_duplicates_and_reserved_names ... ok
+test mutable_string_tags_are_not_treated_as_constants_on_later_loop_iterations ... ok
+test count_valid_is_integer_only_and_stays_outside_grad ... ok
+test alias_destructuring_and_mutation_preserve_declared_schema_contracts ... ok
+test string_literals_keep_existing_string_and_list_behavior ... ok
+test named_fields_reject_typographical_errors_ambiguous_tags_and_wrong_schemas ... ok
+test recursive_accumulation_matches_names_when_gradient_order_changes ... ok
+test aliases_and_named_fields_preserve_shapes_and_autodiff ... ok
+test alias_expansion_is_bounded_for_deep_and_exponential_definitions ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running unittests src\lib.rs (target\debug\deps\neura_data-22c43b0ca2a5b23e.exe)
+
+running 37 tests
+test annotations::tests::modality_profiles_require_unique_applicable_tools_and_a_member_default ... ok
+test annotations::tests::annotation_color_rejects_noncanonical_css_and_unicode_with_annotation_context ... ok
+test annotations::tests::modality_coordinates_labels_duplicates_and_immutable_sources_are_checked ... ok
+test annotations::tests::frame_box_geometry_and_temporal_ranges_are_strict_and_keep_existing_tolerance ... ok
+test annotations::tests::authoring_palette_never_invalidates_existing_targets_or_proposals ... ok
+test annotations::tests::legacy_projects_and_optional_configuration_have_stable_canonical_roundtrips ... ok
+test annotations::tests::optional_configuration_fields_reject_explicit_null_without_rejecting_omission ... ok
+test annotations::tests::optional_annotation_color_preserves_legacy_json_and_exact_hex_case ... ok
+test annotations::tests::media_proposals_roundtrip_without_promotion_or_embedded_media_and_reject_stale_hashes ... ok
+test annotations::tests::configuration_enforces_utf8_byte_budgets_color_and_declared_unique_class_settings ... ok
+test annotations::tests::proposals_remain_unaccepted_and_conflicting_ids_are_transactional ... ok
+test annotations::tests::class_add_reorder_and_unused_delete_are_bounded_and_transactional ... ok
+test annotations::tests::proposal_color_survives_review_and_export_without_changing_provenance ... ok
+test annotations::tests::explicit_configuration_edits_allow_metadata_but_freeze_every_source_field_and_order ... ok
+test annotations::tests::text_spans_use_utf8_bytes_and_reject_split_codepoints_and_stale_sources ... ok
+test annotations::tests::video_track_curve_holds_and_interpolates_without_assumed_frame_rate ... ok
+test annotations::tests::video_track_geometry_is_finite_positive_and_contained_with_existing_tolerance ... ok
+test annotations::tests::taxonomy_rename_is_atomic_across_statuses_and_preserves_provenance_and_targets ... ok
+test annotations::tests::target_modalities_include_audio_segments_and_video_frame_boxes_in_version_one ... ok
+test tokenizer::tests::base_vocabulary_preserves_every_byte_and_keeps_padding_separate ... ok
+test annotations::tests::video_tracks_are_video_only_with_ordered_anchors_in_inclusive_period ... ok
+test annotations::tests::video_track_proposals_review_roundtrip_and_export_keep_complete_target_and_color ... ok
+test tokenizer::tests::ties_are_lexicographic_and_independent_of_document_order ... ok
+test tokenizer::tests::training_limits_are_explicit_and_small_corpora_may_return_smaller_vocabularies ... ok
+test tokenizer::tests::training_never_counts_pairs_across_document_boundaries ... ok
+test tokenizer::tests::ranked_encoding_prefers_lower_rank_over_overlapping_later_pairs ... ok
+test tokenizer::tests::training_known_pairs_counts_overlap_and_replaces_nonoverlapping_pairs ... ok
+test annotations::tests::video_track_keyframe_budgets_apply_per_track_and_across_all_statuses ... ok
+test tokenizer::tests::unicode_and_arbitrary_decoded_bytes_roundtrip_without_normalization ... ok
+test tokenizer::tests::malformed_and_ambiguous_merge_contracts_are_rejected_during_deserialization ... ok
+test annotations::tests::concurrent_neura_writers_cannot_both_commit_the_same_project_hash ... ok
+test annotations::tests::save_refuses_existing_files_and_stale_edits_and_preserves_last_complete_project ... ok
+test annotations::tests::occupied_project_lock_refuses_writes_and_reopens_after_handle_drop ... ok
+test annotations::tests::symlink_manifest_edits_share_target_lock_keep_link_and_use_physical_assets ... ok
+test tokenizer::tests::vocabulary_and_expansion_limits_precede_large_allocation ... ok
+test annotations::tests::portable_profile_exports_only_reusable_configuration_and_rejects_embedded_sources ... ok
+test tokenizer::tests::heap_encoding_matches_ranked_pass_reference_on_exhaustive_short_inputs ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\csv_stream.rs (target\debug\deps\csv_stream-302ca7c50c3b860c.exe)
+
+running 15 tests
+test open_decodes_only_header_and_defers_bad_data ... ok
+test error_serialization_preserves_the_public_flat_context ... ok
+test requested_order_overlap_and_partial_batches_are_preserved ... ok
+test text_import_and_preview_are_bounded_without_numeric_conversion ... ok
+test quoted_unicode_bom_crlf_and_embedded_newlines_are_decoded ... ok
+test invalid_utf8_in_unselected_columns_is_rejected ... ok
+test failed_reader_requires_rewind_and_revalidates_changed_files ... ok
+test csv_writer_roundtrip_preserves_quoted_text_and_unicode ... ok
+test malformed_quotes_and_record_width_are_rejected_with_context ... ok
+test boundaries_blank_lines_and_header_only_files_are_handled ... ok
+test headers_selections_and_configuration_are_validated ... ok
+test numeric_failures_are_finite_f32_only_and_never_silently_skip_rows ... ok
+test bounded_fields_records_and_column_counts_apply_before_decoding ... ok
+test streaming_scan_keeps_fixed_batch_payload_and_exact_row_copy_counts ... ok
+test text_and_preview_cumulative_byte_limits_are_enforced ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests\source_stream.rs (target\debug\deps\source_stream-1dfbb44fd1122c3d.exe)
+
+running 10 tests
+test csv_tsv_jsonl_have_equal_projection_partial_batches_and_reiteration ... ok
+test jsonl_bom_unicode_crlf_and_direct_f32_rounding_match_delimited_values ... ok
+test unselected_string_null_boolean_and_nested_metadata_match_csv_projection ... ok
+test failed_jsonl_rewind_reopens_and_revalidates_without_retaining_file ... ok
+test tsv_preserves_quotes_bom_unicode_and_crlf_under_existing_limits ... ok
+test content_detection_is_bounded_unambiguous_and_extensions_are_authoritative ... ok
+test ignored_jsonl_metadata_still_enforces_depth_bytes_syntax_and_top_level_duplicates ... ok
+test jsonl_rejects_utf8_oversized_lines_fields_and_invalid_config_before_io ... ok
+test jsonl_rejects_duplicate_keys_types_blank_lines_and_schema_drift_locally ... ok
+test large_jsonl_stream_keeps_fixed_batch_payload_and_reports_exact_copies ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests\text_prepare.rs (target\debug\deps\text_prepare-eed8356aaa321828.exe)
+
+running 9 tests
+test unicode_tokenization_hash_buckets_and_l2_are_an_explicit_stable_transform ... ok
+test insufficient_groups_and_invalid_inputs_fail_without_choosing_or_dropping_labels ... ok
+test only_one_accepted_whole_text_class_is_eligible_and_media_never_opens ... ok
+test csv_features_targets_hashes_and_row_references_roundtrip ... ok
+test baseline_is_training_only_even_when_held_out_duplicates_reverse_the_full_dataset_majority ... ok
+test manifest_rejects_unknown_transform_tampered_references_leakage_counts_and_baseline ... ok
+test identical_contents_never_leak_and_conflicting_accepted_classes_are_an_error ... ok
+test preparation_is_order_independent_and_provenance_hash_names_canonical_project_bytes ... ok
+test output_limit_is_enforced_before_accumulating_an_oversized_csv ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.55s
+
+     Running unittests src\lib.rs (target\debug\deps\neura_runtime-ff4869af9fe79b5b.exe)
+
+running 67 tests
+test bf16::tests::cpu_emulation_requires_no_cuda_probe_and_retains_the_capability_contract ... ok
+test bf16::tests::successful_cuda_acceptance_is_cached_once ... ok
+test bf16::tests::cpu_session_public_bf16_preflight_preserves_its_selected_device ... ok
+test bf16::tests::missing_kernels_remain_cached_without_retry_or_emulation ... ok
+test interpreter::tests::blocks_reassign_outer_vars_and_stop_on_return ... ok
+test interpreter::tests::duplicate_parameter_positions_are_rejected_before_forward ... ok
+test interpreter::tests::guards_and_resource_checks_precede_backend_calls ... ok
+test interpreter::tests::differentiated_calls_reject_effects_and_tensor_output ... ok
+test interpreter::resident::tests::returned_nested_tensors_detach_tape_and_identity_shares_storage ... ok
+test interpreter::tests::differentiates_only_selected_argument_even_when_context_aliases_it ... ok
+test interpreter::tests::mse_rejects_target_broadcasting_and_matches_analytic_gradient ... ok
+test interpreter::tests::constant_loss_returns_zero_and_explicit_stop_gradient_cuts_paths ... ok
+test interpreter::tests::depth_budgets_fit_a_small_windows_native_stack ... ok
+test interpreter::tests::sgd_preserves_old_values_and_discards_tape ... ok
+test interpreter::tests::flat_parameters_accumulate_shared_uses_and_return_unused_zeros ... ok
+test backend::tests::bf16_layout_normalization_preserves_original_broadcast_branch ... ok
+test interpreter::tests::recursion_and_step_budgets_fail_with_diagnostics ... ok
+test interpreter::tests::scalar_parameters_reduce_broadcast_gradients_to_rank_zero ... ok
+test interpreter::tests::zero_contraction_and_empty_broadcast_have_defined_values ... ok
+test interpreter::tests::tensor_broadcast_and_shared_leaf_gradients ... ok
+test interpreter::tests::empty_axes_have_explicit_reduction_and_normalization_contracts ... ok
+test interpreter::tests::symbol_bindings_are_per_call_and_return_contracts_are_checked ... ok
+test interpreter::tests::transpose_then_reshape_preserves_first_order_gradients ... ok
+test interpreter::tests::axis_reductions_normalization_and_cross_entropy_preserve_gradients ... ok
+test interpreter::training::accumulation_tests::initial_first_blended_and_final_states_do_not_retain_any_gradient_tape ... ok
+test interpreter::text_ops::tests::permutation_visits_every_sample_once ... ok
+test backend::tests::hybrid_bf16_rounding_precedes_the_same_broadcast_reductions_as_candle ... ok
+test ml::tests::causal_attention_cannot_see_future ... ok
+test ml::tests::class_loss_matches_reference_and_mask_gradient ... ok
+test ml::tests::layer_norm_extreme_finite_inputs_match_scalar_forward_and_analytic_gradient ... ok
+test ml::tests::repeated_embedding_ids_accumulate_gradients ... ok
+test optimizer::tests::resident_composition_matches_scalar_reference_across_saved_moment_rounding ... ok
+test io::tests::missing_source_is_an_error_and_preserves_previous_destination ... ok
+test rng::tests::odd_and_empty_requests_have_no_hidden_spare_state ... ok
+test rng::tests::normal_samples_match_independent_f64_box_muller_vectors ... ok
+test ml::tests::normalized_causal_residual_block_matches_independent_forward_and_all_gradients ... ok
+test ml::tests::normalization_has_zero_mean_and_differentiates ... ok
+test rng::tests::splitmix_words_are_fixed_independently_of_normal_sampling ... ok
+test io::tests::complete_file_replaces_previous_file_without_a_backup_path ... ok
+test state::tests::oversized_file_is_rejected_before_deserializing_or_allocating_tensor_values ... ok
+test interpreter::binary_checkpoint_ops::tests::metadata_preflight_rejects_node_explosion_before_tree_deserialization ... ok
+test state::tests::malicious_extra_arrays_and_nested_nodes_fail_at_the_prototype_boundary ... ok
+test params::tests::streamed_weights_match_candle_bytes_for_shapes_views_and_key_order ... ok
+test tensor::tests::cross_entropy_matches_f64_reference_for_logits_and_soft_target_gradients ... ok
+test tensor::tests::cross_entropy_stays_stable_at_extreme_logits_and_equal_maxima ... ok
+test state::tests::prototype_matches_structure_and_shapes_but_not_integer_or_tensor_contents ... ok
+test tensor::tests::host_reads_preserve_offset_strided_empty_and_scalar_views ... ok
+test tensor::tests::normalized_exp_is_stable_for_large_logits_and_singleton_axes ... ok
+test tensor::tests::normalization_matches_independent_forward_and_gradient_references ... ok
+test tensor::tests::relu_has_explicit_zero_and_nonfinite_conventions ... ok
+test tensor::tests::relu_respects_noncontiguous_layout ... ok
+test tensor::tests::zero_singleton_broadcast_keeps_empty_axis ... ok
+test tensor::tests::resident_validation_reductions_cover_nonfinite_negative_and_empty_values ... ok
+test checkpoint::tests::checkpoint_roundtrip_replacement_and_corruption ... ok
+test state::tests::maximum_depth_and_leaf_count_are_supported_without_relaxing_the_limits ... ok
+test state::tests::concurrent_saves_publish_one_complete_payload_without_leaking_temporaries ... ok
+test state::tests::roundtrip_mixed_tree_preserves_all_f32_bits_and_i64_extremes ... ok
+test state::tests::preflight_limits_and_nonfinite_saves_preserve_the_previous_artifact ... ok
+test params::tests::oversized_streamed_header_refuses_before_touching_previous_weights ... ok
+test state::tests::malformed_unknown_duplicate_incomplete_trailing_and_versions_are_rejected ... ok
+test state::tests::invalid_bit_lengths_characters_nonfinite_and_mismatched_shapes_are_rejected ... ok
+test interpreter::tests::repeated_gradient_results_have_no_ancestor_tapes ... ok
+test params::tests::reserved_temp_reader_can_span_streaming_and_single_publication ... ok
+test io::tests::replacement_waits_for_a_short_lived_windows_reader ... ok
+test io::tests::persistent_windows_lock_is_bounded_and_preserves_both_files ... ok
+test params::tests::persistent_destination_reader_is_bounded_and_cleans_only_owned_temp ... ok
+test state::tests::a_successful_save_atomically_replaces_old_state_and_failed_rename_cleans_temp ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+
+     Running tests\accumulation.rs (target\debug\deps\accumulation-2afa6a059bd27e9e.exe)
+
+running 12 tests
+test valid_token_count_handles_arbitrary_ignore_values_empty_and_strided_labels ... ok
+test dim_reads_real_metadata_including_tail_and_zero_axes_without_tensor_allocation ... ok
+test all_new_operations_are_rejected_transitively_before_grad_execution ... ok
+test init_reads_only_prototype_shapes_and_empty_leaves_need_no_reduction ... ok
+test strided_gradients_and_each_add_f32_rounding_follow_independent_expected_values ... ok
+test cumulative_budget_covers_initialization_validation_and_each_blend_before_backend_work ... ok
+test weighted_tuple_mean_preserves_inputs_and_avoids_weighted_sum_overflow ... ok
+test malformed_counts_structures_and_nonfinite_values_fail_at_original_call ... ok
+test future_cuda_named_token_and_extreme_normalization_gate_runs_on_cpu ... ok
+test accumulation_matches_named_leaves_by_name_and_preserves_prototype_order ... ok
+test padded_microbatches_weight_tokens_and_match_named_tree_gradients_and_adamw ... ok
+test uneven_microbatches_match_full_batch_ce_mse_and_one_optimizer_step ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\backend_capabilities.rs (target\debug\deps\backend_capabilities-15fd63e7f35fdbe0.exe)
+
+running 2 tests
+test build_registry_and_cpu_session_do_not_claim_hardware_execution ... ok
+test hybrid_selection_is_explicit_and_historical_metadata_is_portable ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\bf16_execution.rs (target\debug\deps\bf16_execution-9dfd0ce084fc5d2a.exe)
+
+running 2 tests
+test empty_bf16_products_keep_the_conservative_output_budget ... ok
+test cpu_bf16_support_and_empty_products_preserve_the_f32_contract ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\binary_checkpoints.rs (target\debug\deps\binary_checkpoints-8bd92f880d25a037.exe)
+
+running 3 tests
+test corrupt_missing_and_renamed_checkpoint_data_are_rejected ... ok
+test binary_checkpoint_roundtrips_tree_i64_unicode_and_updates_atomically ... ok
+test binary_checkpoint_passes_old_aggregate_limit_and_splits_large_tensor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.33s
+
+     Running tests\checkpoint_resume.rs (target\debug\deps\checkpoint_resume-4c5fb3d74f6735a5.exe)
+
+running 3 tests
+test byte_tokenizer_roundtrips_utf8_and_batches_mask_tail ... ok
+test corrupt_checkpoint_and_failed_save_leave_previous_file_intact ... ok
+test split_resume_matches_continuous_parameters_optimizer_rng_cursor_and_next_batch ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\csv_data.rs (target\debug\deps\csv_data-b7e6d5cf0f8258ba.exe)
+
+running 6 tests
+test imported_dataset_paths_are_relative_to_the_declaring_source ... ok
+test streaming_selected_values_are_charged_to_the_step_budget ... ok
+test csv_header_validation_is_runtime_io ... ok
+test csv_parse_errors_include_data_coordinates_and_the_nr_creation_span ... ok
+test dataset_values_are_reiterable_through_function_arguments ... ok
+test learns_external_csv_over_one_hundred_epochs_including_partial_batches ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests\cuda_parity.rs (target\debug\deps\cuda_parity-d29d2544e4d64901.exe)
+
+running 2 tests
+test cached_attention_layouts_and_weighted_gradients_execute_on_cpu ... ok
+test parity_fixtures_check_and_execute_on_cpu ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\device_sessions.rs (target\debug\deps\device_sessions-c5e6076f1ccd9e8f.exe)
+
+running 5 tests
+test device_requests_are_explicit_canonical_and_reject_malformed_ordinals ... ok
+test cpu_only_build_has_explicit_auto_reason_and_never_silently_accepts_strict_cuda ... ok
+test cpu_selection_is_no_probe_and_metadata_is_strict_portable_json ... ok
+test malformed_device_metadata_cannot_claim_a_different_backend_or_silent_fallback ... ok
+test session_reuses_selection_but_function_calls_have_fresh_budgets_and_owned_cpu_values ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\ml_io_negative.rs (target\debug\deps\ml_io_negative-5e610a5d71068a77.exe)
+
+running 5 tests
+test checkpoint_load_reserves_output_budget_before_opening_the_file ... ok
+test byte_tokenizer_roundtrips_unicode_and_rejects_invalid_utf8_and_ids ... ok
+test token_batches_are_replayable_padded_and_reject_invalid_cursors ... ok
+test failed_checkpoint_save_preserves_previous_state_and_fingerprint_identity ... ok
+test checkpoint_version_truncation_checksum_dtype_shape_and_hex_are_checked ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\ml_numerics.rs (target\debug\deps\ml_numerics-2db0255065d592f1.exe)
+
+running 9 tests
+test empty_attention_batches_skip_the_mask_and_preserve_zero_gradients ... ok
+test layer_norm_wide_intermediates_are_reserved_before_backend_arithmetic ... ok
+test ml_value_contracts_fail_with_diagnostics ... ok
+test attention_mask_counts_towards_the_cumulative_budget ... ok
+test ignored_nonfinite_logits_do_not_contaminate_loss_or_gradients ... ok
+test cross_entropy_gradients_and_ignored_rows_match_finite_differences ... ok
+test layer_norm_all_input_gradients_match_finite_differences ... ok
+test attention_all_query_key_value_gradients_match_finite_differences ... ok
+test batched_broadcast_matmul_gradients_sum_over_repeated_batches ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\modules.rs (target\debug\deps\modules-ca986a78d01795fe.exe)
+
+running 14 tests
+test public_single_source_apis_reject_unresolved_imports ... ok
+test destructuring_alias_retains_explicit_dynamic_assignment_contracts ... ok
+test literal_tag_and_alias_contracts_are_enforced_without_static_preflight ... ok
+test local_values_shadow_builtins_intrinsics_and_named_gradient_targets ... ok
+test imported_runtime_operation_error_keeps_original_utf8_crlf_span ... ok
+test imported_return_contract_error_points_to_its_declaration ... ok
+test imported_loss_and_forward_support_parameter_tuple_gradients ... ok
+test imported_input_contract_error_stays_at_the_call_site ... ok
+test a_local_value_shadowing_an_import_cannot_be_called_or_differentiated ... ok
+test imported_gradient_alias_differentiates_only_the_selected_argument ... ok
+test parameter_local_initializer_and_block_scopes_preserve_import_shadowing ... ok
+test same_private_function_and_shape_parameter_names_are_module_local ... ok
+test imported_type_aliases_and_named_fields_preserve_gradients_and_guards ... ok
+test imported_function_diagnostics_hide_internal_symbol_names ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\params.rs (target\debug\deps\params-3495ef43666de960.exe)
+
+running 9 tests
+test runtime_defensively_rejects_weight_io_in_grad_without_type_check ... ok
+test tensor_scalar_empty_and_flat_tuple_roundtrip_preserve_prototypes ... ok
+test named_weight_trees_restore_by_identity_after_same_shape_reordering ... ok
+test prototype_kind_shape_and_exact_key_mismatches_are_rejected ... ok
+test malformed_dtype_offsets_and_oversized_files_are_bounded_errors ... ok
+test imported_weight_paths_follow_the_operation_source_and_gradients_can_use_loaded_weights ... ok
+test repeated_save_replaces_atomically_and_is_deterministic ... ok
+test narrow_and_strided_views_roundtrip_all_host_serialization_boundaries ... ok
+test io_errors_keep_source_coordinates_and_failed_save_preserves_existing_weights ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+
+     Running tests\portable_math.rs (target\debug\deps\portable_math-e44730d87aba24c3.exe)
+
+running 6 tests
+test new_math_respects_allocation_and_matmul_work_limits ... ok
+test bf16_matrix_product_rounds_both_inputs_and_output_and_preserves_f32_boundary ... ok
+test bf16_batch_broadcast_and_empty_contractions_work ... ok
+test bf16_cast_surrogate_gradient_matches_rounded_matrix_chain_rule ... ok
+test rope_transposed_input_and_position_boundaries_are_checked ... ok
+test rope_forward_and_weighted_gradient_match_independent_rotations ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\prediction.rs (target\debug\deps\prediction-c83d8a50e5b115b6.exe)
+
+running 9 tests
+test malformed_tensor_data_is_rejected_before_copying_values ... ok
+test both_boundary_copies_are_charged_and_no_import_or_function_is_silently_ignored ... ok
+test applies_function_input_and_return_guards_and_requires_tensor_output ... ok
+test boundary_preserves_scalar_and_noncontiguous_row_major_output ... ok
+test typed_calls_enforce_step_and_matmul_budgets ... ok
+test rejects_nonfinite_boundary_values_without_changing_language_ieee_semantics ... ok
+test calls_actual_neura_forward_with_dynamic_batch_and_owned_values ... ok
+test cumulative_elements_and_matmul_budgets_can_be_raised_independently ... ok
+test prediction_loads_actual_weights_relative_to_source_in_fresh_calls ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\resident_sessions.rs (target\debug\deps\resident_sessions-f6f91708485ba318.exe)
+
+running 10 tests
+test observer_failure_keeps_previous_state_usable ... ok
+test preparation_rejects_invalid_program_and_runtime_bounds_nested_input ... ok
+test integer_roundtrip_and_tuple_scalar_construction ... ok
+test symbolic_argument_and_return_contracts_are_checked_on_each_call ... ok
+test owns_checked_source_and_accepts_multiple_typed_inputs ... ok
+test rejects_foreign_session_programs_values_and_exports_even_on_cpu ... ok
+test exports_strided_views_with_copy_budget_and_integer_boundaries_charge_i64_width ... ok
+test finite_and_contract_checks_fail_without_poisoning_prior_handles ... ok
+test fresh_budgets_and_explicit_export_bounds_apply_on_every_call ... ok
+test repeated_adamw_calls_match_one_execution_and_preserve_old_state ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\runtime_extensions.rs (target\debug\deps\runtime_extensions-b902b3aa7bf94925.exe)
+
+running 11 tests
+test list_assignments_preserve_every_element_and_nested_length_without_checker ... ok
+test observers_keep_prints_and_metrics_before_a_later_failure ... ok
+test invalid_metrics_do_not_emit_an_event ... ok
+test options_tensor_cap_preserves_legacy_execution_limits_api ... ok
+test budget_diagnostics_report_usage_and_relevant_cli_flags ... ok
+test finite_checks_report_nested_path_and_first_tensor_element ... ok
+test explicit_finite_checks_leave_legacy_ieee_training_behavior_intact ... ok
+test keepdims_preserves_shape_broadcast_gradients_and_empty_axes ... ok
+test recursive_named_parameters_keep_structure_through_autodiff_and_sgd ... ok
+test optimizer_state_and_gradient_clipping_are_explicit_and_immutable ... ok
+test observers_fail_cleanly_and_do_not_emit_over_budget_output ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\scalar_budget.rs (target\debug\deps\scalar_budget-d8e303531e9963ff.exe)
+
+running 2 tests
+test empty_broadcasts_cannot_bypass_the_scalar_allocation_budget ... ok
+test scalar_lifting_is_charged_for_both_operand_orders ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\sequence_ops.rs (target\debug\deps\sequence_ops-09d752199369c52f.exe)
+
+running 5 tests
+test known_invalid_shapes_are_rejected_before_execution ... ok
+test integer_empty_and_strided_slices_keep_values ... ok
+test dynamic_bounds_and_allocation_limits_still_apply ... ok
+test overlapping_slices_and_concat_accumulate_the_independent_gradient ... ok
+test tiny_views_reserve_large_input_gradients_before_backward ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\text_device_parity.rs (target\debug\deps\text_device_parity-87a2250b8282d746.exe)
+
+running 1 test
+test training_and_checkpoint_parity_fixture_runs_on_cpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\training_core.rs (target\debug\deps\training_core-68cca6df4290d005.exe)
+
+running 10 tests
+test new_effects_are_rejected_transitively_before_execution_when_checker_is_bypassed ... ok
+test seeded_randn_is_explicit_repeatable_and_supports_scalar_and_empty_shapes ... ok
+test adamw_bias_correction_decay_and_old_values_are_explicit ... ok
+test cross_entropy_validates_distribution_shapes_and_finite_range ... ok
+test cross_entropy_differentiates_logits_and_soft_targets_through_named_functions ... ok
+test adamw_rejects_bad_states_hyperparameters_and_unrepresentable_outputs ... ok
+test state_type_bounds_and_nonfinite_failures_do_not_create_files ... ok
+test checked_ce_gradients_reject_soft_target_overflow_without_changing_legacy_ieee ... ok
+test state_output_budget_is_reserved_before_file_io_and_charged_exactly_twice ... ok
+test adamw_state_roundtrip_resumes_exactly_across_fresh_interpreters ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\unified_data.rs (target\debug\deps\unified_data-6c3941fffee79be6.exe)
+
+running 7 tests
+test data_io_is_rejected_before_opening_files_even_when_the_checker_is_bypassed ... ok
+test unified_batch_allocation_limit_is_enforced_before_reading_the_source ... ok
+test unified_reader_uses_the_imported_callsite_directory_and_reports_its_exact_span ... ok
+test csv_batches_remains_a_comma_reader_instead_of_silently_switching_formats ... ok
+test every_format_charges_projected_numeric_cells_to_the_step_budget ... ok
+test projected_column_order_and_shared_tail_dimension_match_across_formats ... ok
+test one_native_training_program_learns_all_formats_with_tail_batches_and_fresh_epochs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests\value_resources.rs (target\debug\deps\value_resources-4e28c69ddf031b36.exe)
+
+running 4 tests
+test shared_values_preserve_rebinding_indexing_destructuring_and_output ... ok
+test linear_nested_values_have_a_native_stack_depth_limit ... ok
+test logical_list_expansion_consumes_work_before_repeated_value_clones ... ok
+test captured_output_counts_utf8_spaces_and_newline_at_the_exact_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\wgpu_hybrid.rs (target\debug\deps\wgpu_hybrid-87b4f8b9b7ef3469.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests neura_core
+
+running 1 test
+test crates\neura-core\src\diagnostics.rs - diagnostics::Source::text (line 71) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test crates\neura-core\src\diagnostics.rs - diagnostics::Source::text (line 79) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 0.56s; merged doctests compilation took 0.41s
+   Doc-tests neura_data
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests neura_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

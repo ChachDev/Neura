@@ -1,0 +1,2375 @@
+{
+  "format": "neura.lm.extensions.acceptance.v1",
+  "status": "passed",
+  "requested_device": "cpu",
+  "binary_sha256": "42fd4ea44633584acd1ad96423c1e93443dbbf2e9a14e84818228d813ad5ccff",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.13.15",
+  "scope": "small deterministic workflow/rounding fixtures; not a large-LLM quality or memory benchmark",
+  "cuda_initialization_attempted": false,
+  "cuda_exercised": false,
+  "artifacts": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts",
+  "f32_cache_acceptance": "passed",
+  "bf16_status": "passed",
+  "bf16_supported": true,
+  "bf16_exercised": true,
+  "bf16_required": false,
+  "device": {
+    "available_backends": [
+      {
+        "compiled": true,
+        "execution": "all operations on CPU",
+        "selector": "cpu"
+      },
+      {
+        "compiled": false,
+        "execution": "Candle CUDA tensors and operations",
+        "selector": "cuda:N"
+      },
+      {
+        "compiled": false,
+        "execution": "WGPU matrix products and derivatives; CPU tensors, other operations, and optimizer",
+        "selector": "wgpu-hybrid:N"
+      }
+    ],
+    "capabilities": {
+      "adapter": null,
+      "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+      "error_fallback": false,
+      "full_gpu_execution": false,
+      "matmul_backward_execution": "cpu",
+      "matmul_execution": "cpu",
+      "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+      "optimizer_execution": "cpu",
+      "other_operations_execution": "cpu",
+      "schema_version": 1,
+      "tensor_storage": "cpu"
+    },
+    "device": {
+      "backend": "candle-cpu",
+      "cuda_compiled": false,
+      "fallback_reason": null,
+      "ordinal": null,
+      "requested": "cpu",
+      "selected": "cpu"
+    },
+    "message_type": "device_info",
+    "schema_version": 1
+  },
+  "workflows": [
+    {
+      "name": "byte",
+      "status": "passed",
+      "train": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\byte-full\\generations\\0000000004\\checkpoint.nckpt",
+        "checkpoint_every": 3,
+        "checkpoint_loads_in_update_loop": 0,
+        "checkpoints_written": 3,
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "identity": "d7a74871f0fa46d9487a1b2fdfc20fc233ddc1f0423349b897ff220d6099fc8f",
+        "keep_last": 2,
+        "parent": null,
+        "pruned_generations": [
+          0
+        ],
+        "recovery_skipped_generations": [],
+        "resident_training": true,
+        "resumed_from_step": 0,
+        "retained_generations": [
+          3,
+          4
+        ],
+        "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\byte-full",
+        "status": "complete",
+        "step": 4,
+        "target_updates": 4,
+        "training_program_preparations": 1,
+        "updates_executed": 4
+      },
+      "evaluation": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "batch_size": 3,
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "document_boundaries_preserved": true,
+        "identity": "d7a74871f0fa46d9487a1b2fdfc20fc233ddc1f0423349b897ff220d6099fc8f",
+        "inference": {
+          "batch_calls": 2,
+          "cache_rebuilds": 0,
+          "cached_steps": 0,
+          "exported_logit_elements": 8192,
+          "prefill_calls": 0,
+          "reused_logits": 0,
+          "uncached_calls": 0
+        },
+        "mean_token_nll": 5.304572913992545,
+        "negative_log_likelihood_sum": 169.74633324776144,
+        "padding_excluded": true,
+        "perplexity": 201.25503084877136,
+        "perplexity_overflow": false,
+        "split": "validation",
+        "status": "evaluated",
+        "step": 4,
+        "tokenizer": "byte",
+        "tokens": 32,
+        "training_device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "uniform_byte_baseline_nll": 5.545177444479562,
+        "uniform_byte_baseline_perplexity": 256,
+        "uniform_token_baseline_nll": 5.545177444479562,
+        "uniform_token_baseline_perplexity": 256,
+        "vocab_size": 256,
+        "weights_only_load": true,
+        "windows": 4
+      },
+      "cpu_evaluation": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "batch_size": 4,
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "document_boundaries_preserved": true,
+        "identity": "d7a74871f0fa46d9487a1b2fdfc20fc233ddc1f0423349b897ff220d6099fc8f",
+        "inference": {
+          "batch_calls": 1,
+          "cache_rebuilds": 0,
+          "cached_steps": 0,
+          "exported_logit_elements": 8192,
+          "prefill_calls": 0,
+          "reused_logits": 0,
+          "uncached_calls": 0
+        },
+        "mean_token_nll": 5.304572913992545,
+        "negative_log_likelihood_sum": 169.74633324776144,
+        "padding_excluded": true,
+        "perplexity": 201.25503084877136,
+        "perplexity_overflow": false,
+        "split": "validation",
+        "status": "evaluated",
+        "step": 4,
+        "tokenizer": "byte",
+        "tokens": 32,
+        "training_device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "uniform_byte_baseline_nll": 5.545177444479562,
+        "uniform_byte_baseline_perplexity": 256,
+        "uniform_token_baseline_nll": 5.545177444479562,
+        "uniform_token_baseline_perplexity": 256,
+        "vocab_size": 256,
+        "weights_only_load": true,
+        "windows": 4
+      },
+      "cache": {
+        "batch_calls": 0,
+        "cache_rebuilds": 4,
+        "cached_steps": 7,
+        "exported_logit_elements": 3072,
+        "prefill_calls": 5,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "cache_cases": [
+        {
+          "prompt": "a",
+          "prefix_tokens": 1,
+          "generated_tokens": [
+            215,
+            97,
+            105,
+            87,
+            8,
+            97,
+            105,
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 4,
+                "cached_steps": 7,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 5,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 4,
+                "cached_steps": 7,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 5,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "prompt": "AZ",
+          "prefix_tokens": 2,
+          "generated_tokens": [
+            97,
+            105,
+            87,
+            8,
+            97,
+            105,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 5,
+                "cached_steps": 6,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 6,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 5,
+                "cached_steps": 6,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 6,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "prompt": "AZQ",
+          "prefix_tokens": 3,
+          "generated_tokens": [
+            32,
+            171,
+            97,
+            105,
+            97,
+            105,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 6,
+                "cached_steps": 5,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 7,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 6,
+                "cached_steps": 5,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 7,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        }
+      ],
+      "checkpoint_sha256": "fd3c055003ec3cd51e1aca5395e3086759b3434d59faa8bb76dd83440e82de08"
+    },
+    {
+      "name": "bpe",
+      "status": "passed",
+      "train": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\bpe-full\\generations\\0000000004\\checkpoint.nckpt",
+        "checkpoint_every": 3,
+        "checkpoint_loads_in_update_loop": 0,
+        "checkpoints_written": 3,
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 680,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "identity": "3f9aa10a9a174257f7ee32be34b30dff82372ff7205dcbd242d4e5bdee23b3d3",
+        "keep_last": 2,
+        "parent": null,
+        "pruned_generations": [
+          0
+        ],
+        "recovery_skipped_generations": [],
+        "resident_training": true,
+        "resumed_from_step": 0,
+        "retained_generations": [
+          3,
+          4
+        ],
+        "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\bpe-full",
+        "status": "complete",
+        "step": 4,
+        "target_updates": 4,
+        "training_program_preparations": 1,
+        "updates_executed": 4
+      },
+      "evaluation": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "batch_size": 3,
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 680,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "document_boundaries_preserved": true,
+        "identity": "3f9aa10a9a174257f7ee32be34b30dff82372ff7205dcbd242d4e5bdee23b3d3",
+        "inference": {
+          "batch_calls": 1,
+          "cache_rebuilds": 0,
+          "cached_steps": 0,
+          "exported_logit_elements": 6432,
+          "prefill_calls": 0,
+          "reused_logits": 0,
+          "uncached_calls": 0
+        },
+        "mean_token_nll": 5.515478578979586,
+        "negative_log_likelihood_sum": 104.79409300061214,
+        "padding_excluded": true,
+        "perplexity": 248.50887991921536,
+        "perplexity_overflow": false,
+        "split": "validation",
+        "status": "evaluated",
+        "step": 4,
+        "tokenizer": "byte_bpe",
+        "tokens": 19,
+        "training_device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "uniform_byte_baseline_nll": null,
+        "uniform_byte_baseline_perplexity": null,
+        "uniform_token_baseline_nll": 5.5909869805108565,
+        "uniform_token_baseline_perplexity": 268,
+        "vocab_size": 268,
+        "weights_only_load": true,
+        "windows": 3
+      },
+      "cpu_evaluation": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "batch_size": 4,
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 680,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "document_boundaries_preserved": true,
+        "identity": "3f9aa10a9a174257f7ee32be34b30dff82372ff7205dcbd242d4e5bdee23b3d3",
+        "inference": {
+          "batch_calls": 1,
+          "cache_rebuilds": 0,
+          "cached_steps": 0,
+          "exported_logit_elements": 6432,
+          "prefill_calls": 0,
+          "reused_logits": 0,
+          "uncached_calls": 0
+        },
+        "mean_token_nll": 5.515478578979586,
+        "negative_log_likelihood_sum": 104.79409300061214,
+        "padding_excluded": true,
+        "perplexity": 248.50887991921536,
+        "perplexity_overflow": false,
+        "split": "validation",
+        "status": "evaluated",
+        "step": 4,
+        "tokenizer": "byte_bpe",
+        "tokens": 19,
+        "training_device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "uniform_byte_baseline_nll": null,
+        "uniform_byte_baseline_perplexity": null,
+        "uniform_token_baseline_nll": 5.5909869805108565,
+        "uniform_token_baseline_perplexity": 268,
+        "vocab_size": 268,
+        "weights_only_load": true,
+        "windows": 3
+      },
+      "cache": {
+        "batch_calls": 0,
+        "cache_rebuilds": 4,
+        "cached_steps": 7,
+        "exported_logit_elements": 3216,
+        "prefill_calls": 5,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "cache_cases": [
+        {
+          "prompt": "a",
+          "prefix_tokens": 1,
+          "generated_tokens": [
+            138,
+            97,
+            138,
+            97,
+            191,
+            253,
+            97,
+            138,
+            221,
+            221,
+            221,
+            221
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 4,
+                "cached_steps": 7,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 5,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 4,
+                "cached_steps": 7,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 5,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "prompt": "AZ",
+          "prefix_tokens": 2,
+          "generated_tokens": [
+            97,
+            138,
+            97,
+            191,
+            253,
+            97,
+            138,
+            221,
+            221,
+            221,
+            221,
+            221
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 5,
+                "cached_steps": 6,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 6,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 5,
+                "cached_steps": 6,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 6,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "prompt": "AZQ",
+          "prefix_tokens": 3,
+          "generated_tokens": [
+            97,
+            38,
+            97,
+            138,
+            97,
+            138,
+            221,
+            221,
+            221,
+            221,
+            221,
+            221
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 6,
+                "cached_steps": 5,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 7,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 6,
+                "cached_steps": 5,
+                "exported_logit_elements": 3216,
+                "prefill_calls": 7,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        }
+      ],
+      "checkpoint_sha256": "076e17eda3e0a9b1f45e45534aa360117b5db5ef58d3ffdcb8f0def4cc8a6572"
+    },
+    {
+      "name": "rope",
+      "status": "passed",
+      "train": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\rope-full\\generations\\0000000004\\checkpoint.nckpt",
+        "checkpoint_every": 3,
+        "checkpoint_loads_in_update_loop": 0,
+        "checkpoints_written": 3,
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "identity": "54c3f1d027659f17b3a2ad4ad12dc4063e161171209e5c1759ee471757eb6b73",
+        "keep_last": 2,
+        "parent": null,
+        "pruned_generations": [
+          0
+        ],
+        "recovery_skipped_generations": [],
+        "resident_training": true,
+        "resumed_from_step": 0,
+        "retained_generations": [
+          3,
+          4
+        ],
+        "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\rope-full",
+        "status": "complete",
+        "step": 4,
+        "target_updates": 4,
+        "training_program_preparations": 1,
+        "updates_executed": 4
+      },
+      "evaluation": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "batch_size": 3,
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "document_boundaries_preserved": true,
+        "identity": "54c3f1d027659f17b3a2ad4ad12dc4063e161171209e5c1759ee471757eb6b73",
+        "inference": {
+          "batch_calls": 2,
+          "cache_rebuilds": 0,
+          "cached_steps": 0,
+          "exported_logit_elements": 8192,
+          "prefill_calls": 0,
+          "reused_logits": 0,
+          "uncached_calls": 0
+        },
+        "mean_token_nll": 5.370085406546919,
+        "negative_log_likelihood_sum": 171.84273300950142,
+        "padding_excluded": true,
+        "perplexity": 214.88121918358428,
+        "perplexity_overflow": false,
+        "split": "validation",
+        "status": "evaluated",
+        "step": 4,
+        "tokenizer": "byte",
+        "tokens": 32,
+        "training_device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "uniform_byte_baseline_nll": 5.545177444479562,
+        "uniform_byte_baseline_perplexity": 256,
+        "uniform_token_baseline_nll": 5.545177444479562,
+        "uniform_token_baseline_perplexity": 256,
+        "vocab_size": 256,
+        "weights_only_load": true,
+        "windows": 4
+      },
+      "cpu_evaluation": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "batch_size": 4,
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "document_boundaries_preserved": true,
+        "identity": "54c3f1d027659f17b3a2ad4ad12dc4063e161171209e5c1759ee471757eb6b73",
+        "inference": {
+          "batch_calls": 1,
+          "cache_rebuilds": 0,
+          "cached_steps": 0,
+          "exported_logit_elements": 8192,
+          "prefill_calls": 0,
+          "reused_logits": 0,
+          "uncached_calls": 0
+        },
+        "mean_token_nll": 5.370085406546919,
+        "negative_log_likelihood_sum": 171.84273300950142,
+        "padding_excluded": true,
+        "perplexity": 214.88121918358428,
+        "perplexity_overflow": false,
+        "split": "validation",
+        "status": "evaluated",
+        "step": 4,
+        "tokenizer": "byte",
+        "tokens": 32,
+        "training_device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "uniform_byte_baseline_nll": 5.545177444479562,
+        "uniform_byte_baseline_perplexity": 256,
+        "uniform_token_baseline_nll": 5.545177444479562,
+        "uniform_token_baseline_perplexity": 256,
+        "vocab_size": 256,
+        "weights_only_load": true,
+        "windows": 4
+      },
+      "cache": {
+        "batch_calls": 0,
+        "cache_rebuilds": 4,
+        "cached_steps": 7,
+        "exported_logit_elements": 3072,
+        "prefill_calls": 5,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "cache_cases": [
+        {
+          "prompt": "a",
+          "prefix_tokens": 1,
+          "generated_tokens": [
+            105,
+            87,
+            8,
+            97,
+            105,
+            87,
+            132,
+            215,
+            97,
+            105,
+            87,
+            8
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 4,
+                "cached_steps": 7,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 5,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 4,
+                "cached_steps": 7,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 5,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "prompt": "AZ",
+          "prefix_tokens": 2,
+          "generated_tokens": [
+            97,
+            105,
+            87,
+            8,
+            97,
+            105,
+            87,
+            8,
+            97,
+            105,
+            87,
+            132
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 5,
+                "cached_steps": 6,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 6,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 5,
+                "cached_steps": 6,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 6,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "prompt": "AZQ",
+          "prefix_tokens": 3,
+          "generated_tokens": [
+            32,
+            116,
+            97,
+            105,
+            87,
+            8,
+            97,
+            105,
+            87,
+            132,
+            215,
+            97
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 6,
+                "cached_steps": 5,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 7,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 6,
+                "cached_steps": 5,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 7,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        }
+      ],
+      "checkpoint_sha256": "7bdca2ed6f986114c47eebd6b93ec31b8874c43bb98642b4720014dfd2fa7206"
+    },
+    {
+      "name": "rope-bf16",
+      "status": "passed",
+      "train": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\rope-bf16-full\\generations\\0000000004\\checkpoint.nckpt",
+        "checkpoint_every": 3,
+        "checkpoint_loads_in_update_loop": 0,
+        "checkpoints_written": 3,
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "identity": "840563bc85145d03d1a19299aca349d09927cca86a84d6bb983624845765649f",
+        "keep_last": 2,
+        "parent": null,
+        "pruned_generations": [
+          0
+        ],
+        "recovery_skipped_generations": [],
+        "resident_training": true,
+        "resumed_from_step": 0,
+        "retained_generations": [
+          3,
+          4
+        ],
+        "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\rope-bf16-full",
+        "status": "complete",
+        "step": 4,
+        "target_updates": 4,
+        "training_program_preparations": 1,
+        "updates_executed": 4
+      },
+      "evaluation": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "batch_size": 3,
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "document_boundaries_preserved": true,
+        "identity": "840563bc85145d03d1a19299aca349d09927cca86a84d6bb983624845765649f",
+        "inference": {
+          "batch_calls": 2,
+          "cache_rebuilds": 0,
+          "cached_steps": 0,
+          "exported_logit_elements": 8192,
+          "prefill_calls": 0,
+          "reused_logits": 0,
+          "uncached_calls": 0
+        },
+        "mean_token_nll": 5.369510797330892,
+        "negative_log_likelihood_sum": 171.82434551458854,
+        "padding_excluded": true,
+        "perplexity": 214.75778192218056,
+        "perplexity_overflow": false,
+        "split": "validation",
+        "status": "evaluated",
+        "step": 4,
+        "tokenizer": "byte",
+        "tokens": 32,
+        "training_device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "uniform_byte_baseline_nll": 5.545177444479562,
+        "uniform_byte_baseline_perplexity": 256,
+        "uniform_token_baseline_nll": 5.545177444479562,
+        "uniform_token_baseline_perplexity": 256,
+        "vocab_size": 256,
+        "weights_only_load": true,
+        "windows": 4
+      },
+      "cpu_evaluation": {
+        "backend_stats": {
+          "gpu_matmul_dispatches": 0,
+          "host_download_bytes": 0,
+          "host_upload_bytes": 0
+        },
+        "batch_size": 4,
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "data_cache": {
+          "byte_limit": 276935580,
+          "documents": 4,
+          "format": "neura.lm.token-cache.v1",
+          "persistent_bytes": 992,
+          "status": "reused",
+          "tokenized_documents": 0
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "document_boundaries_preserved": true,
+        "identity": "840563bc85145d03d1a19299aca349d09927cca86a84d6bb983624845765649f",
+        "inference": {
+          "batch_calls": 1,
+          "cache_rebuilds": 0,
+          "cached_steps": 0,
+          "exported_logit_elements": 8192,
+          "prefill_calls": 0,
+          "reused_logits": 0,
+          "uncached_calls": 0
+        },
+        "mean_token_nll": 5.369510797330892,
+        "negative_log_likelihood_sum": 171.82434551458854,
+        "padding_excluded": true,
+        "perplexity": 214.75778192218056,
+        "perplexity_overflow": false,
+        "split": "validation",
+        "status": "evaluated",
+        "step": 4,
+        "tokenizer": "byte",
+        "tokens": 32,
+        "training_device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": false,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "uniform_byte_baseline_nll": 5.545177444479562,
+        "uniform_byte_baseline_perplexity": 256,
+        "uniform_token_baseline_nll": 5.545177444479562,
+        "uniform_token_baseline_perplexity": 256,
+        "vocab_size": 256,
+        "weights_only_load": true,
+        "windows": 4
+      },
+      "cache": {
+        "batch_calls": 0,
+        "cache_rebuilds": 4,
+        "cached_steps": 7,
+        "exported_logit_elements": 3072,
+        "prefill_calls": 5,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "cache_cases": [
+        {
+          "prompt": "a",
+          "prefix_tokens": 1,
+          "generated_tokens": [
+            105,
+            87,
+            8,
+            97,
+            105,
+            87,
+            132,
+            215,
+            97,
+            105,
+            87,
+            8
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 4,
+                "cached_steps": 7,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 5,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 4,
+                "cached_steps": 7,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 5,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "prompt": "AZ",
+          "prefix_tokens": 2,
+          "generated_tokens": [
+            97,
+            105,
+            87,
+            8,
+            97,
+            105,
+            87,
+            8,
+            97,
+            105,
+            87,
+            132
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 5,
+                "cached_steps": 6,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 6,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 5,
+                "cached_steps": 6,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 6,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        },
+        {
+          "prompt": "AZQ",
+          "prefix_tokens": 3,
+          "generated_tokens": [
+            32,
+            116,
+            97,
+            105,
+            87,
+            8,
+            97,
+            105,
+            87,
+            8,
+            97,
+            105
+          ],
+          "modes": {
+            "off": {
+              "cache_enabled": false,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 0,
+                "cached_steps": 0,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 0,
+                "reused_logits": 0,
+                "uncached_calls": 12
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "on": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 6,
+                "cached_steps": 5,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 7,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            },
+            "default": {
+              "cache_enabled": true,
+              "inference": {
+                "batch_calls": 0,
+                "cache_rebuilds": 6,
+                "cached_steps": 5,
+                "exported_logit_elements": 3072,
+                "prefill_calls": 7,
+                "reused_logits": 0,
+                "uncached_calls": 0
+              },
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": false,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              }
+            }
+          }
+        }
+      ],
+      "checkpoint_sha256": "f74821863987a25e2afd8bc99cfae87d1027678ab1646d7ed94f8dcfbb7fff40"
+    }
+  ],
+  "adapter": {
+    "configuration": {
+      "alpha": 4.0,
+      "backend_stats": {
+        "gpu_matmul_dispatches": 0,
+        "host_download_bytes": 0,
+        "host_upload_bytes": 0
+      },
+      "base_identity": "54c3f1d027659f17b3a2ad4ad12dc4063e161171209e5c1759ee471757eb6b73",
+      "base_step": 4,
+      "capabilities": {
+        "adapter": null,
+        "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+        "error_fallback": false,
+        "full_gpu_execution": false,
+        "matmul_backward_execution": "cpu",
+        "matmul_execution": "cpu",
+        "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+        "optimizer_execution": "cpu",
+        "other_operations_execution": "cpu",
+        "schema_version": 1,
+        "tensor_storage": "cpu"
+      },
+      "data_cache": {
+        "byte_limit": 276935580,
+        "documents": 4,
+        "format": "neura.lm.token-cache.v1",
+        "persistent_bytes": 992,
+        "status": "reused",
+        "tokenized_documents": 0
+      },
+      "frozen_parameters": 2588,
+      "identity": "bdce25d9c22c5993ceab41416531d60d22bcb989229b2d1c1b6e300799ab81de",
+      "optimizer_includes_base": false,
+      "precision": "f32",
+      "project": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\adapter-project",
+      "rank": 2,
+      "status": "adapter_created",
+      "trainable_parameters": 64
+    },
+    "merged": {
+      "adapter_identity": "bdce25d9c22c5993ceab41416531d60d22bcb989229b2d1c1b6e300799ab81de",
+      "adapter_step": 4,
+      "backend_stats": {
+        "gpu_matmul_dispatches": 0,
+        "host_download_bytes": 0,
+        "host_upload_bytes": 0
+      },
+      "capabilities": {
+        "adapter": null,
+        "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+        "error_fallback": false,
+        "full_gpu_execution": false,
+        "matmul_backward_execution": "cpu",
+        "matmul_execution": "cpu",
+        "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+        "optimizer_execution": "cpu",
+        "other_operations_execution": "cpu",
+        "schema_version": 1,
+        "tensor_storage": "cpu"
+      },
+      "device": {
+        "backend": "candle-cpu",
+        "cuda_compiled": false,
+        "fallback_reason": null,
+        "ordinal": null,
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "identity": "54c3f1d027659f17b3a2ad4ad12dc4063e161171209e5c1759ee471757eb6b73",
+      "optimizer_reset": true,
+      "parameters": 2588,
+      "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\adapter-merged",
+      "standalone": true,
+      "status": "adapter_merged",
+      "step": 0
+    },
+    "evaluation": {
+      "backend_stats": {
+        "gpu_matmul_dispatches": 0,
+        "host_download_bytes": 0,
+        "host_upload_bytes": 0
+      },
+      "batch_size": 4,
+      "capabilities": {
+        "adapter": null,
+        "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+        "error_fallback": false,
+        "full_gpu_execution": false,
+        "matmul_backward_execution": "cpu",
+        "matmul_execution": "cpu",
+        "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+        "optimizer_execution": "cpu",
+        "other_operations_execution": "cpu",
+        "schema_version": 1,
+        "tensor_storage": "cpu"
+      },
+      "data_cache": {
+        "byte_limit": 276935580,
+        "documents": 4,
+        "format": "neura.lm.token-cache.v1",
+        "persistent_bytes": 992,
+        "status": "reused",
+        "tokenized_documents": 0
+      },
+      "device": {
+        "backend": "candle-cpu",
+        "cuda_compiled": false,
+        "fallback_reason": null,
+        "ordinal": null,
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "document_boundaries_preserved": true,
+      "identity": "bdce25d9c22c5993ceab41416531d60d22bcb989229b2d1c1b6e300799ab81de",
+      "inference": {
+        "batch_calls": 1,
+        "cache_rebuilds": 0,
+        "cached_steps": 0,
+        "exported_logit_elements": 8192,
+        "prefill_calls": 0,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "mean_token_nll": 5.37046750710004,
+      "negative_log_likelihood_sum": 171.85496022720127,
+      "padding_excluded": true,
+      "perplexity": 214.96334110470613,
+      "perplexity_overflow": false,
+      "split": "validation",
+      "status": "evaluated",
+      "step": 4,
+      "tokenizer": "byte",
+      "tokens": 32,
+      "training_device": {
+        "backend": "candle-cpu",
+        "cuda_compiled": false,
+        "fallback_reason": null,
+        "ordinal": null,
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "uniform_byte_baseline_nll": 5.545177444479562,
+      "uniform_byte_baseline_perplexity": 256,
+      "uniform_token_baseline_nll": 5.545177444479562,
+      "uniform_token_baseline_perplexity": 256,
+      "vocab_size": 256,
+      "weights_only_load": true,
+      "windows": 4
+    },
+    "standalone_evaluation": {
+      "backend_stats": {
+        "gpu_matmul_dispatches": 0,
+        "host_download_bytes": 0,
+        "host_upload_bytes": 0
+      },
+      "batch_size": 4,
+      "capabilities": {
+        "adapter": null,
+        "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+        "error_fallback": false,
+        "full_gpu_execution": false,
+        "matmul_backward_execution": "cpu",
+        "matmul_execution": "cpu",
+        "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+        "optimizer_execution": "cpu",
+        "other_operations_execution": "cpu",
+        "schema_version": 1,
+        "tensor_storage": "cpu"
+      },
+      "data_cache": {
+        "byte_limit": 276935580,
+        "documents": 4,
+        "format": "neura.lm.token-cache.v1",
+        "persistent_bytes": 992,
+        "status": "reused",
+        "tokenized_documents": 0
+      },
+      "device": {
+        "backend": "candle-cpu",
+        "cuda_compiled": false,
+        "fallback_reason": null,
+        "ordinal": null,
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "document_boundaries_preserved": true,
+      "identity": "54c3f1d027659f17b3a2ad4ad12dc4063e161171209e5c1759ee471757eb6b73",
+      "inference": {
+        "batch_calls": 1,
+        "cache_rebuilds": 0,
+        "cached_steps": 0,
+        "exported_logit_elements": 8192,
+        "prefill_calls": 0,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "mean_token_nll": 5.37046750710004,
+      "negative_log_likelihood_sum": 171.85496022720127,
+      "padding_excluded": true,
+      "perplexity": 214.96334110470613,
+      "perplexity_overflow": false,
+      "split": "validation",
+      "status": "evaluated",
+      "step": 0,
+      "tokenizer": "byte",
+      "tokens": 32,
+      "training_device": {
+        "backend": "candle-cpu",
+        "cuda_compiled": false,
+        "fallback_reason": null,
+        "ordinal": null,
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "uniform_byte_baseline_nll": 5.545177444479562,
+      "uniform_byte_baseline_perplexity": 256,
+      "uniform_token_baseline_nll": 5.545177444479562,
+      "uniform_token_baseline_perplexity": 256,
+      "vocab_size": 256,
+      "weights_only_load": true,
+      "windows": 4
+    },
+    "cache_cases": [
+      {
+        "prompt": "a",
+        "prefix_tokens": 1,
+        "generated_tokens": [
+          105,
+          87,
+          8,
+          97,
+          105,
+          87,
+          132,
+          215,
+          97,
+          105,
+          87,
+          8
+        ],
+        "modes": {
+          "off": {
+            "cache_enabled": false,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 0,
+              "cached_steps": 0,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 0,
+              "reused_logits": 0,
+              "uncached_calls": 12
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          },
+          "on": {
+            "cache_enabled": true,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 4,
+              "cached_steps": 7,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 5,
+              "reused_logits": 0,
+              "uncached_calls": 0
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          },
+          "default": {
+            "cache_enabled": true,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 4,
+              "cached_steps": 7,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 5,
+              "reused_logits": 0,
+              "uncached_calls": 0
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "AZ",
+        "prefix_tokens": 2,
+        "generated_tokens": [
+          97,
+          105,
+          87,
+          8,
+          97,
+          105,
+          87,
+          8,
+          97,
+          105,
+          87,
+          132
+        ],
+        "modes": {
+          "off": {
+            "cache_enabled": false,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 0,
+              "cached_steps": 0,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 0,
+              "reused_logits": 0,
+              "uncached_calls": 12
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          },
+          "on": {
+            "cache_enabled": true,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 5,
+              "cached_steps": 6,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 6,
+              "reused_logits": 0,
+              "uncached_calls": 0
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          },
+          "default": {
+            "cache_enabled": true,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 5,
+              "cached_steps": 6,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 6,
+              "reused_logits": 0,
+              "uncached_calls": 0
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "AZQ",
+        "prefix_tokens": 3,
+        "generated_tokens": [
+          32,
+          116,
+          97,
+          105,
+          87,
+          8,
+          97,
+          105,
+          87,
+          132,
+          215,
+          97
+        ],
+        "modes": {
+          "off": {
+            "cache_enabled": false,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 0,
+              "cached_steps": 0,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 0,
+              "reused_logits": 0,
+              "uncached_calls": 12
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          },
+          "on": {
+            "cache_enabled": true,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 6,
+              "cached_steps": 5,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 7,
+              "reused_logits": 0,
+              "uncached_calls": 0
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          },
+          "default": {
+            "cache_enabled": true,
+            "inference": {
+              "batch_calls": 0,
+              "cache_rebuilds": 6,
+              "cached_steps": 5,
+              "exported_logit_elements": 3072,
+              "prefill_calls": 7,
+              "reused_logits": 0,
+              "uncached_calls": 0
+            },
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": false,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            }
+          }
+        }
+      }
+    ],
+    "checkpoint_sha256": "da7b4ec0bf8fec3b555fb6b222258ae4df23baceedc7252b2add627125f1e7e7"
+  },
+  "elapsed_seconds": 17.99547750002239,
+  "command_count": 86,
+  "binary_unchanged": true
+}

@@ -107,6 +107,152 @@ fn parity_fixtures_check_and_execute_on_cpu() {
     run(&cpu, &relu_source()).unwrap();
 }
 
+fn cached_attention_layout_source() -> Source {
+    Source::new(
+        "cached_attention_layout.nr",
+        r#"fn cached_heads(past: Tensor[f32, 2, 4], next: Tensor[f32, 1, 4]) -> Tensor[f32, 1, 2, 3, 2]:
+    let cached = transpose(reshape(past, 1, 2, 2, 2), 1, 2)
+    let appended = transpose(reshape(next, 1, 1, 2, 2), 1, 2)
+    return concat(cached, appended, 2)
+fn weighted_scores(p: (Tensor[f32, 2, 4], Tensor[f32, 1, 4], Tensor[f32, 1, 4])) -> Tensor[f32]:
+    let query = transpose(reshape(p[2], 1, 1, 2, 2), 1, 2)
+    let keys = cached_heads(p[0], p[1])
+    let scores = query @ transpose(keys, 2, 3)
+    return sum(scores * tensor([[[[1.0, 2.0, 3.0]], [[4.0, 5.0, 6.0]]]]))
+fn weighted_values(p: (Tensor[f32, 2, 4], Tensor[f32, 1, 4], Tensor[f32, 1, 3])) -> Tensor[f32]:
+    let probabilities = reshape(p[2], 1, 1, 1, 3)
+    let attended = probabilities @ cached_heads(p[0], p[1])
+    return sum(attended * tensor([[[[1.0, 2.0]], [[3.0, 4.0]]]]))
+fn main() -> unit:
+    let past = tensor([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])
+    let next = tensor([[9.0, 10.0, 11.0, 12.0]])
+    let query = tensor([[1.0, 2.0, 3.0, 4.0]])
+    let cached = transpose(reshape(past, 1, 2, 2, 2), 1, 2)
+    let appended = transpose(reshape(next, 1, 1, 2, 2), 1, 2)
+    let keys = concat(cached, appended, 2)
+    let q = transpose(reshape(query, 1, 1, 2, 2), 1, 2)
+    let scores = q @ transpose(keys, 2, 3)
+    assert(item(mse(scores, tensor([[[[5.0, 17.0, 29.0]], [[25.0, 53.0, 81.0]]]]))) == 0.0)
+    let probabilities = tensor([[[[0.25, 0.25, 0.5]], [[0.25, 0.25, 0.5]]]])
+    let attended = probabilities @ keys
+    assert(item(mse(attended, tensor([[[[6.0, 7.0]], [[8.0, 9.0]]]]))) == 0.0)
+    let (score_value, score_gradient) = value_and_grad(weighted_scores, (past, next, query))
+    assert(item(score_value) == 977.0)
+    assert(item(mse(score_gradient[0], tensor([[1.0, 2.0, 12.0, 16.0], [2.0, 4.0, 15.0, 20.0]]))) == 0.0)
+    assert(item(mse(score_gradient[1], tensor([[3.0, 6.0, 18.0, 24.0]]))) == 0.0)
+    assert(item(mse(score_gradient[2], tensor([[38.0, 44.0, 113.0, 128.0]]))) == 0.0)
+    let (value, gradient) = value_and_grad(weighted_values, (past, next, tensor([[0.25, 0.25, 0.5]])))
+    assert(item(value) == 80.0)
+    assert(item(mse(gradient[0], tensor([[0.25, 0.5, 0.75, 1.0], [0.25, 0.5, 0.75, 1.0]]))) == 0.0)
+    assert(item(mse(gradient[1], tensor([[0.5, 1.0, 1.5, 2.0]]))) == 0.0)
+    assert(item(mse(gradient[2], tensor([[30.0, 70.0, 110.0]]))) == 0.0)
+"#,
+    )
+}
+
+#[test]
+fn cached_attention_layouts_and_weighted_gradients_execute_on_cpu() {
+    let cpu = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
+    run(&cpu, &cached_attention_layout_source()).unwrap();
+}
+
+#[cfg(feature = "cuda")]
+#[test]
+#[ignore = "requires explicitly requested working CUDA hardware"]
+fn cuda_cached_attention_layouts_and_weighted_gradients_match_independent_values() {
+    // QK uses dL/dQ = W K and dL/dK = W^T Q. V uses dL/dV = P^T W;
+    // its shared probabilities must reduce dL/dP = W V^T over both heads.
+    // Integer and binary-fraction inputs make every expected value exact f32.
+    run(&gpu(), &cached_attention_layout_source()).unwrap();
+}
+
+#[cfg(feature = "cuda")]
+#[test]
+#[ignore = "requires explicitly requested working CUDA hardware"]
+fn cuda_rank_two_layout_copies_are_reserved_before_matmul() {
+    let gpu = gpu();
+    for (left, right, views, expected) in [
+        (
+            "transpose(tensor([[1.0, 2.0], [3.0, 4.0]]))",
+            "tensor([[5.0, 6.0], [7.0, 8.0]])",
+            1u64,
+            "Tensor(shape=[2, 2], values=[26.0, 30.0, 38.0, 44.0])\n",
+        ),
+        (
+            "tensor([[1.0, 2.0], [3.0, 4.0]])",
+            "transpose(tensor([[5.0, 6.0], [7.0, 8.0]]))",
+            1,
+            "Tensor(shape=[2, 2], values=[17.0, 23.0, 39.0, 53.0])\n",
+        ),
+        (
+            "transpose(tensor([[1.0, 2.0], [3.0, 4.0]]))",
+            "transpose(tensor([[5.0, 6.0], [7.0, 8.0]]))",
+            2,
+            "Tensor(shape=[2, 2], values=[23.0, 31.0, 34.0, 46.0])\n",
+        ),
+    ] {
+        let body = format!(
+            "fn main() -> unit:\n    let left = {left}\n    let right = {right}\n    let product = left @ right\n"
+        );
+        let source = Source::new("layout_budget.nr", format!("{body}    print(\"done\")\n"));
+        let program = parse(&source).unwrap();
+        assert!(matches!(
+            check(&source, &program).status,
+            CheckStatus::Verified | CheckStatus::Guarded
+        ));
+        // Both literals reserve four host and four uploaded elements: 16.
+        // Every transpose view reserves four more, then the output reserves 4.
+        // CUDA additionally materializes each strided operand: 4 per view.
+        let output_budget = 20 + 4 * views;
+        let required = output_budget + 4 * views;
+        for budget in [output_budget, required - 1] {
+            let error = gpu
+                .run(
+                    &source,
+                    &program,
+                    ExecutionLimits {
+                        max_total_elements: budget,
+                        ..ExecutionLimits::default()
+                    },
+                )
+                .unwrap_err();
+            assert_eq!(error.code, "NR-RUNTIME-003", "{left} @ {right}");
+            assert_eq!(error.primary_span.as_ref().unwrap().line_start, 4);
+            let actual = error.actual.as_ref().unwrap();
+            let previous = output_budget + (budget - output_budget) / 4 * 4;
+            assert_eq!(actual["previous_total_elements"], previous);
+            assert_eq!(actual["requested_charge_elements"], 4);
+        }
+        assert_eq!(
+            gpu.run(
+                &source,
+                &program,
+                ExecutionLimits {
+                    max_total_elements: required,
+                    ..ExecutionLimits::default()
+                },
+            )
+            .unwrap(),
+            "done\n"
+        );
+        let source = Source::new("layout_values.nr", format!("{body}    print(product)\n"));
+        let program = parse(&source).unwrap();
+        // Printing four CUDA values reserves three four-element host copies.
+        assert_eq!(
+            gpu.run(
+                &source,
+                &program,
+                ExecutionLimits {
+                    max_total_elements: required + 12,
+                    ..ExecutionLimits::default()
+                },
+            )
+            .unwrap(),
+            expected
+        );
+    }
+}
+
 #[cfg(feature = "cuda")]
 #[test]
 #[ignore = "requires explicitly requested working CUDA hardware"]

@@ -1,0 +1,264 @@
+{
+  "started_at_utc": "2026-11-16T17:11:40.824643+00:00",
+  "binary": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+  "binary_sha256": "472d5665387d1b47b3a618e6bf9044dbe5fd947a946a0e078c4ef7a104e88c92",
+  "checks": [
+    {
+      "name": "doctor",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "doctor",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 1.2521127000218257,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\doctor.log"
+    },
+    {
+      "name": "portable-primitives",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable_cuda_probes.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives.json",
+        "--device",
+        "cuda:0"
+      ],
+      "exit_code": 1,
+      "status": "failed",
+      "elapsed_seconds": 6.584726900036912,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-primitives.log"
+    },
+    {
+      "name": "runtime-default-tests",
+      "command": [
+        "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--release",
+        "--features",
+        "cuda",
+        "--locked",
+        "--target-dir",
+        "target/cuda-audit",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 65.84004010003991,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\runtime-default-tests.log",
+      "tests": {
+        "passed": 191,
+        "failed": 0,
+        "ignored": 7
+      }
+    },
+    {
+      "name": "runtime-hardware-tests",
+      "command": [
+        "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--release",
+        "--features",
+        "cuda",
+        "--locked",
+        "--target-dir",
+        "target/cuda-audit",
+        "--",
+        "--ignored",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 6.850619899982121,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\runtime-hardware-tests.log",
+      "tests": {
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    {
+      "name": "device-execution",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\scripts\\verify_device_execution.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\device-execution.json",
+        "--require-cuda"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 7.366404200030956,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\device-execution.log"
+    },
+    {
+      "name": "numerics",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\scripts\\verify_numerics.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\numerics.json",
+        "--require-cuda"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 0.9652823000214994,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\numerics.log"
+    },
+    {
+      "name": "accumulation",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\scripts\\verify_accumulation.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\accumulation.json",
+        "--require-cuda"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 1.047653999994509,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\accumulation.log"
+    },
+    {
+      "name": "text-resume",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\scripts\\verify_text_resume.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\text-resume.json",
+        "--require-cuda"
+      ],
+      "exit_code": 1,
+      "status": "failed",
+      "elapsed_seconds": 30.408999699982814,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\text-resume.log"
+    },
+    {
+      "name": "transformer",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\scripts\\verify_cuda.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\transformer.json",
+        "--device",
+        "cuda:0"
+      ],
+      "exit_code": 1,
+      "status": "failed",
+      "elapsed_seconds": 12.620942900015507,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\transformer.log"
+    },
+    {
+      "name": "lm-extensions",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\scripts\\verify_lm_extensions.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-extensions.json",
+        "--device",
+        "cuda:0"
+      ],
+      "exit_code": 1,
+      "status": "failed",
+      "elapsed_seconds": 19.553895400022157,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-extensions.log"
+    },
+    {
+      "name": "lm-portability",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm_portability_probe.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda.json",
+        "--cuda-device",
+        "cuda:0",
+        "--blocks",
+        "2",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 27.953158500022255,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability.log"
+    },
+    {
+      "name": "training-benchmark",
+      "command": [
+        "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\scripts\\benchmark_training.py",
+        "--binary",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "--output",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\training-benchmark.json",
+        "--device",
+        "cuda:0",
+        "--repetitions",
+        "3"
+      ],
+      "exit_code": 1,
+      "status": "failed",
+      "elapsed_seconds": 0.842734300007578,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\training-benchmark.log"
+    },
+    {
+      "name": "cuda-clippy",
+      "command": [
+        "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--release",
+        "--features",
+        "cuda",
+        "--locked",
+        "--target-dir",
+        "target/cuda-audit",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "elapsed_seconds": 49.648152200039476,
+      "log": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\cuda-clippy.log"
+    }
+  ],
+  "git_commit": "4a54b23d7e35370a0ff553622c3b16d981934532",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "build_environment": {
+    "CUDA_PATH": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\cuda-13.2.1",
+    "CUDA_COMPUTE_CAP": "75",
+    "NVCC_PREPEND_FLAGS": "-Xcompiler=/Zc:preprocessor -Xcompiler=/MD",
+    "CUDAFORGE_THREADS": "2",
+    "CARGO_BUILD_JOBS": "2",
+    "VCTOOLSVERSION": "14.51.36231",
+    "WINDOWSSDKVERSION": "10.0.26100.0\\"
+  },
+  "nvidia_smi": "NVIDIA GeForce GTX 1650 Ti, 7.5, 617.42, 4096 MiB",
+  "status": "failed"
+}

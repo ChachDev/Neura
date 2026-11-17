@@ -1,0 +1,24 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+    "lm",
+    "train",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-artifacts\\rope-bf16-project",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-artifacts\\rope-bf16-full",
+    "--steps",
+    "4",
+    "--checkpoint-every",
+    "3",
+    "--keep-last",
+    "2",
+    "--device",
+    "cuda:0",
+    "--json"
+  ],
+  "expected_rejection": "NR-BF16-001",
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-BF16-001\",\"phase\":\"lm\",\"severity\":\"error\",\"message\":\"BF16 matmul, including gradients and broadcasting, is unavailable for this CUDA build/context: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\")). Use f32 precision or a compatible CUDA build/device with the required BF16 kernels; no CPU fallback was performed\",\"primary_span\":null}\n",
+  "expected_rejection_verified": true,
+  "elapsed_seconds": 0.47989169997163117
+}

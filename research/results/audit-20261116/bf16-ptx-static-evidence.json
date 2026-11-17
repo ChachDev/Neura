@@ -1,0 +1,37 @@
+{
+  "cast": {
+    "target": ".target sm_75",
+    "symbols": {
+      "cast_f32_bf16": true,
+      "cast_bf16_f32": true
+    }
+  },
+  "binary": {
+    "target": ".target sm_75",
+    "symbols": {
+      "badd_bf16": false
+    }
+  },
+  "unary": {
+    "target": ".target sm_75",
+    "symbols": {
+      "ucopy_bf16": false
+    }
+  },
+  "fill": {
+    "target": ".target sm_75",
+    "symbols": {
+      "fill_bf16": false,
+      "copy2d_bf16": false,
+      "const_set_bf16": false
+    }
+  },
+  "reduce": {
+    "target": ".target sm_75",
+    "symbols": {
+      "sum_bf16": false,
+      "fast_sum_bf16": false,
+      "fast_sum_small_bf16": false
+    }
+  }
+}

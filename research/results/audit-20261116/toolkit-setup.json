@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "manifest_url": "https://developer.download.nvidia.com/compute/cuda/redist/redistrib_13.2.1.json",
+  "toolkit": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\cuda-13.2.1",
+  "packages": [
+    {
+      "key": "cuda_nvcc",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/windows-x86_64/cuda_nvcc-windows-x86_64-13.2.78-archive.zip",
+      "sha256": "da33f46a1a907a12abd0c192bbe907057b1e2269fdccfc778101fb02161e1c59",
+      "size_bytes": 31257705,
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\archives-13.2.1\\cuda_nvcc.zip"
+    },
+    {
+      "key": "cuda_cudart",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/windows-x86_64/cuda_cudart-windows-x86_64-13.2.75-archive.zip",
+      "sha256": "8c7f187543545cefdbf55f66ecb8c990e159e38a78694fda50e251fcb2f4fe5f",
+      "size_bytes": 3094062,
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\archives-13.2.1\\cuda_cudart.zip"
+    },
+    {
+      "key": "cuda_nvrtc",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvrtc/windows-x86_64/cuda_nvrtc-windows-x86_64-13.2.78-archive.zip",
+      "sha256": "579df19af628f849188b3198c185c4ada658e1681275a7895b208b2782eed33a",
+      "size_bytes": 288196255,
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\archives-13.2.1\\cuda_nvrtc.zip"
+    },
+    {
+      "key": "libcublas",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.4.0.1-archive.zip",
+      "sha256": "af2de4aab12ce773f934529877ae444452ddf9a5b1156aa2d7549f0ca39693ea",
+      "size_bytes": 388161049,
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\archives-13.2.1\\libcublas.zip"
+    },
+    {
+      "key": "libcurand",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/libcurand/windows-x86_64/libcurand-windows-x86_64-10.4.2.55-archive.zip",
+      "sha256": "517a84d66efc79da6fc0ad37347a1d629b69e82df5f6c26af3969afdbc4e2bfd",
+      "size_bytes": 55030405,
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\archives-13.2.1\\libcurand.zip"
+    },
+    {
+      "key": "cuda_cccl",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cccl/windows-x86_64/cuda_cccl-windows-x86_64-13.2.75-archive.zip",
+      "sha256": "4c799e2c502ccc9a712d90baa102d9a2f6c50d6303f9e07a227ef4756c4d0a6a",
+      "size_bytes": 3519616,
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\archives-13.2.1\\cuda_cccl.zip"
+    },
+    {
+      "key": "cuda_crt",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_crt/windows-x86_64/cuda_crt-windows-x86_64-13.2.78-archive.zip",
+      "sha256": "0e19f9d23451d77e32794d53bb110a4eecb26d9542391dbb3f997a688c9ddecc",
+      "size_bytes": 139371,
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\archives-13.2.1\\cuda_crt.zip"
+    },
+    {
+      "key": "libnvvm",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/libnvvm/windows-x86_64/libnvvm-windows-x86_64-13.2.78-archive.zip",
+      "sha256": "2cbd83a3d8bd594cb53cb1b7d0e129b0931f21915aa61c71c7491374b23e9b62",
+      "size_bytes": 55236155,
+      "path": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-toolchain\\archives-13.2.1\\libnvvm.zip"
+    }
+  ]
+}

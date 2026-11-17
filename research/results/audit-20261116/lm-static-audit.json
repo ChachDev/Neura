@@ -1,0 +1,37 @@
+{
+  "head": "4a54b23",
+  "scope": "Static LM v6 audit: adapters, architecture, token cache, checkpoint policy, resume, inference; targeted CPU reproductions only",
+  "source_edits": false,
+  "new_findings": [
+    {
+      "severity": "P3",
+      "title": "Starter project creation leaks a temporary token cache",
+      "file": "crates/neura-cli/src/lm_workflow.rs",
+      "lines": [
+        614,
+        620,
+        745,
+        747,
+        748
+      ],
+      "cause": "The v6 Corpus::scan writes .worker.nr.neura-token-cache beside the default starter corpus, while Scratch::drop removes only worker.nr before trying to remove its directory.",
+      "reproduce": "target/debug/neura.exe lm new target/audit-20261116/lm-audit/scratch-leak-project --width 4 --heads 2 --context 4 --accumulate 1 --json",
+      "observed_cache": "C:/Users/Chach/AppData/Local/Temp/neura-lm-20508-0/.worker.nr.neura-token-cache",
+      "bytes": 1243,
+      "impact": "One orphaned temp directory/file per starter lm new invocation; no model or CUDA correctness impact"
+    }
+  ],
+  "ruled_out": [
+    {
+      "concern": "Edited models could emit nonfinite inference logits silently",
+      "result": "Rejected by export_f32 with NR-RUNTIME-016 Resident tensor output must be finite",
+      "fixture": "target/audit-20261116/lm-audit/nonfinite-run",
+      "commands": [
+        "lm train ... --steps 0",
+        "lm evaluate ... --json",
+        "lm generate ... --prompt a --tokens 2 --temperature 0 --json"
+      ]
+    }
+  ],
+  "static_result": "No confirmed correctness blocker found in new LoRA/frozen base, RoPE cache, sparse checkpoint/retention or CPU/CUDA portability orchestration; hardware CUDA is covered by parent task"
+}

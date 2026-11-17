@@ -1,0 +1,2313 @@
+{
+  "format": "neura.audit.portable.cuda.primitives.v1",
+  "status": "failed",
+  "binary": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+  "binary_sha256": "472d5665387d1b47b3a618e6bf9044dbe5fd947a946a0e078c4ef7a104e88c92",
+  "script": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable_cuda_probes.py",
+  "script_sha256": "18e750a9326ac1794334c44e4966940c6ead367e09a78846e2405c1128d26a15",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.13.15",
+  "requested_device": "cuda:0",
+  "cuda_attempted": true,
+  "cpu_only": false,
+  "scope": "Small independent correctness and empty tensor probes; no throughput/memory claim",
+  "artifacts": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts",
+  "processes": [
+    {
+      "name": "bf16_2x2_rounding_and_gradient",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\01_bf16_2x2_rounding_and_gradient_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\01_bf16_2x2_rounding_and_gradient_cpu\\main.nr",
+      "source_sha256": "c7d66cd427099a557bb56b2ee94ebed551ca44f290d1566ad8fb8cf6271db964",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            2
+          ],
+          "values": [
+            -1.046875,
+            2.015625,
+            -1.59375,
+            -0.5390625
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "values": [
+            2.71875,
+            -1.71875,
+            2.71875,
+            -1.71875
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 2], values=[-1.046875, 2.015625, -1.59375, -0.5390625])\ngradient Tensor(shape=[2, 2], values=[2.71875, -1.71875, 2.71875, -1.71875])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            2
+          ],
+          "values": [
+            -1.046875,
+            2.015625,
+            -1.59375,
+            -0.5390625
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "values": [
+            2.71875,
+            -1.71875,
+            2.71875,
+            -1.71875
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 0.0,
+      "elapsed_seconds": 0.3483286999980919
+    },
+    {
+      "name": "bf16_2x2_rounding_and_gradient",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\01_bf16_2x2_rounding_and_gradient_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\01_bf16_2x2_rounding_and_gradient_cuda_0\\main.nr",
+      "source_sha256": "c7d66cd427099a557bb56b2ee94ebed551ca44f290d1566ad8fb8cf6271db964",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            2
+          ],
+          "values": [
+            -1.046875,
+            2.015625,
+            -1.59375,
+            -0.5390625
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "values": [
+            2.71875,
+            -1.71875,
+            2.71875,
+            -1.71875
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 1,
+      "stdout": "output Tensor(shape=[2, 2], values=[-1.046875, 2.015625, -1.59375, -0.5390625])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-002\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\")\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\portable-cuda-primitives-artifacts\\\\01_bf16_2x2_rounding_and_gradient_cuda_0\\\\main.nr\",\"source_sha256\":\"c7d66cd427099a557bb56b2ee94ebed551ca44f290d1566ad8fb8cf6271db964\",\"byte_start\":283,\"byte_end\":305,\"line_start\":6,\"column_start\":26,\"line_end\":6,\"column_end\":48}}\n",
+      "status": "failed",
+      "problems": [
+        "Runtime diagnostics: [{'message_type': 'diagnostic', 'schema_version': 1, 'code': 'NR-RUNTIME-002', 'phase': 'runtime', 'severity': 'error', 'message': 'Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\")', 'primary_span': {'path': '\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\portable-cuda-primitives-artifacts\\\\01_bf16_2x2_rounding_and_gradient_cuda_0\\\\main.nr', 'source_sha256': 'c7d66cd427099a557bb56b2ee94ebed551ca44f290d1566ad8fb8cf6271db964', 'byte_start': 283, 'byte_end': 305, 'line_start': 6, 'column_start': 26, 'line_end': 6, 'column_end': 48}}]",
+        "Process failed with exit code 1; retained stderr is authoritative"
+      ],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        },
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-RUNTIME-002",
+          "phase": "runtime",
+          "severity": "error",
+          "message": "Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\")",
+          "primary_span": {
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\01_bf16_2x2_rounding_and_gradient_cuda_0\\main.nr",
+            "source_sha256": "c7d66cd427099a557bb56b2ee94ebed551ca44f290d1566ad8fb8cf6271db964",
+            "byte_start": 283,
+            "byte_end": 305,
+            "line_start": 6,
+            "column_start": 26,
+            "line_end": 6,
+            "column_end": 48
+          }
+        }
+      ],
+      "elapsed_seconds": 0.37178469996433705
+    },
+    {
+      "name": "bf16_broadcast_rounds_gradient_before_reduction",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\02_bf16_broadcast_rounds_gradient_before_reduction_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\02_bf16_broadcast_rounds_gradient_before_reduction_cpu\\main.nr",
+      "source_sha256": "f19371807d1b2059609537c96c880d4f6abd52014e148de5952f256378f3f5fb",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            1,
+            1
+          ],
+          "values": [
+            1.1015625,
+            1.203125
+          ]
+        },
+        "gradient": {
+          "shape": [
+            1,
+            1
+          ],
+          "values": [
+            2.78125
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 1, 1], values=[1.1015625, 1.203125])\ngradient Tensor(shape=[1, 1], values=[2.78125])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            1,
+            1
+          ],
+          "values": [
+            1.1015625,
+            1.203125
+          ]
+        },
+        "gradient": {
+          "shape": [
+            1,
+            1
+          ],
+          "values": [
+            2.78125
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 0.0,
+      "elapsed_seconds": 0.24289769999450073
+    },
+    {
+      "name": "bf16_broadcast_rounds_gradient_before_reduction",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\02_bf16_broadcast_rounds_gradient_before_reduction_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\02_bf16_broadcast_rounds_gradient_before_reduction_cuda_0\\main.nr",
+      "source_sha256": "f19371807d1b2059609537c96c880d4f6abd52014e148de5952f256378f3f5fb",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            1,
+            1
+          ],
+          "values": [
+            1.1015625,
+            1.203125
+          ]
+        },
+        "gradient": {
+          "shape": [
+            1,
+            1
+          ],
+          "values": [
+            2.78125
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-002\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\")\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\portable-cuda-primitives-artifacts\\\\02_bf16_broadcast_rounds_gradient_before_reduction_cuda_0\\\\main.nr\",\"source_sha256\":\"f19371807d1b2059609537c96c880d4f6abd52014e148de5952f256378f3f5fb\",\"byte_start\":174,\"byte_end\":214,\"line_start\":5,\"column_start\":20,\"line_end\":5,\"column_end\":60}}\n",
+      "status": "failed",
+      "problems": [
+        "Runtime diagnostics: [{'message_type': 'diagnostic', 'schema_version': 1, 'code': 'NR-RUNTIME-002', 'phase': 'runtime', 'severity': 'error', 'message': 'Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\")', 'primary_span': {'path': '\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\portable-cuda-primitives-artifacts\\\\02_bf16_broadcast_rounds_gradient_before_reduction_cuda_0\\\\main.nr', 'source_sha256': 'f19371807d1b2059609537c96c880d4f6abd52014e148de5952f256378f3f5fb', 'byte_start': 174, 'byte_end': 214, 'line_start': 5, 'column_start': 20, 'line_end': 5, 'column_end': 60}}]",
+        "Process failed with exit code 1; retained stderr is authoritative"
+      ],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        },
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-RUNTIME-002",
+          "phase": "runtime",
+          "severity": "error",
+          "message": "Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\")",
+          "primary_span": {
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\02_bf16_broadcast_rounds_gradient_before_reduction_cuda_0\\main.nr",
+            "source_sha256": "f19371807d1b2059609537c96c880d4f6abd52014e148de5952f256378f3f5fb",
+            "byte_start": 174,
+            "byte_end": 214,
+            "line_start": 5,
+            "column_start": 20,
+            "line_end": 5,
+            "column_end": 60
+          }
+        }
+      ],
+      "elapsed_seconds": 0.4314015000127256
+    },
+    {
+      "name": "ordinary_contraction_zero",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\03_ordinary_contraction_zero_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\03_ordinary_contraction_zero_cpu\\main.nr",
+      "source_sha256": "bd4093615f42299101198649c3f9b1e40867e5280680e8c8a9e469fa036ab4c5",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 3], values=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 0.0,
+      "elapsed_seconds": 0.09178280003834516
+    },
+    {
+      "name": "ordinary_contraction_zero",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\03_ordinary_contraction_zero_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\03_ordinary_contraction_zero_cuda_0\\main.nr",
+      "source_sha256": "bd4093615f42299101198649c3f9b1e40867e5280680e8c8a9e469fa036ab4c5",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 3], values=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 0.0,
+      "elapsed_seconds": 0.31712530000368133
+    },
+    {
+      "name": "ordinary_batch_zero",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\04_ordinary_batch_zero_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\04_ordinary_batch_zero_cpu\\main.nr",
+      "source_sha256": "ae07a4e59afa5f1a61d4a4f8847ce3c20db6e16bea4fafabc3d6f5cb8290452e",
+      "expected": {
+        "output": {
+          "shape": [
+            0,
+            2,
+            3
+          ],
+          "values": []
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[0, 2, 3], values=[])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            0,
+            2,
+            3
+          ],
+          "values": []
+        }
+      },
+      "maximum_absolute_oracle_error": 0.0,
+      "elapsed_seconds": 0.26271949999500066
+    },
+    {
+      "name": "ordinary_batch_zero",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\04_ordinary_batch_zero_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\04_ordinary_batch_zero_cuda_0\\main.nr",
+      "source_sha256": "ae07a4e59afa5f1a61d4a4f8847ce3c20db6e16bea4fafabc3d6f5cb8290452e",
+      "expected": {
+        "output": {
+          "shape": [
+            0,
+            2,
+            3
+          ],
+          "values": []
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[0, 2, 3], values=[])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            0,
+            2,
+            3
+          ],
+          "values": []
+        }
+      },
+      "maximum_absolute_oracle_error": 0.0,
+      "elapsed_seconds": 0.38426040002377704
+    },
+    {
+      "name": "bf16_contraction_zero",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\05_bf16_contraction_zero_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\05_bf16_contraction_zero_cpu\\main.nr",
+      "source_sha256": "c1b9d68592b78ec204d901322857a844baf4f84d0334e580d4e042d16984a3db",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 3], values=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 0.0,
+      "elapsed_seconds": 0.2749113999889232
+    },
+    {
+      "name": "bf16_contraction_zero",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\05_bf16_contraction_zero_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\05_bf16_contraction_zero_cuda_0\\main.nr",
+      "source_sha256": "c1b9d68592b78ec204d901322857a844baf4f84d0334e580d4e042d16984a3db",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-002\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_INVALID_VALUE, \\\"invalid argument\\\")\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\portable-cuda-primitives-artifacts\\\\05_bf16_contraction_zero_cuda_0\\\\main.nr\",\"source_sha256\":\"c1b9d68592b78ec204d901322857a844baf4f84d0334e580d4e042d16984a3db\",\"byte_start\":39,\"byte_end\":73,\"line_start\":2,\"column_start\":20,\"line_end\":2,\"column_end\":54}}\n",
+      "status": "failed",
+      "problems": [
+        "Runtime diagnostics: [{'message_type': 'diagnostic', 'schema_version': 1, 'code': 'NR-RUNTIME-002', 'phase': 'runtime', 'severity': 'error', 'message': 'Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_INVALID_VALUE, \"invalid argument\")', 'primary_span': {'path': '\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\portable-cuda-primitives-artifacts\\\\05_bf16_contraction_zero_cuda_0\\\\main.nr', 'source_sha256': 'c1b9d68592b78ec204d901322857a844baf4f84d0334e580d4e042d16984a3db', 'byte_start': 39, 'byte_end': 73, 'line_start': 2, 'column_start': 20, 'line_end': 2, 'column_end': 54}}]",
+        "Process failed with exit code 1; retained stderr is authoritative"
+      ],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        },
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-RUNTIME-002",
+          "phase": "runtime",
+          "severity": "error",
+          "message": "Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_INVALID_VALUE, \"invalid argument\")",
+          "primary_span": {
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\05_bf16_contraction_zero_cuda_0\\main.nr",
+            "source_sha256": "c1b9d68592b78ec204d901322857a844baf4f84d0334e580d4e042d16984a3db",
+            "byte_start": 39,
+            "byte_end": 73,
+            "line_start": 2,
+            "column_start": 20,
+            "line_end": 2,
+            "column_end": 54
+          }
+        }
+      ],
+      "elapsed_seconds": 0.3527170000015758
+    },
+    {
+      "name": "bf16_batch_zero",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\06_bf16_batch_zero_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\06_bf16_batch_zero_cpu\\main.nr",
+      "source_sha256": "deb0b271439ad9bce6fc894d0e8393716c99147c82e9932b5ec23d69eccd296f",
+      "expected": {
+        "output": {
+          "shape": [
+            0,
+            2,
+            3
+          ],
+          "values": []
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[0, 2, 3], values=[])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            0,
+            2,
+            3
+          ],
+          "values": []
+        }
+      },
+      "maximum_absolute_oracle_error": 0.0,
+      "elapsed_seconds": 0.15209019999019802
+    },
+    {
+      "name": "bf16_batch_zero",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\06_bf16_batch_zero_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\06_bf16_batch_zero_cuda_0\\main.nr",
+      "source_sha256": "deb0b271439ad9bce6fc894d0e8393716c99147c82e9932b5ec23d69eccd296f",
+      "expected": {
+        "output": {
+          "shape": [
+            0,
+            2,
+            3
+          ],
+          "values": []
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 0.0,
+      "rtol": 0.0,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-002\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_INVALID_VALUE, \\\"invalid argument\\\")\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\portable-cuda-primitives-artifacts\\\\06_bf16_batch_zero_cuda_0\\\\main.nr\",\"source_sha256\":\"deb0b271439ad9bce6fc894d0e8393716c99147c82e9932b5ec23d69eccd296f\",\"byte_start\":39,\"byte_end\":75,\"line_start\":2,\"column_start\":20,\"line_end\":2,\"column_end\":56}}\n",
+      "status": "failed",
+      "problems": [
+        "Runtime diagnostics: [{'message_type': 'diagnostic', 'schema_version': 1, 'code': 'NR-RUNTIME-002', 'phase': 'runtime', 'severity': 'error', 'message': 'Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_INVALID_VALUE, \"invalid argument\")', 'primary_span': {'path': '\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\portable-cuda-primitives-artifacts\\\\06_bf16_batch_zero_cuda_0\\\\main.nr', 'source_sha256': 'deb0b271439ad9bce6fc894d0e8393716c99147c82e9932b5ec23d69eccd296f', 'byte_start': 39, 'byte_end': 75, 'line_start': 2, 'column_start': 20, 'line_end': 2, 'column_end': 56}}]",
+        "Process failed with exit code 1; retained stderr is authoritative"
+      ],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        },
+        {
+          "message_type": "diagnostic",
+          "schema_version": 1,
+          "code": "NR-RUNTIME-002",
+          "phase": "runtime",
+          "severity": "error",
+          "message": "Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_INVALID_VALUE, \"invalid argument\")",
+          "primary_span": {
+            "path": "\\\\?\\C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\06_bf16_batch_zero_cuda_0\\main.nr",
+            "source_sha256": "deb0b271439ad9bce6fc894d0e8393716c99147c82e9932b5ec23d69eccd296f",
+            "byte_start": 39,
+            "byte_end": 75,
+            "line_start": 2,
+            "column_start": 20,
+            "line_end": 2,
+            "column_end": 56
+          }
+        }
+      ],
+      "elapsed_seconds": 0.42786230001365766
+    },
+    {
+      "name": "rope_offset_0_forward_and_weighted_gradient",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\07_rope_offset_0_forward_and_weighted_gradient_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\07_rope_offset_0_forward_and_weighted_gradient_cpu\\main.nr",
+      "source_sha256": "2a3a2a297c5769dc605200cc8aae7b7d1db292817a6821f7e43354612bfa1e29",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -1.0,
+            -0.800000011920929,
+            -0.6000000238418579,
+            -0.4000000059604645,
+            -0.20000000298023224,
+            0.0,
+            0.20000000298023224,
+            0.4000000059604645,
+            0.6000000238418579,
+            0.800000011920929,
+            1.0,
+            1.2000000476837158,
+            1.399999976158142,
+            1.600000023841858,
+            1.7999999523162842,
+            2.0
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 3e-06,
+      "rtol": 3e-06,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 2, 1, 4], values=[-1.0, -0.8, -0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])\ngradient Tensor(shape=[2, 2, 1, 4], values=[1.0, -2.0, 3.0, -4.0, 1.0, -2.0, 3.0, -4.0, 1.0, -2.0, 3.0, -4.0, 1.0, -2.0, 3.0, -4.0])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -1.0,
+            -0.8,
+            -0.6,
+            -0.4,
+            -0.2,
+            0.0,
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1.0,
+            1.2,
+            1.4,
+            1.6,
+            1.8,
+            2.0
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 4.768371586472142e-08,
+      "elapsed_seconds": 0.257890300010331
+    },
+    {
+      "name": "rope_offset_0_forward_and_weighted_gradient",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\07_rope_offset_0_forward_and_weighted_gradient_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\07_rope_offset_0_forward_and_weighted_gradient_cuda_0\\main.nr",
+      "source_sha256": "2a3a2a297c5769dc605200cc8aae7b7d1db292817a6821f7e43354612bfa1e29",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -1.0,
+            -0.800000011920929,
+            -0.6000000238418579,
+            -0.4000000059604645,
+            -0.20000000298023224,
+            0.0,
+            0.20000000298023224,
+            0.4000000059604645,
+            0.6000000238418579,
+            0.800000011920929,
+            1.0,
+            1.2000000476837158,
+            1.399999976158142,
+            1.600000023841858,
+            1.7999999523162842,
+            2.0
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 3e-06,
+      "rtol": 3e-06,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 2, 1, 4], values=[-1.0, -0.8, -0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])\ngradient Tensor(shape=[2, 2, 1, 4], values=[1.0, -2.0, 3.0, -4.0, 1.0, -2.0, 3.0, -4.0, 1.0, -2.0, 3.0, -4.0, 1.0, -2.0, 3.0, -4.0])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -1.0,
+            -0.8,
+            -0.6,
+            -0.4,
+            -0.2,
+            0.0,
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1.0,
+            1.2,
+            1.4,
+            1.6,
+            1.8,
+            2.0
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0,
+            1.0,
+            -2.0,
+            3.0,
+            -4.0
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 4.768371586472142e-08,
+      "elapsed_seconds": 0.4180365999927744
+    },
+    {
+      "name": "rope_offset_3_forward_and_weighted_gradient",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\08_rope_offset_3_forward_and_weighted_gradient_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\08_rope_offset_3_forward_and_weighted_gradient_cpu\\main.nr",
+      "source_sha256": "c77acd69e578cd6a3b8e0a5feaf1524db6c3b3a30e353981718392f74d8472f6",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            1.1028884649276733,
+            0.6508740186691284,
+            -0.5877318978309631,
+            -0.4178173243999481,
+            0.197998508810997,
+            -0.028224000707268715,
+            0.18791180849075317,
+            0.4058191180229187,
+            -0.7068915367126465,
+            -0.7073220014572144,
+            0.9635554552078247,
+            1.2294557094573975,
+            -1.6117814779281616,
+            -1.3864200115203857,
+            1.7391990423202515,
+            2.0530920028686523
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -1.2722325325012207,
+            1.838865041732788,
+            2.8786680698394775,
+            -4.088186740875244,
+            -1.2722325325012207,
+            1.838865041732788,
+            2.8786680698394775,
+            -4.088186740875244,
+            -1.2722325325012207,
+            1.838865041732788,
+            2.8786680698394775,
+            -4.088186740875244,
+            -1.2722325325012207,
+            1.838865041732788,
+            2.8786680698394775,
+            -4.088186740875244
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 3e-06,
+      "rtol": 3e-06,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 2, 1, 4], values=[1.1028885, 0.650874, -0.5877319, -0.41781732, 0.19799851, -0.028224, 0.18791181, 0.40581912, -0.70689154, -0.707322, 0.96355546, 1.2294557, -1.6117815, -1.38642, 1.739199, 2.053092])\ngradient Tensor(shape=[2, 2, 1, 4], values=[-1.2722325, 1.838865, 2.878668, -4.0881867, -1.2722325, 1.838865, 2.878668, -4.0881867, -1.2722325, 1.838865, 2.878668, -4.0881867, -1.2722325, 1.838865, 2.878668, -4.0881867])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            1.1028885,
+            0.650874,
+            -0.5877319,
+            -0.41781732,
+            0.19799851,
+            -0.028224,
+            0.18791181,
+            0.40581912,
+            -0.70689154,
+            -0.707322,
+            0.96355546,
+            1.2294557,
+            -1.6117815,
+            -1.38642,
+            1.739199,
+            2.053092
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -1.2722325,
+            1.838865,
+            2.878668,
+            -4.0881867,
+            -1.2722325,
+            1.838865,
+            2.878668,
+            -4.0881867,
+            -1.2722325,
+            1.838865,
+            2.878668,
+            -4.0881867,
+            -1.2722325,
+            1.838865,
+            2.878668,
+            -4.0881867
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 6.9839477756517e-08,
+      "elapsed_seconds": 0.08867120003560558
+    },
+    {
+      "name": "rope_offset_3_forward_and_weighted_gradient",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\08_rope_offset_3_forward_and_weighted_gradient_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\08_rope_offset_3_forward_and_weighted_gradient_cuda_0\\main.nr",
+      "source_sha256": "c77acd69e578cd6a3b8e0a5feaf1524db6c3b3a30e353981718392f74d8472f6",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            1.1028884649276733,
+            0.6508740186691284,
+            -0.5877318978309631,
+            -0.4178173243999481,
+            0.197998508810997,
+            -0.028224000707268715,
+            0.18791180849075317,
+            0.4058191180229187,
+            -0.7068915367126465,
+            -0.7073220014572144,
+            0.9635554552078247,
+            1.2294557094573975,
+            -1.6117814779281616,
+            -1.3864200115203857,
+            1.7391990423202515,
+            2.0530920028686523
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -1.2722325325012207,
+            1.838865041732788,
+            2.8786680698394775,
+            -4.088186740875244,
+            -1.2722325325012207,
+            1.838865041732788,
+            2.8786680698394775,
+            -4.088186740875244,
+            -1.2722325325012207,
+            1.838865041732788,
+            2.8786680698394775,
+            -4.088186740875244,
+            -1.2722325325012207,
+            1.838865041732788,
+            2.8786680698394775,
+            -4.088186740875244
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 3e-06,
+      "rtol": 3e-06,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 2, 1, 4], values=[1.1028885, 0.650874, -0.5877319, -0.41781732, 0.19799851, -0.028224, 0.18791181, 0.40581912, -0.70689154, -0.707322, 0.96355546, 1.2294557, -1.6117815, -1.38642, 1.739199, 2.053092])\ngradient Tensor(shape=[2, 2, 1, 4], values=[-1.2722325, 1.838865, 2.878668, -4.0881867, -1.2722325, 1.838865, 2.878668, -4.0881867, -1.2722325, 1.838865, 2.878668, -4.0881867, -1.2722325, 1.838865, 2.878668, -4.0881867])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            1.1028885,
+            0.650874,
+            -0.5877319,
+            -0.41781732,
+            0.19799851,
+            -0.028224,
+            0.18791181,
+            0.40581912,
+            -0.70689154,
+            -0.707322,
+            0.96355546,
+            1.2294557,
+            -1.6117815,
+            -1.38642,
+            1.739199,
+            2.053092
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -1.2722325,
+            1.838865,
+            2.878668,
+            -4.0881867,
+            -1.2722325,
+            1.838865,
+            2.878668,
+            -4.0881867,
+            -1.2722325,
+            1.838865,
+            2.878668,
+            -4.0881867,
+            -1.2722325,
+            1.838865,
+            2.878668,
+            -4.0881867
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 6.9839477756517e-08,
+      "elapsed_seconds": 0.32611970003927127
+    },
+    {
+      "name": "rope_offset_999999_forward_and_weighted_gradient",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\09_rope_offset_999999_forward_and_weighted_gradient_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\09_rope_offset_999999_forward_and_weighted_gradient_cpu\\main.nr",
+      "source_sha256": "5f9741245804aa0ab0b9fc4090b6c568a42e64c170f318ce558b9454d20800f4",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -0.993501603603363,
+            0.8080560564994812,
+            0.45466721057891846,
+            0.5597121715545654,
+            -0.042323991656303406,
+            0.1954704076051712,
+            -0.07260168343782425,
+            -0.4412810802459717,
+            0.9088535904884338,
+            -0.4171152710914612,
+            -0.5998705625534058,
+            -1.4422743320465088,
+            1.8600311279296875,
+            -1.0297008752822876,
+            -1.1271395683288574,
+            -2.443267583847046
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            2.1663239002227783,
+            0.5541120767593384,
+            -1.6811805963516235,
+            4.708888530731201,
+            2.1663239002227783,
+            0.5541120767593384,
+            -1.6811805963516235,
+            4.708888530731201,
+            2.1663239002227783,
+            0.5541120767593384,
+            -1.6811805963516235,
+            4.708888530731201,
+            2.1663239002227783,
+            0.5541120767593384,
+            -1.6811805963516235,
+            4.708888530731201
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 3e-06,
+      "rtol": 3e-06,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 2, 1, 4], values=[-0.9935016, 0.80805606, 0.4546672, 0.5597122, -0.04232399, 0.19547041, -0.07260168, -0.44128108, 0.9088536, -0.41711527, -0.59987056, -1.4422743, 1.8600311, -1.0297009, -1.1271396, -2.4432676])\ngradient Tensor(shape=[2, 2, 1, 4], values=[2.166324, 0.5541121, -1.6811806, 4.7088885, 2.166324, 0.5541121, -1.6811806, 4.7088885, 2.166324, 0.5541121, -1.6811806, 4.7088885, 2.166324, 0.5541121, -1.6811806, 4.7088885])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -0.9935016,
+            0.80805606,
+            0.4546672,
+            0.5597122,
+            -0.04232399,
+            0.19547041,
+            -0.07260168,
+            -0.44128108,
+            0.9088536,
+            -0.41711527,
+            -0.59987056,
+            -1.4422743,
+            1.8600311,
+            -1.0297009,
+            -1.1271396,
+            -2.4432676
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            2.166324,
+            0.5541121,
+            -1.6811806,
+            4.7088885,
+            2.166324,
+            0.5541121,
+            -1.6811806,
+            4.7088885,
+            2.166324,
+            0.5541121,
+            -1.6811806,
+            4.7088885,
+            2.166324,
+            0.5541121,
+            -1.6811806,
+            4.7088885
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 9.977722159604241e-08,
+      "elapsed_seconds": 0.09750799997709692
+    },
+    {
+      "name": "rope_offset_999999_forward_and_weighted_gradient",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\09_rope_offset_999999_forward_and_weighted_gradient_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\09_rope_offset_999999_forward_and_weighted_gradient_cuda_0\\main.nr",
+      "source_sha256": "5f9741245804aa0ab0b9fc4090b6c568a42e64c170f318ce558b9454d20800f4",
+      "expected": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -0.993501603603363,
+            0.8080560564994812,
+            0.45466721057891846,
+            0.5597121715545654,
+            -0.042323991656303406,
+            0.1954704076051712,
+            -0.07260168343782425,
+            -0.4412810802459717,
+            0.9088535904884338,
+            -0.4171152710914612,
+            -0.5998705625534058,
+            -1.4422743320465088,
+            1.8600311279296875,
+            -1.0297008752822876,
+            -1.1271395683288574,
+            -2.443267583847046
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            2.1663239002227783,
+            0.5541120767593384,
+            -1.6811805963516235,
+            4.708888530731201,
+            2.1663239002227783,
+            0.5541120767593384,
+            -1.6811805963516235,
+            4.708888530731201,
+            2.1663239002227783,
+            0.5541120767593384,
+            -1.6811805963516235,
+            4.708888530731201,
+            2.1663239002227783,
+            0.5541120767593384,
+            -1.6811805963516235,
+            4.708888530731201
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 3e-06,
+      "rtol": 3e-06,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[2, 2, 1, 4], values=[-0.9935016, 0.80805606, 0.4546672, 0.5597122, -0.04232399, 0.19547041, -0.07260168, -0.44128108, 0.9088536, -0.41711527, -0.59987056, -1.4422743, 1.8600311, -1.0297009, -1.1271396, -2.4432676])\ngradient Tensor(shape=[2, 2, 1, 4], values=[2.166324, 0.5541121, -1.6811806, 4.7088885, 2.166324, 0.5541121, -1.6811806, 4.7088885, 2.166324, 0.5541121, -1.6811806, 4.7088885, 2.166324, 0.5541121, -1.6811806, 4.7088885])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            -0.9935016,
+            0.80805606,
+            0.4546672,
+            0.5597122,
+            -0.04232399,
+            0.19547041,
+            -0.07260168,
+            -0.44128108,
+            0.9088536,
+            -0.41711527,
+            -0.59987056,
+            -1.4422743,
+            1.8600311,
+            -1.0297009,
+            -1.1271396,
+            -2.4432676
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            1,
+            4
+          ],
+          "values": [
+            2.166324,
+            0.5541121,
+            -1.6811806,
+            4.7088885,
+            2.166324,
+            0.5541121,
+            -1.6811806,
+            4.7088885,
+            2.166324,
+            0.5541121,
+            -1.6811806,
+            4.7088885,
+            2.166324,
+            0.5541121,
+            -1.6811806,
+            4.7088885
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 9.977722159604241e-08,
+      "elapsed_seconds": 0.5702621000236832
+    },
+    {
+      "name": "rope_transposed_input_forward_and_weighted_gradient",
+      "requested_device": "cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\10_rope_transposed_input_forward_and_weighted_gradient_cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\10_rope_transposed_input_forward_and_weighted_gradient_cpu\\main.nr",
+      "source_sha256": "805e73031d739e523c871141186cd7e9930b6db316081a2539d48113911ff99a",
+      "expected": {
+        "output": {
+          "shape": [
+            1,
+            1,
+            2,
+            4
+          ],
+          "values": [
+            -3.1440389156341553,
+            -0.3391430974006653,
+            4.859009265899658,
+            7.098593235015869,
+            -2.5444650650024414,
+            -3.677730083465576,
+            5.757336139678955,
+            8.176373481750488
+          ]
+        },
+        "gradient": {
+          "shape": [
+            1,
+            1,
+            4,
+            2
+          ],
+          "values": [
+            -2.234741687774658,
+            -1.2722325325012207,
+            -0.07700371742248535,
+            1.838865041732788,
+            2.919405460357666,
+            2.8786680698394775,
+            -4.0591959953308105,
+            -4.088186740875244
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 3e-06,
+      "rtol": 3e-06,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[1, 1, 2, 4], values=[-3.144039, -0.3391431, 4.8590093, 7.098593, -2.544465, -3.67773, 5.757336, 8.1763735])\ngradient Tensor(shape=[1, 1, 4, 2], values=[-2.2347417, -1.2722325, -0.07700372, 1.838865, 2.9194055, 2.878668, -4.059196, -4.0881867])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            1,
+            1,
+            2,
+            4
+          ],
+          "values": [
+            -3.144039,
+            -0.3391431,
+            4.8590093,
+            7.098593,
+            -2.544465,
+            -3.67773,
+            5.757336,
+            8.1763735
+          ]
+        },
+        "gradient": {
+          "shape": [
+            1,
+            1,
+            4,
+            2
+          ],
+          "values": [
+            -2.2347417,
+            -1.2722325,
+            -0.07700372,
+            1.838865,
+            2.9194055,
+            2.878668,
+            -4.059196,
+            -4.0881867
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 2.3501586898788673e-07,
+      "elapsed_seconds": 0.11750250001205131
+    },
+    {
+      "name": "rope_transposed_input_forward_and_weighted_gradient",
+      "requested_device": "cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\10_rope_transposed_input_forward_and_weighted_gradient_cuda_0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "source": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\portable-cuda-primitives-artifacts\\10_rope_transposed_input_forward_and_weighted_gradient_cuda_0\\main.nr",
+      "source_sha256": "805e73031d739e523c871141186cd7e9930b6db316081a2539d48113911ff99a",
+      "expected": {
+        "output": {
+          "shape": [
+            1,
+            1,
+            2,
+            4
+          ],
+          "values": [
+            -3.1440389156341553,
+            -0.3391430974006653,
+            4.859009265899658,
+            7.098593235015869,
+            -2.5444650650024414,
+            -3.677730083465576,
+            5.757336139678955,
+            8.176373481750488
+          ]
+        },
+        "gradient": {
+          "shape": [
+            1,
+            1,
+            4,
+            2
+          ],
+          "values": [
+            -2.234741687774658,
+            -1.2722325325012207,
+            -0.07700371742248535,
+            1.838865041732788,
+            2.919405460357666,
+            2.8786680698394775,
+            -4.0591959953308105,
+            -4.088186740875244
+          ]
+        }
+      },
+      "oracle": "Python scalar arithmetic; explicit f32/BF16 rounding; no tensor library",
+      "atol": 3e-06,
+      "rtol": 3e-06,
+      "returncode": 0,
+      "stdout": "output Tensor(shape=[1, 1, 2, 4], values=[-3.144039, -0.3391431, 4.8590093, 7.098593, -2.544465, -3.67773, 5.757336, 8.1763735])\ngradient Tensor(shape=[1, 1, 4, 2], values=[-2.2347417, -1.2722325, -0.07700372, 1.838865, 2.9194055, 2.878668, -4.059196, -4.0881867])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "status": "passed",
+      "problems": [],
+      "stderr_events": [
+        {
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "message_type": "execution_device",
+          "schema_version": 1
+        }
+      ],
+      "actual": {
+        "output": {
+          "shape": [
+            1,
+            1,
+            2,
+            4
+          ],
+          "values": [
+            -3.144039,
+            -0.3391431,
+            4.8590093,
+            7.098593,
+            -2.544465,
+            -3.67773,
+            5.757336,
+            8.1763735
+          ]
+        },
+        "gradient": {
+          "shape": [
+            1,
+            1,
+            4,
+            2
+          ],
+          "values": [
+            -2.2347417,
+            -1.2722325,
+            -0.07700372,
+            1.838865,
+            2.9194055,
+            2.878668,
+            -4.059196,
+            -4.0881867
+          ]
+        }
+      },
+      "maximum_absolute_oracle_error": 2.3501586898788673e-07,
+      "elapsed_seconds": 0.5158621000009589
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "bf16_2x2_rounding_and_gradient",
+      "status": "failed",
+      "problems": [
+        "CPU/CUDA comparison not accepted because at least one process failed its independent oracle/device contract"
+      ]
+    },
+    {
+      "name": "bf16_broadcast_rounds_gradient_before_reduction",
+      "status": "failed",
+      "problems": [
+        "CPU/CUDA comparison not accepted because at least one process failed its independent oracle/device contract"
+      ]
+    },
+    {
+      "name": "ordinary_contraction_zero",
+      "status": "passed",
+      "problems": [],
+      "maximum_absolute_cpu_cuda_error": 0.0
+    },
+    {
+      "name": "ordinary_batch_zero",
+      "status": "passed",
+      "problems": [],
+      "maximum_absolute_cpu_cuda_error": 0.0
+    },
+    {
+      "name": "bf16_contraction_zero",
+      "status": "failed",
+      "problems": [
+        "CPU/CUDA comparison not accepted because at least one process failed its independent oracle/device contract"
+      ]
+    },
+    {
+      "name": "bf16_batch_zero",
+      "status": "failed",
+      "problems": [
+        "CPU/CUDA comparison not accepted because at least one process failed its independent oracle/device contract"
+      ]
+    },
+    {
+      "name": "rope_offset_0_forward_and_weighted_gradient",
+      "status": "passed",
+      "problems": [],
+      "maximum_absolute_cpu_cuda_error": 0.0
+    },
+    {
+      "name": "rope_offset_3_forward_and_weighted_gradient",
+      "status": "passed",
+      "problems": [],
+      "maximum_absolute_cpu_cuda_error": 0.0
+    },
+    {
+      "name": "rope_offset_999999_forward_and_weighted_gradient",
+      "status": "passed",
+      "problems": [],
+      "maximum_absolute_cpu_cuda_error": 0.0
+    },
+    {
+      "name": "rope_transposed_input_forward_and_weighted_gradient",
+      "status": "passed",
+      "problems": [],
+      "maximum_absolute_cpu_cuda_error": 0.0
+    }
+  ],
+  "elapsed_seconds": 6.301449400023557,
+  "binary_unchanged": true,
+  "failed_processes": 4,
+  "failed_comparisons": 4
+}

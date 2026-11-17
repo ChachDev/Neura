@@ -1,0 +1,25 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+    "lm",
+    "new",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-artifacts\\byte-project",
+    "--corpus",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-artifacts\\corpus.jsonl",
+    "--width",
+    "4",
+    "--heads",
+    "2",
+    "--blocks",
+    "2",
+    "--context",
+    "8",
+    "--accumulate",
+    "1",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"parameters\":2620,\"project\":\"C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\cuda-hardening-final-20261116\\\\lm-extensions-artifacts\\\\byte-project\",\"starter_corpus_is_quality_benchmark\":false,\"status\":\"created\",\"tokenizer\":\"bytes\",\"vocab_size\":256}\n",
+  "stderr": "",
+  "elapsed_seconds": 0.11346000002231449
+}

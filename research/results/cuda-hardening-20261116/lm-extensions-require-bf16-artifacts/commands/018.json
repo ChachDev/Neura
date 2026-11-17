@@ -1,0 +1,17 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+    "lm",
+    "evaluate",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-require-bf16-artifacts\\byte-full",
+    "--split",
+    "validation",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"batch_size\":4,\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":992,\"status\":\"reused\",\"tokenized_documents\":0},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"document_boundaries_preserved\":true,\"identity\":\"d7a74871f0fa46d9487a1b2fdfc20fc233ddc1f0423349b897ff220d6099fc8f\",\"inference\":{\"batch_calls\":1,\"cache_rebuilds\":0,\"cached_steps\":0,\"exported_logit_elements\":8192,\"prefill_calls\":0,\"reused_logits\":0,\"uncached_calls\":0},\"mean_token_nll\":5.3045729077172155,\"negative_log_likelihood_sum\":169.7463330469509,\"padding_excluded\":true,\"perplexity\":201.2550295858297,\"perplexity_overflow\":false,\"split\":\"validation\",\"status\":\"evaluated\",\"step\":4,\"tokenizer\":\"byte\",\"tokens\":32,\"training_device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"uniform_byte_baseline_nll\":5.545177444479562,\"uniform_byte_baseline_perplexity\":256,\"uniform_token_baseline_nll\":5.545177444479562,\"uniform_token_baseline_perplexity\":256,\"vocab_size\":256,\"weights_only_load\":true,\"windows\":4}\n",
+  "stderr": "",
+  "elapsed_seconds": 1.1897871000692248
+}

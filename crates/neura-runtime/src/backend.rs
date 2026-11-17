@@ -82,7 +82,18 @@ pub(crate) enum MatmulExecutor {
 impl MatmulExecutor {
     pub(crate) fn matmul(&self, left: &Tensor, right: &Tensor) -> candle_core::Result<Tensor> {
         match self {
-            Self::Candle => left.broadcast_matmul(right),
+            Self::Candle => {
+                #[cfg(feature = "cuda")]
+                if left.device().is_cuda() {
+                    // Preserve the original broadcast graph before normalizing
+                    // strided cache views for CUDA GEMM. In particular, making
+                    // lhs contiguous earlier changes BF16 batch reductions.
+                    return broadcast_matmul_with(left, right, |a, b| {
+                        a.contiguous()?.matmul(&b.contiguous()?)
+                    });
+                }
+                left.broadcast_matmul(right)
+            }
             #[cfg(feature = "wgpu")]
             Self::Wgpu(executor) => hybrid_broadcast_matmul(left, right, |left, right| {
                 crate::wgpu_backend::matmul(executor, left, right)
@@ -106,12 +117,8 @@ impl MatmulExecutor {
         }
     }
 
-    pub(crate) fn capabilities(&self, cuda: bool) -> BackendCapabilities {
-        let (location, bf16) = if cuda {
-            ("cuda", "candle-bf16-kernel-hardware-dependent")
-        } else {
-            ("cpu", "emulated-bf16-input-output-f32-accumulation")
-        };
+    pub(crate) fn capabilities(&self, cuda: bool, bf16_matmul: String) -> BackendCapabilities {
+        let location = if cuda { "cuda" } else { "cpu" };
         let mut info = BackendCapabilities {
             schema_version: 1,
             tensor_storage: location.into(),
@@ -120,7 +127,7 @@ impl MatmulExecutor {
             other_operations_execution: location.into(),
             optimizer_execution: location.into(),
             numerical_contract: "neura.f32-storage-f64-sensitive-operations.v1".into(),
-            bf16_matmul: bf16.into(),
+            bf16_matmul,
             full_gpu_execution: cuda,
             error_fallback: false,
             adapter: None,
@@ -152,25 +159,33 @@ fn hybrid_broadcast_matmul(
     if dtype != right.dtype() || !matches!(dtype, DType::F32 | DType::BF16) {
         candle_core::bail!("WGPU hybrid matmul requires matching f32 or bf16 operands")
     }
+    broadcast_matmul_with(left, right, |a, b| {
+        product_f32(&a.to_dtype(DType::F32)?, &b.to_dtype(DType::F32)?)?.to_dtype(dtype)
+    })
+}
+
+/// Mirror Candle's broadcast/reshape decisions on the original operands, then
+/// let the selected executor prepare the final equal-batch matrix product.
+#[cfg(any(feature = "cuda", feature = "wgpu", test))]
+fn broadcast_matmul_with(
+    left: &Tensor,
+    right: &Tensor,
+    product: impl Fn(&Tensor, &Tensor) -> candle_core::Result<Tensor>,
+) -> candle_core::Result<Tensor> {
     let (left_rank, right_rank) = (left.rank(), right.rank());
     if left_rank < 2 || right_rank < 2 || left.dims()[left_rank - 1] != right.dims()[right_rank - 2]
     {
-        candle_core::bail!("hybrid matmul requires [...,M,K] @ [...,K,N]")
+        candle_core::bail!("matmul requires [...,M,K] @ [...,K,N]")
     }
     let batch = crate::tensor::broadcast_shape(
         &left.dims()[..left_rank - 2],
         &right.dims()[..right_rank - 2],
     )
-    .ok_or_else(|| {
-        candle_core::Error::Msg("hybrid matmul batch dimensions do not broadcast".into())
-    })?;
+    .ok_or_else(|| candle_core::Error::Msg("matmul batch dimensions do not broadcast".into()))?;
     let mut left_shape = batch.clone();
     left_shape.extend_from_slice(&left.dims()[left_rank - 2..]);
     let mut right_shape = batch;
     right_shape.extend_from_slice(&right.dims()[right_rank - 2..]);
-    let product = |a: &Tensor, b: &Tensor| {
-        product_f32(&a.to_dtype(DType::F32)?, &b.to_dtype(DType::F32)?)?.to_dtype(dtype)
-    };
     match (
         left_shape.as_slice() != left.dims(),
         right_shape.as_slice() != right.dims(),
@@ -200,6 +215,71 @@ fn hybrid_broadcast_matmul(
 mod tests {
     use super::*;
     use candle_core::{Device, Var};
+
+    #[test]
+    fn bf16_layout_normalization_preserves_original_broadcast_branch() -> candle_core::Result<()> {
+        let left = Var::from_vec(
+            vec![1.1f32, 1.1, 1.1, 1.1, 1.2, 1.2, 1.2, 1.2],
+            (2, 2, 2),
+            &Device::Cpu,
+        )?;
+        let right = Var::from_vec(vec![1.0f32; 2], (2, 1), &Device::Cpu)?;
+        let a = left.to_dtype(DType::BF16)?.transpose(1, 2)?;
+        let b = right.to_dtype(DType::BF16)?;
+        assert!(!a.is_contiguous());
+
+        let reference = a.broadcast_matmul(&b)?.to_dtype(DType::F32)?;
+        // Model CUDA's layout preparation with a CPU product. The original
+        // strided lhs must choose batched GEMM before it becomes contiguous.
+        let normalized = broadcast_matmul_with(&a, &b, |a, b| {
+            assert_eq!(a.dims(), &[2, 2, 2]);
+            a.contiguous()?.matmul(&b.contiguous()?)
+        })?
+        .to_dtype(DType::F32)?;
+        let premature = a.contiguous()?.broadcast_matmul(&b)?.to_dtype(DType::F32)?;
+        let expected_values = vec![2.203125, 2.203125, 2.40625, 2.40625];
+        for output in [&reference, &normalized, &premature] {
+            assert_eq!(output.flatten_all()?.to_vec1::<f32>()?, expected_values);
+        }
+        let expected = reference.affine(1.2, 0.0)?.sum_all()?.backward()?;
+        let actual = normalized.affine(1.2, 0.0)?.sum_all()?.backward()?;
+        for variable in [&left, &right] {
+            assert_eq!(
+                actual
+                    .get(variable)
+                    .unwrap()
+                    .flatten_all()?
+                    .to_vec1::<f32>()?,
+                expected
+                    .get(variable)
+                    .unwrap()
+                    .flatten_all()?
+                    .to_vec1::<f32>()?
+            );
+        }
+        // Independent BF16 arithmetic: each batch rounds 2*a*BF16(1.2),
+        // then their BF16 reduction rounds again before the f32 boundary.
+        assert_eq!(
+            actual
+                .get(&right)
+                .unwrap()
+                .flatten_all()?
+                .to_vec1::<f32>()?,
+            vec![5.5625; 2]
+        );
+        // An early contiguous copy incorrectly enables Candle's rank-two-rhs
+        // flatten optimization and rounds only after the combined product.
+        let premature = premature.affine(1.2, 0.0)?.sum_all()?.backward()?;
+        assert_eq!(
+            premature
+                .get(&right)
+                .unwrap()
+                .flatten_all()?
+                .to_vec1::<f32>()?,
+            vec![5.53125; 2]
+        );
+        Ok(())
+    }
 
     #[test]
     fn hybrid_bf16_rounding_precedes_the_same_broadcast_reductions_as_candle()

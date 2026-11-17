@@ -11,12 +11,23 @@ impl Interpreter<'_, '_> {
             self.arity(name, args, 2, span)?;
             let left = self.float_tensor_arg(&args[0], span)?;
             let right = self.float_tensor_arg(&args[1], span)?;
+            let (shape, contraction) = self.matmul_shape(&left, &right, span)?;
             // BF16 inputs, their widening in the CPU reference kernel, and
             // output conversion are conservatively charged in f32 units.
             for _ in 0..3 {
                 self.allocation(left.dims(), span)?;
                 self.allocation(right.dims(), span)?;
             }
+            // Empty products are exactly zero in the public f32 contract.
+            // Handle them before any BF16 cast or capability probe: CUDA casts
+            // cannot launch a zero-element grid, and no BF16 kernel is needed.
+            if contraction == 0 || shape.contains(&0) {
+                let result = self.batched_matmul(&left, &right, span)?;
+                self.allocation(&shape, span)?;
+                self.allocation(&shape, span)?;
+                return Ok(result);
+            }
+            self.require_bf16_matmul(span)?;
             let left = self.backend(span, left.to_dtype(DType::BF16))?;
             let right = self.backend(span, right.to_dtype(DType::BF16))?;
             let Value::Tensor(product) = self.batched_matmul(&left, &right, span)? else {
@@ -336,12 +347,12 @@ impl Interpreter<'_, '_> {
         Ok(())
     }
 
-    pub(super) fn batched_matmul(
-        &mut self,
+    fn matmul_shape(
+        &self,
         a: &Tensor,
         b: &Tensor,
         span: Span,
-    ) -> Result<Value, Diagnostic> {
+    ) -> Result<(Vec<usize>, usize), Diagnostic> {
         let ar = a.rank();
         let br = b.rank();
         if ar < 2 || br < 2 || a.dims()[ar - 1] != b.dims()[br - 2] {
@@ -355,11 +366,25 @@ impl Interpreter<'_, '_> {
             .ok_or_else(|| {
                 self.error(span, "NR-SHAPE-103", "Matmul batch axes cannot broadcast")
             })?;
-        let batch = dims.iter().try_fold(1u64, |n, d| n.checked_mul(*d as u64));
         let m = a.dims()[ar - 2];
         let k = a.dims()[ar - 1];
         let n = b.dims()[br - 1];
         dims.extend([m, n]);
+        Ok((dims, k))
+    }
+
+    pub(super) fn batched_matmul(
+        &mut self,
+        a: &Tensor,
+        b: &Tensor,
+        span: Span,
+    ) -> Result<Value, Diagnostic> {
+        let (dims, k) = self.matmul_shape(a, b, span)?;
+        let rank = dims.len();
+        let (m, n) = (dims[rank - 2], dims[rank - 1]);
+        let batch = dims[..rank - 2]
+            .iter()
+            .try_fold(1u64, |n, d| n.checked_mul(*d as u64));
         let count = self.allocation(&dims, span)?;
         self.charge_matmul(
             batch

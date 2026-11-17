@@ -1,0 +1,127 @@
+{
+  "format": "neura.cuda-cache-layout.root-cause.v1",
+  "head": "4a54b23",
+  "source_edits": false,
+  "new_gpu_commands_executed": 0,
+  "observed_failure": {
+    "receipt": "target\\audit-20261116\\transformer-artifacts-d5xmbiae\\commands\\025.json",
+    "classification": "P1 CUDA cached-generation correctness blocker",
+    "config": {
+      "width": 4,
+      "heads": 2,
+      "context": 4,
+      "blocks": 2,
+      "precision": "f32",
+      "architecture": "learned_absolute"
+    },
+    "prompt": "AZ",
+    "cache_on_returncode": 1,
+    "cache_off_receipt": "target\\audit-20261116\\transformer-artifacts-d5xmbiae\\commands\\024.json",
+    "cache_off_returncode": 0,
+    "lhs": {
+      "shape": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "stride": [
+        4,
+        2,
+        4,
+        1
+      ]
+    },
+    "rhs": {
+      "shape": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "stride": [
+        2,
+        2,
+        1,
+        4
+      ]
+    },
+    "cublas_mnk": [
+      1,
+      3,
+      2
+    ]
+  },
+  "root_cause": [
+    {
+      "file": "crates/neura-cli/src/lm_workflow/inference.rs",
+      "line": 119,
+      "reason": "prefill creates K/V using reshape followed by head/sequence transpose; with heads=2 and prefix=2 these are noncontiguous [1,2,2,2] strides [8,2,4,1]"
+    },
+    {
+      "file": "crates/neura-cli/src/lm_workflow/inference.rs",
+      "line": 33,
+      "reason": "cached step concatenates those views on sequence axis and executes raw q @ transpose(k) and softmax(scores) @ v"
+    },
+    {
+      "file": "crates/neura-runtime/src/interpreter/sequence_ops.rs",
+      "line": 75,
+      "reason": "delegates to Candle Tensor::cat; noncontiguous prefix takes transpose(0,axis)->cat0->transpose fallback, creating K/V [1,2,3,2] strides [2,2,4,1]"
+    },
+    {
+      "file": "crates/neura-runtime/src/backend.rs",
+      "line": 85,
+      "reason": "Candle executor delegates raw broadcast_matmul without materializing incompatible CUDA layouts"
+    },
+    {
+      "file": "crates/neura-runtime/src/ml.rs",
+      "line": 134,
+      "reason": "full causal_attention already materializes Q, transposed K and V; cached attention bypasses this existing protection"
+    }
+  ],
+  "why_previous_probes_passed": "Their prompt a has a one-token prefill, so singleton sequence transpose is logically contiguous and concatenation takes the contiguous path. RoPE materializes Q/K, but does not materialize V; it therefore still needs the second product protected for cold multi-token prefixes.",
+  "proposed_scope": {
+    "confirmed": "Root independently confirmed both minimal QK/value primitives fail on CUDA and pass on CPU; prefix AZ cache on fails and cache off passes for byte, BPE, RoPE and LoRA",
+    "trigger": "multiple heads, cold tokenized prefix length at least 2 and less than context, at least 2 generated tokens"
+  },
+  "history": "The direct cached matmul code is also present in HEAD^ da9dacc; this is a current v6 blocker, not proven newly introduced by v6.",
+  "minimal_fixtures": [
+    {
+      "path": "target\\audit-20261116\\cuda_cache_layout_repro.nr",
+      "cpu_receipt": "target\\audit-20261116\\cuda-cache-layout-repro-cpu.json",
+      "cpu_values": [
+        5,
+        17,
+        29,
+        25,
+        53,
+        81
+      ],
+      "cuda_run_pending": false,
+      "cuda_returncode": 1,
+      "hardware_receipt": "target/audit-20261116/cuda-cache-layout-recheck.json"
+    },
+    {
+      "path": "target\\audit-20261116\\cuda_cache_value_layout_repro.nr",
+      "cpu_receipt": "target\\audit-20261116\\cuda-cache-value-layout-repro-cpu.json",
+      "cpu_values": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "cuda_run_pending": false,
+      "cuda_returncode": 1,
+      "hardware_receipt": "target/audit-20261116/cuda-cache-layout-recheck.json"
+    }
+  ],
+  "recommendation": "Materialize CUDA operands for BOTH cached products (Q, transposed K, and V), without CPU fallback. A CUDA-product helper after existing broadcast/reshape decisions preserves broadcast topology better than unconditional normalization before broadcast_matmul. Existing batched_matmul already reserves operand-copy allocations; verify AD and BF16 surrogate behavior if changing the shared executor.",
+  "workaround": "lm generate ... --cache off --device cuda:0; this path already passed receipt 024",
+  "regression_tests": [
+    "Cold-start cached predictor at prefix lengths 2 and 3, not only growth from prefix length 1",
+    "F32 learned-absolute and RoPE, heads=2 width=4 context=4 blocks=2",
+    "Compare cached GPU logits with uncached GPU/CPU within numerical tolerance",
+    "Exercise both key-score and probability-value matmuls; include generated LoRA inference"
+  ],
+  "hardware_confirmation_receipt": "target/audit-20261116/cuda-cache-layout-recheck.json"
+}

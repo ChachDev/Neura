@@ -1,0 +1,127 @@
+{
+  "format": "neura.audit.windows.serialization-io-analysis.v1",
+  "generated_at_utc": "2026-11-16T17:17:18.630743+00:00",
+  "status": "localized_with_controlled_cpu_reproduction",
+  "original_failure": {
+    "report": "target/audit-20261116/text-resume.json",
+    "log": "target/audit-20261116/text-resume.log",
+    "completed_assertions": 26,
+    "completed_assertions_by_device": {
+      "cpu": 17,
+      "cuda": 9
+    },
+    "command_index_one_based": 103,
+    "failing_command": {
+      "device": "cuda",
+      "arguments": [
+        "text",
+        "resume",
+        "${STAGE}\\cuda\\sgd-a3\\resumed-2",
+        "${STAGE}\\cuda\\sgd-a3\\resumed-3",
+        "--epochs",
+        "1",
+        "--json"
+      ],
+      "exit_code": 1
+    },
+    "diagnostic_code": "NR-PARAMS-001",
+    "diagnostic_message": "Weight serialization failed: I/O error: Отказано в доступе. (os error 5)",
+    "stage": "Inner Candle/safetensors serialization; before outer atomic file replacement and before staged run directory publication"
+  },
+  "facts": [
+    {
+      "fact": "The exact diagnostic is emitted by safetensors::save failure at params.rs:155-160. Transfer errors, outer rename errors and directory publication errors have different message prefixes.",
+      "locations": [
+        "crates/neura-runtime/src/params.rs:101",
+        "crates/neura-runtime/src/params.rs:155",
+        "crates/neura-runtime/src/params.rs:190",
+        "crates/neura-cli/src/text_workflow.rs:443"
+      ]
+    },
+    {
+      "fact": "Candle delegates save to safetensors::serialize_to_file. Safetensors 0.8.0 writes to a sibling NamedTempFile and calls persist on the already reserved Neura temporary destination.",
+      "locations": [
+        "C:\\Users\\Chach\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-core-0.11.1\\src\\safetensors.rs:421",
+        "C:\\Users\\Chach\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\safetensors-0.8.0\\src\\tensor.rs:313",
+        "C:\\Users\\Chach\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\safetensors-0.8.0\\src\\tensor.rs:339"
+      ]
+    },
+    {
+      "fact": "Tempfile 3.27.0 Windows persist invokes SetFileAttributesW and MoveFileExW without bounded retries. Neura outer atomic_replace retry is never reached when this inner persistence fails.",
+      "locations": [
+        "C:\\Users\\Chach\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\tempfile-3.27.0\\src\\file\\imp\\windows.rs:92",
+        "crates/neura-runtime/src/io.rs:8"
+      ]
+    },
+    {
+      "fact": "The Neura reservation handle is explicitly dropped before inner serialization.",
+      "locations": [
+        "crates/neura-runtime/src/params.rs:153"
+      ]
+    },
+    {
+      "fact": "Neura weights loading reads into an owned Vec, decodes SliceSafetensors and creates CPU tensors; the function retains no file or mmap handle. No mmap API is referenced by project runtime or CLI source.",
+      "locations": [
+        "crates/neura-runtime/src/params.rs:270",
+        "crates/neura-runtime/src/params.rs:299",
+        "crates/neura-runtime/src/params.rs:331"
+      ]
+    },
+    {
+      "fact": "Text resume copies checkpoint bytes with read_regular then new_file(create_new/write/sync). It does not use fs::copy or propagate read-only file attributes. Local File values are dropped before return.",
+      "locations": [
+        "crates/neura-cli/src/text_workflow.rs:291",
+        "crates/neura-cli/src/text_workflow.rs:322",
+        "crates/neura-cli/src/text_workflow.rs:1547"
+      ]
+    },
+    {
+      "fact": "Verifier commands use synchronous subprocess.run. The failed command is the second resume segment of SGD accumulation 3; earlier CPU 17 assertions and CUDA 9 assertions completed with the same release binary.",
+      "locations": [
+        "scripts/verify_text_resume.py:238",
+        "scripts/verify_text_resume.py:333"
+      ]
+    }
+  ],
+  "controlled_probe": {
+    "report": "target/audit-20261116/cpu/serialization-lock-probe.json",
+    "backend": "cpu",
+    "cuda_compiled": false,
+    "control_exit_code": 0,
+    "lock_case_exit_code": 1,
+    "lock_case_elapsed_seconds": 0.027773700014222413,
+    "exact_original_error_reproduced": true,
+    "previous_destination_preserved": true,
+    "lock_target": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\cpu\\serialization-lock-probe\\locked_inner_temp\\.weights.safetensors.neura-38052-0.tmp",
+    "lock_kind": "GENERIC_READ, FILE_SHARE_READ|FILE_SHARE_WRITE, deliberately without FILE_SHARE_DELETE",
+    "interpretation": "A reader holding the reserved inner-persistence destination can produce the identical diagnostic. This proves the unprotected serialization persistence window, not the original lock owner."
+  },
+  "hypotheses": [
+    {
+      "priority": 1,
+      "hypothesis": "Transient external file reader interfered with safetensors internal temporary-file persistence.",
+      "evidence": "Exact controlled CPU reproduction; one late failure after many successful saves; existing outer retry does not cover inner persist.",
+      "original_cause_proven": false
+    },
+    {
+      "priority": 2,
+      "hypothesis": "Persistent file/directory permission failure specific to the newly created stage.",
+      "evidence": "Possible in principle, but many same-parent prior saves and full CPU matrix passed; requires repeat or file-operation trace to distinguish.",
+      "original_cause_proven": false
+    },
+    {
+      "priority": 3,
+      "hypothesis": "Project-owned mmap/read-only copied-handle regression.",
+      "evidence": "No supporting source path found: loading copies bytes/tensors, parent commands exit, new_file does not copy permissions, reservation handle is dropped. Current evidence weighs against this cause.",
+      "original_cause_proven": false
+    }
+  ],
+  "next_validation": "Repeat original strict CUDA gate only after the current GPU pipeline, preserving its original failed report. A successful repeat establishes intermittence but does not identify the original reader.",
+  "possible_hardening_for_review": "Apply bounded Windows transient-I/O handling to the inner serialization/persist boundary, or avoid nested atomic publication with correct allocation accounting. Retain atomic replacement and persistent-error behavior; do not replay the training program.",
+  "changes": {
+    "source_edits": false,
+    "system_settings_changes": false,
+    "antivirus_changes": false,
+    "gpu_execution": false
+  }
+}

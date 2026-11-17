@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+    "lm",
+    "plan",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-artifacts\\rope-bf16-project",
+    "--device",
+    "cuda:0",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"accumulate\":1,\"accumulator_bytes\":10352,\"activation_and_temporary_peak_bytes\":null,\"adamw_moment_bytes\":20704,\"adapter\":null,\"architecture\":\"rope\",\"architecture_parameter_estimate\":2588,\"available_backends\":[{\"compiled\":true,\"execution\":\"all operations on CPU\",\"selector\":\"cpu\"},{\"compiled\":true,\"execution\":\"Candle CUDA tensors and operations\",\"selector\":\"cuda:N\"},{\"compiled\":false,\"execution\":\"WGPU matrix products and derivatives; CPU tensors, other operations, and optimizer\",\"selector\":\"wgpu-hybrid:N\"}],\"blocks\":2,\"checkpoint_manifest_limit_bytes\":8388608,\"checkpoint_tensor_limit_bytes\":8589934592,\"code_executed\":false,\"context\":8,\"corpus_byte_limit\":67108864,\"corpus_tokens\":{\"test\":32,\"train\":67,\"validation\":33},\"cuda_compiled\":true,\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":992,\"status\":\"reused\",\"tokenized_documents\":0},\"device_supported_by_build\":true,\"documents\":{\"test\":1,\"train\":2,\"validation\":1},\"estimate_scope\":\"generated architecture; edited initialize/forward may change actual allocation\",\"execution_budget_per_update\":{\"cumulative_matmul_work\":100000000000,\"cumulative_tensor_elements\":2000000000,\"max_steps\":10000000},\"f32_weight_bytes\":10352,\"frozen_parameters\":0,\"generated_source_matches\":true,\"gradient_bytes\":10352,\"hardware_probed\":false,\"heads\":2,\"identity\":\"840563bc85145d03d1a19299aca349d09927cca86a84d6bb983624845765649f\",\"known_tensor_storage_lower_bound_bytes\":51760,\"kv_cache_supported\":true,\"limitations\":[\"f32 storage and accumulation\",\"no GPU performance claim\",\"no live-memory guarantee\",\"no near-duplicate detection\",\"KV cache rebuilds on sliding bounded-window context\"],\"memory_fit_verified\":false,\"microbatch\":1,\"per_tensor_element_limit\":4194304,\"precision\":\"bf16_rounded\",\"requested_device\":\"cuda:0\",\"resident_training\":true,\"status\":\"planned\",\"streaming_corpus\":true,\"tokenizer\":\"bytes\",\"trainable_parameters\":2588,\"vocab_size\":256,\"wgpu_compiled\":false,\"window_count_limit\":1000000,\"windows\":{\"test\":4,\"train\":9,\"validation\":4}}\n",
+  "stderr": "",
+  "elapsed_seconds": 0.12538679991848767
+}

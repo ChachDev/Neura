@@ -1,0 +1,25 @@
+START cuda-build
+END cuda-build passed 41.63
+START runtime-default
+END runtime-default passed 69.26
+START runtime-hardware
+END runtime-hardware passed 4.96
+START lm-preflight-default
+END lm-preflight-default passed 5.05
+START lm-preflight-hardware
+END lm-preflight-hardware passed 3.69
+START transformer
+END transformer passed 28.55
+START lm-extensions
+END lm-extensions passed 47.57
+START lm-extensions-require-bf16
+END lm-extensions-require-bf16 passed 54.45
+START numerics
+END numerics passed 1.07
+START accumulation
+END accumulation passed 1.13
+START text-resume
+END text-resume passed 32.91
+START cuda-clippy
+END cuda-clippy passed 8.52
+FINISHED passed

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+    "doctor",
+    "--device",
+    "cuda:0",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"available_backends\":[{\"compiled\":true,\"execution\":\"all operations on CPU\",\"selector\":\"cpu\"},{\"compiled\":true,\"execution\":\"Candle CUDA tensors and operations\",\"selector\":\"cuda:N\"},{\"compiled\":false,\"execution\":\"WGPU matrix products and derivatives; CPU tensors, other operations, and optimizer\",\"selector\":\"wgpu-hybrid:N\"}],\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"))\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"device_info\",\"schema_version\":1}\n",
+  "stderr": "",
+  "elapsed_seconds": 0.4690170999383554
+}

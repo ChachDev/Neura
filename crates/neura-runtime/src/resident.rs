@@ -170,6 +170,7 @@ impl ExecutionSession {
             &self.device,
         )
         .with_matmul_executor(self.matmul.clone())
+        .with_bf16_support(self.bf16_support.clone())
         .with_tensor_limit(options.max_tensor_elements);
         if let Some(observer) = observer {
             runtime = runtime.with_observer(observer);
@@ -250,6 +251,7 @@ impl ExecutionSession {
         };
         let mut runtime = Interpreter::with_device(&source, &program, options.limits, &self.device)
             .with_matmul_executor(self.matmul.clone())
+            .with_bf16_support(self.bf16_support.clone())
             .with_tensor_limit(options.max_tensor_elements);
         let span = Span::default();
         runtime.tick(span)?;

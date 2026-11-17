@@ -117,6 +117,7 @@ pub(crate) struct Interpreter<'a, 'out> {
     output_bytes: usize,
     device: Device,
     matmul: crate::backend::MatmulExecutor,
+    bf16_support: Arc<crate::bf16::Bf16Support>,
     remaining_steps: u64,
     total_elements: u64,
     matmul_work: u64,
@@ -159,6 +160,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
             output_bytes: 0,
             device: device.clone(),
             matmul: crate::backend::MatmulExecutor::default(),
+            bf16_support: Arc::new(crate::bf16::Bf16Support::default()),
             remaining_steps: limits.max_steps,
             total_elements: 0,
             matmul_work: 0,
@@ -178,6 +180,25 @@ impl<'a, 'out> Interpreter<'a, 'out> {
     pub(crate) fn with_matmul_executor(mut self, executor: crate::backend::MatmulExecutor) -> Self {
         self.matmul = executor;
         self
+    }
+
+    pub(crate) fn with_bf16_support(mut self, support: Arc<crate::bf16::Bf16Support>) -> Self {
+        self.bf16_support = support;
+        self
+    }
+
+    pub(super) fn require_bf16_matmul(&self, span: Span) -> Result<(), Diagnostic> {
+        self.bf16_support.require(&self.device).map_err(|reason| {
+            self.error(
+                span,
+                "NR-BF16-001",
+                crate::bf16::unavailable_message(&reason),
+            )
+            .with_values(
+                json!({"bf16_matmul":"supported"}),
+                json!({"device":format!("{:?}",self.device.location()),"reason":reason}),
+            )
+        })
     }
 
     pub(crate) fn with_observer(mut self, observer: &'out mut RuntimeObserver<'out>) -> Self {
@@ -1180,6 +1201,16 @@ impl<'a, 'out> Interpreter<'a, 'out> {
                 return Ok(Value::Tensor(
                     self.backend(span, Tensor::zeros((m, n), DType::F32, &self.device))?,
                 ));
+            }
+            if self.device.is_cuda() {
+                // Batched products already reserve broadcast-sized operand
+                // buffers. Rank-two products also need to charge CUDA layout
+                // materialization before the executor allocates those copies.
+                for operand in [&a, &b] {
+                    if !operand.is_contiguous() {
+                        self.allocation(operand.dims(), span)?;
+                    }
+                }
             }
             self.reserve_matmul_transfers(a.dims(), b.dims(), &[m, n], span)?;
             return Ok(Value::Tensor(

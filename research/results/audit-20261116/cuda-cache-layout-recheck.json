@@ -1,0 +1,257 @@
+{
+  "format": "neura.audit.cuda.cache.layout.reproduction.v1",
+  "commands": [
+    {
+      "name": "cuda_cache_layout_repro.nr-cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\cuda_cache_layout_repro.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "Tensor(shape=[1, 2, 1, 3], values=[5.0, 17.0, 29.0, 25.0, 53.0, 81.0])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "elapsed_seconds": 0.08076599997002631
+    },
+    {
+      "name": "cuda_cache_layout_repro.nr-cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\cuda_cache_layout_repro.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-002\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Tensor operation failed on Cuda { gpu_id: 0 }: matmul is only supported for contiguous tensors lstride: Layout { shape: [1, 2, 1, 2], stride: [4, 2, 4, 1], start_offset: 0 } rstride: Layout { shape: [1, 2, 2, 3], stride: [2, 2, 1, 4], start_offset: 0 } mnk: (1, 3, 2)\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\cuda_cache_layout_repro.nr\",\"source_sha256\":\"af6b3c00956700bd8b87b07ecd4974cf46c51635fb766d4f0a0a8b1694179da3\",\"byte_start\":518,\"byte_end\":547,\"line_start\":8,\"column_start\":18,\"line_end\":8,\"column_end\":47}}\n",
+      "elapsed_seconds": 0.31474660005187616
+    },
+    {
+      "name": "cuda_cache_value_layout_repro.nr-cpu",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\cuda_cache_value_layout_repro.nr",
+        "--device",
+        "cpu",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "Tensor(shape=[1, 2, 1, 2], values=[6.0, 7.0, 8.0, 9.0])\n",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n",
+      "elapsed_seconds": 0.07954599999357015
+    },
+    {
+      "name": "cuda_cache_value_layout_repro.nr-cuda:0",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "run",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\cuda_cache_value_layout_repro.nr",
+        "--device",
+        "cuda:0",
+        "--json"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-RUNTIME-002\",\"phase\":\"runtime\",\"severity\":\"error\",\"message\":\"Tensor operation failed on Cuda { gpu_id: 0 }: matmul is only supported for contiguous tensors lstride: Layout { shape: [1, 2, 1, 3], stride: [6, 3, 3, 1], start_offset: 0 } rstride: Layout { shape: [1, 2, 3, 2], stride: [2, 2, 4, 1], start_offset: 0 } mnk: (1, 2, 3)\",\"primary_span\":{\"path\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\audit-20261116\\\\cuda_cache_value_layout_repro.nr\",\"source_sha256\":\"d8990a63a88b58daaad734684b409b6f293555931f5d72a0849f736d2f0c042f\",\"byte_start\":500,\"byte_end\":522,\"line_start\":8,\"column_start\":20,\"line_end\":8,\"column_end\":42}}\n",
+      "elapsed_seconds": 0.29870970000047237
+    },
+    {
+      "name": "byte-cache-off",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "lm",
+        "generate",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-extensions-artifacts\\byte-full",
+        "--device",
+        "cuda:0",
+        "--prompt",
+        "AZ",
+        "--tokens",
+        "7",
+        "--temperature",
+        "0",
+        "--cache",
+        "off",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"cache_enabled\":false,\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":992,\"status\":\"reused\",\"tokenized_documents\":0},\"decoding\":\"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained\",\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"generated_byte_count\":7,\"generated_bytes\":[97,105,87,8,97,105,8],\"generated_token_count\":7,\"generated_tokens\":[97,105,87,8,97,105,8],\"identity\":\"d7a74871f0fa46d9487a1b2fdfc20fc233ddc1f0423349b897ff220d6099fc8f\",\"inference\":{\"batch_calls\":0,\"cache_rebuilds\":0,\"cached_steps\":0,\"exported_logit_elements\":1792,\"prefill_calls\":0,\"reused_logits\":0,\"uncached_calls\":7},\"seed\":42,\"status\":\"generated\",\"step\":4,\"temperature\":0.0,\"text\":\"AZaiW\\bai\\b\",\"tokenizer\":\"byte\",\"training_device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"utf8_valid\":true,\"vocab_size\":256,\"weights_only_load\":true}\n",
+      "stderr": "",
+      "elapsed_seconds": 0.43533900001784787
+    },
+    {
+      "name": "byte-cache-on",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "lm",
+        "generate",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-extensions-artifacts\\byte-full",
+        "--device",
+        "cuda:0",
+        "--prompt",
+        "AZ",
+        "--tokens",
+        "7",
+        "--temperature",
+        "0",
+        "--cache",
+        "on",
+        "--json"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LM-001\",\"phase\":\"lm\",\"severity\":\"error\",\"message\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\AppData\\\\Local\\\\Temp\\\\neura-lm-32420-0\\\\worker.nr:141:19: NR-RUNTIME-002: Tensor operation failed on Cuda { gpu_id: 0 }: matmul is only supported for contiguous tensors lstride: Layout { shape: [1, 2, 1, 2], stride: [4, 2, 4, 1], start_offset: 0 } rstride: Layout { shape: [1, 2, 2, 3], stride: [2, 2, 1, 4], start_offset: 0 } mnk: (1, 3, 2)\",\"primary_span\":null}\n",
+      "elapsed_seconds": 0.37308990000747144
+    },
+    {
+      "name": "bpe-cache-off",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "lm",
+        "generate",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-extensions-artifacts\\bpe-full",
+        "--device",
+        "cuda:0",
+        "--prompt",
+        "AZ",
+        "--tokens",
+        "7",
+        "--temperature",
+        "0",
+        "--cache",
+        "off",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"cache_enabled\":false,\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":680,\"status\":\"reused\",\"tokenized_documents\":0},\"decoding\":\"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained\",\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"generated_byte_count\":7,\"generated_bytes\":[97,138,97,191,253,97,138],\"generated_token_count\":7,\"generated_tokens\":[97,138,97,191,253,97,138],\"identity\":\"3f9aa10a9a174257f7ee32be34b30dff82372ff7205dcbd242d4e5bdee23b3d3\",\"inference\":{\"batch_calls\":0,\"cache_rebuilds\":0,\"cached_steps\":0,\"exported_logit_elements\":1876,\"prefill_calls\":0,\"reused_logits\":0,\"uncached_calls\":7},\"seed\":42,\"status\":\"generated\",\"step\":4,\"temperature\":0.0,\"text\":\"AZa�a��a�\",\"tokenizer\":\"byte_bpe\",\"training_device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"utf8_valid\":false,\"vocab_size\":268,\"weights_only_load\":true}\n",
+      "stderr": "",
+      "elapsed_seconds": 0.37668859999394044
+    },
+    {
+      "name": "bpe-cache-on",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "lm",
+        "generate",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-extensions-artifacts\\bpe-full",
+        "--device",
+        "cuda:0",
+        "--prompt",
+        "AZ",
+        "--tokens",
+        "7",
+        "--temperature",
+        "0",
+        "--cache",
+        "on",
+        "--json"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LM-001\",\"phase\":\"lm\",\"severity\":\"error\",\"message\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\AppData\\\\Local\\\\Temp\\\\neura-lm-22056-0\\\\worker.nr:141:19: NR-RUNTIME-002: Tensor operation failed on Cuda { gpu_id: 0 }: matmul is only supported for contiguous tensors lstride: Layout { shape: [1, 2, 1, 2], stride: [4, 2, 4, 1], start_offset: 0 } rstride: Layout { shape: [1, 2, 2, 3], stride: [2, 2, 1, 4], start_offset: 0 } mnk: (1, 3, 2)\",\"primary_span\":null}\n",
+      "elapsed_seconds": 0.44471260003047064
+    },
+    {
+      "name": "rope-cache-off",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "lm",
+        "generate",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-extensions-artifacts\\rope-full",
+        "--device",
+        "cuda:0",
+        "--prompt",
+        "AZ",
+        "--tokens",
+        "7",
+        "--temperature",
+        "0",
+        "--cache",
+        "off",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"cache_enabled\":false,\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":992,\"status\":\"reused\",\"tokenized_documents\":0},\"decoding\":\"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained\",\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"generated_byte_count\":7,\"generated_bytes\":[97,105,87,8,97,105,87],\"generated_token_count\":7,\"generated_tokens\":[97,105,87,8,97,105,87],\"identity\":\"54c3f1d027659f17b3a2ad4ad12dc4063e161171209e5c1759ee471757eb6b73\",\"inference\":{\"batch_calls\":0,\"cache_rebuilds\":0,\"cached_steps\":0,\"exported_logit_elements\":1792,\"prefill_calls\":0,\"reused_logits\":0,\"uncached_calls\":7},\"seed\":42,\"status\":\"generated\",\"step\":4,\"temperature\":0.0,\"text\":\"AZaiW\\baiW\",\"tokenizer\":\"byte\",\"training_device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"utf8_valid\":true,\"vocab_size\":256,\"weights_only_load\":true}\n",
+      "stderr": "",
+      "elapsed_seconds": 0.37030910002067685
+    },
+    {
+      "name": "rope-cache-on",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "lm",
+        "generate",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-extensions-artifacts\\rope-full",
+        "--device",
+        "cuda:0",
+        "--prompt",
+        "AZ",
+        "--tokens",
+        "7",
+        "--temperature",
+        "0",
+        "--cache",
+        "on",
+        "--json"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LM-001\",\"phase\":\"lm\",\"severity\":\"error\",\"message\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\AppData\\\\Local\\\\Temp\\\\neura-lm-36076-0\\\\worker.nr:142:17: NR-RUNTIME-002: Tensor operation failed on Cuda { gpu_id: 0 }: matmul is only supported for contiguous tensors lstride: Layout { shape: [1, 2, 1, 3], stride: [6, 3, 3, 1], start_offset: 0 } rstride: Layout { shape: [1, 2, 3, 2], stride: [2, 2, 4, 1], start_offset: 0 } mnk: (1, 2, 3)\",\"primary_span\":null}\n",
+      "elapsed_seconds": 0.3475061999633908
+    },
+    {
+      "name": "lora-cache-off",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "lm",
+        "generate",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\gpu-adapter-resumed",
+        "--device",
+        "cuda:0",
+        "--prompt",
+        "AZ",
+        "--tokens",
+        "7",
+        "--temperature",
+        "0",
+        "--cache",
+        "off",
+        "--json"
+      ],
+      "returncode": 0,
+      "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"cache_enabled\":false,\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"candle-bf16-kernel-hardware-dependent\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":1212,\"status\":\"reused\",\"tokenized_documents\":0},\"decoding\":\"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained\",\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"generated_byte_count\":7,\"generated_bytes\":[17,97,157,15,8,121,121],\"generated_token_count\":7,\"generated_tokens\":[17,97,157,15,8,121,121],\"identity\":\"93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba\",\"inference\":{\"batch_calls\":0,\"cache_rebuilds\":0,\"cached_steps\":0,\"exported_logit_elements\":1792,\"prefill_calls\":0,\"reused_logits\":0,\"uncached_calls\":7},\"seed\":42,\"status\":\"generated\",\"step\":4,\"temperature\":0.0,\"text\":\"AZ\\u0011a�\\u000f\\byy\",\"tokenizer\":\"byte\",\"training_device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"utf8_valid\":false,\"vocab_size\":256,\"weights_only_load\":true}\n",
+      "stderr": "",
+      "elapsed_seconds": 0.3961534000118263
+    },
+    {
+      "name": "lora-cache-on",
+      "command": [
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+        "lm",
+        "generate",
+        "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\gpu-adapter-resumed",
+        "--device",
+        "cuda:0",
+        "--prompt",
+        "AZ",
+        "--tokens",
+        "7",
+        "--temperature",
+        "0",
+        "--cache",
+        "on",
+        "--json"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "{\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LM-001\",\"phase\":\"lm\",\"severity\":\"error\",\"message\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\AppData\\\\Local\\\\Temp\\\\neura-lm-36148-0\\\\worker.nr:170:17: NR-RUNTIME-002: Tensor operation failed on Cuda { gpu_id: 0 }: matmul is only supported for contiguous tensors lstride: Layout { shape: [1, 2, 1, 3], stride: [6, 3, 3, 1], start_offset: 0 } rstride: Layout { shape: [1, 2, 3, 2], stride: [2, 2, 4, 1], start_offset: 0 } mnk: (1, 2, 3)\",\"primary_span\":null}\n",
+      "elapsed_seconds": 0.3763333999668248
+    }
+  ]
+}

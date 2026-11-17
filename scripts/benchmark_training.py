@@ -22,7 +22,8 @@ from verify_device_execution import (ROOT, TIMING_SCOPE, Harness, compare_tensor
                                      validate_device)
 
 ATOL, RTOL = 3e-4, 3e-3
-LIMITS = {'max_steps':10000000, 'max_total_elements':2000000000, 'max_matmul_work':100000000000}
+LIMITS = {'max_steps':10000000, 'max_total_elements':2000000000,
+          'max_matmul_work':100000000000, 'max_tensor_elements':4194304}
 WORKLOADS = [
     {'name':'tiny_linear_ce_adamw','batch':32,'features':32,'classes':4,'steps':12,'optimizer':'adamw','loss':'cross_entropy','lr':0.01},
     {'name':'medium_mlp_ce_adamw','batch':128,'features':128,'hidden':128,'classes':16,'steps':20,'optimizer':'adamw','loss':'cross_entropy','lr':0.01},

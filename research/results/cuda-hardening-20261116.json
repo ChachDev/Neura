@@ -1,0 +1,3168 @@
+{
+  "format": "neura.cuda.hardening.v1",
+  "generated_at_utc": "2026-11-16T18:03:34.264816+00:00",
+  "status": "remaining_audit_findings_remediated_on_available_hardware_bf16_unsupported",
+  "summary_ru": "Исправлены пустые BF16 произведения, ранняя проверка реального CUDA BF16-контракта, Windows сохранение весов, временный LM cache и benchmark metadata. F32 CUDA и переносимость подтверждены. На GTX 1650 Ti/sm_75 полные BF16 kernels отсутствуют: проверен явный отказ NR-BF16-001 до публикации, численный CUDA BF16 не выполнен.",
+  "audit": "research/results/project-cuda-audit-20261116.json",
+  "previous_kv_cache_fix": "research/results/cuda-kv-cache-fix-20261116.json",
+  "base_commit": "4a54b23d7e35370a0ff553622c3b16d981934532",
+  "source_sha256": {
+    "crates/neura-cli/src/lm_workflow.rs": "b1fdf1ed61a1df55490f2444489bcb0bcaa7c20ce5da9fc23418184502a8b81e",
+    "crates/neura-cli/tests/lm_precision_preflight.rs": "6562d947f00903e45413238c6e408ca506844d24836fd411d6be7061ca7c1f56",
+    "crates/neura-runtime/src/backend.rs": "8d9cfe2230bfe6278549d4dd452deb18764e517048d04098851f2328a1af9177",
+    "crates/neura-runtime/src/bf16.rs": "c2d9c0e02cb82ba9da52b5bfd4a56bf28358740dbaac9fae7c724701236b7a1a",
+    "crates/neura-runtime/src/device.rs": "10b393a6d8a688db2b9b9ffa7a00be17e8ef504a137faab8bf6e65e8c974f596",
+    "crates/neura-runtime/src/interpreter.rs": "0f95877a7e1475128eb621ebb36ddf05fb13495fd47617429567c770add1284c",
+    "crates/neura-runtime/src/interpreter/ml_ops.rs": "707d90d1adc739ce510ad92b59a2fef0c41cb8da812511b1c42e6836e571d19c",
+    "crates/neura-runtime/src/io.rs": "f6ea97289cc5edd2d1abd3bbc67c8deb5c493c080c05ca11559d34ac0837738e",
+    "crates/neura-runtime/src/lib.rs": "1b459c6fac6d09ef83a5f147df1ffb114f3513c57063bdaa8e4aa116ae755d59",
+    "crates/neura-runtime/src/params.rs": "c6cb96a82c05af715ff5a76e4c213b6ce65b3d59dd2281d1902f61fe302450b0",
+    "crates/neura-runtime/src/resident.rs": "bc9d192c8ec4e38ec170650d66d4cb6dabbf0f3115cde8c79d1df4fbe8ac4962",
+    "crates/neura-runtime/tests/bf16_execution.rs": "c9bdb6b248982b1fb753965f250e46a1b7ef5e35d110762096144c288c3821a7",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5e4962256aef6d61a3c240bd6da41fde1859e8f482160f12015d5ba10d0ca644",
+    "docs/device-training.md": "3bb3e4b0cca456c24044ce4e3cf158dc5e4134d2554c32c0790b07d4771d2e4e",
+    "docs/portable-backends.md": "a65d7c8932032d51c1f9446250b4b2a5ce7bf7f10ef40656d8b1b12be0851b6f",
+    "scripts/benchmark_training.py": "ee245570347b39e9f15d0c17581ca630adea99468f537b75ce1dd35edef95ac9",
+    "scripts/verify_lm_extensions.py": "9a0183798c3820fbe6049f36e87a0a05bcb0e7715a5f564c1f524ffdb9728850"
+  },
+  "source_unchanged_during_cuda_validation": true,
+  "binary": {
+    "path": "target/cuda-audit/release/neura.exe",
+    "sha256": "8eddd3f4f23f81b13c79e024a46553b8564cf6cc11897c7f9842b802b5ff6c63",
+    "profile": "release",
+    "features": [
+      "cuda"
+    ],
+    "cuda_compute_cap": "75",
+    "hardware": "NVIDIA GeForce GTX 1650 Ti, 4096 MiB, driver 617.42"
+  },
+  "dispositions": [
+    {
+      "finding": "CUDA-001",
+      "status": "fixed_previously_and_reverified",
+      "evidence": "F32 cache on/off/default, cold prefixes 1/2/3 tokens, byte/BPE/RoPE/LoRA and window rebuilds"
+    },
+    {
+      "finding": "CUDA-002",
+      "status": "fixed",
+      "evidence": "Empty contraction, batch, rows and columns plus gradients and conservative allocation budget tested on CPU and real CUDA"
+    },
+    {
+      "finding": "CUDA-003",
+      "status": "capability_detected_and_rejected_before_publication",
+      "native_bf16_supported_on_this_build": false,
+      "native_bf16_exercised_on_gpu": false,
+      "diagnostic": "NR-BF16-001",
+      "evidence": "Session-cached compiled-symbol and graph acceptance; train/resume/recover/evaluate/generate reject unsupported BF16 without outputs/source mutation; F32 stays on CUDA"
+    },
+    {
+      "finding": "IO-001",
+      "status": "fixed",
+      "evidence": "Stream F32 safetensors through reserved handle, sync/close, one bounded atomic publication; exact Candle byte compatibility including views, empty/scalar/escaped names and raw f32 bits; transient and persistent Windows lock regressions"
+    },
+    {
+      "finding": "TEST-001",
+      "status": "fixed",
+      "evidence": "Original training benchmark runs unchanged workloads/steps/repetitions/tolerances with actual max_tensor_elements metadata"
+    },
+    {
+      "finding": "CLEANUP-001",
+      "status": "fixed",
+      "evidence": "Exact owned worker/cache cleanup; starter byte/BPE success/failure leaves no temporary entries; unrelated entries preserved"
+    }
+  ],
+  "checks": {
+    "cpu": {
+      "format": "neura.cuda-hardening.cpu-validation.v1",
+      "status": "passed",
+      "started_at_utc": "2026-11-16T17:57:14.612171+00:00",
+      "scope": "Final frozen-source CPU validation for cached CUDA layouts, BF16 semantics and single-publication weight serialization. No GPU hardware test.",
+      "prior_attempt": "target/cuda-hardening-20261116/cpu-summary.json",
+      "final_source_adjustments": [
+        "Equivalent chunks_exact_mut(4) to as_chunks_mut::<4>().0 iterator update for strict Rust 1.99 Clippy.",
+        "Root cfg(cuda)-only borrow fix in tests/bf16_execution.rs is included in this final snapshot."
+      ],
+      "source_revision": "4a54b23d7e35370a0ff553622c3b16d981934532",
+      "source_sha256": {
+        "Cargo.lock": "0595e55d229d8c4077e0ee6f7805227092ad524c5a6abaf461526fd8f5856e34",
+        "Cargo.toml": "7543ecd1ab64ddc06fd33c5d9aea54ffbd3d777134e7d8e88ecbab5d87d38432",
+        "crates/neura-cli/build.rs": "21d3686bcb2d364f853077a83710317ddc40159c764fc5ddf5ad3a51f483e8b8",
+        "crates/neura-cli/Cargo.toml": "4d3ce39825492cb69784e4bfcfd43c0c7f394486f77dba2d2294360c27750973",
+        "crates/neura-cli/src/checkpoint_journal.rs": "bbea43772b616a388dabbb158a0d7772d16b16856da564f47c008f1422ac53e3",
+        "crates/neura-cli/src/custom_model.rs": "58a0315da9bfb17b8da8b2562e07903e18479e4525011aedb5481b04e4017afa",
+        "crates/neura-cli/src/custom_model_state.rs": "d212273ef4c9591e5bbb71b12bc48c22ea139668e1ebf99944ebf8ddfdbd2965",
+        "crates/neura-cli/src/data_workflow.rs": "c23b667c65bd9317e1e01092b94b1c0e608fce4139eb2bc058f4b9d1fc401cee",
+        "crates/neura-cli/src/label_server.rs": "07fcb930cb80e5aac1f9e6df22ae1cec1e335c26f9af280e13258c46bcdce44a",
+        "crates/neura-cli/src/lm_workflow/adapters.rs": "c5f0d8597d2be043a99703982282af2821c7dd09c4cf63f623bbd71e364b760c",
+        "crates/neura-cli/src/lm_workflow/architecture.rs": "2588f28caaae37843d19f0c13aacd89eadd96da079beead0e789acbb2e93a0fd",
+        "crates/neura-cli/src/lm_workflow/data.rs": "bc0a4b9c21f2544ca91ea4dc7ca8b852594433f8fb569428d5fb3c92517203aa",
+        "crates/neura-cli/src/lm_workflow/data_cache.rs": "83279b91d626dfd99c2aaeeb08e1bb02e890441313b742fc924eab20c0243a4a",
+        "crates/neura-cli/src/lm_workflow/inference.rs": "0873080ac004d1a4c0d6afe5563f5f65145c9efff3cee88b2603e006ea1db723",
+        "crates/neura-cli/src/lm_workflow/retention.rs": "11a95f0dc98e5603ca5cb13112715e1d02122d55f0a810ed646ffa500334c811",
+        "crates/neura-cli/src/lm_workflow.rs": "b1fdf1ed61a1df55490f2444489bcb0bcaa7c20ce5da9fc23418184502a8b81e",
+        "crates/neura-cli/src/main.rs": "15a59bd065bb1d696c3b29b46fcadec908e278efc7f88f5da43bd31df41da45c",
+        "crates/neura-cli/src/project.rs": "a5dd32a6596dad9f1c5b2f7eb5cf5bc379043bc425ed4ae7b8f3819235fc12d3",
+        "crates/neura-cli/src/source_input.rs": "3748ae1109de57558228490d89a698d63544ffd06125fd7d9d93fa362eb6345b",
+        "crates/neura-cli/src/text_workflow.rs": "d70ffd590566f1d4df493dfa3e6b56cc19f38650b89afee9797f92dc003bdd74",
+        "crates/neura-cli/tests/checkpoint_recovery.rs": "f2c9d7539a8ff7c40d595eaba5067a84dd8e3ad23b260efd98153d84f2dd3e64",
+        "crates/neura-cli/tests/custom_recovery.rs": "5451e3a88d75aef42da442e3dde4545201e794ece7d576a5a54c40d1eaa19677",
+        "crates/neura-cli/tests/custom_trainer.rs": "c1ae78631a9df49602cc1f4a7bb9f2d987aa405095995c36e22c7392947bcaa8",
+        "crates/neura-cli/tests/devices.rs": "57fae4f49915fbe9a9cca79665b305e54f9e0c757150020a0cb61eb0be1fc3b5",
+        "crates/neura-cli/tests/end_to_end.rs": "5d01587e26a32ae493ea18165f7d29dc93d7735445a134d903e92bdf6186dfdf",
+        "crates/neura-cli/tests/lm_adapters.rs": "ca24091cedaf1d92c58f9ed33eb1d527220eb032f2d1dfdb64bf55610c51eecb",
+        "crates/neura-cli/tests/lm_checkpoint_policy.rs": "3a7804be6ac629a4c1229b4463e0f683785dd6802247e567e894e15c941d717a",
+        "crates/neura-cli/tests/lm_data_cache.rs": "95d6ec3524ed94ad2074193dff7b38df89824910cca99b41c8037b10c6180b71",
+        "crates/neura-cli/tests/lm_precision_preflight.rs": "6562d947f00903e45413238c6e408ca506844d24836fd411d6be7061ca7c1f56",
+        "crates/neura-cli/tests/lm_scaling.rs": "2af14e4e1e9f34766a248ac3937bd53ef8987f715db820f9dd9582b7e460d721",
+        "crates/neura-cli/tests/lm_workflow.rs": "8cbb11a8a0da78ef302a9e47d0b78e81ca59aaf4eafa37306d01d320b0506672",
+        "crates/neura-cli/tests/output_io.rs": "27ecffabae175cf0360f75c88d053cab2f2cfc717d1fe6cc3dbfb2af45f34aa0",
+        "crates/neura-cli/tests/project_names.rs": "b50c14c86b4564de4feef47a20ef86ef6f6eef1e28b7531373c8e2010cff9901",
+        "crates/neura-cli/tests/text_accumulation.rs": "4350bb9aa8c021a62afef032133ce1dfc36912aeb165b20a2c59e0453e5ed4fd",
+        "crates/neura-cli/tests/text_boundaries.rs": "7be3d1bda9813dec2859cdb310a67481ba83688e1f4d62d1e04232fd94ea1574",
+        "crates/neura-cli/tests/text_resume.rs": "2039e7ce981d8e7eda266e77bc6062bd21555a6bab00f7913fc56767ad9c6a1c",
+        "crates/neura-cli/tests/text_workflow.rs": "3f7435afe6f21d371b19e26aa9da696826f9385bb1f20b5990568a3fd9db31ff",
+        "crates/neura-cli/tests/training_stream.rs": "73f090f0494f5b4d54aace5a6ec7cc604b0a18452eef4453b00b096b21efa6a2",
+        "crates/neura-cli/tests/transformer_example.rs": "8b1d63dd829e562d3c259e38fc383a0c54faeb9a6cca79c51ba9f2c828053130",
+        "crates/neura-core/Cargo.toml": "5b22c6351101a0e2f63d894db21c2b5cc2f4b920c1f2935457d780ac5717f524",
+        "crates/neura-core/src/ast.rs": "275e1245065271616f076cae5c63cbe9e9214fd3ce8149b270415082a7e2bdd6",
+        "crates/neura-core/src/builtins.rs": "f5d83b313a03cdddbb666f590332fc7007160d7163ab2e45a1a55c3b03fd5d6f",
+        "crates/neura-core/src/check.rs": "f2b3ee58e7f2e0a867fbe596fc992c73e3f8c4aa5374b8b919d2d612e2ccbbca",
+        "crates/neura-core/src/diagnostics.rs": "024cad84449ef8691a54844e8bdaa9a2dee6b72bff63545f04dcdf3f048b89ec",
+        "crates/neura-core/src/lexer.rs": "bf9a49868752ebf5794f3ab59b2fb1e99ac3f7e3cdeddb752bdc860f33a79750",
+        "crates/neura-core/src/lib.rs": "cc5c897ca95a1b61b82391cd0aa2c31ccff0eb08ac103c7db3cdb66d2e3040c9",
+        "crates/neura-core/src/modules.rs": "93d2ef9d5e7d96586e4a4526bb02162b7f240cf5e0064e539536c4bcd459321e",
+        "crates/neura-core/src/parser.rs": "2b866a02041e276a9a04042d0a3baab9dcbed0c4b7e1169c96893683e9ac33f9",
+        "crates/neura-core/tests/gradient_accumulation.rs": "43c06202e48efb3a072bc627b055cd787d42449de23db3faa45f9d794cc7f523",
+        "crates/neura-core/tests/training_ops.rs": "1b50c2a78d7602669684a97e243838fe160019a679ca7bea8477aba48bcca95c",
+        "crates/neura-core/tests/type_aliases.rs": "4fef359a61ebaafda61a1b83613eafa326a920650945e59c60a400c49f1a9a94",
+        "crates/neura-data/Cargo.toml": "ac5f628e06d42be56732d910dbfaeb4904ca8e621d500cf05bfbf1a25621bd0a",
+        "crates/neura-data/src/annotations.rs": "bce8ba9a5211ae056e4a38a0d39dbf5e84e513e48796394e143b5ca6a6716947",
+        "crates/neura-data/src/csv.rs": "e43fcb6b0cf7ad2dcfb072f071eaca9efda0d43acb6bd0b0c3757ebec3207e61",
+        "crates/neura-data/src/lib.rs": "3c70606da2377b68c4e32cd8d575bb9a58c191addea634a6d347b27594d13ca5",
+        "crates/neura-data/src/source.rs": "9c9529f6dfe2f8e3dc870531be4be04742dcbbcd32acb016d9802c2ccb70af5a",
+        "crates/neura-data/src/text.rs": "ce3e29ccfe94f60cd14cc5be63c92a01ea5d43f15df052a3aa99fec7c20454b8",
+        "crates/neura-data/src/tokenizer.rs": "69a6d8f1e63af79980cf0d28d7918e54dc2ec18dadb53f90af94b125545e65c8",
+        "crates/neura-data/tests/csv_stream.rs": "b02df8d6999a43d809a2f7fc26455e2de15a52fa9035f05bfc35dd70a9b3cdd9",
+        "crates/neura-data/tests/source_stream.rs": "fbffe6613fbe114ce0cde54f54ee0638c26bab3ca682f0571bc548dcc0574d96",
+        "crates/neura-data/tests/text_prepare.rs": "0381beed2873bdc2f57d192eeb5cb812bdcead9304ef69b5d04e4369a7b5bc5f",
+        "crates/neura-runtime/build.rs": "21d3686bcb2d364f853077a83710317ddc40159c764fc5ddf5ad3a51f483e8b8",
+        "crates/neura-runtime/Cargo.toml": "1f2356610c899b41a91259653a73188923662ade2ce0488cafa1019eca334fb8",
+        "crates/neura-runtime/src/backend.rs": "8d9cfe2230bfe6278549d4dd452deb18764e517048d04098851f2328a1af9177",
+        "crates/neura-runtime/src/bf16.rs": "c2d9c0e02cb82ba9da52b5bfd4a56bf28358740dbaac9fae7c724701236b7a1a",
+        "crates/neura-runtime/src/checkpoint.rs": "8e6766c8c6a39467788ebb52649509862a7749d549db0c4a5499664f332dfedc",
+        "crates/neura-runtime/src/device.rs": "10b393a6d8a688db2b9b9ffa7a00be17e8ef504a137faab8bf6e65e8c974f596",
+        "crates/neura-runtime/src/interpreter/binary_checkpoint_ops.rs": "8a9d2574fd20fc86d052bea84d99ba7597181d479545e09ed135279c0bfd43a0",
+        "crates/neura-runtime/src/interpreter/checkpoint_ops.rs": "b996d2562eee42ae15a57dacb2f5fc0ec94362ebf82d6bd6cd83f9592d4ec84b",
+        "crates/neura-runtime/src/interpreter/host_io.rs": "013a4eb4c29bb643d3ff2bb4ed408cfab12ea92e060b654a7d5649077d620d54",
+        "crates/neura-runtime/src/interpreter/ml_ops.rs": "707d90d1adc739ce510ad92b59a2fef0c41cb8da812511b1c42e6836e571d19c",
+        "crates/neura-runtime/src/interpreter/observability.rs": "c77513defd789a93b992b8247c44029240c8712bc77024b522faeece41ccf81b",
+        "crates/neura-runtime/src/interpreter/parameter_tree.rs": "c33f3c795721b864e7a6dcd3c1b76a356672696e0e06fcfcb97acc9058b5132d",
+        "crates/neura-runtime/src/interpreter/sequence_ops.rs": "6ac19772cad1ca5b6a77e61b270dcfc3edf5b5ded369d2b70c68349952d490d9",
+        "crates/neura-runtime/src/interpreter/text_ops.rs": "3e79d6fcd92f844fc0615d91caa65300c5da1a01608f456b77baad3cdd85beb2",
+        "crates/neura-runtime/src/interpreter.rs": "0f95877a7e1475128eb621ebb36ddf05fb13495fd47617429567c770add1284c",
+        "crates/neura-runtime/src/io.rs": "f6ea97289cc5edd2d1abd3bbc67c8deb5c493c080c05ca11559d34ac0837738e",
+        "crates/neura-runtime/src/lib.rs": "1b459c6fac6d09ef83a5f147df1ffb114f3513c57063bdaa8e4aa116ae755d59",
+        "crates/neura-runtime/src/ml.rs": "d93947678671661337a1ac08ad401aa362f44c4d21425c3abccdf611e1db1d66",
+        "crates/neura-runtime/src/optimizer.rs": "cd7830c828da3b1d43ecea902376037ad33310aa62b7e7fb12eb135277db022a",
+        "crates/neura-runtime/src/params.rs": "c6cb96a82c05af715ff5a76e4c213b6ce65b3d59dd2281d1902f61fe302450b0",
+        "crates/neura-runtime/src/resident.rs": "bc9d192c8ec4e38ec170650d66d4cb6dabbf0f3115cde8c79d1df4fbe8ac4962",
+        "crates/neura-runtime/src/rng.rs": "3c688d0a5735ffb7f26078537fd7c432a4af47f48fac74f85e0156bbac93aaf8",
+        "crates/neura-runtime/src/rope.rs": "d1ac17afdefb1753f041683e5442c636c2a38da833e7848c376abc6821243a25",
+        "crates/neura-runtime/src/state.rs": "b9dc551537e14d6179af9c4c7f08e72ccb57749d6e90a09d3e1fea29598166df",
+        "crates/neura-runtime/src/tensor.rs": "0fe88ae1ae9afcec6182be4ee0e9ca513dde9bf49fddae11b9b7aadaa72f0808",
+        "crates/neura-runtime/src/training.rs": "dea7e593699a1257db4888202fe538cb59dc0c4ebd5389be395c5f216d2cb7f4",
+        "crates/neura-runtime/src/wgpu_backend.rs": "5d6397af327d7dfddb23bb15f272347f3f63b635eda90562f770e173ac337cc3",
+        "crates/neura-runtime/tests/accumulation.rs": "476ee1f1b9b877a95a5954cf4af471366f8c6ff9b91ffad3fc252c83b73d3655",
+        "crates/neura-runtime/tests/backend_capabilities.rs": "4cf4f30e3fdef2b4bbbae61bea0b6da5514b8bf05f1300e604eb357e01820633",
+        "crates/neura-runtime/tests/bf16_execution.rs": "c9bdb6b248982b1fb753965f250e46a1b7ef5e35d110762096144c288c3821a7",
+        "crates/neura-runtime/tests/binary_checkpoints.rs": "a92bc4a5914696752e11db4b4b36ad3dd876e171d713305cbf518730e5f529b5",
+        "crates/neura-runtime/tests/checkpoint_resume.rs": "63a8bd9370484a008791562fac23244bfde7e6d4d059444eb0f9e54c3803e830",
+        "crates/neura-runtime/tests/csv_data.rs": "42a6f232778170debdb78c317d760e23542b2475a0070f9baaa3eee593218c09",
+        "crates/neura-runtime/tests/cuda_parity.rs": "5e4962256aef6d61a3c240bd6da41fde1859e8f482160f12015d5ba10d0ca644",
+        "crates/neura-runtime/tests/device_sessions.rs": "fd02b901351da304a57295907da4584266d4b8318c21f947dfdf5cbd5b33fcc8",
+        "crates/neura-runtime/tests/ml_io_negative.rs": "d786a5ec037e2fae7c93c77d7e5a20e9090585c64367631cb29bd466639c5cc2",
+        "crates/neura-runtime/tests/ml_numerics.rs": "f6a4566e543a33b08a8b03e304573bfc092830d01a38b30b0ae0c5b0e8af763e",
+        "crates/neura-runtime/tests/modules.rs": "faa38dc7a00b0fcdca23fad008521d3a0393cd156a4d50b0d5250cad02098fae",
+        "crates/neura-runtime/tests/params.rs": "f0772e2d72a52b01ef8c0c55019d3e1a5d4c31e35402760b799a238f4b114d54",
+        "crates/neura-runtime/tests/portable_math.rs": "67d9af65fa3cb98c12c2e5ca521d343677d8e1a2efb1a87c3e236154736c1399",
+        "crates/neura-runtime/tests/prediction.rs": "1526d3249746bba9358ddcbe16e88e2a8bcdc9fa15e73ae84879d4dff462f831",
+        "crates/neura-runtime/tests/resident_sessions.rs": "375067891e7f026ff9d3ddd3c7f1121c36411ef3e7812b517a0de8f413bc73bd",
+        "crates/neura-runtime/tests/runtime_extensions.rs": "a1001b8dfd48dce98c19a11d0cacec372ae1668e0ea2acb433813102a7ab8fcb",
+        "crates/neura-runtime/tests/scalar_budget.rs": "f92df4b51206184a43b7676fd09b4bea56a6bdb0856ad633d1f4b7aec643ec02",
+        "crates/neura-runtime/tests/sequence_ops.rs": "cfa9b0937e0b8fa77f5568eaca7731961824aa52e5a879010961faa44dead07b",
+        "crates/neura-runtime/tests/text_device_parity.rs": "62858555c0810256cc0d51013afda1b6115061726ae634e767ba0c9c6f3c5cba",
+        "crates/neura-runtime/tests/training_core.rs": "b8339f803c9734ced3dfe17ffe208455a772bb84c43cef229bd3a64a8548f1c7",
+        "crates/neura-runtime/tests/unified_data.rs": "7c5a8058ac6ce00784aa2ca4ac66da51466a6f32cbe3942781ab529b2b4ac93f",
+        "crates/neura-runtime/tests/value_resources.rs": "7dad975aac12fd879af8809bc97ce8460cfa5ae3659584878dfffe1777c30623",
+        "crates/neura-runtime/tests/wgpu_hybrid.rs": "9f088d3be75c6fe4dfff7a2b7b54121420b3a2cab175cd25e6509883b9b5c204",
+        "rust-toolchain.toml": "fff3e5322de75d4107c0f76e96d8f5e7401cff826fb2c98a5e8eedab97a6ed34",
+        "scripts/verify_lm_extensions.py": "9a0183798c3820fbe6049f36e87a0a05bcb0e7715a5f564c1f524ffdb9728850"
+      },
+      "checks": [
+        {
+          "name": "workspace-tests",
+          "command": [
+            "cargo",
+            "test",
+            "--workspace",
+            "--locked"
+          ],
+          "exit_code": 0,
+          "status": "passed",
+          "elapsed_seconds": 286.34335069998633,
+          "log": "target/cuda-hardening-final-20261116/cpu-workspace-tests.log",
+          "counts": {
+            "groups": 56,
+            "passed": 563,
+            "failed": 0,
+            "ignored": 0
+          }
+        },
+        {
+          "name": "clippy",
+          "command": [
+            "cargo",
+            "clippy",
+            "--workspace",
+            "--all-targets",
+            "--locked",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exit_code": 0,
+          "status": "passed",
+          "elapsed_seconds": 8.930753100081347,
+          "log": "target/cuda-hardening-final-20261116/cpu-clippy.log"
+        },
+        {
+          "name": "fmt",
+          "command": [
+            "cargo",
+            "fmt",
+            "--all",
+            "--check"
+          ],
+          "exit_code": 0,
+          "status": "passed",
+          "elapsed_seconds": 0.9952546999556944,
+          "log": "target/cuda-hardening-final-20261116/cpu-fmt.log"
+        },
+        {
+          "name": "lm-extensions",
+          "command": [
+            "python",
+            "scripts/verify_lm_extensions.py",
+            "--binary",
+            "target/debug/neura.exe",
+            "--device",
+            "cpu",
+            "--output",
+            "target/cuda-hardening-final-20261116/lm-extensions-cpu.json"
+          ],
+          "exit_code": 0,
+          "status": "passed",
+          "elapsed_seconds": 18.250278800027445,
+          "log": "target/cuda-hardening-final-20261116/cpu-lm-extensions.log"
+        },
+        {
+          "name": "wgpu-backend-tests",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "neura-runtime",
+            "--features",
+            "wgpu",
+            "--locked",
+            "--lib",
+            "backend::tests"
+          ],
+          "exit_code": 0,
+          "status": "passed",
+          "elapsed_seconds": 8.821964500006288,
+          "log": "target/cuda-hardening-final-20261116/cpu-wgpu-backend-tests.log",
+          "counts": {
+            "groups": 1,
+            "passed": 4,
+            "failed": 0,
+            "ignored": 0
+          }
+        }
+      ],
+      "gpu_exercised": false,
+      "lm_extensions": {
+        "status": "passed",
+        "command_count": 86,
+        "binary_sha256": "42fd4ea44633584acd1ad96423c1e93443dbbf2e9a14e84818228d813ad5ccff",
+        "binary_unchanged": true,
+        "cuda_initialization_attempted": false,
+        "cuda_exercised": false
+      },
+      "source_changes_during_validation": [],
+      "binary": {
+        "path": "target/debug/neura.exe",
+        "profile": "debug",
+        "features": "default",
+        "sha256": "42fd4ea44633584acd1ad96423c1e93443dbbf2e9a14e84818228d813ad5ccff"
+      },
+      "completed_at_utc": "2026-11-16T18:02:38.087026+00:00",
+      "count_note": "Workspace includes doctests. WGPU backend guards and CLI workflows overlap these contracts and must not be added as unique tests."
+    },
+    "cuda": {
+      "cuda-build": {
+        "name": "cuda-build",
+        "command": [
+          "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+          "build",
+          "-p",
+          "neura-cli",
+          "--release",
+          "--features",
+          "cuda",
+          "--locked",
+          "--target-dir",
+          "target/cuda-audit"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 41.63206880004145,
+        "log": "target\\cuda-hardening-final-20261116\\cuda-build.log"
+      },
+      "runtime-default": {
+        "name": "runtime-default",
+        "command": [
+          "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+          "test",
+          "-p",
+          "neura-runtime",
+          "--release",
+          "--features",
+          "cuda",
+          "--locked",
+          "--target-dir",
+          "target/cuda-audit",
+          "--",
+          "--test-threads=1"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 69.25727209995966,
+        "log": "target\\cuda-hardening-final-20261116\\runtime-default.log",
+        "tests": {
+          "passed": 203,
+          "failed": 0,
+          "ignored": 11
+        }
+      },
+      "runtime-hardware": {
+        "name": "runtime-hardware",
+        "command": [
+          "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+          "test",
+          "-p",
+          "neura-runtime",
+          "--release",
+          "--features",
+          "cuda",
+          "--locked",
+          "--target-dir",
+          "target/cuda-audit",
+          "--",
+          "--ignored",
+          "--test-threads=1"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 4.956925400067121,
+        "log": "target\\cuda-hardening-final-20261116\\runtime-hardware.log",
+        "tests": {
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0
+        }
+      },
+      "lm-preflight-default": {
+        "name": "lm-preflight-default",
+        "command": [
+          "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+          "test",
+          "-p",
+          "neura-cli",
+          "--test",
+          "lm_precision_preflight",
+          "--release",
+          "--features",
+          "cuda",
+          "--locked",
+          "--target-dir",
+          "target/cuda-audit",
+          "--",
+          "--test-threads=1"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 5.053468300029635,
+        "log": "target\\cuda-hardening-final-20261116\\lm-preflight-default.log",
+        "tests": {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        }
+      },
+      "lm-preflight-hardware": {
+        "name": "lm-preflight-hardware",
+        "command": [
+          "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+          "test",
+          "-p",
+          "neura-cli",
+          "--test",
+          "lm_precision_preflight",
+          "--release",
+          "--features",
+          "cuda",
+          "--locked",
+          "--target-dir",
+          "target/cuda-audit",
+          "--",
+          "--ignored",
+          "--test-threads=1"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 3.6864254999672994,
+        "log": "target\\cuda-hardening-final-20261116\\lm-preflight-hardware.log",
+        "tests": {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      },
+      "transformer": {
+        "name": "transformer",
+        "command": [
+          "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "scripts/verify_cuda.py",
+          "--binary",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+          "--device",
+          "cuda:0",
+          "--output",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\transformer.json"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 28.55261810007505,
+        "log": "target\\cuda-hardening-final-20261116\\transformer.log"
+      },
+      "lm-extensions": {
+        "name": "lm-extensions",
+        "command": [
+          "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "scripts/verify_lm_extensions.py",
+          "--binary",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+          "--device",
+          "cuda:0",
+          "--output",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions.json"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 47.569204900064506,
+        "log": "target\\cuda-hardening-final-20261116\\lm-extensions.log"
+      },
+      "lm-extensions-require-bf16": {
+        "name": "lm-extensions-require-bf16",
+        "command": [
+          "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "scripts/verify_lm_extensions.py",
+          "--binary",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+          "--device",
+          "cuda:0",
+          "--require-bf16",
+          "--output",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-require-bf16.json"
+        ],
+        "exit_code": 1,
+        "expected_exit_code": 1,
+        "status": "passed",
+        "elapsed_seconds": 54.45359539997298,
+        "log": "target\\cuda-hardening-final-20261116\\lm-extensions-require-bf16.log"
+      },
+      "numerics": {
+        "name": "numerics",
+        "command": [
+          "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "scripts/verify_numerics.py",
+          "--binary",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+          "--require-cuda",
+          "--output",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\numerics.json"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 1.069387200055644,
+        "log": "target\\cuda-hardening-final-20261116\\numerics.log"
+      },
+      "accumulation": {
+        "name": "accumulation",
+        "command": [
+          "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "scripts/verify_accumulation.py",
+          "--binary",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+          "--require-cuda",
+          "--output",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\accumulation.json"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 1.1307089000474662,
+        "log": "target\\cuda-hardening-final-20261116\\accumulation.log"
+      },
+      "text-resume": {
+        "name": "text-resume",
+        "command": [
+          "C:\\Users\\Chach\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "scripts/verify_text_resume.py",
+          "--binary",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+          "--require-cuda",
+          "--output",
+          "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\text-resume.json"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 32.90797729999758,
+        "log": "target\\cuda-hardening-final-20261116\\text-resume.log"
+      },
+      "cuda-clippy": {
+        "name": "cuda-clippy",
+        "command": [
+          "C:\\Users\\Chach\\.cargo\\bin\\cargo.exe",
+          "clippy",
+          "--workspace",
+          "--all-targets",
+          "--release",
+          "--features",
+          "cuda",
+          "--locked",
+          "--target-dir",
+          "target/cuda-audit",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "status": "passed",
+        "elapsed_seconds": 8.522360799950548,
+        "log": "target\\cuda-hardening-final-20261116\\cuda-clippy.log"
+      }
+    },
+    "lm_extensions": {
+      "status": "passed_with_unsupported_bf16",
+      "command_count": 77,
+      "f32_cache_acceptance": "passed",
+      "bf16_status": "unsupported",
+      "bf16_supported": false,
+      "bf16_exercised": false
+    },
+    "strict_bf16_gate": {
+      "status": "failed",
+      "bf16_status": "unsupported",
+      "expected_exit_code": 1
+    },
+    "benchmark": {
+      "status": "passed",
+      "protocol": {
+        "repetitions": 3,
+        "dtype": "f32 tensor API; CE and AdamW retain their documented f64 intermediates",
+        "pair_order": "cpu,cuda on even repetition indices; cuda,cpu on odd indices",
+        "processes": "fresh process per validation and measured execution",
+        "validation": "separate full CPU and CUDA executions before timed pairs; all tensor outputs compared",
+        "warmup": "no dedicated warmup or skipped training steps; validation executions precede measurement",
+        "cache": "normal persistent driver cache retained, not a cold-cache experiment",
+        "wall_scope": "whole child process including startup, device initialization, main, save, report and teardown",
+        "main_scope": "synchronized_main_execution_excluding_device_initialization",
+        "main_contents": "data generation, parameter initialization, all training steps, final save and printed loss",
+        "memory_measurement": "not measured",
+        "numeric_atol": 0.0003,
+        "numeric_rtol": 0.003,
+        "limits": {
+          "max_steps": 10000000,
+          "max_total_elements": 2000000000,
+          "max_matmul_work": 100000000000,
+          "max_tensor_elements": 4194304
+        }
+      },
+      "workloads": [
+        {
+          "configuration": {
+            "name": "tiny_linear_ce_adamw",
+            "batch": 32,
+            "features": 32,
+            "classes": 4,
+            "steps": 12,
+            "optimizer": "adamw",
+            "loss": "cross_entropy",
+            "lr": 0.01
+          },
+          "program": "fn forward[B](p: (Tensor[f32, 32, 4], Tensor[f32, 4]), x: Tensor[f32, B, 32]) -> Tensor[f32, B, 4]:\n    return x @ p[0] + p[1]\nfn loss[B](p: (Tensor[f32, 32, 4], Tensor[f32, 4]), x: Tensor[f32, B, 32], y: Tensor[f32, B, 4]) -> Tensor[f32]:\n    return cross_entropy(forward(p, x), y)\nfn main() -> unit:\n    let x = randn(11, 32, 32) * 0.2\n    let y = tensor([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]])\n    var p = (randn(42, 32, 4) * 0.05, zeros(4))\n    var optimizer = adamw_init(p)\n    for step in range(12):\n        let (value, gradients) = value_and_grad(loss, p, x, y)\n        let (next, next_state) = adamw(p, gradients, optimizer, 0.01)\n        p = next\n        optimizer = next_state\n    save_tensors(\"weights.safetensors\", p)\n    print(item(loss(p, x, y)))\n",
+          "program_sha256": "e4bf4430bf74b7857107a09e74f80fa7e59d5d9158297f9da9e27ab7a981f641",
+          "validation": {
+            "cpu": {
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "loss": 1.1995294,
+              "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+              "main_ms": 3.6262999999999996,
+              "full_process_wall_ms": 97.73479995783418
+            },
+            "cuda": {
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "loss": 1.1995294,
+              "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+              "main_ms": 60.146,
+              "full_process_wall_ms": 507.64429999981076
+            },
+            "parity": {
+              "values_compared": 132,
+              "max_abs_error": 0.0,
+              "max_fraction_of_tolerance": 0.0,
+              "atol": 0.0003,
+              "rtol": 0.003
+            }
+          },
+          "runs": [
+            {
+              "repetition": 0,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 101.01759992539883,
+              "synchronized_main_ms": 3.4596,
+              "final_loss": 1.1995294,
+              "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 3.4596,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 132,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 0,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 473.57120004016906,
+              "synchronized_main_ms": 54.9761,
+              "final_loss": 1.1995294,
+              "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 54.9761,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 132,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 1,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 468.240600079298,
+              "synchronized_main_ms": 74.0109,
+              "final_loss": 1.1995294,
+              "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 74.0109,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 132,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 1,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 220.08840006310493,
+              "synchronized_main_ms": 3.8030999999999997,
+              "final_loss": 1.1995294,
+              "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 3.8030999999999997,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 132,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 2,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 89.13460001349449,
+              "synchronized_main_ms": 3.5275,
+              "final_loss": 1.1995294,
+              "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 3.5275,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 132,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 2,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 414.97080004774034,
+              "synchronized_main_ms": 48.977,
+              "final_loss": 1.1995294,
+              "weights_sha256": "929f53e72260eb0e644f09b7c067c06cb39fcfbe6a8c6c13a9644d2d52cec242",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 48.977,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 132,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            }
+          ],
+          "summary": {
+            "cpu": {
+              "full_process_wall_ms": {
+                "median": 101.01759992539883,
+                "min": 89.13460001349449,
+                "max": 220.08840006310493,
+                "mean": 136.74686666733274,
+                "stdev": 72.42002356596922,
+                "range_over_median": 1.2963463806932594
+              },
+              "synchronized_main_ms": {
+                "median": 3.5275,
+                "min": 3.4596,
+                "max": 3.8030999999999997,
+                "mean": 3.5967333333333333,
+                "stdev": 0.18191482439134332,
+                "range_over_median": 0.0973777462792345
+              }
+            },
+            "cuda": {
+              "full_process_wall_ms": {
+                "median": 468.240600079298,
+                "min": 414.97080004774034,
+                "max": 473.57120004016906,
+                "mean": 452.26086672240245,
+                "stdev": 32.40394464314908,
+                "range_over_median": 0.12515018984364995
+              },
+              "synchronized_main_ms": {
+                "median": 54.9761,
+                "min": 48.977,
+                "max": 74.0109,
+                "mean": 59.321333333333335,
+                "stdev": 13.07037975130537,
+                "range_over_median": 0.45535969266644977
+              }
+            }
+          },
+          "cpu_over_cuda_median_ratio": {
+            "full_process_wall_ms": 0.21573866065499483,
+            "synchronized_main_ms": 0.06416424591777153
+          }
+        },
+        {
+          "configuration": {
+            "name": "medium_mlp_ce_adamw",
+            "batch": 128,
+            "features": 128,
+            "hidden": 128,
+            "classes": 16,
+            "steps": 20,
+            "optimizer": "adamw",
+            "loss": "cross_entropy",
+            "lr": 0.01
+          },
+          "program": "fn forward[B](p: (Tensor[f32, 128, 128], Tensor[f32, 128], Tensor[f32, 128, 16], Tensor[f32, 16]), x: Tensor[f32, B, 128]) -> Tensor[f32, B, 16]:\n    return tanh(x @ p[0] + p[1]) @ p[2] + p[3]\nfn loss[B](p: (Tensor[f32, 128, 128], Tensor[f32, 128], Tensor[f32, 128, 16], Tensor[f32, 16]), x: Tensor[f32, B, 128], y: Tensor[f32, B, 16]) -> Tensor[f32]:\n    return cross_entropy(forward(p, x), y)\nfn main() -> unit:\n    let x = randn(11, 128, 128) * 0.2\n    let y = tensor([[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]])\n    var p = (randn(42, 128, 128) * 0.05, zeros(128), randn(43, 128, 16) * 0.05, zeros(16))\n    var optimizer = adamw_init(p)\n    for step in range(20):\n        let (value, gradients) = value_and_grad(loss, p, x, y)\n        let (next, next_state) = adamw(p, gradients, optimizer, 0.01)\n        p = next\n        optimizer = next_state\n    save_tensors(\"weights.safetensors\", p)\n    print(item(loss(p, x, y)))\n",
+          "program_sha256": "35aebec27fdcb5319a146dca33e06aa83ef33e378726cac32439e518db28c35b",
+          "validation": {
+            "cpu": {
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "loss": 0.029102378,
+              "weights_sha256": "3369081aac3a479226f44815c7e0a65c3751e91cba4747992cbcefd058f6322c",
+              "main_ms": 29.9178,
+              "full_process_wall_ms": 129.48639993555844
+            },
+            "cuda": {
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "loss": 0.029102376,
+              "weights_sha256": "b7d4f941507c204b40d61ec0283415859b98d9408b2f7fed1fdaa7e1cbc97019",
+              "main_ms": 119.33970000000001,
+              "full_process_wall_ms": 572.2058999817818
+            },
+            "parity": {
+              "values_compared": 18576,
+              "max_abs_error": 2.0876526832580566e-05,
+              "max_fraction_of_tolerance": 0.034788528283900375,
+              "atol": 0.0003,
+              "rtol": 0.003
+            }
+          },
+          "runs": [
+            {
+              "repetition": 0,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 127.32560001313686,
+              "synchronized_main_ms": 28.4491,
+              "final_loss": 0.029102378,
+              "weights_sha256": "3369081aac3a479226f44815c7e0a65c3751e91cba4747992cbcefd058f6322c",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 28.4491,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 18576,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 0,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 616.4641999639571,
+              "synchronized_main_ms": 129.4235,
+              "final_loss": 0.029102376,
+              "weights_sha256": "b7d4f941507c204b40d61ec0283415859b98d9408b2f7fed1fdaa7e1cbc97019",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 129.4235,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 18576,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 1,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 570.7094999961555,
+              "synchronized_main_ms": 168.9555,
+              "final_loss": 0.029102376,
+              "weights_sha256": "b7d4f941507c204b40d61ec0283415859b98d9408b2f7fed1fdaa7e1cbc97019",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 168.9555,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 18576,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 1,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 268.1563999503851,
+              "synchronized_main_ms": 34.3129,
+              "final_loss": 0.029102378,
+              "weights_sha256": "3369081aac3a479226f44815c7e0a65c3751e91cba4747992cbcefd058f6322c",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 34.3129,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 18576,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 2,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 127.0305000944063,
+              "synchronized_main_ms": 28.8396,
+              "final_loss": 0.029102378,
+              "weights_sha256": "3369081aac3a479226f44815c7e0a65c3751e91cba4747992cbcefd058f6322c",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 28.8396,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 18576,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 2,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 484.9029000615701,
+              "synchronized_main_ms": 114.1117,
+              "final_loss": 0.029102376,
+              "weights_sha256": "b7d4f941507c204b40d61ec0283415859b98d9408b2f7fed1fdaa7e1cbc97019",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 114.1117,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 18576,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            }
+          ],
+          "summary": {
+            "cpu": {
+              "full_process_wall_ms": {
+                "median": 127.32560001313686,
+                "min": 127.0305000944063,
+                "max": 268.1563999503851,
+                "mean": 174.17083335264275,
+                "stdev": 81.39402200109357,
+                "range_over_median": 1.1083859007255263
+              },
+              "synchronized_main_ms": {
+                "median": 28.8396,
+                "min": 28.4491,
+                "max": 34.3129,
+                "mean": 30.53386666666667,
+                "stdev": 3.2785579548535244,
+                "range_over_median": 0.203324595348063
+              }
+            },
+            "cuda": {
+              "full_process_wall_ms": {
+                "median": 570.7094999961555,
+                "min": 484.9029000615701,
+                "max": 616.4641999639571,
+                "mean": 557.3588666738942,
+                "stdev": 66.78902204389996,
+                "range_over_median": 0.2305223584034841
+              },
+              "synchronized_main_ms": {
+                "median": 129.4235,
+                "min": 114.1117,
+                "max": 168.9555,
+                "mean": 137.49689999999998,
+                "stdev": 28.29921271484421,
+                "range_over_median": 0.4237545731648426
+              }
+            }
+          },
+          "cpu_over_cuda_median_ratio": {
+            "full_process_wall_ms": 0.22310054417176264,
+            "synchronized_main_ms": 0.2228312478027561
+          }
+        },
+        {
+          "configuration": {
+            "name": "heavier_matmul_mse_sgd",
+            "batch": 256,
+            "features": 512,
+            "classes": 256,
+            "steps": 12,
+            "optimizer": "sgd",
+            "loss": "mse",
+            "lr": 0.03
+          },
+          "program": "fn forward[B](p: (Tensor[f32, 512, 256], Tensor[f32, 256]), x: Tensor[f32, B, 512]) -> Tensor[f32, B, 256]:\n    return x @ p[0] + p[1]\nfn loss[B](p: (Tensor[f32, 512, 256], Tensor[f32, 256]), x: Tensor[f32, B, 512], y: Tensor[f32, B, 256]) -> Tensor[f32]:\n    return mse(forward(p, x), y)\nfn main() -> unit:\n    let x = randn(11, 256, 512) * 0.2\n    let y = randn(12, 256, 256) * 0.2\n    var p = (randn(42, 512, 256) * 0.05, zeros(256))\n    for step in range(12):\n        let (value, gradients) = value_and_grad(loss, p, x, y)\n        p = sgd(p, gradients, 0.03)\n    save_tensors(\"weights.safetensors\", p)\n    print(item(loss(p, x, y)))\n",
+          "program_sha256": "6d97d1723feefb296f3fa34d97821e7da12f3adfece9e2cbeee94e835819af70",
+          "validation": {
+            "cpu": {
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "loss": 0.09129879,
+              "weights_sha256": "e5e979da5d74be8f05d2f4dbb78dcb961a6a58162093c768ea3211cd06ac217e",
+              "main_ms": 68.5076,
+              "full_process_wall_ms": 168.58200007118285
+            },
+            "cuda": {
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "loss": 0.09129879,
+              "weights_sha256": "04babc9e7449194f3935fa3293a57013f663fd2a1bf071e60e0608dbe348ee25",
+              "main_ms": 41.4727,
+              "full_process_wall_ms": 456.94959990214556
+            },
+            "parity": {
+              "values_compared": 131328,
+              "max_abs_error": 7.450580596923828e-09,
+              "max_fraction_of_tolerance": 1.5268306033235707e-05,
+              "atol": 0.0003,
+              "rtol": 0.003
+            }
+          },
+          "runs": [
+            {
+              "repetition": 0,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 181.08180002309382,
+              "synchronized_main_ms": 68.7874,
+              "final_loss": 0.09129879,
+              "weights_sha256": "e5e979da5d74be8f05d2f4dbb78dcb961a6a58162093c768ea3211cd06ac217e",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 68.7874,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 131328,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 0,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 412.53620001953095,
+              "synchronized_main_ms": 36.7515,
+              "final_loss": 0.09129879,
+              "weights_sha256": "04babc9e7449194f3935fa3293a57013f663fd2a1bf071e60e0608dbe348ee25",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 36.7515,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 131328,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 1,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 425.89850001968443,
+              "synchronized_main_ms": 36.3355,
+              "final_loss": 0.09129879,
+              "weights_sha256": "04babc9e7449194f3935fa3293a57013f663fd2a1bf071e60e0608dbe348ee25",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 36.3355,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 131328,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 1,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 176.5605000546202,
+              "synchronized_main_ms": 76.64659999999999,
+              "final_loss": 0.09129879,
+              "weights_sha256": "e5e979da5d74be8f05d2f4dbb78dcb961a6a58162093c768ea3211cd06ac217e",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 76.64659999999999,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 131328,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 2,
+              "pair_position": 0,
+              "device": {
+                "backend": "candle-cpu",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": null,
+                "requested": "cpu",
+                "selected": "cpu"
+              },
+              "full_process_wall_ms": 156.97949996683747,
+              "synchronized_main_ms": 70.0715,
+              "final_loss": 0.09129879,
+              "weights_sha256": "e5e979da5d74be8f05d2f4dbb78dcb961a6a58162093c768ea3211cd06ac217e",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+                  "error_fallback": false,
+                  "full_gpu_execution": false,
+                  "matmul_backward_execution": "cpu",
+                  "matmul_execution": "cpu",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cpu",
+                  "other_operations_execution": "cpu",
+                  "schema_version": 1,
+                  "tensor_storage": "cpu"
+                },
+                "device": {
+                  "backend": "candle-cpu",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": null,
+                  "requested": "cpu",
+                  "selected": "cpu"
+                },
+                "elapsed_ms": 70.0715,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 131328,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            },
+            {
+              "repetition": 2,
+              "pair_position": 1,
+              "device": {
+                "backend": "candle-cuda",
+                "cuda_compiled": true,
+                "fallback_reason": null,
+                "ordinal": 0,
+                "requested": "cuda:0",
+                "selected": "cuda"
+              },
+              "full_process_wall_ms": 420.7075999584049,
+              "synchronized_main_ms": 40.578700000000005,
+              "final_loss": 0.09129879,
+              "weights_sha256": "04babc9e7449194f3935fa3293a57013f663fd2a1bf071e60e0608dbe348ee25",
+              "execution_report": {
+                "backend_stats": {
+                  "gpu_matmul_dispatches": 0,
+                  "host_download_bytes": 0,
+                  "host_upload_bytes": 0
+                },
+                "capabilities": {
+                  "adapter": null,
+                  "bf16_matmul": "unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \"named symbol not found\"))",
+                  "error_fallback": false,
+                  "full_gpu_execution": true,
+                  "matmul_backward_execution": "cuda",
+                  "matmul_execution": "cuda",
+                  "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+                  "optimizer_execution": "cuda",
+                  "other_operations_execution": "cuda",
+                  "schema_version": 1,
+                  "tensor_storage": "cuda"
+                },
+                "device": {
+                  "backend": "candle-cuda",
+                  "cuda_compiled": true,
+                  "fallback_reason": null,
+                  "ordinal": 0,
+                  "requested": "cuda:0",
+                  "selected": "cuda"
+                },
+                "elapsed_ms": 40.578700000000005,
+                "limits": {
+                  "max_matmul_work": 100000000000,
+                  "max_steps": 10000000,
+                  "max_tensor_elements": 4194304,
+                  "max_total_elements": 2000000000
+                },
+                "message_type": "execution_report",
+                "schema_version": 1,
+                "status": "success",
+                "synchronized": true,
+                "timing_scope": "synchronized_main_execution_excluding_device_initialization"
+              },
+              "validation_parity": {
+                "values_compared": 131328,
+                "max_abs_error": 0.0,
+                "max_fraction_of_tolerance": 0.0,
+                "atol": 0.0003,
+                "rtol": 0.003
+              }
+            }
+          ],
+          "summary": {
+            "cpu": {
+              "full_process_wall_ms": {
+                "median": 176.5605000546202,
+                "min": 156.97949996683747,
+                "max": 181.08180002309382,
+                "mean": 171.5406000148505,
+                "stdev": 12.811313918073107,
+                "range_over_median": 0.13651014835594677
+              },
+              "synchronized_main_ms": {
+                "median": 70.0715,
+                "min": 68.7874,
+                "max": 76.64659999999999,
+                "mean": 71.83516666666667,
+                "stdev": 4.215998842899898,
+                "range_over_median": 0.11215972256908996
+              }
+            },
+            "cuda": {
+              "full_process_wall_ms": {
+                "median": 420.7075999584049,
+                "min": 412.53620001953095,
+                "max": 425.89850001968443,
+                "mean": 419.7140999992068,
+                "stdev": 6.736322954715018,
+                "range_over_median": 0.031761489456036934
+              },
+              "synchronized_main_ms": {
+                "median": 36.7515,
+                "min": 36.3355,
+                "max": 40.578700000000005,
+                "mean": 37.88856666666667,
+                "stdev": 2.3389905971023786,
+                "range_over_median": 0.11545651197910294
+              }
+            }
+          },
+          "cpu_over_cuda_median_ratio": {
+            "full_process_wall_ms": 0.41967509042402995,
+            "synchronized_main_ms": 1.9066296613743656
+          }
+        }
+      ]
+    },
+    "test_counts_overlap": true
+  },
+  "limits": [
+    "Native BF16 graph acceptance success branch requires compatible CUDA hardware/build and was not exercised on sm_75.",
+    "LM publication preflight applies to config.precision=bf16-rounded. A BF16 builtin manually inserted into an F32-configured source is rejected by the runtime at its operation.",
+    "Small deterministic correctness fixtures and three synthetic training workloads do not establish large-model quality, VRAM fit or sustained stability.",
+    "Windows retry is bounded; persistent locks remain errors and preserve previous weights.",
+    "No commit, push, system driver update or global environment modification was performed."
+  ],
+  "initial_check_repairs": [
+    "Borrow the diagnostic span in the CUDA-only regression test, then repeat hardware compilation and tests.",
+    "Use the equivalent fixed-size as_chunks_mut API required by Rust 1.99 strict Clippy, then rebuild and repeat final validation."
+  ],
+  "evidence_directory": "research/results/cuda-hardening-20261116",
+  "evidence": [
+    {
+      "path": "research/results/cuda-hardening-20261116/accumulation.json",
+      "sha256": "c2b25cfa2aebc151bccd3691f23b2e5c69265fecd65b718796199bd4fbe7001a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/accumulation.log",
+      "sha256": "180c8b7952b5070e809735ca26f9976985cfffa0f3de00251f728a555784d6d1"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/bf16-gate-controlflow-syntax.json",
+      "sha256": "11b81b3837528da32645f45b36daf3f39e1228d6ca9229b20d725acf94e29003"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cpu-clippy.log",
+      "sha256": "329cfd2f9e4da5f22cdc8f79db1babbed2485db07b07ef7aa7c9f1bbde2dce87"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cpu-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cpu-lm-extensions.log",
+      "sha256": "923a8ec49ac2271025118d7956a1c924ddda9e7a2259919181c09b52e5bb480f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cpu-summary.json",
+      "sha256": "b50342fcc22452f8ba2e81d7c61dec7b9f95eae90465ee1d06feeadb16a13350"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cpu-wgpu-backend-tests.log",
+      "sha256": "8d04a980dc5d3269879f74506a1aa203997321bfc82c2571c092bb49eac544ef"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cpu-workspace-tests.log",
+      "sha256": "2f65821b7272f14d991ab8fb74934e6c46b1838d5514f59bd0b52921541e2c5f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cuda-build.log",
+      "sha256": "67cc8659c11cac55ec4ccc7fcb82e1ea1d77acac9ab6ea9bed70d40979cd2809"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cuda-clippy.log",
+      "sha256": "2bb1175bfdd75c1fcf7730d721eeab35a6097719c69fa4ef3893c7175f703a5f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/cuda_env_command.py",
+      "sha256": "61c9f8e0c886fff7bb2538cae97f89edf1d90109593c8c4f2f32b611876d2fee"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/driver.log",
+      "sha256": "eb78ee317bd32442aa6807fd956bc44e04951e0e7ed7e81e0eacd3928e3539f6"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/initial-checks/cpu-clippy.log",
+      "sha256": "d6b9bde80be1834ec53b2e05917df4121ab54c5f38692ac0118644db086b0b08"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/initial-checks/cuda-clippy.log",
+      "sha256": "d6b9bde80be1834ec53b2e05917df4121ab54c5f38692ac0118644db086b0b08"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/initial-checks/initial-runtime-compile-error.log",
+      "sha256": "f80ee16f8f025abcfc5accab2f6b6eb47b7f3c78038af8752356623b96950ef4"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/initial-checks/initial-validation-summary.json",
+      "sha256": "674fc720a18e8b5296826a1d27cb10601361f3ab575dc7e11f1e102aedc9a931"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/001.json",
+      "sha256": "0a22a7e063b70a93ec0791d04e42c52dace89719582edad0e09cd5ba87748e21"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/002.json",
+      "sha256": "339a3dc2e768bd1746acca778b7582bb2b408dfb5de91562fbb1419ab34e76f0"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/003.json",
+      "sha256": "845235b26d6046ab5e4154213f4f0dded4e19c7ad0ef8708d8bd3068a3850b0b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/004.json",
+      "sha256": "610acab50693ceb15c01c508397101fcb90212963d5636b87640b86cffefb6ee"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/005.json",
+      "sha256": "d91a5f4f0da26993cbcb64e997759e9e6d95633bb70e0d35639a5d987a10eb82"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/006.json",
+      "sha256": "e5f17f5cba2f1620ffc589f45a49a74655ed613fa8fd9587669402b7de1e5178"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/007.json",
+      "sha256": "edabdea5f408641a16eb25562e0ad1bd4a860a6bc7fa5fd418ede8a5ec103281"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/008.json",
+      "sha256": "dd03cee00fddb0967a122e448ed343e65cb5f3cfb58ed3329028218690981c79"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/009.json",
+      "sha256": "e205dedce1f8b74b5e4e7e83b6bb7f7b268edfa1f782b05f7e71905540dfd111"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/010.json",
+      "sha256": "bedccb7ec176711d77bac54e04b439e37454099b4c40c7561944258efd33ff1a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/011.json",
+      "sha256": "4fe9a2c5c51c9ba76288c2c2169bffbdb6bd6a5aa3175abb4abc242b75471cb6"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/012.json",
+      "sha256": "cc5b8a0ed64fe1330a8f04c85766184f4c479cbd3f0402f8a02bf40ddbddca1a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/013.json",
+      "sha256": "ce2390538406fdbd3ca63a9a45e1a1d0fa6f5187d3857a1733e9d04913ad8416"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/014.json",
+      "sha256": "1a84af1b32d13dfdafa21e8fbe712a0abfb57a356f18f426b42922759da0312c"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/015.json",
+      "sha256": "357be44110038bb58c788ffa003b54cab2a21f3d861f9b0827ba7ef1dec15b2e"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/016.json",
+      "sha256": "8a8768899f65334d30316e4387411a32d799873742d8ef1293cdd0acf233ed5f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/017.json",
+      "sha256": "9a5def881022ea6ef15010e7d6b358019f000db0735365b5e4c9272e49ccd913"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/018.json",
+      "sha256": "7c2bdd226cd89860a3d3e58086ea646693887eae1f975d58cf50933e814c1f3a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/019.json",
+      "sha256": "8b2d5aa795b4723efda5bf9902a8b1cca03f0b4a7768d4636885a224d6910ef0"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/020.json",
+      "sha256": "96443e2373163da020c8b94e152443fe2a61cb3e24c312b486e0e8fc46b5a102"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/021.json",
+      "sha256": "e5cbea2815df65eb5006988e8944719e04c345db54d95540026dd579db845f39"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/022.json",
+      "sha256": "2b8562bb40302276f578014b1c19dd508a98c02a89930d38314285387cdc3aef"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/023.json",
+      "sha256": "d0f9d692ebcc4b17959752d32ea3805c77a0e284e7e2092cf536346631d031e6"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/024.json",
+      "sha256": "054af6f7d703de3bd82fb36e93650322e25e3eac72cac90f56ad3845cea0444e"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/025.json",
+      "sha256": "bfc0977ec6b3ff35c5c0d1bb3b1d24d5637f0fda51f6d263556869c21d2c315d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/026.json",
+      "sha256": "c43d40ea4625c19e5a9b925215d237869c83fbc522d1aca0201b4181beb18c1a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/027.json",
+      "sha256": "5decfd24ef8ef7e6473da6feb80795aa2e51ac737eb882d117ab9617d4f24f7f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/028.json",
+      "sha256": "b87b8fa748662bac8aee2f337d43fc0b2820683ef671c23816e5cad355dd2d56"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/029.json",
+      "sha256": "e413455b068748463e95baf8e2211e470a4c59bb421d35aa0aecd2728956ecd2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/030.json",
+      "sha256": "55500c07823f7db5ad0d68583d70cc1cdeae74a18880e785bc46b15f997d45e5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/031.json",
+      "sha256": "15cbc3d0e347cb838cf980736f27009a0fe3dde0961589ccb0c15b300ddf4026"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/032.json",
+      "sha256": "43ca4ffdbad026178ef3bd9468edae1b49c6d3564583dfe22fd9fe06788d4989"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/033.json",
+      "sha256": "24e9bc5b54b8db7bed5e186f6798b51d02cbf8cb9d2eeac3b985d986a6fe4f43"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/034.json",
+      "sha256": "20942e783fe3ff669f7b6f77f0fb6ead955039398d60e1fe352496fd5977a522"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/035.json",
+      "sha256": "bf9dfe8122951bf2ee67ebb6ad8d44f655cec2d220c961f6f6d3f5ece1db1697"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/036.json",
+      "sha256": "b8c20371a7cfe6f428e9dd41a8e686f42521395c3c095bb55889cec747580fef"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/037.json",
+      "sha256": "b074545a867863a77b679c595d0153e404080fd71d1fc758f46b6acb1f6f1ced"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/038.json",
+      "sha256": "69b72355850cd6503f6c5f15bb314a4d158dc3bc4fe8f73da5971b7a1a18451a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/039.json",
+      "sha256": "4a92120f844a86bdb733885615fd6fcbf51ea117bed5494b467eb3d360ccbee2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/040.json",
+      "sha256": "208cc9f613f43709ad71259698dc66d3e5004db4b9d755274ed520b7942d297f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/041.json",
+      "sha256": "4d1693725891991713786e64c0e9ce0031600350010bed8d3d674f2f60fda898"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/042.json",
+      "sha256": "e9c68230453c515ca068403ff58d38d0956803b4a2ab9e99483fb8ea388d1622"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/043.json",
+      "sha256": "dc84bbcfe0657f89757cda093636815bc6a521545c7cb5ee9fd90819443da3f4"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/044.json",
+      "sha256": "c399357651fc1c55dbb79bb350f927a376d06a40dbd888c1ab7b31a4a0d2d357"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/045.json",
+      "sha256": "a869f4633334c010b97ccdc2b398cff10bb29b147d23af2d901be718f7239bc0"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/046.json",
+      "sha256": "eec05905cb6a856c4529c7dcd2495555486655691e17fc63395e83335f332039"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/047.json",
+      "sha256": "d209dd4a5253eac07d03f19508ebae471fe95abae8a86d31e9c4799debc5a893"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/048.json",
+      "sha256": "3605cae10b9884ab7609d5586a2ad38aec551f9767012803e7fb5258e278d49a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/049.json",
+      "sha256": "823628389d1a452c37d72ad798295fb7da2a28a1783e89d0b58d0d77069bd812"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/050.json",
+      "sha256": "78a2290da5d5570cfae260406746e76edb513d035d320d137620cc786f81b73a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/051.json",
+      "sha256": "b0cce664b43c5ba272a8bc19b1d9604e653caa0c612dc51373dbe94a6abad5f5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/052.json",
+      "sha256": "991301250d326709b47839150578efbb30eb2dddc9b2b5e9031c40cbb75a8121"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/053.json",
+      "sha256": "5a114c43c1f468f89b5a0d05527c0a5ed7785094af324dba5b4b026e26bb1d80"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/054.json",
+      "sha256": "9d679b26ba82d5715621b19c636360b70a3514358315ed92301e89b82bb63980"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/055.json",
+      "sha256": "72f0882c083667c4b11192625b4a37a33d427e2d262b9d6dbad2688178e1d444"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/056.json",
+      "sha256": "68903b6428b62910484b47b78747ce30a2eefd3afe62842d92e2bdeb1b5715b1"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/057.json",
+      "sha256": "e682a3eb84eb048ff1424cfcc79bbf86652eb8dd0cdb668154e33e89e6f8fd9a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/058.json",
+      "sha256": "75ca24310edca83b22c3516c7dd2cc2fb914d40b3ff4ce3d761d63c495adb3ed"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/059.json",
+      "sha256": "92b6ab66f335cc243b7ef785f059d1c2a796ecc129a47bd10545741b70b5bf10"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/060.json",
+      "sha256": "53bfe03d59fe0a7a5fbd1250b7dad7d0bbb0463ff20fac70d8eba1af8714a60b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/061.json",
+      "sha256": "eb7cd7a45aee8fe96adb61d8efd1cbcd9d5d34e437c46fd9f2c1a62c322e0eb6"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/062.json",
+      "sha256": "ae3e2e7e745c3bb3b8c74cdb1757b9b6aca871a9a3add6dac2f8d36804edd555"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/063.json",
+      "sha256": "987ad17fb65baa1b89940a3b7331854a1704b376d60cfe3cc170f9e12a01c6d3"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/064.json",
+      "sha256": "2d4f1f082f48041ebeabf80a4662a1720a741ead0c28ea209d578146e86749c1"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/065.json",
+      "sha256": "c6063558ffd58e036c6927163fba7e2a1187e6520d9311df5b4a5f0c112f46e8"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/066.json",
+      "sha256": "d7d08c4f2cc03874f12b5b4b7091928f223b61146a5b7ec206ec0c6c002cba71"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/067.json",
+      "sha256": "1387a3bf218ff9618dcf96bacecee5c43b72786001a6d0a49806058ef19a282f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/068.json",
+      "sha256": "559dfb71f406691d524cb6e4a37d28cff1dda6d39815f0307ee656e3dced505d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/069.json",
+      "sha256": "5fa40ce2de80e5ee99fbe3805f7b69c089054a8e50ea0d4d1b4061b4f2ca29f7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/070.json",
+      "sha256": "61043d9f0073d105e259b9cbc245fd44a9c9585aadb86d9207698e10baed87dd"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/071.json",
+      "sha256": "550e492b3aeac14e5c66aa0241e1498899b8ac32bb69229be90f6a0f7fc396f5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/072.json",
+      "sha256": "a8fcd652adb7bbeabf5bd757c20c95f0e8e5e9c4a9dcfa5261ea3deecd27cb9b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/073.json",
+      "sha256": "07c0c24aee193f6ec63c16c01579819f0790016dad1eea6a370448262b0fb991"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/074.json",
+      "sha256": "e68c86670cb27473cfa924aefaec148f13df433c13299dfe9fe9c963abc572ca"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/075.json",
+      "sha256": "b63fb6b763865bd1ad7e00f58a84bc0246d0f58cc3a9f593f8c652c49c298ca9"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/076.json",
+      "sha256": "b037964ad13f29b9836d08d94d577a2034ec5f95c1ed9373f072e151095416cf"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-artifacts/commands/077.json",
+      "sha256": "980093ebd068e5a94522ecb843873a02a8f2ca908ef54498b6ac926fbece728b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/001.json",
+      "sha256": "d71fca61c5ebc8554b33c2e8b1441dc4088cbe8403477fef51fe0b2dce93215a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/002.json",
+      "sha256": "e94f6fa2a9a333ae0de76c633fbd6950f1bd8239bf7c6621bfffa23d73c83e64"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/003.json",
+      "sha256": "bac192afc9818b0d8e936138f81970396a4a02f61f47d09e29a243cc4336649e"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/004.json",
+      "sha256": "5f72e0d7ff5850b9255b289e3c9cc9b77abaa1c1ab6a473604de0b512e61d87f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/005.json",
+      "sha256": "55a0c660490e4e284d55b617a26c3f173596aed8bd4a54ab52e4dcccdf865a25"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/006.json",
+      "sha256": "b5e59917bec6b0c09ad451e4810488be7b91d636af004109a579b0845f44d716"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/007.json",
+      "sha256": "3127cee766de660f84969f8c5e30dbc2f5d434f7a005f778e316f7aa21f2845e"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/008.json",
+      "sha256": "26feefc6b8800c2c0a0e77b964d5f38759363bb676c94668fcada1b03337f999"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/009.json",
+      "sha256": "95aa0cf79be3b83aa00c8676cafe196886b2f1d526e51bd652f93ce837c0e5fd"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/010.json",
+      "sha256": "1653d9d39c634e47673b70f76b8aca00f4d5a0a1975b6d49f91f08a50376fcac"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/011.json",
+      "sha256": "562d6efabdc84e34e3a95a74f4ea020f14e8f526fbd2c17e6552ea830426b2d1"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/012.json",
+      "sha256": "b17e18548d859442aa3b96957d3aea136574c448329b920fa43016ab4b7ddae4"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/013.json",
+      "sha256": "063bbd260f44dd90b2666d06dfefa3e86c9d38daa5d99b9c0082ad10da4325f1"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/014.json",
+      "sha256": "e4c568c053f3fb8bc35ef3549a13e9390a025116ef981b1371cf507240f476bb"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/015.json",
+      "sha256": "9add6b4eb787ea2e10a74b121258e90817cb788047929dacfa34ac422a94d4f1"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/016.json",
+      "sha256": "b3bca3ebc420e625bde9e2159c75dfea16698655e33c320902c3666526cb3118"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/017.json",
+      "sha256": "1278f37a6c204f7253a0e6a6b2d23255cfaf9b91a58cd4c8ac5739c8de905860"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/018.json",
+      "sha256": "d3c9e913f604c801092fc9a7a3e4422415d415361e0ff02c17677a05b854fdee"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/019.json",
+      "sha256": "8d5b146138730d7c374001ccc4b03b8c85bee4de82d1b50c00bfa5eee2643608"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/020.json",
+      "sha256": "50ce4cda725f2f0ecca16df4b4512a36ecd045e3b334284eabbc0b7e53348084"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/021.json",
+      "sha256": "6e71110877537c1ed5965884893fba22419a736460f7cd003c19ee21984dffc7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/022.json",
+      "sha256": "35bd865b532ae2a53fcfc0e0ed5c55e20d63a787a4ed52459b42756f3f346e4a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/023.json",
+      "sha256": "fe6fb886f01b180bb0b9e49124444b9b41ff70aa681675598d6c894ebd865351"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/024.json",
+      "sha256": "020aae4737ae4a121aee30b7786d32d308f4c716f3c0f67cff0c775ed286cde7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/025.json",
+      "sha256": "4a441c431b2055956838030014367a87e8e53f42b08caf188a09b863de12d733"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/026.json",
+      "sha256": "e6d3142d0b76d625b454f0c16a3a31b3a060434f6c6149cd0fbf0b633c62d0f2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/027.json",
+      "sha256": "bfc145611960fadbc1639c192cbfefd541c1c0cd832891205a6536410f788bf6"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/028.json",
+      "sha256": "0a0ad0034ae291f7eb85903da6231b36549b7c23bbac503bb1353b72d77835d7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/029.json",
+      "sha256": "052f1c41c4bd0b8403596e8a8fe2b5a27e60aac26c3dc6e4b1f765f47aca171f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/030.json",
+      "sha256": "b86d777c2502bad8ba92daed53eb2f8995dcb13ce9db2e312ff7c2b92ec44d9b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/031.json",
+      "sha256": "8baa23411d54ea4a6e7b240511c529f99e0226ed41b8a94eec2504310adbfc90"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/032.json",
+      "sha256": "8291c7caaa6fd834b45745ba02e3dc58e34437f4f609e364a8e76f9b724cad51"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/033.json",
+      "sha256": "93c8458f97db74d0c26815edb36da5e4b70399cddd6f07cafc0b33c9beadc84b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/034.json",
+      "sha256": "18c5714d6b1d520ee5fc816dfcee1aa1c4d63f3ac3413b1e93459623c92a5919"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/035.json",
+      "sha256": "bd013d97533195129f89e05aaa022353bb7b81d43f75d9209c129a685a0279f7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/036.json",
+      "sha256": "eabb6535cc4ca0248c5bc28112aa0f3793ff948b33c2e73cae51c866e2912bf5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/037.json",
+      "sha256": "62ac2aee367217a49e6b4ea9002900c70788e4a05c6cad6efa11c0d1f5c4816d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/038.json",
+      "sha256": "5eadd52d6d5611f40e4bf8652dde731c7a8a6b1dc5b230dc88f6ca50dc9590b4"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/039.json",
+      "sha256": "0f0b8114a0feba56992e1d48a91628f120064abfb4023c975864b9ab160ac095"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/040.json",
+      "sha256": "22095def0830ef663eb5f60f078a9de509dd1713ef440f6cf089abebdb248864"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/041.json",
+      "sha256": "fc4d86ebd13b1ebb02d856e4bb7ee4fc7cd95c4eaefade7d41ea9ebf0c348fd7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/042.json",
+      "sha256": "e2554de03a3218c4556b159a43d30f38c19e71ea5ae42313541e539359183376"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/043.json",
+      "sha256": "16c85947d1c7df7b2aa6b6af2fd12f481193e1f8c34fc8ab04fb16d39473d4bd"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/044.json",
+      "sha256": "28798682ff2dee8c1a466a7d065e621fb2ef72cc537be83809aaf5d1c4a6f408"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/045.json",
+      "sha256": "7eaa444fc451d9a5564e6bb7bc83496b9a145bf2b0a85d2ad486f51c1fcf2a84"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/046.json",
+      "sha256": "8ef03ac1284eb3337a73ee19b17a2936e4bc94b45b816566e03f0433387ad8ac"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/047.json",
+      "sha256": "0ec41598ba946b1198c82fddb0e2ae9d540ecde0e129953a78b15b3504d4a133"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/048.json",
+      "sha256": "cace2c3c1bbd212773f2455477087474c00b18fbcba0e0be9f4f3141e8ba30b5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/049.json",
+      "sha256": "5287251cd2a5c8c6335e59702c26e6371a9939729d1cb1043990a7bec2c33dfb"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/050.json",
+      "sha256": "1f9373890630bf3259ff6b933ff978539a9980214ed1e6771929bca3647008ab"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/051.json",
+      "sha256": "1bec3e9a0822cd8f51a5f026edf98b8d221851b569f6e33b2ed259af78c566ec"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/052.json",
+      "sha256": "81fee75f349ee84a91f941a46bf8fc2f1fcb9bd3d9ab3305e2cc5ed8bdc816fe"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/053.json",
+      "sha256": "a9a78d6ba5effbe87b3ce63e1f52491e90b42250cff4ee6679b789f2e8a6dfbe"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/054.json",
+      "sha256": "cb22c478c467adef1c4ef58ecdf91a0df63b9d26485b99c7c019f1d04dc7f88b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/055.json",
+      "sha256": "924f386f14a043f0791e4c4c22677fa39884db716890cb1bcdce1a41977ab99f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/056.json",
+      "sha256": "de4029ee4540ddaea4d302a15f55be06ef211fafa196d5e115467c6e4861020f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/057.json",
+      "sha256": "c787e787f67bcd7464ce0215022db7837932389dd8cd4fdbbe1e6ac6cb168856"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/058.json",
+      "sha256": "a3ea273f6376234cee8329b366b41d10808fd9957ba3bc1015a3f494e3a56d15"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/059.json",
+      "sha256": "d6e3f188ff0c85aa2c7fecd3dc231d45c480e31809ef5288d9d969b852d2ec31"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/060.json",
+      "sha256": "bf710a0f324331f7ecf16e05d05d9fd4e92465580e026c2f4c064de2e81f6950"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/061.json",
+      "sha256": "c4131bb8e9e1f01452f957f7af0f7e5f2e2af95036bbf3f3b73c3a8fda3fb323"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/062.json",
+      "sha256": "a0e84dfc7380b3dd11069e8101e8399e80639fc6eacd8d5fef5fae9c087d54a4"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/063.json",
+      "sha256": "ce4f4a09be8c57119e22e38f77bcba70dc6c397493f4d615eec54d908591636d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/064.json",
+      "sha256": "ba000931fe796e6f38fae8ac540d2f49ee207c2eebe9736d76a12462c1a88077"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/065.json",
+      "sha256": "494f2ef5242c8c38283e85d51f6c3e3b3e9c7061977d98b817607eaf120265ff"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/066.json",
+      "sha256": "12c24948bd6c8551a047dfd5839eae6201e8c02be09e9bf6c0ba3fffae0f28f6"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/067.json",
+      "sha256": "1977416c29881d929bf9e628c868dc8283e0eed021d0ee8817298bb450600f6e"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/068.json",
+      "sha256": "86b337715f4b8c520e013b6cd323167e2979533d92eac2ae45571848a73c7f42"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/069.json",
+      "sha256": "1e03612f836bb527f078ddef71658be9b18e87cce2022e5ed58d6256f153c23f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/070.json",
+      "sha256": "5499e4e8aafd083de180ebc85f4821693dc55f25e0de8d690363ee886dd7082d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/071.json",
+      "sha256": "d8a450177b3ab498f08a343770135924401ceb5d63ac380fff975a535fb2985a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/072.json",
+      "sha256": "57ec738ca330312c0063c18ff12b8b981c795ba0082be152b346f4abcba983d3"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/073.json",
+      "sha256": "5eb6e3db154c0437291c0566228aac3df4c76ac829d2a1bf49b56b8a2f92ae78"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/074.json",
+      "sha256": "a2b2105621595e268821110ed27498509c900d004122d86a65f2016390f48d3d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/075.json",
+      "sha256": "caeb9f969f25924139e687d6622b817ea25db480462a71e672bf2f1b0a555ba2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/076.json",
+      "sha256": "29527b31ff9aa4d9917621b1a342e8f326c792ca32df654874872b3a445b26d5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/077.json",
+      "sha256": "1dd740b617c3323b573edf3ae8806e578eba40405bd8f0ade304291910cd6789"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/078.json",
+      "sha256": "e21cc669fb9bc5a3f92ef8114d1203e88b4721faa44d39881816176fc686887f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/079.json",
+      "sha256": "1193230edbc0dbb17d01f4ac20ff96b08dc1e38a9e8f3d847c78fea283abdab9"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/080.json",
+      "sha256": "e798a8f91acdd2e07b9bf44fe5f55bdb2d30db998125787b7ff489dae2f90e1f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/081.json",
+      "sha256": "66910e78d04d70b0f2dc2516128be1db28cbd2854a6ef1ece4bb6e06023a9537"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/082.json",
+      "sha256": "e396555ba4d1fd0a00e95c70c1c2308554395a41aece51e0c467e34537904114"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/083.json",
+      "sha256": "15d638face5f220a655d54f6fde47f508ecfeb5da55f80dca9b592925a3cce38"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/084.json",
+      "sha256": "0df69037c1a4ba9e3f3eb29c916a8a0d96468985c72c3f8545f645bee26d45d5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/085.json",
+      "sha256": "566cd2ad654d0ba8356b6e8389226ae0c27c2120e4eb2f424d56822dd29fb34f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu-artifacts/commands/086.json",
+      "sha256": "79f43222351e4b6337c0ca7c4796965345dd7681e62bba57e12667765617f450"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-cpu.json",
+      "sha256": "6da0fd5ba47dabf72e4a472da80d0df6b9616fb91d5a381acbb732d5c8d2f7d7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/001.json",
+      "sha256": "8d44f1dfc6b1de3b7000cfd10d88617b8caebc12c46fd892318d764d8aee612b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/002.json",
+      "sha256": "dbb61e8442f98ebc776eb48485192872b9d66ee97270489b4d797b4ba02b110c"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/003.json",
+      "sha256": "4bebb095e53c55c71b4a66a379dac4caed916f3a984dd2cd8e1469cae0153552"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/004.json",
+      "sha256": "84a05298f515efe4278db79e42baffd679fe79115be90948287dc84241ec31c2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/005.json",
+      "sha256": "613f17c1c32370f7a5419268b467b08f155e238d110146816fec5e32398500c7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/006.json",
+      "sha256": "63ab93786812137b89815f82a24249cf6e5f19287bc9230751cce5ac5b745acb"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/007.json",
+      "sha256": "e5a42d2077a85eeb1a0a622f17b58bb1c62fbf080736a69ce68a15238bf8750f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/008.json",
+      "sha256": "cf4bdbccaa290c0cc0da56b46aec6cdbd3336cb693df0a1ff64d012a6d4b3069"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/009.json",
+      "sha256": "a201e3bf54aa87107e5188fa89260f9c80c5efb3d3eefd7ab41c7a3b2d6e8475"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/010.json",
+      "sha256": "822b30e038c65463806e68b4c5dfb3f4161c45993b54b674f07233491d4705df"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/011.json",
+      "sha256": "56e8865974384d676bbe18853b76a82cf8e0d59071e1be97f562af68ffdca2e5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/012.json",
+      "sha256": "0b0cfe0d11b394092038574d213f361ca357c09fd610a162720bc4fab4a9387f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/013.json",
+      "sha256": "9f92d2211a1657cd97f08dcccbc6a2e632aeac985a68be459fa37f6f77ec1b45"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/014.json",
+      "sha256": "ad146b17168331493842a0d9df38903284f531cbb0e454f11f2017bd4072f42b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/015.json",
+      "sha256": "def65ee674bcf7ca123540522d5c2a26d4310dad3e9f421d882ff8844449b216"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/016.json",
+      "sha256": "002721acbf6d3693305714fd166f6b70c9060335645dc3c91576bb279b1f22ef"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/017.json",
+      "sha256": "cb72b9651c170fe7889f7377e6ec324cf723b862c33222071501daeb9c92eaee"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/018.json",
+      "sha256": "7ec471d8ad15ad9fd53b9a7e6903c6a73ea02e1f7e6079ed4f6ba2a81f3b1870"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/019.json",
+      "sha256": "6b7ddb45cd7ab5418fe0a42c9d9d632c47c359b1ea66bc94a1553ee024ba666c"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/020.json",
+      "sha256": "af93716fbd47e48f972c0a7b53fdfbe48ec59c60f51e26dc3523f9d207a668f1"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/021.json",
+      "sha256": "ee0f1e63f418dcb8529901257f6593d803877212ad8bf77a74c237e66a09e275"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/022.json",
+      "sha256": "2269b22b8b92a68e9f5873e3908f3ca83368384ea644850a388fbb579f690cc5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/023.json",
+      "sha256": "8ece2f452bb0df22b7f6939c4593b420eac1e55335ecdd138b5f3e304195aa6f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/024.json",
+      "sha256": "a192ed30bc826b3a6aaa9978d68768778e10af041e44f648de5d6ac64b8b5408"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/025.json",
+      "sha256": "a211dc5472d54dcb71809e1618d7bb2b1c5172e3d57082f9a04accdb038c5534"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/026.json",
+      "sha256": "0b93599aa11a61c5f0b20f7ce6947b26df7a5911e274991b2412e6a2478ab190"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/027.json",
+      "sha256": "c640bb5c5e9a148f16eff485b1be56fabff97181d144099fa4d1cb8c7b30c1a2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/028.json",
+      "sha256": "ddefdc4656566d3ed836b19419a37f3c3422d88ca43f8ac06b857da769ca0603"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/029.json",
+      "sha256": "204bdb1d447d97a7c9ac4b5bda980cf0728a949f23ce0b55d13ca9247816e46b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/030.json",
+      "sha256": "54e9c7f216307663c220f3c8ceb456d27d7fedc0035f7a3e124306f320ba332e"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/031.json",
+      "sha256": "8514654fa3ac754ad316e87a445429d15e7591ee31c811d7b191a9c565412d17"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/032.json",
+      "sha256": "d73a6d33dfe1c1a8fc1bcd596a5cdb4a244c5f1211a2ecd89a6c4f8738cf4799"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/033.json",
+      "sha256": "ee8e76d2a86037ab75e6748839d6116914418ad377a02804fc3f53e8c6b20643"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/034.json",
+      "sha256": "fcf5e18125d79d80cb202249cce4e3cd062238a3910882772a7f86aeabdf091c"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/035.json",
+      "sha256": "0936f2948cff344d603ceae7b85e722310372122bcd840b1a4f26cabd592ae7a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/036.json",
+      "sha256": "1d4ed5ea75fbc92ff861658e5149ad07f8f529da622f5ec5c6a8d069cf6e9fb7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/037.json",
+      "sha256": "b0441af92f16cbb49fb284d1298143229db8e32455a0c44156db7fc27399aec9"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/038.json",
+      "sha256": "08ff092adaf0925b9c9f3f8d1d977b081349cdd6f06afd6f2bdde2839b25444b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/039.json",
+      "sha256": "1253d5db86bc6f9367be21f529fb9881c4b1c8ead45b132332e8bc2d4d154ddd"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/040.json",
+      "sha256": "b332233d691ee740475614d6b563c105c27180d3dc8851272ca124bdf6fa1b8c"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/041.json",
+      "sha256": "922cef101cecab6c84fa3189d04e59260edadcd11eaa70377675f213b58f8490"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/042.json",
+      "sha256": "508bb41413ac18a2f42565017caf7f76a2306c614573c1dbe7440e546bdb97c7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/043.json",
+      "sha256": "060947ff060d51e1ed02bd95bb20c293d1a1ab92a3d0e30132ab12028ad23091"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/044.json",
+      "sha256": "3d34ad3651a7840419461352f1940ef327017608902751c452000e93f908d546"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/045.json",
+      "sha256": "770fc46084a6bdf34eb02afdc5bc76e9e2d6176a5ac4a1d25da6bd8d513b9609"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/046.json",
+      "sha256": "f78f2c9fe8105e919649349ec3d9c456594ea0dc51fe9785b155b9626f8922f2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/047.json",
+      "sha256": "24a6dd701bf9f33b4d550ed7b444b2a9d1cf0d977f12fffe0bfcb633fc90bfdb"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/048.json",
+      "sha256": "59f56663a573233f7ffe9a1045cf361e771e09814994cb923615978e1512f4b3"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/049.json",
+      "sha256": "60c8052f613c77a64a613bb211cc84156d02ea29f0934687bf1235ed6c5c9fd3"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/050.json",
+      "sha256": "c09c15e2acd2347f78e44efeacb74760bc8adfcba4705253826f79052234e92b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/051.json",
+      "sha256": "1036fd96a3297ef378ab4c2fe6795900e9c47d9d84da696ade6ba5bceb95915f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/052.json",
+      "sha256": "12ad9b0de5e6befc1218860f938de6c6e062d91c6d3953e75d95a510f2ae10f6"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/053.json",
+      "sha256": "69612fb5653eb893f3bd03583077d7a3a1d2ae6073473a1f44165573efd91b24"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/054.json",
+      "sha256": "534f52fbcc34ce154fe38b2be5a40bb5bd3d88ddb4c05992fe4dd5ec68b0a987"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/055.json",
+      "sha256": "8f32227215a0a6ecff9231943f2c096e9ad67b43022cb912b10000de86199397"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/056.json",
+      "sha256": "c8406d5df3c836fb59b0d137d866b824fc1f5cef88512fb3848e074167ad2a4c"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/057.json",
+      "sha256": "6da8eee3fb0f0f0e472159f90f12753b89d16a7ce2f02f11b416c8e1107353e0"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/058.json",
+      "sha256": "42faf0969492df357a47966f28b1d81a399573605a3801910ac58435410d68e3"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/059.json",
+      "sha256": "91198a3878c30828a83960e1d5d1e8ce2d2ac3d36d7ec885b30176feb55170d9"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/060.json",
+      "sha256": "209e9ecf05e09be228aae7889c0120cdcdbdba6055969e7622e391bac8987c45"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/061.json",
+      "sha256": "91db36743d8c47464d3c9182cbfc521e6eaa9eb81a6003225307ab3a57702f1d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/062.json",
+      "sha256": "18bab515c2ad846107a296a0dbe3da74e11e5a259408d59fa2ba9006a4c5e9f7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/063.json",
+      "sha256": "47daaaca0082c86fd023f8a82631412e2f79ea254ed314191a291a8b93a3d194"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/064.json",
+      "sha256": "8546924dbcbd9e25de7b0eb73958de9a73c38ead00027cb521be9a6250ab713d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/065.json",
+      "sha256": "3931fe96997c979eb76ed92e209bac21b667ccf1f4d3dc7f0ea319b0b65eae1a"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/066.json",
+      "sha256": "c39d291efc5b6042b797133fac5426f377927aba375d83b266283998c5bea0c4"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/067.json",
+      "sha256": "dfba4f75a059a85c977231429c7d48f8f57bd8752a470942ab3f714c46382181"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/068.json",
+      "sha256": "a0b1fd3f15a7566b89dbf95c0eeeccf4db41b8f8a28c5f890cd167d6357fc1ce"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/069.json",
+      "sha256": "7bfb9140302b74c95fa4eeaf31f59264b90a36a6c3d57dbbb2124ae014926972"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/070.json",
+      "sha256": "079b0ce4540ebfddacff2517941269f04b4761c71da46e78ac055ad36694f6fc"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/071.json",
+      "sha256": "b6d6ed164e8547cd43d2a47db7bfa50a1e54028caea49ec5a7c7beed42e8fed2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/072.json",
+      "sha256": "38ea15b5bff00e573bf1e7669790ba88ef67a35962d74770582c6f41c0ad7ede"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/073.json",
+      "sha256": "c55ee2ef02ae8fc00da3cebc0cd1be028503d44d48d425046993d548a72b6f67"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/074.json",
+      "sha256": "80cf5b8d7a0f977c7b0d04dffda52356599081c1cc18db0f911b82e9704734fc"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/075.json",
+      "sha256": "8d4d7f1c5ff997a7d3359429d65357d0bd3297c130fbcb418518ba1fd2f7e5de"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/076.json",
+      "sha256": "092def88d13c8542118a96d76f1704e0be973ad94ec2d5b6d6d374d0995ecce7"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16-artifacts/commands/077.json",
+      "sha256": "e5ff01fec3568965d593503d21deb7e55f5a5a47eb89fcea08da099a743a908d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16.json",
+      "sha256": "5e1a111b527d62cd63fb3b1cce5eeaab7d2333c3a13d46edfdc0edddf40731dc"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions-require-bf16.log",
+      "sha256": "d952fbf36826e23787fcd1cf589b8fd682c5689a034c2d110e578958ffc969b2"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions.json",
+      "sha256": "ae086815c12958e2230ea01ae966f201dd4944e2d9d8b5ad92e413c4e61f5621"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-extensions.log",
+      "sha256": "2e28d11b5b67e9727f02cf303c280c32dd92a2636724fe49022d88993461a5eb"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-preflight-default.log",
+      "sha256": "f4916f904434c182a8db7d1bdebe93f757f27bd7d430e17529316741206d6073"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/lm-preflight-hardware.log",
+      "sha256": "6d9e9d8ccda4bf984d1ac6b6c1cbad45205545254efbf9667301852868dc845d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/numerics.json",
+      "sha256": "10511d8dd97fadb032fc8549b59cf21b4a25ee4c6423a7184ec62d01072eed26"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/numerics.log",
+      "sha256": "88b328910dea9d25adc7460bef3601c3fbf284df023046ca2ef3e61e1caff3c5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/persist.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/persist_result.py",
+      "sha256": "1e187130c877f3f708e7e882a8d381fae3304e01bafca7b0b540a403fd7a5a0b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/runtime-default.log",
+      "sha256": "923a672dbe37dfdf5e40a93272cbdcfa905f8d9a654a6c2be85f580e397a5c2b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/runtime-hardware.log",
+      "sha256": "106111f1ea8561b4690f68161a3909d56734bbd8bcbd679b3fa74cc666fec59f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/text-resume.json",
+      "sha256": "0a325577bdd457ba14a8eca92f2c06963280c2d6c95588adfacafe399598cc9f"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/text-resume.log",
+      "sha256": "449d0bd56dfb98ab275b090790929c42beb885ebab7a73a0dea6094c756506fb"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/training-benchmark.json",
+      "sha256": "c81573457192ff990958f737e007d3087d6b970677e56a0999cbdbbae6b14bca"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/training-benchmark.log",
+      "sha256": "8902c6740db7f9137b7533b796dbade079754f65d9cc7d74b98f4a40dc10bdf5"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/transformer.json",
+      "sha256": "c8204b5ae6865b785225f46627abf8661f6edc49e80a474a54ad829bd333203b"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/transformer.log",
+      "sha256": "315f03a04c51dd939b3ab136c89f381769e6df26f139c99f855649c32e4f3a48"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/validate.py",
+      "sha256": "b692d0d8acbdef0f4b5e89fa3bb05bd1894d218232b7065dfa1d01bba0e68b4d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/validation-summary.json",
+      "sha256": "0bc38bec90a47ac12b9dcb61366d947b7f606c7c84f4e7c00783fa7d70ca4a0d"
+    },
+    {
+      "path": "research/results/cuda-hardening-20261116/working-tree.patch",
+      "sha256": "218396348f5fe0ded18eb2c1bcd8bef62e86b3f360313cc39b9ce0e0f6040aa2"
+    }
+  ]
+}

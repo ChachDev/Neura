@@ -175,6 +175,7 @@ pub struct ExecutionSession {
     pub(crate) device: Device,
     pub(crate) resident_identity: Arc<()>,
     pub(crate) matmul: MatmulExecutor,
+    pub(crate) bf16_support: Arc<crate::bf16::Bf16Support>,
     info: DeviceInfo,
 }
 
@@ -242,6 +243,7 @@ impl ExecutionSession {
             info,
             resident_identity: Arc::new(()),
             matmul,
+            bf16_support: Arc::new(crate::bf16::Bf16Support::default()),
         })
     }
 
@@ -250,7 +252,23 @@ impl ExecutionSession {
     }
 
     pub fn capabilities(&self) -> BackendCapabilities {
-        self.matmul.capabilities(self.device.is_cuda())
+        self.matmul.capabilities(
+            self.device.is_cuda(),
+            self.bf16_support.capability(&self.device),
+        )
+    }
+
+    /// Require the complete BF16 matmul contract, including broadcasting and
+    /// gradients, on this session's existing device. Results are cached; an
+    /// unsupported BF16 graph never changes the f32 session's selected device.
+    pub fn require_bf16_matmul(&self) -> Result<(), Diagnostic> {
+        self.bf16_support.require(&self.device).map_err(|reason| {
+            problem(
+                "NR-BF16-001",
+                crate::bf16::unavailable_message(&reason),
+                json!({"device":self.info,"operation":"matmul_bf16","reason":reason}),
+            )
+        })
     }
 
     pub fn backend_stats(&self) -> BackendStats {
@@ -315,6 +333,7 @@ impl ExecutionSession {
         reject_imports(source, program)?;
         let runtime = Interpreter::with_device(source, program, options.limits, &self.device)
             .with_matmul_executor(self.matmul.clone())
+            .with_bf16_support(self.bf16_support.clone())
             .with_tensor_limit(options.max_tensor_elements);
         let result = match observer {
             Some(observer) => runtime.with_observer(observer).run()?,
@@ -337,6 +356,7 @@ impl ExecutionSession {
         reject_imports(source, program)?;
         let result = Interpreter::with_device(source, program, limits, &self.device)
             .with_matmul_executor(self.matmul.clone())
+            .with_bf16_support(self.bf16_support.clone())
             .call_tensor(name, input)?;
         self.synchronize()?;
         Ok(result)

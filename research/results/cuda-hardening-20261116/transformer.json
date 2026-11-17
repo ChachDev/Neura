@@ -1,0 +1,231 @@
+{
+  "status": "passed",
+  "device": "cuda:0",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "binary": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+  "checks": [
+    {
+      "name": "embedding-attention-normalization-masked-CE gradients",
+      "cpu_loss": 0.9336293,
+      "cuda_loss": 0.9336293,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    {
+      "name": "narrow/concat independent AD and bounded view host-read consumers",
+      "expected_loss": 610,
+      "expected_gradient": [
+        1,
+        6,
+        8,
+        6
+      ],
+      "boundaries": [
+        "embedding",
+        "class_cross_entropy",
+        "count_valid",
+        "item",
+        "print",
+        "decode_tokens",
+        "save_tensors",
+        "save_state",
+        "JSON_checkpoint"
+      ]
+    },
+    {
+      "name": "legacy fresh-process Transformer checkpoint resume",
+      "cpu_loss": 4.225919246673584,
+      "cuda_loss": 4.225919246673584
+    },
+    {
+      "name": "byte/cpu resident training, split resume, weights-only batch/KV inference",
+      "vocab_size": 256,
+      "test_tokens": 68,
+      "test_windows": 18,
+      "mean_token_nll": 5.500553944950622,
+      "batch_inference": {
+        "batch_calls": 5,
+        "cache_rebuilds": 0,
+        "cached_steps": 0,
+        "exported_logit_elements": 18432,
+        "prefill_calls": 0,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "cached_inference": {
+        "batch_calls": 0,
+        "cache_rebuilds": 4,
+        "cached_steps": 2,
+        "exported_logit_elements": 1792,
+        "prefill_calls": 5,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "generated_tokens": [
+        17,
+        97,
+        157,
+        232,
+        121,
+        121,
+        121
+      ],
+      "training_program_preparations": 1,
+      "checkpoint_loads_in_update_loop": 0,
+      "counter_source": "CLI receipts; command stdout/stderr retained"
+    },
+    {
+      "name": "byte/cuda resident training, split resume, weights-only batch/KV inference",
+      "vocab_size": 256,
+      "test_tokens": 68,
+      "test_windows": 18,
+      "mean_token_nll": 5.500553951274777,
+      "batch_inference": {
+        "batch_calls": 5,
+        "cache_rebuilds": 0,
+        "cached_steps": 0,
+        "exported_logit_elements": 18432,
+        "prefill_calls": 0,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "cached_inference": {
+        "batch_calls": 0,
+        "cache_rebuilds": 4,
+        "cached_steps": 2,
+        "exported_logit_elements": 1792,
+        "prefill_calls": 5,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "generated_tokens": [
+        17,
+        97,
+        157,
+        232,
+        121,
+        121,
+        121
+      ],
+      "training_program_preparations": 1,
+      "checkpoint_loads_in_update_loop": 0,
+      "counter_source": "CLI receipts; command stdout/stderr retained"
+    },
+    {
+      "name": "byte CPU/CUDA token-weighted NLL parity",
+      "cpu_nll": 5.500553944950622,
+      "cuda_nll": 5.500553951274777,
+      "atol": 0.002,
+      "rtol": 0.002
+    },
+    {
+      "name": "bpe/cpu resident training, split resume, weights-only batch/KV inference",
+      "vocab_size": 260,
+      "test_tokens": 55,
+      "test_windows": 15,
+      "mean_token_nll": 5.556145234410937,
+      "batch_inference": {
+        "batch_calls": 4,
+        "cache_rebuilds": 0,
+        "cached_steps": 0,
+        "exported_logit_elements": 15600,
+        "prefill_calls": 0,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "cached_inference": {
+        "batch_calls": 0,
+        "cache_rebuilds": 4,
+        "cached_steps": 2,
+        "exported_logit_elements": 1820,
+        "prefill_calls": 5,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "generated_tokens": [
+        80,
+        62,
+        80,
+        62,
+        67,
+        80,
+        62
+      ],
+      "training_program_preparations": 1,
+      "checkpoint_loads_in_update_loop": 0,
+      "counter_source": "CLI receipts; command stdout/stderr retained"
+    },
+    {
+      "name": "bpe/cuda resident training, split resume, weights-only batch/KV inference",
+      "vocab_size": 260,
+      "test_tokens": 55,
+      "test_windows": 15,
+      "mean_token_nll": 5.55614523232572,
+      "batch_inference": {
+        "batch_calls": 4,
+        "cache_rebuilds": 0,
+        "cached_steps": 0,
+        "exported_logit_elements": 15600,
+        "prefill_calls": 0,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "cached_inference": {
+        "batch_calls": 0,
+        "cache_rebuilds": 4,
+        "cached_steps": 2,
+        "exported_logit_elements": 1820,
+        "prefill_calls": 5,
+        "reused_logits": 0,
+        "uncached_calls": 0
+      },
+      "generated_tokens": [
+        80,
+        62,
+        80,
+        62,
+        67,
+        80,
+        62
+      ],
+      "training_program_preparations": 1,
+      "checkpoint_loads_in_update_loop": 0,
+      "counter_source": "CLI receipts; command stdout/stderr retained"
+    },
+    {
+      "name": "bpe CPU/CUDA token-weighted NLL parity",
+      "cpu_nll": 5.556145234410937,
+      "cuda_nll": 5.55614523232572,
+      "atol": 0.002,
+      "rtol": 0.002
+    }
+  ],
+  "script_sha256": "3ad02d25e3a8e30538c633b58512a37b298a4bb11a836a44e2df53e95a72e64a",
+  "scope": "small deterministic fixtures; resident API via CLI; no throughput certification",
+  "complementary_gpu_test_not_run_by_script": {
+    "environment": {
+      "NEURA_TEST_CUDA_ORDINAL": "0"
+    },
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "neura-runtime",
+      "--features",
+      "cuda",
+      "--lib",
+      "tensor::tests::cuda_host_read_materializes_only_the_logical_view_storage",
+      "--",
+      "--ignored",
+      "--exact"
+    ]
+  },
+  "artifacts": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\transformer-artifacts-15izt4ps",
+  "binary_sha256": "8eddd3f4f23f81b13c79e024a46553b8564cf6cc11897c7f9842b802b5ff6c63",
+  "nvidia_smi": {
+    "returncode": 0,
+    "stdout": "NVIDIA GeForce GTX 1650 Ti, 617.42, 4096 MiB",
+    "stderr": ""
+  },
+  "commands": 42
+}

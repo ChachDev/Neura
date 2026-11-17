@@ -468,7 +468,10 @@ pub fn execute(args: &[String]) -> io::Result<u8> {
             Ok(0)
         }
         Err(message) => {
-            let d = Diagnostic::external("NR-LM-001", "lm", message);
+            let d = match message.strip_prefix("NR-BF16-001: ") {
+                Some(message) => Diagnostic::external("NR-BF16-001", "lm", message),
+                None => Diagnostic::external("NR-LM-001", "lm", message),
+            };
             if json_mode {
                 writeln!(io::stderr().lock(), "{}", serde_json::to_string(&d)?)?;
             } else {
@@ -744,9 +747,37 @@ impl Scratch {
 }
 impl Drop for Scratch {
     fn drop(&mut self) {
-        let _ = fs::remove_file(self.directory.join("worker.nr"));
+        // This private directory owns these exact files. Pending cache files
+        // are exclusively owned/removed by cache::Writer; never glob or recurse
+        // through arbitrary entries if a failed operation left anything else.
+        let Some(metadata) = scratch_metadata(&self.directory) else {
+            return;
+        };
+        if !metadata.is_dir() {
+            return;
+        }
+        for name in ["worker.nr", ".worker.nr.neura-token-cache"] {
+            let path = self.directory.join(name);
+            if scratch_metadata(&path).is_some_and(|metadata| metadata.is_file()) {
+                let _ = fs::remove_file(path);
+            }
+        }
         let _ = fs::remove_dir(&self.directory);
     }
+}
+fn scratch_metadata(path: &Path) -> Option<fs::Metadata> {
+    let metadata = fs::symlink_metadata(path).ok()?;
+    if metadata.file_type().is_symlink() {
+        return None;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if metadata.file_attributes() & 0x400 != 0 {
+            return None;
+        }
+    }
+    Some(metadata)
 }
 fn limits() -> ExecutionLimits {
     ExecutionLimits {
@@ -1174,6 +1205,15 @@ fn execution_options() -> ExecutionOptions {
     }
 }
 
+fn require_precision(config: &Config, session: &ExecutionSession) -> Result<()> {
+    if config.precision == architecture::Precision::Bf16Rounded {
+        session
+            .require_bf16_matmul()
+            .map_err(|diagnostic| format!("{}: {}", diagnostic.code, diagnostic.message))?;
+    }
+    Ok(())
+}
+
 fn resident_source(p: &Project) -> Result<String> {
     if p.config.adapter.is_some() {
         return adapters::resident_source(p);
@@ -1290,6 +1330,7 @@ fn train(command: &str, o: &Options) -> Result<Value> {
     let session =
         ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
             .map_err(|d| d.message.clone())?;
+    require_precision(&p.config, &session)?;
     let prepared = prepare_resident(&p, &session, &scratch)?;
     let (prior, skipped) = if previous.is_some() {
         let (g, skipped) = latest(
@@ -1638,6 +1679,7 @@ fn evaluation_context(
     let session =
         ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
             .map_err(|d| d.message.clone())?;
+    require_precision(&p.config, &session)?;
     let scratch = Scratch::new()?;
     let (g, _) = latest(&p, path, &session, &scratch, false, true)?;
     Ok((p, r, session, scratch, g))
@@ -1746,6 +1788,28 @@ fn generate(o: &Options) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn scratch_removes_owned_cache_but_preserves_unknown_entries() {
+        let scratch = Scratch::new().unwrap();
+        let directory = scratch.directory.clone();
+        fs::write(directory.join("worker.nr"), "owned worker").unwrap();
+        fs::write(
+            directory.join(".worker.nr.neura-token-cache"),
+            "owned cache",
+        )
+        .unwrap();
+        fs::write(directory.join("unrelated.txt"), "preserve").unwrap();
+        drop(scratch);
+        assert!(!directory.join("worker.nr").exists());
+        assert!(!directory.join(".worker.nr.neura-token-cache").exists());
+        assert_eq!(
+            fs::read(directory.join("unrelated.txt")).unwrap(),
+            b"preserve"
+        );
+        fs::remove_file(directory.join("unrelated.txt")).unwrap();
+        fs::remove_dir(directory).unwrap();
+    }
+
     #[test]
     fn nll_is_stable_and_token_weighted() {
         let logits = vec![0.0; 256];

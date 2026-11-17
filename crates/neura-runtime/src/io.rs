@@ -108,8 +108,12 @@ mod tests {
     fn missing_source_is_an_error_and_preserves_previous_destination() {
         let fixture = Fixture::new();
         fs::remove_file(&fixture.source).unwrap();
+        let started = std::time::Instant::now();
         let error = atomic_replace(&fixture.source, &fixture.destination).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::NotFound);
+        // Missing files are unrelated to Windows sharing errors and must not
+        // consume the 1275 ms retry schedule.
+        assert!(started.elapsed() < std::time::Duration::from_secs(1));
         assert_eq!(
             fs::read(&fixture.destination).unwrap(),
             b"previous valid generation"

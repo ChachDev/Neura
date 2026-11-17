@@ -1,0 +1,21 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\debug\\neura.exe",
+    "lm",
+    "generate",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\bpe-full",
+    "--device",
+    "cpu",
+    "--prompt",
+    "AZ",
+    "--tokens",
+    "12",
+    "--temperature",
+    "0",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"cache_enabled\":true,\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":680,\"status\":\"reused\",\"tokenized_documents\":0},\"decoding\":\"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained\",\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"generated_byte_count\":12,\"generated_bytes\":[97,138,97,191,253,97,138,221,221,221,221,221],\"generated_token_count\":12,\"generated_tokens\":[97,138,97,191,253,97,138,221,221,221,221,221],\"identity\":\"3f9aa10a9a174257f7ee32be34b30dff82372ff7205dcbd242d4e5bdee23b3d3\",\"inference\":{\"batch_calls\":0,\"cache_rebuilds\":5,\"cached_steps\":6,\"exported_logit_elements\":3216,\"prefill_calls\":6,\"reused_logits\":0,\"uncached_calls\":0},\"seed\":42,\"status\":\"generated\",\"step\":4,\"temperature\":0.0,\"text\":\"AZa�a��a������\",\"tokenizer\":\"byte_bpe\",\"training_device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"utf8_valid\":false,\"vocab_size\":268,\"weights_only_load\":true}\n",
+  "stderr": "",
+  "elapsed_seconds": 0.1017962999176234
+}

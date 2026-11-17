@@ -1,0 +1,27 @@
+   Compiling neura-runtime v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-runtime)
+error[E0507]: cannot move out of dereference of `Diagnostic`
+   --> crates\neura-runtime\tests\bf16_execution.rs:128:24
+    |
+128 |             assert_eq!(error.primary_span.unwrap().line_start, 2);
+    |                        ^^^^^^^^^^^^^^^^^^ -------- value moved due to this method call
+    |                        |
+    |                        move occurs because value has type `Option<SourceSpan>`, which does not implement the `Copy` trait
+    |
+note: `std::option::Option::<T>::unwrap` takes ownership of the receiver `self`, which moves value
+   --> /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library\core\src\option.rs:1011:24
+help: consider calling `.as_ref()` to borrow the value's contents
+    |
+128 |             assert_eq!(error.primary_span.as_ref().unwrap().line_start, 2);
+    |                                          +++++++++
+help: consider calling `.as_mut()` to mutably borrow the value's contents
+    |
+128 |             assert_eq!(error.primary_span.as_mut().unwrap().line_start, 2);
+    |                                          +++++++++
+help: you can `clone` the value and consume it, but this might not be your desired behavior
+    |
+128 |             assert_eq!(<Option<SourceSpan> as Clone>::clone(&error.primary_span).unwrap().line_start, 2);
+    |                        ++++++++++++++++++++++++++++++++++++++                  +
+
+For more information about this error, try `rustc --explain E0507`.
+error: could not compile `neura-runtime` (test "bf16_execution") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

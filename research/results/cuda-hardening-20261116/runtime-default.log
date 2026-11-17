@@ -1,0 +1,366 @@
+   Compiling neura-runtime v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-runtime)
+    Finished `release` profile [optimized] target(s) in 50.85s
+     Running unittests src\lib.rs (target/cuda-audit\release\deps\neura_runtime-b0c8c580da579c87.exe)
+
+running 68 tests
+test backend::tests::bf16_layout_normalization_preserves_original_broadcast_branch ... ok
+test backend::tests::hybrid_bf16_rounding_precedes_the_same_broadcast_reductions_as_candle ... ok
+test bf16::tests::cpu_emulation_requires_no_cuda_probe_and_retains_the_capability_contract ... ok
+test bf16::tests::cpu_session_public_bf16_preflight_preserves_its_selected_device ... ok
+test bf16::tests::missing_kernels_remain_cached_without_retry_or_emulation ... ok
+test bf16::tests::successful_cuda_acceptance_is_cached_once ... ok
+test checkpoint::tests::checkpoint_roundtrip_replacement_and_corruption ... ok
+test interpreter::binary_checkpoint_ops::tests::metadata_preflight_rejects_node_explosion_before_tree_deserialization ... ok
+test interpreter::resident::tests::returned_nested_tensors_detach_tape_and_identity_shares_storage ... ok
+test interpreter::tests::axis_reductions_normalization_and_cross_entropy_preserve_gradients ... ok
+test interpreter::tests::blocks_reassign_outer_vars_and_stop_on_return ... ok
+test interpreter::tests::constant_loss_returns_zero_and_explicit_stop_gradient_cuts_paths ... ok
+test interpreter::tests::depth_budgets_fit_a_small_windows_native_stack ... ok
+test interpreter::tests::differentiated_calls_reject_effects_and_tensor_output ... ok
+test interpreter::tests::differentiates_only_selected_argument_even_when_context_aliases_it ... ok
+test interpreter::tests::duplicate_parameter_positions_are_rejected_before_forward ... ok
+test interpreter::tests::empty_axes_have_explicit_reduction_and_normalization_contracts ... ok
+test interpreter::tests::flat_parameters_accumulate_shared_uses_and_return_unused_zeros ... ok
+test interpreter::tests::guards_and_resource_checks_precede_backend_calls ... ok
+test interpreter::tests::mse_rejects_target_broadcasting_and_matches_analytic_gradient ... ok
+test interpreter::tests::recursion_and_step_budgets_fail_with_diagnostics ... ok
+test interpreter::tests::repeated_gradient_results_have_no_ancestor_tapes ... ok
+test interpreter::tests::scalar_parameters_reduce_broadcast_gradients_to_rank_zero ... ok
+test interpreter::tests::sgd_preserves_old_values_and_discards_tape ... ok
+test interpreter::tests::symbol_bindings_are_per_call_and_return_contracts_are_checked ... ok
+test interpreter::tests::tensor_broadcast_and_shared_leaf_gradients ... ok
+test interpreter::tests::transpose_then_reshape_preserves_first_order_gradients ... ok
+test interpreter::tests::zero_contraction_and_empty_broadcast_have_defined_values ... ok
+test interpreter::text_ops::tests::permutation_visits_every_sample_once ... ok
+test interpreter::training::accumulation_tests::initial_first_blended_and_final_states_do_not_retain_any_gradient_tape ... ok
+test io::tests::complete_file_replaces_previous_file_without_a_backup_path ... ok
+test io::tests::missing_source_is_an_error_and_preserves_previous_destination ... ok
+test io::tests::persistent_windows_lock_is_bounded_and_preserves_both_files ... ok
+test io::tests::replacement_waits_for_a_short_lived_windows_reader ... ok
+test ml::tests::causal_attention_cannot_see_future ... ok
+test ml::tests::class_loss_matches_reference_and_mask_gradient ... ok
+test ml::tests::layer_norm_extreme_finite_inputs_match_scalar_forward_and_analytic_gradient ... ok
+test ml::tests::normalization_has_zero_mean_and_differentiates ... ok
+test ml::tests::normalized_causal_residual_block_matches_independent_forward_and_all_gradients ... ok
+test ml::tests::repeated_embedding_ids_accumulate_gradients ... ok
+test optimizer::tests::resident_composition_matches_scalar_reference_across_saved_moment_rounding ... ok
+test params::tests::oversized_streamed_header_refuses_before_touching_previous_weights ... ok
+test params::tests::persistent_destination_reader_is_bounded_and_cleans_only_owned_temp ... ok
+test params::tests::reserved_temp_reader_can_span_streaming_and_single_publication ... ok
+test params::tests::streamed_weights_match_candle_bytes_for_shapes_views_and_key_order ... ok
+test rng::tests::normal_samples_match_independent_f64_box_muller_vectors ... ok
+test rng::tests::odd_and_empty_requests_have_no_hidden_spare_state ... ok
+test rng::tests::splitmix_words_are_fixed_independently_of_normal_sampling ... ok
+test state::tests::a_successful_save_atomically_replaces_old_state_and_failed_rename_cleans_temp ... ok
+test state::tests::concurrent_saves_publish_one_complete_payload_without_leaking_temporaries ... ok
+test state::tests::invalid_bit_lengths_characters_nonfinite_and_mismatched_shapes_are_rejected ... ok
+test state::tests::malformed_unknown_duplicate_incomplete_trailing_and_versions_are_rejected ... ok
+test state::tests::malicious_extra_arrays_and_nested_nodes_fail_at_the_prototype_boundary ... ok
+test state::tests::maximum_depth_and_leaf_count_are_supported_without_relaxing_the_limits ... ok
+test state::tests::oversized_file_is_rejected_before_deserializing_or_allocating_tensor_values ... ok
+test state::tests::preflight_limits_and_nonfinite_saves_preserve_the_previous_artifact ... ok
+test state::tests::prototype_matches_structure_and_shapes_but_not_integer_or_tensor_contents ... ok
+test state::tests::roundtrip_mixed_tree_preserves_all_f32_bits_and_i64_extremes ... ok
+test tensor::tests::cross_entropy_matches_f64_reference_for_logits_and_soft_target_gradients ... ok
+test tensor::tests::cross_entropy_stays_stable_at_extreme_logits_and_equal_maxima ... ok
+test tensor::tests::cuda_host_read_materializes_only_the_logical_view_storage ... ignored, requires an explicitly available real CUDA device
+test tensor::tests::host_reads_preserve_offset_strided_empty_and_scalar_views ... ok
+test tensor::tests::normalization_matches_independent_forward_and_gradient_references ... ok
+test tensor::tests::normalized_exp_is_stable_for_large_logits_and_singleton_axes ... ok
+test tensor::tests::relu_has_explicit_zero_and_nonfinite_conventions ... ok
+test tensor::tests::relu_respects_noncontiguous_layout ... ok
+test tensor::tests::resident_validation_reductions_cover_nonfinite_negative_and_empty_values ... ok
+test tensor::tests::zero_singleton_broadcast_keeps_empty_axis ... ok
+
+test result: ok. 67 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.19s
+
+     Running tests\accumulation.rs (target/cuda-audit\release\deps\accumulation-b6575447ced28e96.exe)
+
+running 13 tests
+test accumulation_matches_named_leaves_by_name_and_preserves_prototype_order ... ok
+test all_new_operations_are_rejected_transitively_before_grad_execution ... ok
+test cuda_accumulation_remains_resident_and_matches_full_batch_updates ... ignored, requires explicitly requested working CUDA hardware; unavailable CUDA must fail
+test cumulative_budget_covers_initialization_validation_and_each_blend_before_backend_work ... ok
+test dim_reads_real_metadata_including_tail_and_zero_axes_without_tensor_allocation ... ok
+test future_cuda_named_token_and_extreme_normalization_gate_runs_on_cpu ... ok
+test init_reads_only_prototype_shapes_and_empty_leaves_need_no_reduction ... ok
+test malformed_counts_structures_and_nonfinite_values_fail_at_original_call ... ok
+test padded_microbatches_weight_tokens_and_match_named_tree_gradients_and_adamw ... ok
+test strided_gradients_and_each_add_f32_rounding_follow_independent_expected_values ... ok
+test uneven_microbatches_match_full_batch_ce_mse_and_one_optimizer_step ... ok
+test valid_token_count_handles_arbitrary_ignore_values_empty_and_strided_labels ... ok
+test weighted_tuple_mean_preserves_inputs_and_avoids_weighted_sum_overflow ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\backend_capabilities.rs (target/cuda-audit\release\deps\backend_capabilities-10026e26ebaa2847.exe)
+
+running 2 tests
+test build_registry_and_cpu_session_do_not_claim_hardware_execution ... ok
+test hybrid_selection_is_explicit_and_historical_metadata_is_portable ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\bf16_execution.rs (target/cuda-audit\release\deps\bf16_execution-9be2a0e1d6a81b70.exe)
+
+running 4 tests
+test cpu_bf16_support_and_empty_products_preserve_the_f32_contract ... ok
+test cuda_bf16_support_is_checked_before_nonempty_operations_without_cpu_fallback ... ignored, requires explicitly requested working CUDA hardware
+test cuda_empty_bf16_products_need_no_bf16_kernels_and_keep_the_budget ... ignored, requires explicitly requested working CUDA hardware
+test empty_bf16_products_keep_the_conservative_output_budget ... ok
+
+test result: ok. 2 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\binary_checkpoints.rs (target/cuda-audit\release\deps\binary_checkpoints-ff099156872e7330.exe)
+
+running 3 tests
+test binary_checkpoint_passes_old_aggregate_limit_and_splits_large_tensor ... ok
+test binary_checkpoint_roundtrips_tree_i64_unicode_and_updates_atomically ... ok
+test corrupt_missing_and_renamed_checkpoint_data_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests\checkpoint_resume.rs (target/cuda-audit\release\deps\checkpoint_resume-e17b9b29733c6870.exe)
+
+running 3 tests
+test byte_tokenizer_roundtrips_utf8_and_batches_mask_tail ... ok
+test corrupt_checkpoint_and_failed_save_leave_previous_file_intact ... ok
+test split_resume_matches_continuous_parameters_optimizer_rng_cursor_and_next_batch ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\csv_data.rs (target/cuda-audit\release\deps\csv_data-d89a337c441bb3ec.exe)
+
+running 6 tests
+test csv_header_validation_is_runtime_io ... ok
+test csv_parse_errors_include_data_coordinates_and_the_nr_creation_span ... ok
+test dataset_values_are_reiterable_through_function_arguments ... ok
+test imported_dataset_paths_are_relative_to_the_declaring_source ... ok
+test learns_external_csv_over_one_hundred_epochs_including_partial_batches ... ok
+test streaming_selected_values_are_charged_to_the_step_budget ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\cuda_parity.rs (target/cuda-audit\release\deps\cuda_parity-8e7d68a2461b1f72.exe)
+
+running 7 tests
+test cached_attention_layouts_and_weighted_gradients_execute_on_cpu ... ok
+test cuda_cached_attention_layouts_and_weighted_gradients_match_independent_values ... ignored, requires explicitly requested working CUDA hardware
+test cuda_loss_validation_and_gradient_overflow_keep_source_diagnostics ... ignored, requires explicitly requested working CUDA hardware
+test cuda_rank_two_layout_copies_are_reserved_before_matmul ... ignored, requires explicitly requested working CUDA hardware
+test cuda_relu_noncontiguous_zero_nan_and_sgd_have_cpu_conventions ... ignored, requires explicitly requested working CUDA hardware
+test cuda_training_matches_cpu_and_resumes_exactly_on_same_device ... ignored, requires explicitly requested working CUDA hardware
+test parity_fixtures_check_and_execute_on_cpu ... ok
+
+test result: ok. 2 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\device_sessions.rs (target/cuda-audit\release\deps\device_sessions-663098e988d7645d.exe)
+
+running 4 tests
+test cpu_selection_is_no_probe_and_metadata_is_strict_portable_json ... ok
+test device_requests_are_explicit_canonical_and_reject_malformed_ordinals ... ok
+test malformed_device_metadata_cannot_claim_a_different_backend_or_silent_fallback ... ok
+test session_reuses_selection_but_function_calls_have_fresh_budgets_and_owned_cpu_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\ml_io_negative.rs (target/cuda-audit\release\deps\ml_io_negative-adb97df2d9650fac.exe)
+
+running 5 tests
+test byte_tokenizer_roundtrips_unicode_and_rejects_invalid_utf8_and_ids ... ok
+test checkpoint_load_reserves_output_budget_before_opening_the_file ... ok
+test checkpoint_version_truncation_checksum_dtype_shape_and_hex_are_checked ... ok
+test failed_checkpoint_save_preserves_previous_state_and_fingerprint_identity ... ok
+test token_batches_are_replayable_padded_and_reject_invalid_cursors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\ml_numerics.rs (target/cuda-audit\release\deps\ml_numerics-d397f5ffae40c0c4.exe)
+
+running 9 tests
+test attention_all_query_key_value_gradients_match_finite_differences ... ok
+test attention_mask_counts_towards_the_cumulative_budget ... ok
+test batched_broadcast_matmul_gradients_sum_over_repeated_batches ... ok
+test cross_entropy_gradients_and_ignored_rows_match_finite_differences ... ok
+test empty_attention_batches_skip_the_mask_and_preserve_zero_gradients ... ok
+test ignored_nonfinite_logits_do_not_contaminate_loss_or_gradients ... ok
+test layer_norm_all_input_gradients_match_finite_differences ... ok
+test layer_norm_wide_intermediates_are_reserved_before_backend_arithmetic ... ok
+test ml_value_contracts_fail_with_diagnostics ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\modules.rs (target/cuda-audit\release\deps\modules-3774d492f9b446e6.exe)
+
+running 14 tests
+test a_local_value_shadowing_an_import_cannot_be_called_or_differentiated ... ok
+test destructuring_alias_retains_explicit_dynamic_assignment_contracts ... ok
+test imported_function_diagnostics_hide_internal_symbol_names ... ok
+test imported_gradient_alias_differentiates_only_the_selected_argument ... ok
+test imported_input_contract_error_stays_at_the_call_site ... ok
+test imported_loss_and_forward_support_parameter_tuple_gradients ... ok
+test imported_return_contract_error_points_to_its_declaration ... ok
+test imported_runtime_operation_error_keeps_original_utf8_crlf_span ... ok
+test imported_type_aliases_and_named_fields_preserve_gradients_and_guards ... ok
+test literal_tag_and_alias_contracts_are_enforced_without_static_preflight ... ok
+test local_values_shadow_builtins_intrinsics_and_named_gradient_targets ... ok
+test parameter_local_initializer_and_block_scopes_preserve_import_shadowing ... ok
+test public_single_source_apis_reject_unresolved_imports ... ok
+test same_private_function_and_shape_parameter_names_are_module_local ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests\params.rs (target/cuda-audit\release\deps\params-4ef6a938a814462b.exe)
+
+running 9 tests
+test imported_weight_paths_follow_the_operation_source_and_gradients_can_use_loaded_weights ... ok
+test io_errors_keep_source_coordinates_and_failed_save_preserves_existing_weights ... ok
+test malformed_dtype_offsets_and_oversized_files_are_bounded_errors ... ok
+test named_weight_trees_restore_by_identity_after_same_shape_reordering ... ok
+test narrow_and_strided_views_roundtrip_all_host_serialization_boundaries ... ok
+test prototype_kind_shape_and_exact_key_mismatches_are_rejected ... ok
+test repeated_save_replaces_atomically_and_is_deterministic ... ok
+test runtime_defensively_rejects_weight_io_in_grad_without_type_check ... ok
+test tensor_scalar_empty_and_flat_tuple_roundtrip_preserve_prototypes ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+
+     Running tests\portable_math.rs (target/cuda-audit\release\deps\portable_math-d1f3de0253559be9.exe)
+
+running 6 tests
+test bf16_batch_broadcast_and_empty_contractions_work ... ok
+test bf16_cast_surrogate_gradient_matches_rounded_matrix_chain_rule ... ok
+test bf16_matrix_product_rounds_both_inputs_and_output_and_preserves_f32_boundary ... ok
+test new_math_respects_allocation_and_matmul_work_limits ... ok
+test rope_forward_and_weighted_gradient_match_independent_rotations ... ok
+test rope_transposed_input_and_position_boundaries_are_checked ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\prediction.rs (target/cuda-audit\release\deps\prediction-cb2b55762f811452.exe)
+
+running 9 tests
+test applies_function_input_and_return_guards_and_requires_tensor_output ... ok
+test both_boundary_copies_are_charged_and_no_import_or_function_is_silently_ignored ... ok
+test boundary_preserves_scalar_and_noncontiguous_row_major_output ... ok
+test calls_actual_neura_forward_with_dynamic_batch_and_owned_values ... ok
+test cumulative_elements_and_matmul_budgets_can_be_raised_independently ... ok
+test malformed_tensor_data_is_rejected_before_copying_values ... ok
+test prediction_loads_actual_weights_relative_to_source_in_fresh_calls ... ok
+test rejects_nonfinite_boundary_values_without_changing_language_ieee_semantics ... ok
+test typed_calls_enforce_step_and_matmul_budgets ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\resident_sessions.rs (target/cuda-audit\release\deps\resident_sessions-6f9ee3d9537d1848.exe)
+
+running 10 tests
+test exports_strided_views_with_copy_budget_and_integer_boundaries_charge_i64_width ... ok
+test finite_and_contract_checks_fail_without_poisoning_prior_handles ... ok
+test fresh_budgets_and_explicit_export_bounds_apply_on_every_call ... ok
+test integer_roundtrip_and_tuple_scalar_construction ... ok
+test observer_failure_keeps_previous_state_usable ... ok
+test owns_checked_source_and_accepts_multiple_typed_inputs ... ok
+test preparation_rejects_invalid_program_and_runtime_bounds_nested_input ... ok
+test rejects_foreign_session_programs_values_and_exports_even_on_cpu ... ok
+test repeated_adamw_calls_match_one_execution_and_preserve_old_state ... ok
+test symbolic_argument_and_return_contracts_are_checked_on_each_call ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\runtime_extensions.rs (target/cuda-audit\release\deps\runtime_extensions-24b549388cc4cc54.exe)
+
+running 11 tests
+test budget_diagnostics_report_usage_and_relevant_cli_flags ... ok
+test explicit_finite_checks_leave_legacy_ieee_training_behavior_intact ... ok
+test finite_checks_report_nested_path_and_first_tensor_element ... ok
+test invalid_metrics_do_not_emit_an_event ... ok
+test keepdims_preserves_shape_broadcast_gradients_and_empty_axes ... ok
+test list_assignments_preserve_every_element_and_nested_length_without_checker ... ok
+test observers_fail_cleanly_and_do_not_emit_over_budget_output ... ok
+test observers_keep_prints_and_metrics_before_a_later_failure ... ok
+test optimizer_state_and_gradient_clipping_are_explicit_and_immutable ... ok
+test options_tensor_cap_preserves_legacy_execution_limits_api ... ok
+test recursive_named_parameters_keep_structure_through_autodiff_and_sgd ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\scalar_budget.rs (target/cuda-audit\release\deps\scalar_budget-2cfe36a1125bd19d.exe)
+
+running 3 tests
+test cuda_scalar_lifts_obey_the_same_logical_budget ... ignored, requires an explicitly available real CUDA device
+test empty_broadcasts_cannot_bypass_the_scalar_allocation_budget ... ok
+test scalar_lifting_is_charged_for_both_operand_orders ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\sequence_ops.rs (target/cuda-audit\release\deps\sequence_ops-0d58a228ef21f72f.exe)
+
+running 5 tests
+test dynamic_bounds_and_allocation_limits_still_apply ... ok
+test integer_empty_and_strided_slices_keep_values ... ok
+test known_invalid_shapes_are_rejected_before_execution ... ok
+test overlapping_slices_and_concat_accumulate_the_independent_gradient ... ok
+test tiny_views_reserve_large_input_gradients_before_backward ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\text_device_parity.rs (target/cuda-audit\release\deps\text_device_parity-963dbf75daf1c1b1.exe)
+
+running 2 tests
+test cuda_training_gradients_and_checkpoint_match_cpu ... ignored, requires an NVIDIA GPU, CUDA toolkit and driver; run explicitly with --ignored
+test training_and_checkpoint_parity_fixture_runs_on_cpu ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\training_core.rs (target/cuda-audit\release\deps\training_core-06a27251fc245dd8.exe)
+
+running 10 tests
+test adamw_bias_correction_decay_and_old_values_are_explicit ... ok
+test adamw_rejects_bad_states_hyperparameters_and_unrepresentable_outputs ... ok
+test adamw_state_roundtrip_resumes_exactly_across_fresh_interpreters ... ok
+test checked_ce_gradients_reject_soft_target_overflow_without_changing_legacy_ieee ... ok
+test cross_entropy_differentiates_logits_and_soft_targets_through_named_functions ... ok
+test cross_entropy_validates_distribution_shapes_and_finite_range ... ok
+test new_effects_are_rejected_transitively_before_execution_when_checker_is_bypassed ... ok
+test seeded_randn_is_explicit_repeatable_and_supports_scalar_and_empty_shapes ... ok
+test state_output_budget_is_reserved_before_file_io_and_charged_exactly_twice ... ok
+test state_type_bounds_and_nonfinite_failures_do_not_create_files ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\unified_data.rs (target/cuda-audit\release\deps\unified_data-8c8b861a7af4aba4.exe)
+
+running 7 tests
+test csv_batches_remains_a_comma_reader_instead_of_silently_switching_formats ... ok
+test data_io_is_rejected_before_opening_files_even_when_the_checker_is_bypassed ... ok
+test every_format_charges_projected_numeric_cells_to_the_step_budget ... ok
+test one_native_training_program_learns_all_formats_with_tail_batches_and_fresh_epochs ... ok
+test projected_column_order_and_shared_tail_dimension_match_across_formats ... ok
+test unified_batch_allocation_limit_is_enforced_before_reading_the_source ... ok
+test unified_reader_uses_the_imported_callsite_directory_and_reports_its_exact_span ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests\value_resources.rs (target/cuda-audit\release\deps\value_resources-5542d0c951062c7d.exe)
+
+running 4 tests
+test captured_output_counts_utf8_spaces_and_newline_at_the_exact_boundary ... ok
+test linear_nested_values_have_a_native_stack_depth_limit ... ok
+test logical_list_expansion_consumes_work_before_repeated_value_clones ... ok
+test shared_values_preserve_rebinding_indexing_destructuring_and_output ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\wgpu_hybrid.rs (target/cuda-audit\release\deps\wgpu_hybrid-4d760c72faccc624.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests neura_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

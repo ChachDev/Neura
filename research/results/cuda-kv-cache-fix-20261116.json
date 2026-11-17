@@ -1,0 +1,194 @@
+{
+  "format": "neura.cuda.kv_cache.fix.v1",
+  "generated_at_utc": "2026-11-16T17:38:42.828771+00:00",
+  "status": "requested_f32_kv_cache_fix_verified",
+  "summary_ru": "Исправлена CUDA-генерация с KV-кешем после многотокенного префикса. Byte/BPE/RoPE/LoRA проходят cache on/off/default и скользящее окно. Известная недоступность BF16 в sm_75-сборке остаётся отдельной открытой проблемой; полная CUDA BF16-приёмка по-прежнему не пройдена.",
+  "base_commit": "4a54b23d7e35370a0ff553622c3b16d981934532",
+  "resolved_audit_finding": "CUDA-001",
+  "audit": "research/results/project-cuda-audit-20261116.json",
+  "source_changes": [
+    {
+      "path": "crates/neura-runtime/src/backend.rs",
+      "purpose": "Keep Candle broadcast/reshape choices on original operands, then normalize final CUDA GEMM operands. CPU execution unchanged; WGPU retains its BF16 cast boundaries."
+    },
+    {
+      "path": "crates/neura-runtime/src/interpreter.rs",
+      "purpose": "Charge rank-two CUDA layout copies before allocation. Batched/attention operands remain covered by existing reservations."
+    },
+    {
+      "path": "crates/neura-runtime/tests/cuda_parity.rs",
+      "purpose": "Independent forward/weighted gradient regression for cached QK and probability-times-V layouts, plus exact rank-two copy budget rejection/success thresholds."
+    },
+    {
+      "path": "scripts/verify_lm_extensions.py",
+      "purpose": "Test cold prefixes of 1/2/3 tokens in off/on/default cache modes for byte/BPE/RoPE/LoRA, including window rebuilds; record F32 acceptance before separate BF16 gate."
+    }
+  ],
+  "source_sha256": {
+    "crates/neura-runtime/src/backend.rs": "474f8ab4b8e3e0de5cbf4fd06541134ad19576538bb02600dc61976c5308917b",
+    "crates/neura-runtime/src/interpreter.rs": "f76a06ecfc2655a3142e0b10c7d6710ff016e099fac5b851dccf83fd486cbfbc",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5e4962256aef6d61a3c240bd6da41fde1859e8f482160f12015d5ba10d0ca644",
+    "scripts/verify_lm_extensions.py": "f2be147c4aea65c97c0fd30ab8fa05c1ecb52385c157642401ec834dd3838b29"
+  },
+  "source_unchanged_during_verification": true,
+  "cuda_binary": {
+    "path": "target/cuda-audit/release/neura.exe",
+    "sha256": "fc764010795215bb8f761332ddbf9c6bad5be345c688ea7dc1bb719b376e659b",
+    "profile": "release",
+    "features": [
+      "cuda"
+    ],
+    "hardware": "NVIDIA GeForce GTX 1650 Ti, sm_75"
+  },
+  "checks": {
+    "cpu_workspace": {
+      "passed": 549,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cpu_strict_clippy": "passed",
+    "formatting": "passed",
+    "wgpu_feature_backend_cpu_tests": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cuda_runtime_default": {
+      "passed": 193,
+      "failed": 0,
+      "ignored": 9
+    },
+    "cuda_hardware": {
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0
+    },
+    "original_transformer_gate": {
+      "status": "passed",
+      "checks": 9
+    },
+    "cuda_independent_numerics": {
+      "status": "passed",
+      "checks": 20
+    },
+    "cuda_strict_clippy": "passed",
+    "cpu_lm_extensions": {
+      "status": "passed",
+      "commands": 86,
+      "bf16_emulation": "passed"
+    },
+    "cuda_lm_extensions": {
+      "f32_cache_acceptance": "passed",
+      "f32_generation_commands": 36,
+      "commands_before_bf16_failure": 72,
+      "full_gate_status": "failed",
+      "bf16_status": "failed",
+      "bf16_error": "Command failed: ['C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\cuda-audit\\\\release\\\\neura.exe', 'lm', 'train', 'C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\cuda-cache-fix-20261116\\\\lm-extensions-artifacts\\\\rope-bf16-project', 'C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\cuda-cache-fix-20261116\\\\lm-extensions-artifacts\\\\rope-bf16-full', '--steps', '4', '--checkpoint-every', '3', '--keep-last', '2', '--device', 'cuda:0', '--json']: {\"message_type\":\"diagnostic\",\"schema_version\":1,\"code\":\"NR-LM-001\",\"phase\":\"lm\",\"severity\":\"error\",\"message\":\"\\\\\\\\?\\\\C:\\\\Users\\\\Chach\\\\AppData\\\\Local\\\\Temp\\\\neura-lm-25104-0\\\\worker.nr:65:30: NR-RUNTIME-002: Tensor operation failed on Cuda { gpu_id: 0 }: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\")\",\"primary_span\":null}\n"
+    },
+    "counts_overlap": true
+  },
+  "regressions": {
+    "cached_qk": "Exact independent scores [5,17,29,25,53,81], weighted loss977 and all gradients.",
+    "cached_values": "Exact output [6,7,8,9], weighted loss80; shared-probability broadcast gradient [30,70,110].",
+    "bf16_graph": "CPU-only independent test distinguishes preserved batched rounding gradient5.5625 from premature-contiguous flatten gradient5.53125.",
+    "resource_limits": "CUDA lhs/rhs/both-strided matrix products reject insufficient copy budgets before execution and succeed at exact sufficient limits.",
+    "generation": "Two heads, two blocks, context8; cold prefixes1/2/3, cache off/on/default, twelve generated tokens and sliding-window rebuilds; all four F32 model families."
+  },
+  "runtime_cpu_fallback_added": false,
+  "new_precision_emulation_added": false,
+  "remaining_audit_findings": [
+    "CUDA-002",
+    "CUDA-003",
+    "IO-001",
+    "TEST-001",
+    "CLEANUP-001"
+  ],
+  "limitations": [
+    "BF16 CUDA acceptance still fails with missing compiled kernels on sm_75; original failure is retained.",
+    "No WGPU hardware execution or new CUDA rank>=5 support was tested or added.",
+    "No performance or peak-VRAM measurement after this fix."
+  ],
+  "committed_or_pushed": false,
+  "evidence": [
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/validation-summary.json",
+      "sha256": "e749eb828bddfa6f409a579f89df183ebed1434bfb0776c615554d57a4d4f953",
+      "bytes": 4627
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/cpu-summary.json",
+      "sha256": "ac6e61d960d036e237b6a54c6f972a1087f83ebfef938a132c6b7b6e9110205a",
+      "bytes": 17611
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/cpu-command-exits.json",
+      "sha256": "3f611b1b2dd618be0b011cd1a745dddac6a9c06851ff90d6c281e9528fb149d7",
+      "bytes": 88
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/cpu-workspace-tests.log",
+      "sha256": "cf71e34b50405eb2e35e960217769ac51dbdc1e031f6915944891bf1ea6f6fc7",
+      "bytes": 58507
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/cpu-clippy.log",
+      "sha256": "89af447ce18620e36b0235ff2f46c3c1fa2175214f8c5e60e0f5b07054403537",
+      "bytes": 245
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/cpu-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/cpu-wgpu-backend-tests.log",
+      "sha256": "ec1303e7a845625110298e779753b2e51de88eb6c32899b250e861e3eb4ea99b",
+      "bytes": 4197
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/runtime-default.log",
+      "sha256": "f02ced6aa613d70b8b84b2dbb782e0e03fb59d773bba91c6b720a500ed699f94",
+      "bytes": 21999
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/runtime-hardware.log",
+      "sha256": "cc16a8250a4834081cb6c9ee4ada8b315dbb3fcedf468be5e755de6a018f59d2",
+      "bytes": 5869
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/transformer.json",
+      "sha256": "69b857d7edfae942ffbeb1295c0b317c280ea8172bed361b87d3b6244839e29a",
+      "bytes": 6463
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/lm-extensions.json",
+      "sha256": "12dd75b37d11c9fb9a40ba0f83ef2ebd4419977bf3cc79245ffb0b2855705ca9",
+      "bytes": 61642
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/lm-extensions-cpu.json",
+      "sha256": "c5498d84bcf6600c1f72d3bbf7b7833c3c62c87c72afd1e404b5212b646b1eb5",
+      "bytes": 75529
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/numerics.json",
+      "sha256": "077eddd7c9e9fd1ce443f14465a826e85f14243566caf8166017adc5c74adb9f",
+      "bytes": 30447
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/cuda-clippy.log",
+      "sha256": "5cd8c691d7eefb37a44e0f0cd59b3c16a929dd57e2cf9f2e345e3f94b8489fbc",
+      "bytes": 245
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/cuda-build.log",
+      "sha256": "044f43aad983634e1ebe5832be3358f654cbf8e21460deead95e6376b35af18f",
+      "bytes": 248
+    },
+    {
+      "path": "research/results/cuda-kv-cache-fix-20261116/working-tree.patch",
+      "sha256": "6a150a5df11359fc1c93e5a786f4e8e1339010ebe6f51ef3ee70a2f28bb865e9",
+      "bytes": 23335
+    }
+  ]
+}

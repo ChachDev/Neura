@@ -1,0 +1,11 @@
+   Compiling neura-cli v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-cli)
+    Finished `release` profile [optimized] target(s) in 2.63s
+     Running tests\lm_precision_preflight.rs (target/cuda-audit\release\deps\lm_precision_preflight-f0d78f396b14c519.exe)
+
+running 3 tests
+test cpu_bf16_preflight_allows_training_resume_recovery_and_inference ... ok
+test starter_projects_remove_temporary_token_cache_on_success_and_failure ... ok
+test unsupported_cuda_bf16_is_rejected_before_publication_and_f32_still_works ... ignored, requires a CUDA device without full BF16 support; set NEURA_TEST_CUDA_ORDINAL
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.98s
+

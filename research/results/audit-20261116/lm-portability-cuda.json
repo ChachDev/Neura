@@ -1,0 +1,4148 @@
+{
+  "format": "neura.lm.portability.independent-audit.v1",
+  "status": "passed",
+  "binary": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+  "binary_sha256": "472d5665387d1b47b3a618e6bf9044dbe5fd947a946a0e078c4ef7a104e88c92",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.13.15",
+  "cuda_device": "cuda:0",
+  "blocks": 2,
+  "source_edits": false,
+  "tolerances": {
+    "nll_atol": 0.001,
+    "nll_rtol": 0.001
+  },
+  "scope": "f32 tiny deterministic workflow, real device migration and fault recovery; no BF16, performance or quality claim",
+  "unsupported_policy": "explicit failed cases, never silent skip",
+  "artifacts": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts",
+  "cases": [
+    {
+      "name": "doctor-cpu",
+      "status": "passed",
+      "result": {
+        "available_backends": [
+          {
+            "compiled": true,
+            "execution": "all operations on CPU",
+            "selector": "cpu"
+          },
+          {
+            "compiled": true,
+            "execution": "Candle CUDA tensors and operations",
+            "selector": "cuda:N"
+          },
+          {
+            "compiled": false,
+            "execution": "WGPU matrix products and derivatives; CPU tensors, other operations, and optimizer",
+            "selector": "wgpu-hybrid:N"
+          }
+        ],
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+          "error_fallback": false,
+          "full_gpu_execution": false,
+          "matmul_backward_execution": "cpu",
+          "matmul_execution": "cpu",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cpu",
+          "other_operations_execution": "cpu",
+          "schema_version": 1,
+          "tensor_storage": "cpu"
+        },
+        "device": {
+          "backend": "candle-cpu",
+          "cuda_compiled": true,
+          "fallback_reason": null,
+          "ordinal": null,
+          "requested": "cpu",
+          "selected": "cpu"
+        },
+        "message_type": "device_info",
+        "schema_version": 1
+      },
+      "elapsed_seconds": 0.16191279998747632,
+      "command_indices": [
+        1
+      ]
+    },
+    {
+      "name": "doctor-cuda",
+      "status": "passed",
+      "result": {
+        "available_backends": [
+          {
+            "compiled": true,
+            "execution": "all operations on CPU",
+            "selector": "cpu"
+          },
+          {
+            "compiled": true,
+            "execution": "Candle CUDA tensors and operations",
+            "selector": "cuda:N"
+          },
+          {
+            "compiled": false,
+            "execution": "WGPU matrix products and derivatives; CPU tensors, other operations, and optimizer",
+            "selector": "wgpu-hybrid:N"
+          }
+        ],
+        "capabilities": {
+          "adapter": null,
+          "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+          "error_fallback": false,
+          "full_gpu_execution": true,
+          "matmul_backward_execution": "cuda",
+          "matmul_execution": "cuda",
+          "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+          "optimizer_execution": "cuda",
+          "other_operations_execution": "cuda",
+          "schema_version": 1,
+          "tensor_storage": "cuda"
+        },
+        "device": {
+          "backend": "candle-cuda",
+          "cuda_compiled": true,
+          "fallback_reason": null,
+          "ordinal": 0,
+          "requested": "cuda:0",
+          "selected": "cuda"
+        },
+        "message_type": "device_info",
+        "schema_version": 1
+      },
+      "elapsed_seconds": 0.34420789999421686,
+      "command_indices": [
+        2
+      ]
+    },
+    {
+      "name": "setup-rope",
+      "status": "passed",
+      "result": {
+        "project": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-project",
+        "corpus_sha256": "b5eaba7aebd51abfb0e2183f8ef89d014cba31adc839906d9dc441a199c2a323",
+        "creation": {
+          "parameters": 2588,
+          "project": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-project",
+          "starter_corpus_is_quality_benchmark": false,
+          "status": "created",
+          "tokenizer": "bytes",
+          "vocab_size": 256
+        }
+      },
+      "elapsed_seconds": 0.13205229997402057,
+      "command_indices": [
+        3
+      ]
+    },
+    {
+      "name": "setup-adapter",
+      "status": "passed",
+      "result": {
+        "project": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-project",
+        "base": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-base-cpu",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 1,
+            "epoch": 0,
+            "cursor": 1,
+            "seed": 42,
+            "checkpoint_sha256": "bfc76e64a265d80648e58bae452606ec7315b97d49cd173a2438fa1343460858",
+            "weights_sha256": "e2c3b8277abf7095541ac43f63452b376cda9087c6c83cb61ec7e4c321c0b27a"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 1
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 1,
+            "step": 1,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 1
+          },
+          "checkpoint_manifest_sha256": "bfc76e64a265d80648e58bae452606ec7315b97d49cd173a2438fa1343460858",
+          "checkpoint_state_sha256": "3479460b78fdbd3d37fb7e5cca05bae0b40831ea1fa52efa73198d88d010a40a",
+          "weights_manifest_sha256": "e2c3b8277abf7095541ac43f63452b376cda9087c6c83cb61ec7e4c321c0b27a",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          }
+        },
+        "creation": {
+          "alpha": 4.0,
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "base_identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "base_step": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "frozen_parameters": 2588,
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "optimizer_includes_base": false,
+          "precision": "f32",
+          "project": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-project",
+          "rank": 2,
+          "status": "adapter_created",
+          "trainable_parameters": 64
+        }
+      },
+      "elapsed_seconds": 0.8704806999885477,
+      "command_indices": [
+        4,
+        5
+      ]
+    },
+    {
+      "name": "control-rope-cpu",
+      "status": "passed",
+      "result": {
+        "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-rope-cpu",
+        "training": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-rope-cpu\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 3,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "keep_last": 2,
+          "parent": null,
+          "pruned_generations": [
+            0
+          ],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 0,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-rope-cpu",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 4
+        },
+        "snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-rope-cpu",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "36a632b02ba7b45dc5a2d9154154bf1cc6f8f5ae03a6fd1081adeafbb8f45110",
+            "weights_sha256": "ba59eb8f2c0f6cc6b32b94c382a47621e7c4633061457132531918f101fe8ac7"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "36a632b02ba7b45dc5a2d9154154bf1cc6f8f5ae03a6fd1081adeafbb8f45110",
+          "checkpoint_state_sha256": "a15b27613d06219aade8c42b88c70987727abe320cbaf5bbfae548831ecee71c",
+          "weights_manifest_sha256": "ba59eb8f2c0f6cc6b32b94c382a47621e7c4633061457132531918f101fe8ac7",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.434329765421847,
+          "negative_log_likelihood_sum": 195.63587155518647,
+          "padding_excluded": true,
+          "perplexity": 229.13921976963027,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        }
+      },
+      "elapsed_seconds": 0.7548933000070974,
+      "command_indices": [
+        6,
+        7
+      ]
+    },
+    {
+      "name": "control-rope-cuda",
+      "status": "passed",
+      "result": {
+        "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-rope-cuda",
+        "training": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-rope-cuda\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 3,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "keep_last": 2,
+          "parent": null,
+          "pruned_generations": [
+            0
+          ],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 0,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-rope-cuda",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 4
+        },
+        "snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-rope-cuda",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "052011bb1ff8a1b7579e466be1a7267da9de107aa3093556ebb41e5a2cd77029",
+            "weights_sha256": "823cb71d786a294cc34f9a5e31e4081064b3a18d1e3bc627d494930011955052"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "052011bb1ff8a1b7579e466be1a7267da9de107aa3093556ebb41e5a2cd77029",
+          "checkpoint_state_sha256": "815a8d0a9215e4f70c603651cfaf9fd7171b33692773e978b1ea5e63c8c7f250",
+          "weights_manifest_sha256": "823cb71d786a294cc34f9a5e31e4081064b3a18d1e3bc627d494930011955052",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.434329762888804,
+          "negative_log_likelihood_sum": 195.63587146399692,
+          "padding_excluded": true,
+          "perplexity": 229.13921918921076,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        }
+      },
+      "elapsed_seconds": 1.2631862999987788,
+      "command_indices": [
+        8,
+        9
+      ]
+    },
+    {
+      "name": "control-adapter-cpu",
+      "status": "passed",
+      "result": {
+        "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-adapter-cpu",
+        "training": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-adapter-cpu\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 3,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "keep_last": 2,
+          "parent": null,
+          "pruned_generations": [
+            0
+          ],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 0,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-adapter-cpu",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 4
+        },
+        "snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-adapter-cpu",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "ca402760de4a171e92c17a0935c8b160a14b4e42f6dd09fb8bfc5bba0f1da1e5",
+            "weights_sha256": "fcc0d3fe61dd8fc02342bb15bcfced406494649249cea5b39ed5f776f96c5f3e"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "ca402760de4a171e92c17a0935c8b160a14b4e42f6dd09fb8bfc5bba0f1da1e5",
+          "checkpoint_state_sha256": "5a2bf520909f7a2bc2f71fd53dd7a726ba7d4bfa65806aa1213dae2d360a4f07",
+          "weights_manifest_sha256": "fcc0d3fe61dd8fc02342bb15bcfced406494649249cea5b39ed5f776f96c5f3e",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.504920777988431,
+          "negative_log_likelihood_sum": 198.17714800758353,
+          "padding_excluded": true,
+          "perplexity": 245.89897429576857,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        }
+      },
+      "elapsed_seconds": 1.0892629000009038,
+      "command_indices": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "control-adapter-cuda",
+      "status": "passed",
+      "result": {
+        "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-adapter-cuda",
+        "training": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-adapter-cuda\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 3,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "keep_last": 2,
+          "parent": null,
+          "pruned_generations": [
+            0
+          ],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 0,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-adapter-cuda",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 4
+        },
+        "snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\control-adapter-cuda",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "f88ebf11dd3d317f1bf0ee5551bd3368bc6eba77cc256da54ed5dd95fe7084c0",
+            "weights_sha256": "f74fc587f100a7ad0c178b7443e1a909f253705d74493448a4b20d021d610a41"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "f88ebf11dd3d317f1bf0ee5551bd3368bc6eba77cc256da54ed5dd95fe7084c0",
+          "checkpoint_state_sha256": "e47b040aeabcfde4ec8904df24e2a60d1d927419bdbdad4a5c824a8456e240ea",
+          "weights_manifest_sha256": "f74fc587f100a7ad0c178b7443e1a909f253705d74493448a4b20d021d610a41",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.504920778713739,
+          "negative_log_likelihood_sum": 198.1771480336946,
+          "padding_excluded": true,
+          "perplexity": 245.89897447412102,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        }
+      },
+      "elapsed_seconds": 1.3158698999905027,
+      "command_indices": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "rope-cpu-to-cuda-resume",
+      "status": "passed",
+      "result": {
+        "source_device": "cpu",
+        "destination_device": "cuda:0",
+        "interruption": null,
+        "source_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cpu-to-cuda-resume-source",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 2,
+            "epoch": 0,
+            "cursor": 2,
+            "seed": 42,
+            "checkpoint_sha256": "e42943583ef94ed74a641a57ba7dd95f0f8dbff6f8a8f712daffa3438fd82278",
+            "weights_sha256": "9cff1109743bdfe954f0c99e0da8bcd52d61e1bbaedf519d4d2196dd3ef4f20b"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 2,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 2,
+            "step": 2,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 2
+          },
+          "checkpoint_manifest_sha256": "e42943583ef94ed74a641a57ba7dd95f0f8dbff6f8a8f712daffa3438fd82278",
+          "checkpoint_state_sha256": "255f07128c638a616b6da1be6d17c80d81544ef4d4fb218cf358a0a518f69bd4",
+          "weights_manifest_sha256": "9cff1109743bdfe954f0c99e0da8bcd52d61e1bbaedf519d4d2196dd3ef4f20b",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          }
+        },
+        "source_unchanged": true,
+        "copied_start_state_exact": true,
+        "continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cpu-to-cuda-resume-continued\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "keep_last": 2,
+          "parent": {
+            "checkpoint_sha256": "e42943583ef94ed74a641a57ba7dd95f0f8dbff6f8a8f712daffa3438fd82278",
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_changed": true,
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "operation": "resume",
+            "step": 2
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 2,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cpu-to-cuda-resume-continued",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 2
+        },
+        "final_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cpu-to-cuda-resume-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "f43fe7cc8284af310b24d731ff9a557704d7cd95ffc4c206e66690f11c756a95",
+            "weights_sha256": "106f529d62ae4f4c27a9ba2e891bab67b875956e1982f5a50dfbc2bd7663fa9b"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2,
+            "parent": {
+              "operation": "resume",
+              "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+              "step": 2,
+              "checkpoint_sha256": "e42943583ef94ed74a641a57ba7dd95f0f8dbff6f8a8f712daffa3438fd82278",
+              "device": {
+                "requested": "cpu",
+                "selected": "cpu",
+                "ordinal": null,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cpu"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "f43fe7cc8284af310b24d731ff9a557704d7cd95ffc4c206e66690f11c756a95",
+          "checkpoint_state_sha256": "c8f0db0c46132b46160083a09edcb5f30eb4f4c5456bfa55186de39f84788607",
+          "weights_manifest_sha256": "106f529d62ae4f4c27a9ba2e891bab67b875956e1982f5a50dfbc2bd7663fa9b",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.43432976660428,
+          "negative_log_likelihood_sum": 195.63587159775406,
+          "padding_excluded": true,
+          "perplexity": 229.139220040572,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        },
+        "nll_vs_continuous_controls": {
+          "cpu": {
+            "actual": 5.43432976660428,
+            "expected": 5.434329765421847,
+            "absolute_error": 1.1824328183251964e-09,
+            "allowed_error": 0.0064343297654218465
+          },
+          "cuda": {
+            "actual": 5.43432976660428,
+            "expected": 5.434329762888804,
+            "absolute_error": 3.7154759269242277e-09,
+            "allowed_error": 0.006434329762888804
+          }
+        }
+      },
+      "elapsed_seconds": 2.2260497999959625,
+      "command_indices": [
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "name": "rope-cpu-to-cuda-recover",
+      "status": "passed",
+      "result": {
+        "source_device": "cpu",
+        "destination_device": "cuda:0",
+        "interruption": {
+          "expected_interruption": true,
+          "fault": "after_update:3",
+          "returncode": 1,
+          "command_index": 17
+        },
+        "source_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cpu-to-cuda-recover-source",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 2,
+            "epoch": 0,
+            "cursor": 2,
+            "seed": 42,
+            "checkpoint_sha256": "e42943583ef94ed74a641a57ba7dd95f0f8dbff6f8a8f712daffa3438fd82278",
+            "weights_sha256": "9cff1109743bdfe954f0c99e0da8bcd52d61e1bbaedf519d4d2196dd3ef4f20b"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 2,
+            "step": 2,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 2
+          },
+          "checkpoint_manifest_sha256": "e42943583ef94ed74a641a57ba7dd95f0f8dbff6f8a8f712daffa3438fd82278",
+          "checkpoint_state_sha256": "255f07128c638a616b6da1be6d17c80d81544ef4d4fb218cf358a0a518f69bd4",
+          "weights_manifest_sha256": "9cff1109743bdfe954f0c99e0da8bcd52d61e1bbaedf519d4d2196dd3ef4f20b",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          }
+        },
+        "source_unchanged": true,
+        "copied_start_state_exact": true,
+        "continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cpu-to-cuda-recover-continued\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "keep_last": 2,
+          "parent": {
+            "checkpoint_sha256": "e42943583ef94ed74a641a57ba7dd95f0f8dbff6f8a8f712daffa3438fd82278",
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_changed": true,
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "operation": "recover",
+            "step": 2
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 2,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cpu-to-cuda-recover-continued",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 2
+        },
+        "final_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cpu-to-cuda-recover-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "f43fe7cc8284af310b24d731ff9a557704d7cd95ffc4c206e66690f11c756a95",
+            "weights_sha256": "106f529d62ae4f4c27a9ba2e891bab67b875956e1982f5a50dfbc2bd7663fa9b"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2,
+            "parent": {
+              "operation": "recover",
+              "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+              "step": 2,
+              "checkpoint_sha256": "e42943583ef94ed74a641a57ba7dd95f0f8dbff6f8a8f712daffa3438fd82278",
+              "device": {
+                "requested": "cpu",
+                "selected": "cpu",
+                "ordinal": null,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cpu"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "f43fe7cc8284af310b24d731ff9a557704d7cd95ffc4c206e66690f11c756a95",
+          "checkpoint_state_sha256": "c8f0db0c46132b46160083a09edcb5f30eb4f4c5456bfa55186de39f84788607",
+          "weights_manifest_sha256": "106f529d62ae4f4c27a9ba2e891bab67b875956e1982f5a50dfbc2bd7663fa9b",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.43432976660428,
+          "negative_log_likelihood_sum": 195.63587159775406,
+          "padding_excluded": true,
+          "perplexity": 229.139220040572,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        },
+        "nll_vs_continuous_controls": {
+          "cpu": {
+            "actual": 5.43432976660428,
+            "expected": 5.434329765421847,
+            "absolute_error": 1.1824328183251964e-09,
+            "allowed_error": 0.0064343297654218465
+          },
+          "cuda": {
+            "actual": 5.43432976660428,
+            "expected": 5.434329762888804,
+            "absolute_error": 3.7154759269242277e-09,
+            "allowed_error": 0.006434329762888804
+          }
+        }
+      },
+      "elapsed_seconds": 1.9048048999975435,
+      "command_indices": [
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "name": "rope-cuda-to-cpu-resume",
+      "status": "passed",
+      "result": {
+        "source_device": "cuda:0",
+        "destination_device": "cpu",
+        "interruption": null,
+        "source_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cuda-to-cpu-resume-source",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 2,
+            "epoch": 0,
+            "cursor": 2,
+            "seed": 42,
+            "checkpoint_sha256": "b58b4b64f66d6406bc275f9a6d5cc4f22b9fe700789632eb5164728faa12d812",
+            "weights_sha256": "7a4de47a35ba4591c3d6877f482f37d572887bb9738ecee931272cc10c635fed"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 2,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 2,
+            "step": 2,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 2
+          },
+          "checkpoint_manifest_sha256": "b58b4b64f66d6406bc275f9a6d5cc4f22b9fe700789632eb5164728faa12d812",
+          "checkpoint_state_sha256": "df5adce804734a739f859e15a917a5ce8dd062b0120e36d538023b4ddb105775",
+          "weights_manifest_sha256": "7a4de47a35ba4591c3d6877f482f37d572887bb9738ecee931272cc10c635fed",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          }
+        },
+        "source_unchanged": true,
+        "copied_start_state_exact": true,
+        "continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cuda-to-cpu-resume-continued\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "keep_last": 2,
+          "parent": {
+            "checkpoint_sha256": "b58b4b64f66d6406bc275f9a6d5cc4f22b9fe700789632eb5164728faa12d812",
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_changed": true,
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "operation": "resume",
+            "step": 2
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 2,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cuda-to-cpu-resume-continued",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 2
+        },
+        "final_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cuda-to-cpu-resume-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "b726fb8be9459dd31308d633bf8b587d33b0e8de56ce6b5c185ee78505b261de",
+            "weights_sha256": "193640aed3c08dbfbfb6278bad7ab671e220e30cc554241f7aa26a5e39021c23"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2,
+            "parent": {
+              "operation": "resume",
+              "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+              "step": 2,
+              "checkpoint_sha256": "b58b4b64f66d6406bc275f9a6d5cc4f22b9fe700789632eb5164728faa12d812",
+              "device": {
+                "requested": "cuda:0",
+                "selected": "cuda",
+                "ordinal": 0,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cuda"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "b726fb8be9459dd31308d633bf8b587d33b0e8de56ce6b5c185ee78505b261de",
+          "checkpoint_state_sha256": "05521319b833720fd72a9ba104a6c5a09a3871c0f075551c9acceea21b33fbb2",
+          "weights_manifest_sha256": "193640aed3c08dbfbfb6278bad7ab671e220e30cc554241f7aa26a5e39021c23",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.4343297646576305,
+          "negative_log_likelihood_sum": 195.6358715276747,
+          "padding_excluded": true,
+          "perplexity": 229.13921959451835,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        },
+        "nll_vs_continuous_controls": {
+          "cpu": {
+            "actual": 5.4343297646576305,
+            "expected": 5.434329765421847,
+            "absolute_error": 7.642162458409985e-10,
+            "allowed_error": 0.0064343297654218465
+          },
+          "cuda": {
+            "actual": 5.4343297646576305,
+            "expected": 5.434329762888804,
+            "absolute_error": 1.7688268627580328e-09,
+            "allowed_error": 0.006434329762888804
+          }
+        }
+      },
+      "elapsed_seconds": 2.0800270000472665,
+      "command_indices": [
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "name": "rope-cuda-to-cpu-recover",
+      "status": "passed",
+      "result": {
+        "source_device": "cuda:0",
+        "destination_device": "cpu",
+        "interruption": {
+          "expected_interruption": true,
+          "fault": "after_update:3",
+          "returncode": 1,
+          "command_index": 23
+        },
+        "source_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cuda-to-cpu-recover-source",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 2,
+            "epoch": 0,
+            "cursor": 2,
+            "seed": 42,
+            "checkpoint_sha256": "b58b4b64f66d6406bc275f9a6d5cc4f22b9fe700789632eb5164728faa12d812",
+            "weights_sha256": "7a4de47a35ba4591c3d6877f482f37d572887bb9738ecee931272cc10c635fed"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 2,
+            "step": 2,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 2
+          },
+          "checkpoint_manifest_sha256": "b58b4b64f66d6406bc275f9a6d5cc4f22b9fe700789632eb5164728faa12d812",
+          "checkpoint_state_sha256": "df5adce804734a739f859e15a917a5ce8dd062b0120e36d538023b4ddb105775",
+          "weights_manifest_sha256": "7a4de47a35ba4591c3d6877f482f37d572887bb9738ecee931272cc10c635fed",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          }
+        },
+        "source_unchanged": true,
+        "copied_start_state_exact": true,
+        "continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cuda-to-cpu-recover-continued\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "keep_last": 2,
+          "parent": {
+            "checkpoint_sha256": "b58b4b64f66d6406bc275f9a6d5cc4f22b9fe700789632eb5164728faa12d812",
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_changed": true,
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "operation": "recover",
+            "step": 2
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 2,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cuda-to-cpu-recover-continued",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 2
+        },
+        "final_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\rope-cuda-to-cpu-recover-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "b726fb8be9459dd31308d633bf8b587d33b0e8de56ce6b5c185ee78505b261de",
+            "weights_sha256": "193640aed3c08dbfbfb6278bad7ab671e220e30cc554241f7aa26a5e39021c23"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2,
+            "parent": {
+              "operation": "recover",
+              "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+              "step": 2,
+              "checkpoint_sha256": "b58b4b64f66d6406bc275f9a6d5cc4f22b9fe700789632eb5164728faa12d812",
+              "device": {
+                "requested": "cuda:0",
+                "selected": "cuda",
+                "ordinal": 0,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cuda"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "b726fb8be9459dd31308d633bf8b587d33b0e8de56ce6b5c185ee78505b261de",
+          "checkpoint_state_sha256": "05521319b833720fd72a9ba104a6c5a09a3871c0f075551c9acceea21b33fbb2",
+          "weights_manifest_sha256": "193640aed3c08dbfbfb6278bad7ab671e220e30cc554241f7aa26a5e39021c23",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.3351280987262726
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.4343297646576305,
+          "negative_log_likelihood_sum": 195.6358715276747,
+          "padding_excluded": true,
+          "perplexity": 229.13921959451835,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        },
+        "nll_vs_continuous_controls": {
+          "cpu": {
+            "actual": 5.4343297646576305,
+            "expected": 5.434329765421847,
+            "absolute_error": 7.642162458409985e-10,
+            "allowed_error": 0.0064343297654218465
+          },
+          "cuda": {
+            "actual": 5.4343297646576305,
+            "expected": 5.434329762888804,
+            "absolute_error": 1.7688268627580328e-09,
+            "allowed_error": 0.006434329762888804
+          }
+        }
+      },
+      "elapsed_seconds": 1.639183499966748,
+      "command_indices": [
+        23,
+        24,
+        25
+      ]
+    },
+    {
+      "name": "adapter-cpu-to-cuda-resume",
+      "status": "passed",
+      "result": {
+        "source_device": "cpu",
+        "destination_device": "cuda:0",
+        "interruption": null,
+        "source_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cpu-to-cuda-resume-source",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 2,
+            "epoch": 0,
+            "cursor": 2,
+            "seed": 42,
+            "checkpoint_sha256": "7cbc47b181fb5a44aa8a354c50b71e732e1675e552c35e7667f956cd96fb4d7a",
+            "weights_sha256": "9a8a357a7f7a43feae4868b124b8df7d4b2e99c92dd746f0efb08b1330ff8817"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 2,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 2,
+            "step": 2,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 2
+          },
+          "checkpoint_manifest_sha256": "7cbc47b181fb5a44aa8a354c50b71e732e1675e552c35e7667f956cd96fb4d7a",
+          "checkpoint_state_sha256": "341d04f4495a7f83dbfd830f11dca77ebe92e207ade3961557a57c322f060a35",
+          "weights_manifest_sha256": "9a8a357a7f7a43feae4868b124b8df7d4b2e99c92dd746f0efb08b1330ff8817",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "source_unchanged": true,
+        "copied_start_state_exact": true,
+        "continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cpu-to-cuda-resume-continued\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "keep_last": 2,
+          "parent": {
+            "checkpoint_sha256": "7cbc47b181fb5a44aa8a354c50b71e732e1675e552c35e7667f956cd96fb4d7a",
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_changed": true,
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "operation": "resume",
+            "step": 2
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 2,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cpu-to-cuda-resume-continued",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 2
+        },
+        "final_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cpu-to-cuda-resume-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "23a7cd5c6aeabb24d6b222c31015c2f3a8c944f4a6986ca864579362020072bd",
+            "weights_sha256": "c8603e12dc4145b245d111469bb31e22d1ccf3d3882c8e8e573850b9321eb6f6"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2,
+            "parent": {
+              "operation": "resume",
+              "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+              "step": 2,
+              "checkpoint_sha256": "7cbc47b181fb5a44aa8a354c50b71e732e1675e552c35e7667f956cd96fb4d7a",
+              "device": {
+                "requested": "cpu",
+                "selected": "cpu",
+                "ordinal": null,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cpu"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "23a7cd5c6aeabb24d6b222c31015c2f3a8c944f4a6986ca864579362020072bd",
+          "checkpoint_state_sha256": "2277198a9522ab2073aaa98c8fa5628b87e8a0fcd9e02ce51c84e0039b296091",
+          "weights_manifest_sha256": "c8603e12dc4145b245d111469bb31e22d1ccf3d3882c8e8e573850b9321eb6f6",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.504920777988431,
+          "negative_log_likelihood_sum": 198.17714800758353,
+          "padding_excluded": true,
+          "perplexity": 245.89897429576857,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        },
+        "nll_vs_continuous_controls": {
+          "cpu": {
+            "actual": 5.504920777988431,
+            "expected": 5.504920777988431,
+            "absolute_error": 0.0,
+            "allowed_error": 0.0065049207779884315
+          },
+          "cuda": {
+            "actual": 5.504920777988431,
+            "expected": 5.504920778713739,
+            "absolute_error": 7.253078138091951e-10,
+            "allowed_error": 0.006504920778713739
+          }
+        }
+      },
+      "elapsed_seconds": 1.9465966999996454,
+      "command_indices": [
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "name": "adapter-cpu-to-cuda-recover",
+      "status": "passed",
+      "result": {
+        "source_device": "cpu",
+        "destination_device": "cuda:0",
+        "interruption": {
+          "expected_interruption": true,
+          "fault": "after_update:3",
+          "returncode": 1,
+          "command_index": 29
+        },
+        "source_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cpu-to-cuda-recover-source",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 2,
+            "epoch": 0,
+            "cursor": 2,
+            "seed": 42,
+            "checkpoint_sha256": "7cbc47b181fb5a44aa8a354c50b71e732e1675e552c35e7667f956cd96fb4d7a",
+            "weights_sha256": "9a8a357a7f7a43feae4868b124b8df7d4b2e99c92dd746f0efb08b1330ff8817"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 2,
+            "step": 2,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 2
+          },
+          "checkpoint_manifest_sha256": "7cbc47b181fb5a44aa8a354c50b71e732e1675e552c35e7667f956cd96fb4d7a",
+          "checkpoint_state_sha256": "341d04f4495a7f83dbfd830f11dca77ebe92e207ade3961557a57c322f060a35",
+          "weights_manifest_sha256": "9a8a357a7f7a43feae4868b124b8df7d4b2e99c92dd746f0efb08b1330ff8817",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "source_unchanged": true,
+        "copied_start_state_exact": true,
+        "continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cpu-to-cuda-recover-continued\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "keep_last": 2,
+          "parent": {
+            "checkpoint_sha256": "7cbc47b181fb5a44aa8a354c50b71e732e1675e552c35e7667f956cd96fb4d7a",
+            "device": {
+              "backend": "candle-cpu",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": null,
+              "requested": "cpu",
+              "selected": "cpu"
+            },
+            "device_changed": true,
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "operation": "recover",
+            "step": 2
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 2,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cpu-to-cuda-recover-continued",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 2
+        },
+        "final_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cpu-to-cuda-recover-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "23a7cd5c6aeabb24d6b222c31015c2f3a8c944f4a6986ca864579362020072bd",
+            "weights_sha256": "c8603e12dc4145b245d111469bb31e22d1ccf3d3882c8e8e573850b9321eb6f6"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2,
+            "parent": {
+              "operation": "recover",
+              "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+              "step": 2,
+              "checkpoint_sha256": "7cbc47b181fb5a44aa8a354c50b71e732e1675e552c35e7667f956cd96fb4d7a",
+              "device": {
+                "requested": "cpu",
+                "selected": "cpu",
+                "ordinal": null,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cpu"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "23a7cd5c6aeabb24d6b222c31015c2f3a8c944f4a6986ca864579362020072bd",
+          "checkpoint_state_sha256": "2277198a9522ab2073aaa98c8fa5628b87e8a0fcd9e02ce51c84e0039b296091",
+          "weights_manifest_sha256": "c8603e12dc4145b245d111469bb31e22d1ccf3d3882c8e8e573850b9321eb6f6",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.504920777988431,
+          "negative_log_likelihood_sum": 198.17714800758353,
+          "padding_excluded": true,
+          "perplexity": 245.89897429576857,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        },
+        "nll_vs_continuous_controls": {
+          "cpu": {
+            "actual": 5.504920777988431,
+            "expected": 5.504920777988431,
+            "absolute_error": 0.0,
+            "allowed_error": 0.0065049207779884315
+          },
+          "cuda": {
+            "actual": 5.504920777988431,
+            "expected": 5.504920778713739,
+            "absolute_error": 7.253078138091951e-10,
+            "allowed_error": 0.006504920778713739
+          }
+        }
+      },
+      "elapsed_seconds": 2.0339595999685116,
+      "command_indices": [
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "name": "adapter-cuda-to-cpu-resume",
+      "status": "passed",
+      "result": {
+        "source_device": "cuda:0",
+        "destination_device": "cpu",
+        "interruption": null,
+        "source_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cuda-to-cpu-resume-source",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 2,
+            "epoch": 0,
+            "cursor": 2,
+            "seed": 42,
+            "checkpoint_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+            "weights_sha256": "c17029f507d97437f1411e5b6df6b272f5bb86000c272680638a2ce4025f969c"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 2,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 2,
+            "step": 2,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 2
+          },
+          "checkpoint_manifest_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+          "checkpoint_state_sha256": "9990189326a5debbd4d5bf40083e348036fd664737e9348e555ecc22c8890e91",
+          "weights_manifest_sha256": "c17029f507d97437f1411e5b6df6b272f5bb86000c272680638a2ce4025f969c",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "source_unchanged": true,
+        "copied_start_state_exact": true,
+        "continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cuda-to-cpu-resume-continued\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "keep_last": 2,
+          "parent": {
+            "checkpoint_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_changed": true,
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "operation": "resume",
+            "step": 2
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 2,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cuda-to-cpu-resume-continued",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 2
+        },
+        "final_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cuda-to-cpu-resume-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "282a2f699d7d3156ae2d3d3df613698dd78427871cc071cdf14b7ca9ec1ab525",
+            "weights_sha256": "f07ac0b2fcf16d209bd6a046d9e0b2d1d693625efdece7f86952ddb3ff3aca4f"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2,
+            "parent": {
+              "operation": "resume",
+              "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+              "step": 2,
+              "checkpoint_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+              "device": {
+                "requested": "cuda:0",
+                "selected": "cuda",
+                "ordinal": 0,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cuda"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "282a2f699d7d3156ae2d3d3df613698dd78427871cc071cdf14b7ca9ec1ab525",
+          "checkpoint_state_sha256": "1c9669b2b885e4dbe9a44f08352fa80835705e2d8bf02137221b00039fad13da",
+          "weights_manifest_sha256": "f07ac0b2fcf16d209bd6a046d9e0b2d1d693625efdece7f86952ddb3ff3aca4f",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.504920778713739,
+          "negative_log_likelihood_sum": 198.1771480336946,
+          "padding_excluded": true,
+          "perplexity": 245.89897447412102,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        },
+        "nll_vs_continuous_controls": {
+          "cpu": {
+            "actual": 5.504920778713739,
+            "expected": 5.504920777988431,
+            "absolute_error": 7.253078138091951e-10,
+            "allowed_error": 0.0065049207779884315
+          },
+          "cuda": {
+            "actual": 5.504920778713739,
+            "expected": 5.504920778713739,
+            "absolute_error": 0.0,
+            "allowed_error": 0.006504920778713739
+          }
+        }
+      },
+      "elapsed_seconds": 2.097299999964889,
+      "command_indices": [
+        32,
+        33,
+        34
+      ]
+    },
+    {
+      "name": "adapter-cuda-to-cpu-recover",
+      "status": "passed",
+      "result": {
+        "source_device": "cuda:0",
+        "destination_device": "cpu",
+        "interruption": {
+          "expected_interruption": true,
+          "fault": "after_update:3",
+          "returncode": 1,
+          "command_index": 35
+        },
+        "source_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cuda-to-cpu-recover-source",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 2,
+            "epoch": 0,
+            "cursor": 2,
+            "seed": 42,
+            "checkpoint_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+            "weights_sha256": "c17029f507d97437f1411e5b6df6b272f5bb86000c272680638a2ce4025f969c"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 2,
+            "step": 2,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 2
+          },
+          "checkpoint_manifest_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+          "checkpoint_state_sha256": "9990189326a5debbd4d5bf40083e348036fd664737e9348e555ecc22c8890e91",
+          "weights_manifest_sha256": "c17029f507d97437f1411e5b6df6b272f5bb86000c272680638a2ce4025f969c",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "source_unchanged": true,
+        "copied_start_state_exact": true,
+        "continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cuda-to-cpu-recover-continued\\generations\\0000000004\\checkpoint.nckpt",
+          "checkpoint_every": 2,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "keep_last": 2,
+          "parent": {
+            "checkpoint_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_changed": true,
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "operation": "recover",
+            "step": 2
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 2,
+          "retained_generations": [
+            2,
+            4
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cuda-to-cpu-recover-continued",
+          "status": "complete",
+          "step": 4,
+          "target_updates": 4,
+          "training_program_preparations": 1,
+          "updates_executed": 2
+        },
+        "final_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\adapter-cuda-to-cpu-recover-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "282a2f699d7d3156ae2d3d3df613698dd78427871cc071cdf14b7ca9ec1ab525",
+            "weights_sha256": "f07ac0b2fcf16d209bd6a046d9e0b2d1d693625efdece7f86952ddb3ff3aca4f"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 4,
+            "checkpoint_every": 2,
+            "keep_last": 2,
+            "parent": {
+              "operation": "recover",
+              "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+              "step": 2,
+              "checkpoint_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+              "device": {
+                "requested": "cuda:0",
+                "selected": "cuda",
+                "ordinal": 0,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cuda"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "282a2f699d7d3156ae2d3d3df613698dd78427871cc071cdf14b7ca9ec1ab525",
+          "checkpoint_state_sha256": "1c9669b2b885e4dbe9a44f08352fa80835705e2d8bf02137221b00039fad13da",
+          "weights_manifest_sha256": "f07ac0b2fcf16d209bd6a046d9e0b2d1d693625efdece7f86952ddb3ff3aca4f",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "cpu_evaluation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "batch_size": 1,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "document_boundaries_preserved": true,
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "inference": {
+            "batch_calls": 5,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 10240,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "mean_token_nll": 5.504920778713739,
+          "negative_log_likelihood_sum": 198.1771480336946,
+          "padding_excluded": true,
+          "perplexity": 245.89897447412102,
+          "perplexity_overflow": false,
+          "split": "validation",
+          "status": "evaluated",
+          "step": 4,
+          "tokenizer": "byte",
+          "tokens": 36,
+          "training_device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "uniform_byte_baseline_nll": 5.545177444479562,
+          "uniform_byte_baseline_perplexity": 256,
+          "uniform_token_baseline_nll": 5.545177444479562,
+          "uniform_token_baseline_perplexity": 256,
+          "vocab_size": 256,
+          "weights_only_load": true,
+          "windows": 5
+        },
+        "nll_vs_continuous_controls": {
+          "cpu": {
+            "actual": 5.504920778713739,
+            "expected": 5.504920777988431,
+            "absolute_error": 7.253078138091951e-10,
+            "allowed_error": 0.0065049207779884315
+          },
+          "cuda": {
+            "actual": 5.504920778713739,
+            "expected": 5.504920778713739,
+            "absolute_error": 0.0,
+            "allowed_error": 0.006504920778713739
+          }
+        }
+      },
+      "elapsed_seconds": 2.4038153999717906,
+      "command_indices": [
+        35,
+        36,
+        37
+      ]
+    },
+    {
+      "name": "gpu-lora-resume-merge-cache",
+      "status": "passed",
+      "result": {
+        "same_cuda_resume_exact": true,
+        "resumed_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\gpu-adapter-resumed",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "step": 4,
+            "epoch": 0,
+            "cursor": 4,
+            "seed": 42,
+            "checkpoint_sha256": "f88ebf11dd3d317f1bf0ee5551bd3368bc6eba77cc256da54ed5dd95fe7084c0",
+            "weights_sha256": "f74fc587f100a7ad0c178b7443e1a909f253705d74493448a4b20d021d610a41"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 4,
+            "parent": {
+              "operation": "resume",
+              "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+              "step": 2,
+              "checkpoint_sha256": "c260e42f59e43689b28399c0300be4ad5ee1358fbeb9e28b23c9fbb086fe87f6",
+              "device": {
+                "requested": "cuda:0",
+                "selected": "cuda",
+                "ordinal": 0,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cuda"
+              },
+              "device_changed": false
+            }
+          },
+          "state": {
+            "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+            "optimizer_step": 4,
+            "step": 4,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 4
+          },
+          "checkpoint_manifest_sha256": "f88ebf11dd3d317f1bf0ee5551bd3368bc6eba77cc256da54ed5dd95fe7084c0",
+          "checkpoint_state_sha256": "e47b040aeabcfde4ec8904df24e2a60d1d927419bdbdad4a5c824a8456e240ea",
+          "weights_manifest_sha256": "f74fc587f100a7ad0c178b7443e1a909f253705d74493448a4b20d021d610a41",
+          "checkpoint_tensors": {
+            "f32_leaves": 43,
+            "logical_f32_elements": 2780,
+            "unique_verified_shards": 43,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 27,
+            "logical_f32_elements": 2652,
+            "unique_verified_shards": 27,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "adapter": {
+            "frozen_base_node_sha256": "e6e59041fb8d520ade2f775b50496cb34cd6f7d6015b04003624a7ff448075f6",
+            "matches_pin": true,
+            "trainable_top_fields": [
+              "block0",
+              "block1"
+            ],
+            "moment_top_fields": [
+              [
+                "block0",
+                "block1"
+              ],
+              [
+                "block0",
+                "block1"
+              ]
+            ]
+          }
+        },
+        "merged": {
+          "adapter_identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "adapter_step": 4,
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "optimizer_reset": true,
+          "parameters": 2588,
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\gpu-adapter-merged",
+          "standalone": true,
+          "status": "adapter_merged",
+          "step": 0
+        },
+        "merged_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\gpu-adapter-merged",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 0,
+            "epoch": 0,
+            "cursor": 0,
+            "seed": 42,
+            "checkpoint_sha256": "7cee4f7b910aea9b5eb995d7f7541a55f769343a56659c99bbaa611f8581d691",
+            "weights_sha256": "f6b7f562375e23066776f67cba411ded8ca8ce8c0ef03aaa4a2552f12ffe1e64"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cuda:0",
+              "selected": "cuda",
+              "ordinal": 0,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cuda"
+            },
+            "target_updates": 0,
+            "parent": {
+              "operation": "merge",
+              "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+              "step": 4,
+              "checkpoint_sha256": "f88ebf11dd3d317f1bf0ee5551bd3368bc6eba77cc256da54ed5dd95fe7084c0",
+              "device": {
+                "requested": "cuda:0",
+                "selected": "cuda",
+                "ordinal": 0,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cuda"
+              },
+              "device_changed": false
+            }
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 0,
+            "step": 0,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 0
+          },
+          "checkpoint_manifest_sha256": "7cee4f7b910aea9b5eb995d7f7541a55f769343a56659c99bbaa611f8581d691",
+          "checkpoint_state_sha256": "1cd66f5a06a730522c6f316ef788c0f5ea140ef6705983fb26c0ad73a4d05223",
+          "weights_manifest_sha256": "f6b7f562375e23066776f67cba411ded8ca8ce8c0ef03aaa4a2552f12ffe1e64",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 26,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33517834544181824
+          }
+        },
+        "gpu_merge_nll_parity": {
+          "actual": 5.504920780618245,
+          "expected": 5.504920780618245,
+          "absolute_error": 0.0,
+          "allowed_error": 0.006504920780618245
+        },
+        "cpu_merged_nll_parity": {
+          "actual": 5.504920778713739,
+          "expected": 5.504920780618245,
+          "absolute_error": 1.9045058863298436e-09,
+          "allowed_error": 0.006504920780618245
+        },
+        "cache_on": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "cache_enabled": true,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "decoding": "whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained",
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "generated_byte_count": 12,
+          "generated_bytes": [
+            157,
+            230,
+            87,
+            245,
+            245,
+            245,
+            245,
+            245,
+            245,
+            245,
+            198,
+            8
+          ],
+          "generated_token_count": 12,
+          "generated_tokens": [
+            157,
+            230,
+            87,
+            245,
+            245,
+            245,
+            245,
+            245,
+            245,
+            245,
+            198,
+            8
+          ],
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "inference": {
+            "batch_calls": 0,
+            "cache_rebuilds": 4,
+            "cached_steps": 7,
+            "exported_logit_elements": 3072,
+            "prefill_calls": 5,
+            "reused_logits": 0,
+            "uncached_calls": 0
+          },
+          "seed": 42,
+          "status": "generated",
+          "step": 4,
+          "temperature": 0.0,
+          "text": "a��W��������\b",
+          "tokenizer": "byte",
+          "training_device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "utf8_valid": false,
+          "vocab_size": 256,
+          "weights_only_load": true
+        },
+        "cache_off": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "cache_enabled": false,
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "candle-bf16-kernel-hardware-dependent",
+            "error_fallback": false,
+            "full_gpu_execution": true,
+            "matmul_backward_execution": "cuda",
+            "matmul_execution": "cuda",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cuda",
+            "other_operations_execution": "cuda",
+            "schema_version": 1,
+            "tensor_storage": "cuda"
+          },
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "decoding": "whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained",
+          "device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "generated_byte_count": 12,
+          "generated_bytes": [
+            157,
+            230,
+            87,
+            245,
+            245,
+            245,
+            245,
+            245,
+            245,
+            245,
+            198,
+            8
+          ],
+          "generated_token_count": 12,
+          "generated_tokens": [
+            157,
+            230,
+            87,
+            245,
+            245,
+            245,
+            245,
+            245,
+            245,
+            245,
+            198,
+            8
+          ],
+          "identity": "93247f969f815653f838a494a3c9d04ec42fee32d59ffd2d25e5d388f9338cba",
+          "inference": {
+            "batch_calls": 0,
+            "cache_rebuilds": 0,
+            "cached_steps": 0,
+            "exported_logit_elements": 3072,
+            "prefill_calls": 0,
+            "reused_logits": 0,
+            "uncached_calls": 12
+          },
+          "seed": 42,
+          "status": "generated",
+          "step": 4,
+          "temperature": 0.0,
+          "text": "a��W��������\b",
+          "tokenizer": "byte",
+          "training_device": {
+            "backend": "candle-cuda",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": 0,
+            "requested": "cuda:0",
+            "selected": "cuda"
+          },
+          "utf8_valid": false,
+          "vocab_size": 256,
+          "weights_only_load": true
+        },
+        "merged_cpu_continuation": {
+          "backend_stats": {
+            "gpu_matmul_dispatches": 0,
+            "host_download_bytes": 0,
+            "host_upload_bytes": 0
+          },
+          "capabilities": {
+            "adapter": null,
+            "bf16_matmul": "emulated-bf16-input-output-f32-accumulation",
+            "error_fallback": false,
+            "full_gpu_execution": false,
+            "matmul_backward_execution": "cpu",
+            "matmul_execution": "cpu",
+            "numerical_contract": "neura.f32-storage-f64-sensitive-operations.v1",
+            "optimizer_execution": "cpu",
+            "other_operations_execution": "cpu",
+            "schema_version": 1,
+            "tensor_storage": "cpu"
+          },
+          "checkpoint": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\gpu-merged-cpu-continued\\generations\\0000000001\\checkpoint.nckpt",
+          "checkpoint_every": 1,
+          "checkpoint_loads_in_update_loop": 0,
+          "checkpoints_written": 1,
+          "data_cache": {
+            "byte_limit": 276935580,
+            "documents": 4,
+            "format": "neura.lm.token-cache.v1",
+            "persistent_bytes": 1212,
+            "status": "reused",
+            "tokenized_documents": 0
+          },
+          "device": {
+            "backend": "candle-cpu",
+            "cuda_compiled": true,
+            "fallback_reason": null,
+            "ordinal": null,
+            "requested": "cpu",
+            "selected": "cpu"
+          },
+          "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+          "keep_last": null,
+          "parent": {
+            "checkpoint_sha256": "7cee4f7b910aea9b5eb995d7f7541a55f769343a56659c99bbaa611f8581d691",
+            "device": {
+              "backend": "candle-cuda",
+              "cuda_compiled": true,
+              "fallback_reason": null,
+              "ordinal": 0,
+              "requested": "cuda:0",
+              "selected": "cuda"
+            },
+            "device_changed": true,
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "operation": "resume",
+            "step": 0
+          },
+          "pruned_generations": [],
+          "recovery_skipped_generations": [],
+          "resident_training": true,
+          "resumed_from_step": 0,
+          "retained_generations": [
+            0,
+            1
+          ],
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\gpu-merged-cpu-continued",
+          "status": "complete",
+          "step": 1,
+          "target_updates": 1,
+          "training_program_preparations": 1,
+          "updates_executed": 1
+        },
+        "merged_cpu_snapshot": {
+          "run": "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\audit-20261116\\lm-portability-cuda-artifacts\\gpu-merged-cpu-continued",
+          "generation": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "step": 1,
+            "epoch": 0,
+            "cursor": 1,
+            "seed": 42,
+            "checkpoint_sha256": "29f331ad4593d7772b5520052b0155842f8fce71d5d8428a684a2a39e283f146",
+            "weights_sha256": "6eaa77d59de1ff47a2bb64c9f3dc406a3094ad014d5ecf90ad2b0ff35bf4e3de"
+          },
+          "run_metadata": {
+            "format": "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1",
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "device": {
+              "requested": "cpu",
+              "selected": "cpu",
+              "ordinal": null,
+              "fallback_reason": null,
+              "cuda_compiled": true,
+              "backend": "candle-cpu"
+            },
+            "target_updates": 1,
+            "parent": {
+              "operation": "resume",
+              "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+              "step": 0,
+              "checkpoint_sha256": "7cee4f7b910aea9b5eb995d7f7541a55f769343a56659c99bbaa611f8581d691",
+              "device": {
+                "requested": "cuda:0",
+                "selected": "cuda",
+                "ordinal": 0,
+                "fallback_reason": null,
+                "cuda_compiled": true,
+                "backend": "candle-cuda"
+              },
+              "device_changed": true
+            }
+          },
+          "state": {
+            "identity": "03e9a840ef310f207fbc04f2a5e0f6653373f16ede6603908466d5456d199b20",
+            "optimizer_step": 1,
+            "step": 1,
+            "epoch": 0,
+            "seed": 42,
+            "cursor": 1
+          },
+          "checkpoint_manifest_sha256": "29f331ad4593d7772b5520052b0155842f8fce71d5d8428a684a2a39e283f146",
+          "checkpoint_state_sha256": "85f290f552f51da929b8bb20b954b164201e63c0ea892e6baeeb1f212ca2f3cc",
+          "weights_manifest_sha256": "6eaa77d59de1ff47a2bb64c9f3dc406a3094ad014d5ecf90ad2b0ff35bf4e3de",
+          "checkpoint_tensors": {
+            "f32_leaves": 57,
+            "logical_f32_elements": 7764,
+            "unique_verified_shards": 57,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          },
+          "inference_tensors": {
+            "f32_leaves": 19,
+            "logical_f32_elements": 2588,
+            "unique_verified_shards": 19,
+            "all_finite": true,
+            "largest_absolute_stored_value": 0.33516159653663635
+          }
+        }
+      },
+      "elapsed_seconds": 5.348012699978426,
+      "command_indices": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    }
+  ],
+  "elapsed_seconds": 27.812867200002074,
+  "command_count": 46,
+  "binary_unchanged": true,
+  "passed_cases": 17,
+  "failed_cases": 0
+}

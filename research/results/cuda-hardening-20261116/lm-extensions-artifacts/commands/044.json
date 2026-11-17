@@ -1,0 +1,23 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+    "lm",
+    "generate",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-artifacts\\rope-full",
+    "--device",
+    "cuda:0",
+    "--prompt",
+    "a",
+    "--tokens",
+    "12",
+    "--temperature",
+    "0",
+    "--cache",
+    "on",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"cache_enabled\":true,\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"))\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":992,\"status\":\"reused\",\"tokenized_documents\":0},\"decoding\":\"whole-stream UTF-8, invalid/incomplete sequences replaced with U+FFFD; exact bytes retained\",\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"generated_byte_count\":12,\"generated_bytes\":[105,87,8,97,105,87,132,215,97,105,87,8],\"generated_token_count\":12,\"generated_tokens\":[105,87,8,97,105,87,132,215,97,105,87,8],\"identity\":\"54c3f1d027659f17b3a2ad4ad12dc4063e161171209e5c1759ee471757eb6b73\",\"inference\":{\"batch_calls\":0,\"cache_rebuilds\":4,\"cached_steps\":7,\"exported_logit_elements\":3072,\"prefill_calls\":5,\"reused_logits\":0,\"uncached_calls\":0},\"seed\":42,\"status\":\"generated\",\"step\":4,\"temperature\":0.0,\"text\":\"aiW\\baiW��aiW\\b\",\"tokenizer\":\"byte\",\"training_device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"utf8_valid\":false,\"vocab_size\":256,\"weights_only_load\":true}\n",
+  "stderr": "",
+  "elapsed_seconds": 0.7555280000669882
+}

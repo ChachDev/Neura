@@ -1,0 +1,30 @@
+{
+  "scope": "Mocked Python control-flow only; no CLI/CUDA/device execution",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "exact_rejection_case_0",
+      "passed": true
+    },
+    {
+      "name": "exact_rejection_case_1",
+      "passed": true
+    },
+    {
+      "name": "exact_rejection_case_2",
+      "passed": true
+    },
+    {
+      "name": "exact_rejection_case_3",
+      "passed": true
+    },
+    {
+      "name": "require_bf16_False",
+      "passed": true
+    },
+    {
+      "name": "require_bf16_True",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\debug\\neura.exe",
+    "lm",
+    "train",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\byte-project",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-cpu-artifacts\\byte-part",
+    "--steps",
+    "2",
+    "--checkpoint-every",
+    "3",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"checkpoint\":\"C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\cuda-hardening-final-20261116\\\\lm-extensions-cpu-artifacts\\\\byte-part\\\\generations\\\\0000000002\\\\checkpoint.nckpt\",\"checkpoint_every\":3,\"checkpoint_loads_in_update_loop\":0,\"checkpoints_written\":2,\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":992,\"status\":\"reused\",\"tokenized_documents\":0},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"identity\":\"d7a74871f0fa46d9487a1b2fdfc20fc233ddc1f0423349b897ff220d6099fc8f\",\"keep_last\":null,\"parent\":null,\"pruned_generations\":[],\"recovery_skipped_generations\":[],\"resident_training\":true,\"resumed_from_step\":0,\"retained_generations\":[0,2],\"run\":\"C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\cuda-hardening-final-20261116\\\\lm-extensions-cpu-artifacts\\\\byte-part\",\"status\":\"complete\",\"step\":2,\"target_updates\":2,\"training_program_preparations\":1,\"updates_executed\":2}\n",
+  "stderr": "{\"message_type\":\"metric\",\"name\":\"microbatch_loss_before_update\",\"step\":1,\"value\":5.507937908172607}\n{\"checkpoint_saved\":false,\"cursor\":1,\"epoch\":0,\"last_checkpoint_step\":0,\"learning_rate\":0.0024999999441206455,\"message_type\":\"lm_update\",\"step\":1,\"valid_tokens\":8}\n{\"message_type\":\"metric\",\"name\":\"microbatch_loss_before_update\",\"step\":2,\"value\":5.5843825340271}\n{\"checkpoint_saved\":true,\"cursor\":2,\"epoch\":0,\"last_checkpoint_step\":2,\"learning_rate\":0.004999999888241291,\"message_type\":\"lm_update\",\"step\":2,\"valid_tokens\":1}\n",
+  "elapsed_seconds": 0.4320558999897912
+}

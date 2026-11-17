@@ -1,0 +1,651 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "cuda_requested": true,
+  "cuda_exercised": true,
+  "count": 20,
+  "runs": [
+    {
+      "device": {
+        "backend": "candle-cpu",
+        "cuda_compiled": true,
+        "fallback_reason": null,
+        "ordinal": null,
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "binary_sha256": "8eddd3f4f23f81b13c79e024a46553b8564cf6cc11897c7f9842b802b5ff6c63",
+      "checks": [
+        {
+          "case": "tanh_rational",
+          "status": "passed",
+          "loss": 0.06424085795879364,
+          "reference_loss": 0.06424086103100081,
+          "max_gradient_abs_error": 1.4098600967238362e-08,
+          "gradient": [
+            0.014608848839998245,
+            0.09850224107503891,
+            0.02798505127429962,
+            -0.004206325858831406,
+            0.05564643442630768,
+            0.09398015588521957
+          ],
+          "reference_gradient": [
+            0.014608852668546167,
+            0.09850222697643794,
+            0.027985049123879776,
+            -0.004206323974548232,
+            0.05564643121500067,
+            0.09398014729766756
+          ]
+        },
+        {
+          "case": "gram_shared_uses",
+          "status": "passed",
+          "loss": 1.3000001907348633,
+          "reference_loss": 1.3000000506639504,
+          "max_gradient_abs_error": 2.981647617694705e-08,
+          "gradient": [
+            -1.4000000953674316,
+            -1.4000000953674316,
+            -1.4000000953674316,
+            1.7999999523162842,
+            1.7999999523162842,
+            1.7999999523162842
+          ],
+          "reference_gradient": [
+            -1.400000095386211,
+            -1.400000095386211,
+            -1.4000000953640066,
+            1.7999999821327604,
+            1.799999982110556,
+            1.7999999821327604
+          ]
+        },
+        {
+          "case": "weighted_gram",
+          "status": "passed",
+          "loss": 0.7492499351501465,
+          "reference_loss": 0.7492500129491095,
+          "max_gradient_abs_error": 5.7822916121885726e-08,
+          "gradient": [
+            -0.07500001788139343,
+            -0.09749999642372131,
+            0.13499999046325684,
+            0.6799999475479126,
+            -0.4074999988079071,
+            0.17000000178813934
+          ],
+          "reference_gradient": [
+            -0.0750000223481706,
+            -0.09749999955177556,
+            0.1350000058852885,
+            0.6800000053708287,
+            -0.4075000013370466,
+            0.17000000133160495
+          ]
+        },
+        {
+          "case": "strided_reshape",
+          "status": "passed",
+          "loss": 1.2983334064483643,
+          "reference_loss": 1.298333363085986,
+          "max_gradient_abs_error": 1.4892933164478706e-08,
+          "gradient": [
+            -0.46666669845581055,
+            -0.2666666805744171,
+            0.36666667461395264,
+            0.5,
+            -0.4333333373069763,
+            -0.06666667014360428
+          ],
+          "reference_gradient": [
+            -0.4666666835628774,
+            -0.26666667064523253,
+            0.36666667461160424,
+            0.49999999255367905,
+            -0.433333337312991,
+            -0.06666666765298146
+          ]
+        },
+        {
+          "case": "strided_broadcast_division",
+          "status": "passed",
+          "loss": 1.1268808841705322,
+          "reference_loss": 1.1268809617958717,
+          "max_gradient_abs_error": 2.799579240653216e-08,
+          "gradient": [
+            0.1284477710723877,
+            0.492204874753952,
+            0.10330578684806824,
+            -0.10458114743232727,
+            0.3790261447429657,
+            0.41330257058143616
+          ],
+          "reference_gradient": [
+            0.12844779585519106,
+            0.4922048467581596,
+            0.10330577816519691,
+            -0.1045811668820562,
+            0.37902615558360603,
+            0.41330257201099835
+          ]
+        },
+        {
+          "case": "relu_rational",
+          "status": "passed",
+          "loss": 2.246615409851074,
+          "reference_loss": 2.2466153611274886,
+          "max_gradient_abs_error": 1.183732865062126e-07,
+          "gradient": [
+            0.0,
+            0.0,
+            0.13831061124801636,
+            -0.23420381546020508,
+            0.0,
+            1.4534025192260742
+          ],
+          "reference_gradient": [
+            0.0,
+            0.0,
+            0.1383105157071185,
+            -0.23420380230732005,
+            0.0,
+            1.4534024008527877
+          ]
+        },
+        {
+          "case": "empty_matmul",
+          "status": "passed",
+          "loss": 0.0,
+          "reference_loss": 0.0,
+          "max_gradient_abs_error": 0.0,
+          "gradient": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "reference_gradient": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "case": "scalar_broadcast",
+          "status": "passed",
+          "loss": 0.008857290260493755,
+          "reference_loss": 0.008857295659738737,
+          "max_gradient_abs_error": 1.6185597027582044e-08,
+          "gradient": [
+            -0.013763904571533203
+          ],
+          "reference_gradient": [
+            -0.01376392075713023
+          ]
+        },
+        {
+          "case": "ce_logits",
+          "status": "passed",
+          "loss": 1.5886329412460327,
+          "reference_loss": 1.588632965201715,
+          "max_gradient_abs_error": 1.32051454215798e-08,
+          "gradient": [
+            -0.05391135811805725,
+            -0.0366402305662632,
+            0.09055159240961075,
+            0.3012097477912903,
+            -0.3069921135902405,
+            0.005782346706837416
+          ],
+          "reference_gradient": [
+            -0.053911358333103,
+            -0.03664023180416365,
+            0.09055159013726664,
+            0.30120975380576454,
+            -0.30699210038509506,
+            0.005782346601534981
+          ]
+        },
+        {
+          "case": "ce_soft_targets",
+          "status": "passed",
+          "loss": 1.5886329412460327,
+          "reference_loss": 1.588632965201715,
+          "max_gradient_abs_error": 2.8891743997228048e-08,
+          "gradient": [
+            1.1920207738876343,
+            0.7420207262039185,
+            0.1920207440853119,
+            0.1766122281551361,
+            1.2266122102737427,
+            0.7766122221946716
+          ],
+          "reference_gradient": [
+            1.1920207729776422,
+            0.7420207550956625,
+            0.19202074317270498,
+            0.1766122273316739,
+            1.2266122094484189,
+            0.7766122139152286
+          ]
+        }
+      ]
+    },
+    {
+      "device": {
+        "backend": "candle-cuda",
+        "cuda_compiled": true,
+        "fallback_reason": null,
+        "ordinal": 0,
+        "requested": "cuda:0",
+        "selected": "cuda"
+      },
+      "binary_sha256": "8eddd3f4f23f81b13c79e024a46553b8564cf6cc11897c7f9842b802b5ff6c63",
+      "checks": [
+        {
+          "case": "tanh_rational",
+          "status": "passed",
+          "loss": 0.06424087285995483,
+          "reference_loss": 0.06424086103100081,
+          "max_gradient_abs_error": 1.4098600967238362e-08,
+          "gradient": [
+            0.014608848839998245,
+            0.09850224107503891,
+            0.027985047549009323,
+            -0.004206325858831406,
+            0.05564643442630768,
+            0.09398015588521957
+          ],
+          "reference_gradient": [
+            0.014608852668546167,
+            0.09850222697643794,
+            0.027985049123879776,
+            -0.004206323974548232,
+            0.05564643121500067,
+            0.09398014729766756
+          ]
+        },
+        {
+          "case": "gram_shared_uses",
+          "status": "passed",
+          "loss": 1.3000001907348633,
+          "reference_loss": 1.3000000506639504,
+          "max_gradient_abs_error": 1.1922806897324278e-07,
+          "gradient": [
+            -1.399999976158142,
+            -1.399999976158142,
+            -1.399999976158142,
+            1.7999999523162842,
+            1.7999999523162842,
+            1.7999999523162842
+          ],
+          "reference_gradient": [
+            -1.400000095386211,
+            -1.400000095386211,
+            -1.4000000953640066,
+            1.7999999821327604,
+            1.799999982110556,
+            1.7999999821327604
+          ]
+        },
+        {
+          "case": "weighted_gram",
+          "status": "passed",
+          "loss": 0.7492499351501465,
+          "reference_loss": 0.7492500129491095,
+          "max_gradient_abs_error": 5.7822916121885726e-08,
+          "gradient": [
+            -0.07500001788139343,
+            -0.09749999642372131,
+            0.13499999046325684,
+            0.6799999475479126,
+            -0.4074999988079071,
+            0.17000000178813934
+          ],
+          "reference_gradient": [
+            -0.0750000223481706,
+            -0.09749999955177556,
+            0.1350000058852885,
+            0.6800000053708287,
+            -0.4075000013370466,
+            0.17000000133160495
+          ]
+        },
+        {
+          "case": "strided_reshape",
+          "status": "passed",
+          "loss": 1.2983334064483643,
+          "reference_loss": 1.298333363085986,
+          "max_gradient_abs_error": 1.4892933164478706e-08,
+          "gradient": [
+            -0.46666669845581055,
+            -0.2666666805744171,
+            0.36666667461395264,
+            0.5,
+            -0.4333333373069763,
+            -0.06666667014360428
+          ],
+          "reference_gradient": [
+            -0.4666666835628774,
+            -0.26666667064523253,
+            0.36666667461160424,
+            0.49999999255367905,
+            -0.433333337312991,
+            -0.06666666765298146
+          ]
+        },
+        {
+          "case": "strided_broadcast_division",
+          "status": "passed",
+          "loss": 1.1268808841705322,
+          "reference_loss": 1.1268809617958717,
+          "max_gradient_abs_error": 2.799579240653216e-08,
+          "gradient": [
+            0.1284477710723877,
+            0.492204874753952,
+            0.10330578684806824,
+            -0.10458114743232727,
+            0.3790261447429657,
+            0.41330257058143616
+          ],
+          "reference_gradient": [
+            0.12844779585519106,
+            0.4922048467581596,
+            0.10330577816519691,
+            -0.1045811668820562,
+            0.37902615558360603,
+            0.41330257201099835
+          ]
+        },
+        {
+          "case": "relu_rational",
+          "status": "passed",
+          "loss": 2.246615409851074,
+          "reference_loss": 2.2466153611274886,
+          "max_gradient_abs_error": 1.183732865062126e-07,
+          "gradient": [
+            0.0,
+            0.0,
+            0.13831061124801636,
+            -0.23420381546020508,
+            0.0,
+            1.4534025192260742
+          ],
+          "reference_gradient": [
+            0.0,
+            0.0,
+            0.1383105157071185,
+            -0.23420380230732005,
+            0.0,
+            1.4534024008527877
+          ]
+        },
+        {
+          "case": "empty_matmul",
+          "status": "passed",
+          "loss": 0.0,
+          "reference_loss": 0.0,
+          "max_gradient_abs_error": 0.0,
+          "gradient": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "reference_gradient": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "case": "scalar_broadcast",
+          "status": "passed",
+          "loss": 0.008857257664203644,
+          "reference_loss": 0.008857295659738737,
+          "max_gradient_abs_error": 6.088908060912501e-08,
+          "gradient": [
+            -0.013763859868049622
+          ],
+          "reference_gradient": [
+            -0.01376392075713023
+          ]
+        },
+        {
+          "case": "ce_logits",
+          "status": "passed",
+          "loss": 1.5886329412460327,
+          "reference_loss": 1.588632965201715,
+          "max_gradient_abs_error": 1.32051454215798e-08,
+          "gradient": [
+            -0.05391135811805725,
+            -0.0366402305662632,
+            0.09055159240961075,
+            0.3012097477912903,
+            -0.3069921135902405,
+            0.005782346706837416
+          ],
+          "reference_gradient": [
+            -0.053911358333103,
+            -0.03664023180416365,
+            0.09055159013726664,
+            0.30120975380576454,
+            -0.30699210038509506,
+            0.005782346601534981
+          ]
+        },
+        {
+          "case": "ce_soft_targets",
+          "status": "passed",
+          "loss": 1.5886329412460327,
+          "reference_loss": 1.588632965201715,
+          "max_gradient_abs_error": 2.8891743997228048e-08,
+          "gradient": [
+            1.1920207738876343,
+            0.7420207262039185,
+            0.1920207440853119,
+            0.1766122281551361,
+            1.2266122102737427,
+            0.7766122221946716
+          ],
+          "reference_gradient": [
+            1.1920207729776422,
+            0.7420207550956625,
+            0.19202074317270498,
+            0.1766122273316739,
+            1.2266122094484189,
+            0.7766122139152286
+          ]
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "binary": "target/cuda-audit/release/neura.exe",
+      "device_request": "cpu",
+      "arguments": [
+        "run",
+        "${STAGE}\\cpu\\main.nr",
+        "--device",
+        "cpu",
+        "--json",
+        "--max-total-elements",
+        "2000000"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    },
+    {
+      "binary": "target/cuda-audit/release/neura.exe",
+      "device_request": "cuda:0",
+      "arguments": [
+        "run",
+        "${STAGE}\\cuda-0\\main.nr",
+        "--device",
+        "cuda:0",
+        "--json",
+        "--max-total-elements",
+        "2000000"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "{\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"))\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"message_type\":\"execution_device\",\"schema_version\":1}\n"
+    }
+  ],
+  "scope": "Ten fixed mathematical first-order gradient cases per requested backend; no performance, universal accuracy or second-order AD claim.",
+  "oracle": "Independent Python float64 mathematical functions and central finite differences; f32 inputs and coefficient values; finite inputs away from ReLU kinks. Soft-target CE uses its documented unconstrained derivative.",
+  "atol": 2e-05,
+  "rtol": 0.0001,
+  "central_difference_step": 1e-05,
+  "test_files": {
+    "scripts/verify_numerics.py": "085dddf2e14ad99f194c7d24fc3325f69f3eac3ed8e2447525506c3263e95bcf",
+    "scripts/verify_device_execution.py": "469dcad0f1feae5fb9d077c2a0f47dec483a5c01996493fa1b25380b3ee47bbb"
+  },
+  "source_sha256": {
+    "Cargo.lock": "0595e55d229d8c4077e0ee6f7805227092ad524c5a6abaf461526fd8f5856e34",
+    "Cargo.toml": "7543ecd1ab64ddc06fd33c5d9aea54ffbd3d777134e7d8e88ecbab5d87d38432",
+    "crates/neura-cli/build.rs": "21d3686bcb2d364f853077a83710317ddc40159c764fc5ddf5ad3a51f483e8b8",
+    "crates/neura-cli/Cargo.toml": "4d3ce39825492cb69784e4bfcfd43c0c7f394486f77dba2d2294360c27750973",
+    "crates/neura-cli/src/checkpoint_journal.rs": "bbea43772b616a388dabbb158a0d7772d16b16856da564f47c008f1422ac53e3",
+    "crates/neura-cli/src/custom_model.rs": "58a0315da9bfb17b8da8b2562e07903e18479e4525011aedb5481b04e4017afa",
+    "crates/neura-cli/src/custom_model_state.rs": "d212273ef4c9591e5bbb71b12bc48c22ea139668e1ebf99944ebf8ddfdbd2965",
+    "crates/neura-cli/src/data_workflow.rs": "c23b667c65bd9317e1e01092b94b1c0e608fce4139eb2bc058f4b9d1fc401cee",
+    "crates/neura-cli/src/label_server.rs": "07fcb930cb80e5aac1f9e6df22ae1cec1e335c26f9af280e13258c46bcdce44a",
+    "crates/neura-cli/src/lm_workflow/adapters.rs": "c5f0d8597d2be043a99703982282af2821c7dd09c4cf63f623bbd71e364b760c",
+    "crates/neura-cli/src/lm_workflow/architecture.rs": "2588f28caaae37843d19f0c13aacd89eadd96da079beead0e789acbb2e93a0fd",
+    "crates/neura-cli/src/lm_workflow/data.rs": "bc0a4b9c21f2544ca91ea4dc7ca8b852594433f8fb569428d5fb3c92517203aa",
+    "crates/neura-cli/src/lm_workflow/data_cache.rs": "83279b91d626dfd99c2aaeeb08e1bb02e890441313b742fc924eab20c0243a4a",
+    "crates/neura-cli/src/lm_workflow/inference.rs": "0873080ac004d1a4c0d6afe5563f5f65145c9efff3cee88b2603e006ea1db723",
+    "crates/neura-cli/src/lm_workflow/retention.rs": "11a95f0dc98e5603ca5cb13112715e1d02122d55f0a810ed646ffa500334c811",
+    "crates/neura-cli/src/lm_workflow.rs": "b1fdf1ed61a1df55490f2444489bcb0bcaa7c20ce5da9fc23418184502a8b81e",
+    "crates/neura-cli/src/main.rs": "15a59bd065bb1d696c3b29b46fcadec908e278efc7f88f5da43bd31df41da45c",
+    "crates/neura-cli/src/project.rs": "a5dd32a6596dad9f1c5b2f7eb5cf5bc379043bc425ed4ae7b8f3819235fc12d3",
+    "crates/neura-cli/src/source_input.rs": "3748ae1109de57558228490d89a698d63544ffd06125fd7d9d93fa362eb6345b",
+    "crates/neura-cli/src/text_workflow.rs": "d70ffd590566f1d4df493dfa3e6b56cc19f38650b89afee9797f92dc003bdd74",
+    "crates/neura-cli/tests/checkpoint_recovery.rs": "f2c9d7539a8ff7c40d595eaba5067a84dd8e3ad23b260efd98153d84f2dd3e64",
+    "crates/neura-cli/tests/custom_recovery.rs": "5451e3a88d75aef42da442e3dde4545201e794ece7d576a5a54c40d1eaa19677",
+    "crates/neura-cli/tests/custom_trainer.rs": "c1ae78631a9df49602cc1f4a7bb9f2d987aa405095995c36e22c7392947bcaa8",
+    "crates/neura-cli/tests/devices.rs": "57fae4f49915fbe9a9cca79665b305e54f9e0c757150020a0cb61eb0be1fc3b5",
+    "crates/neura-cli/tests/end_to_end.rs": "5d01587e26a32ae493ea18165f7d29dc93d7735445a134d903e92bdf6186dfdf",
+    "crates/neura-cli/tests/lm_adapters.rs": "ca24091cedaf1d92c58f9ed33eb1d527220eb032f2d1dfdb64bf55610c51eecb",
+    "crates/neura-cli/tests/lm_checkpoint_policy.rs": "3a7804be6ac629a4c1229b4463e0f683785dd6802247e567e894e15c941d717a",
+    "crates/neura-cli/tests/lm_data_cache.rs": "95d6ec3524ed94ad2074193dff7b38df89824910cca99b41c8037b10c6180b71",
+    "crates/neura-cli/tests/lm_precision_preflight.rs": "6562d947f00903e45413238c6e408ca506844d24836fd411d6be7061ca7c1f56",
+    "crates/neura-cli/tests/lm_scaling.rs": "2af14e4e1e9f34766a248ac3937bd53ef8987f715db820f9dd9582b7e460d721",
+    "crates/neura-cli/tests/lm_workflow.rs": "8cbb11a8a0da78ef302a9e47d0b78e81ca59aaf4eafa37306d01d320b0506672",
+    "crates/neura-cli/tests/output_io.rs": "27ecffabae175cf0360f75c88d053cab2f2cfc717d1fe6cc3dbfb2af45f34aa0",
+    "crates/neura-cli/tests/project_names.rs": "b50c14c86b4564de4feef47a20ef86ef6f6eef1e28b7531373c8e2010cff9901",
+    "crates/neura-cli/tests/text_accumulation.rs": "4350bb9aa8c021a62afef032133ce1dfc36912aeb165b20a2c59e0453e5ed4fd",
+    "crates/neura-cli/tests/text_boundaries.rs": "7be3d1bda9813dec2859cdb310a67481ba83688e1f4d62d1e04232fd94ea1574",
+    "crates/neura-cli/tests/text_resume.rs": "2039e7ce981d8e7eda266e77bc6062bd21555a6bab00f7913fc56767ad9c6a1c",
+    "crates/neura-cli/tests/text_workflow.rs": "3f7435afe6f21d371b19e26aa9da696826f9385bb1f20b5990568a3fd9db31ff",
+    "crates/neura-cli/tests/training_stream.rs": "73f090f0494f5b4d54aace5a6ec7cc604b0a18452eef4453b00b096b21efa6a2",
+    "crates/neura-cli/tests/transformer_example.rs": "8b1d63dd829e562d3c259e38fc383a0c54faeb9a6cca79c51ba9f2c828053130",
+    "crates/neura-core/Cargo.toml": "5b22c6351101a0e2f63d894db21c2b5cc2f4b920c1f2935457d780ac5717f524",
+    "crates/neura-core/src/ast.rs": "275e1245065271616f076cae5c63cbe9e9214fd3ce8149b270415082a7e2bdd6",
+    "crates/neura-core/src/builtins.rs": "f5d83b313a03cdddbb666f590332fc7007160d7163ab2e45a1a55c3b03fd5d6f",
+    "crates/neura-core/src/check.rs": "f2b3ee58e7f2e0a867fbe596fc992c73e3f8c4aa5374b8b919d2d612e2ccbbca",
+    "crates/neura-core/src/diagnostics.rs": "024cad84449ef8691a54844e8bdaa9a2dee6b72bff63545f04dcdf3f048b89ec",
+    "crates/neura-core/src/lexer.rs": "bf9a49868752ebf5794f3ab59b2fb1e99ac3f7e3cdeddb752bdc860f33a79750",
+    "crates/neura-core/src/lib.rs": "cc5c897ca95a1b61b82391cd0aa2c31ccff0eb08ac103c7db3cdb66d2e3040c9",
+    "crates/neura-core/src/modules.rs": "93d2ef9d5e7d96586e4a4526bb02162b7f240cf5e0064e539536c4bcd459321e",
+    "crates/neura-core/src/parser.rs": "2b866a02041e276a9a04042d0a3baab9dcbed0c4b7e1169c96893683e9ac33f9",
+    "crates/neura-core/tests/gradient_accumulation.rs": "43c06202e48efb3a072bc627b055cd787d42449de23db3faa45f9d794cc7f523",
+    "crates/neura-core/tests/training_ops.rs": "1b50c2a78d7602669684a97e243838fe160019a679ca7bea8477aba48bcca95c",
+    "crates/neura-core/tests/type_aliases.rs": "4fef359a61ebaafda61a1b83613eafa326a920650945e59c60a400c49f1a9a94",
+    "crates/neura-data/Cargo.toml": "ac5f628e06d42be56732d910dbfaeb4904ca8e621d500cf05bfbf1a25621bd0a",
+    "crates/neura-data/src/annotations.rs": "bce8ba9a5211ae056e4a38a0d39dbf5e84e513e48796394e143b5ca6a6716947",
+    "crates/neura-data/src/csv.rs": "e43fcb6b0cf7ad2dcfb072f071eaca9efda0d43acb6bd0b0c3757ebec3207e61",
+    "crates/neura-data/src/lib.rs": "3c70606da2377b68c4e32cd8d575bb9a58c191addea634a6d347b27594d13ca5",
+    "crates/neura-data/src/source.rs": "9c9529f6dfe2f8e3dc870531be4be04742dcbbcd32acb016d9802c2ccb70af5a",
+    "crates/neura-data/src/text.rs": "ce3e29ccfe94f60cd14cc5be63c92a01ea5d43f15df052a3aa99fec7c20454b8",
+    "crates/neura-data/src/tokenizer.rs": "69a6d8f1e63af79980cf0d28d7918e54dc2ec18dadb53f90af94b125545e65c8",
+    "crates/neura-data/tests/csv_stream.rs": "b02df8d6999a43d809a2f7fc26455e2de15a52fa9035f05bfc35dd70a9b3cdd9",
+    "crates/neura-data/tests/source_stream.rs": "fbffe6613fbe114ce0cde54f54ee0638c26bab3ca682f0571bc548dcc0574d96",
+    "crates/neura-data/tests/text_prepare.rs": "0381beed2873bdc2f57d192eeb5cb812bdcead9304ef69b5d04e4369a7b5bc5f",
+    "crates/neura-runtime/build.rs": "21d3686bcb2d364f853077a83710317ddc40159c764fc5ddf5ad3a51f483e8b8",
+    "crates/neura-runtime/Cargo.toml": "1f2356610c899b41a91259653a73188923662ade2ce0488cafa1019eca334fb8",
+    "crates/neura-runtime/src/backend.rs": "8d9cfe2230bfe6278549d4dd452deb18764e517048d04098851f2328a1af9177",
+    "crates/neura-runtime/src/bf16.rs": "c2d9c0e02cb82ba9da52b5bfd4a56bf28358740dbaac9fae7c724701236b7a1a",
+    "crates/neura-runtime/src/checkpoint.rs": "8e6766c8c6a39467788ebb52649509862a7749d549db0c4a5499664f332dfedc",
+    "crates/neura-runtime/src/device.rs": "10b393a6d8a688db2b9b9ffa7a00be17e8ef504a137faab8bf6e65e8c974f596",
+    "crates/neura-runtime/src/interpreter/binary_checkpoint_ops.rs": "8a9d2574fd20fc86d052bea84d99ba7597181d479545e09ed135279c0bfd43a0",
+    "crates/neura-runtime/src/interpreter/checkpoint_ops.rs": "b996d2562eee42ae15a57dacb2f5fc0ec94362ebf82d6bd6cd83f9592d4ec84b",
+    "crates/neura-runtime/src/interpreter/host_io.rs": "013a4eb4c29bb643d3ff2bb4ed408cfab12ea92e060b654a7d5649077d620d54",
+    "crates/neura-runtime/src/interpreter/ml_ops.rs": "707d90d1adc739ce510ad92b59a2fef0c41cb8da812511b1c42e6836e571d19c",
+    "crates/neura-runtime/src/interpreter/observability.rs": "c77513defd789a93b992b8247c44029240c8712bc77024b522faeece41ccf81b",
+    "crates/neura-runtime/src/interpreter/parameter_tree.rs": "c33f3c795721b864e7a6dcd3c1b76a356672696e0e06fcfcb97acc9058b5132d",
+    "crates/neura-runtime/src/interpreter/sequence_ops.rs": "6ac19772cad1ca5b6a77e61b270dcfc3edf5b5ded369d2b70c68349952d490d9",
+    "crates/neura-runtime/src/interpreter/text_ops.rs": "3e79d6fcd92f844fc0615d91caa65300c5da1a01608f456b77baad3cdd85beb2",
+    "crates/neura-runtime/src/interpreter.rs": "0f95877a7e1475128eb621ebb36ddf05fb13495fd47617429567c770add1284c",
+    "crates/neura-runtime/src/io.rs": "f6ea97289cc5edd2d1abd3bbc67c8deb5c493c080c05ca11559d34ac0837738e",
+    "crates/neura-runtime/src/lib.rs": "1b459c6fac6d09ef83a5f147df1ffb114f3513c57063bdaa8e4aa116ae755d59",
+    "crates/neura-runtime/src/ml.rs": "d93947678671661337a1ac08ad401aa362f44c4d21425c3abccdf611e1db1d66",
+    "crates/neura-runtime/src/optimizer.rs": "cd7830c828da3b1d43ecea902376037ad33310aa62b7e7fb12eb135277db022a",
+    "crates/neura-runtime/src/params.rs": "c6cb96a82c05af715ff5a76e4c213b6ce65b3d59dd2281d1902f61fe302450b0",
+    "crates/neura-runtime/src/resident.rs": "bc9d192c8ec4e38ec170650d66d4cb6dabbf0f3115cde8c79d1df4fbe8ac4962",
+    "crates/neura-runtime/src/rng.rs": "3c688d0a5735ffb7f26078537fd7c432a4af47f48fac74f85e0156bbac93aaf8",
+    "crates/neura-runtime/src/rope.rs": "d1ac17afdefb1753f041683e5442c636c2a38da833e7848c376abc6821243a25",
+    "crates/neura-runtime/src/state.rs": "b9dc551537e14d6179af9c4c7f08e72ccb57749d6e90a09d3e1fea29598166df",
+    "crates/neura-runtime/src/tensor.rs": "0fe88ae1ae9afcec6182be4ee0e9ca513dde9bf49fddae11b9b7aadaa72f0808",
+    "crates/neura-runtime/src/training.rs": "dea7e593699a1257db4888202fe538cb59dc0c4ebd5389be395c5f216d2cb7f4",
+    "crates/neura-runtime/src/wgpu_backend.rs": "5d6397af327d7dfddb23bb15f272347f3f63b635eda90562f770e173ac337cc3",
+    "crates/neura-runtime/tests/accumulation.rs": "476ee1f1b9b877a95a5954cf4af471366f8c6ff9b91ffad3fc252c83b73d3655",
+    "crates/neura-runtime/tests/backend_capabilities.rs": "4cf4f30e3fdef2b4bbbae61bea0b6da5514b8bf05f1300e604eb357e01820633",
+    "crates/neura-runtime/tests/bf16_execution.rs": "c9bdb6b248982b1fb753965f250e46a1b7ef5e35d110762096144c288c3821a7",
+    "crates/neura-runtime/tests/binary_checkpoints.rs": "a92bc4a5914696752e11db4b4b36ad3dd876e171d713305cbf518730e5f529b5",
+    "crates/neura-runtime/tests/checkpoint_resume.rs": "63a8bd9370484a008791562fac23244bfde7e6d4d059444eb0f9e54c3803e830",
+    "crates/neura-runtime/tests/csv_data.rs": "42a6f232778170debdb78c317d760e23542b2475a0070f9baaa3eee593218c09",
+    "crates/neura-runtime/tests/cuda_parity.rs": "5e4962256aef6d61a3c240bd6da41fde1859e8f482160f12015d5ba10d0ca644",
+    "crates/neura-runtime/tests/device_sessions.rs": "fd02b901351da304a57295907da4584266d4b8318c21f947dfdf5cbd5b33fcc8",
+    "crates/neura-runtime/tests/ml_io_negative.rs": "d786a5ec037e2fae7c93c77d7e5a20e9090585c64367631cb29bd466639c5cc2",
+    "crates/neura-runtime/tests/ml_numerics.rs": "f6a4566e543a33b08a8b03e304573bfc092830d01a38b30b0ae0c5b0e8af763e",
+    "crates/neura-runtime/tests/modules.rs": "faa38dc7a00b0fcdca23fad008521d3a0393cd156a4d50b0d5250cad02098fae",
+    "crates/neura-runtime/tests/params.rs": "f0772e2d72a52b01ef8c0c55019d3e1a5d4c31e35402760b799a238f4b114d54",
+    "crates/neura-runtime/tests/portable_math.rs": "67d9af65fa3cb98c12c2e5ca521d343677d8e1a2efb1a87c3e236154736c1399",
+    "crates/neura-runtime/tests/prediction.rs": "1526d3249746bba9358ddcbe16e88e2a8bcdc9fa15e73ae84879d4dff462f831",
+    "crates/neura-runtime/tests/resident_sessions.rs": "375067891e7f026ff9d3ddd3c7f1121c36411ef3e7812b517a0de8f413bc73bd",
+    "crates/neura-runtime/tests/runtime_extensions.rs": "a1001b8dfd48dce98c19a11d0cacec372ae1668e0ea2acb433813102a7ab8fcb",
+    "crates/neura-runtime/tests/scalar_budget.rs": "f92df4b51206184a43b7676fd09b4bea56a6bdb0856ad633d1f4b7aec643ec02",
+    "crates/neura-runtime/tests/sequence_ops.rs": "cfa9b0937e0b8fa77f5568eaca7731961824aa52e5a879010961faa44dead07b",
+    "crates/neura-runtime/tests/text_device_parity.rs": "62858555c0810256cc0d51013afda1b6115061726ae634e767ba0c9c6f3c5cba",
+    "crates/neura-runtime/tests/training_core.rs": "b8339f803c9734ced3dfe17ffe208455a772bb84c43cef229bd3a64a8548f1c7",
+    "crates/neura-runtime/tests/unified_data.rs": "7c5a8058ac6ce00784aa2ca4ac66da51466a6f32cbe3942781ab529b2b4ac93f",
+    "crates/neura-runtime/tests/value_resources.rs": "7dad975aac12fd879af8809bc97ce8460cfa5ae3659584878dfffe1777c30623",
+    "crates/neura-runtime/tests/wgpu_hybrid.rs": "9f088d3be75c6fe4dfff7a2b7b54121420b3a2cab175cd25e6509883b9b5c204",
+    "examples/text_classification/labeled.json": "4836ae5ca2d5398cad5202bcd7ae1e9fe5b7775bc39a80e6b8e7e05350cc4544",
+    "examples/text_classification/unlabeled.json": "07bb127e5ea7f8faaabaf54d7568ec2af4e8687bab2fe502a9b18a5363108ec5",
+    "examples/training_state/continue.nr": "1969b830a4cf497e835798da8bb95d9912a72c43243fd312306d271889cf527b",
+    "examples/training_state/main.nr": "62de01621b14f2f2e2eb34699abfacf69cc8811c4acc49fe38c3285ef5fd0119",
+    "examples/training_state/model.nr": "9bdf23c4fa029c79582e3dd1718f27c54a69384866c042bccff01776c81f1b9d",
+    "rust-toolchain.toml": "fff3e5322de75d4107c0f76e96d8f5e7401cff826fb2c98a5e8eedab97a6ed34"
+  },
+  "binaries": [
+    {
+      "device_request": "cpu",
+      "path": "target/cuda-audit/release/neura.exe",
+      "sha256": "8eddd3f4f23f81b13c79e024a46553b8564cf6cc11897c7f9842b802b5ff6c63"
+    },
+    {
+      "device_request": "cuda:0",
+      "path": "target/cuda-audit/release/neura.exe",
+      "sha256": "8eddd3f4f23f81b13c79e024a46553b8564cf6cc11897c7f9842b802b5ff6c63"
+    }
+  ],
+  "program_sha256": "b9a8587098042eae88fc52d8c7f9e2c47401270b18f7c17f0a3c83796ca0800c",
+  "generated_at_utc": "2026-11-16T18:00:55.498599+00:00"
+}

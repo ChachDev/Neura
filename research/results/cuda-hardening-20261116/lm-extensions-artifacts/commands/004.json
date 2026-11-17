@@ -1,0 +1,22 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-audit\\release\\neura.exe",
+    "lm",
+    "train",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-artifacts\\byte-project",
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\cuda-hardening-final-20261116\\lm-extensions-artifacts\\byte-full",
+    "--steps",
+    "4",
+    "--checkpoint-every",
+    "3",
+    "--keep-last",
+    "2",
+    "--device",
+    "cuda:0",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"backend_stats\":{\"gpu_matmul_dispatches\":0,\"host_download_bytes\":0,\"host_upload_bytes\":0},\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"unsupported-candle-bf16-forward-backward-broadcast: required compiled CUDA kernels are unavailable (badd_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); ucopy_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); copy2d_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); const_set_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"); fast_sum_small_bf16: DriverError(CUDA_ERROR_NOT_FOUND, \\\"named symbol not found\\\"))\",\"error_fallback\":false,\"full_gpu_execution\":true,\"matmul_backward_execution\":\"cuda\",\"matmul_execution\":\"cuda\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cuda\",\"other_operations_execution\":\"cuda\",\"schema_version\":1,\"tensor_storage\":\"cuda\"},\"checkpoint\":\"C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\cuda-hardening-final-20261116\\\\lm-extensions-artifacts\\\\byte-full\\\\generations\\\\0000000004\\\\checkpoint.nckpt\",\"checkpoint_every\":3,\"checkpoint_loads_in_update_loop\":0,\"checkpoints_written\":3,\"data_cache\":{\"byte_limit\":276935580,\"documents\":4,\"format\":\"neura.lm.token-cache.v1\",\"persistent_bytes\":992,\"status\":\"reused\",\"tokenized_documents\":0},\"device\":{\"backend\":\"candle-cuda\",\"cuda_compiled\":true,\"fallback_reason\":null,\"ordinal\":0,\"requested\":\"cuda:0\",\"selected\":\"cuda\"},\"identity\":\"d7a74871f0fa46d9487a1b2fdfc20fc233ddc1f0423349b897ff220d6099fc8f\",\"keep_last\":2,\"parent\":null,\"pruned_generations\":[0],\"recovery_skipped_generations\":[],\"resident_training\":true,\"resumed_from_step\":0,\"retained_generations\":[3,4],\"run\":\"C:\\\\Users\\\\Chach\\\\Documents\\\\GitHub\\\\Neura\\\\target\\\\cuda-hardening-final-20261116\\\\lm-extensions-artifacts\\\\byte-full\",\"status\":\"complete\",\"step\":4,\"target_updates\":4,\"training_program_preparations\":1,\"updates_executed\":4}\n",
+  "stderr": "{\"message_type\":\"metric\",\"name\":\"microbatch_loss_before_update\",\"step\":1,\"value\":5.507937908172607}\n{\"checkpoint_saved\":false,\"cursor\":1,\"epoch\":0,\"last_checkpoint_step\":0,\"learning_rate\":0.0024999999441206455,\"message_type\":\"lm_update\",\"step\":1,\"valid_tokens\":8}\n{\"message_type\":\"metric\",\"name\":\"microbatch_loss_before_update\",\"step\":2,\"value\":5.5843825340271}\n{\"checkpoint_saved\":false,\"cursor\":2,\"epoch\":0,\"last_checkpoint_step\":0,\"learning_rate\":0.004999999888241291,\"message_type\":\"lm_update\",\"step\":2,\"valid_tokens\":1}\n{\"message_type\":\"metric\",\"name\":\"microbatch_loss_before_update\",\"step\":3,\"value\":5.540377140045166}\n{\"checkpoint_saved\":true,\"cursor\":3,\"epoch\":0,\"last_checkpoint_step\":3,\"learning_rate\":0.007499999832361937,\"message_type\":\"lm_update\",\"step\":3,\"valid_tokens\":8}\n{\"message_type\":\"metric\",\"name\":\"microbatch_loss_before_update\",\"step\":4,\"value\":5.3012542724609375}\n{\"checkpoint_saved\":true,\"cursor\":4,\"epoch\":0,\"last_checkpoint_step\":4,\"learning_rate\":0.009999999776482582,\"message_type\":\"lm_update\",\"step\":4,\"valid_tokens\":8}\n",
+  "elapsed_seconds": 1.4242553999647498
+}

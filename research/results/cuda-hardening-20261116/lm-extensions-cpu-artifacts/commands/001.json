@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\Chach\\Documents\\GitHub\\Neura\\target\\debug\\neura.exe",
+    "doctor",
+    "--device",
+    "cpu",
+    "--json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"available_backends\":[{\"compiled\":true,\"execution\":\"all operations on CPU\",\"selector\":\"cpu\"},{\"compiled\":false,\"execution\":\"Candle CUDA tensors and operations\",\"selector\":\"cuda:N\"},{\"compiled\":false,\"execution\":\"WGPU matrix products and derivatives; CPU tensors, other operations, and optimizer\",\"selector\":\"wgpu-hybrid:N\"}],\"capabilities\":{\"adapter\":null,\"bf16_matmul\":\"emulated-bf16-input-output-f32-accumulation\",\"error_fallback\":false,\"full_gpu_execution\":false,\"matmul_backward_execution\":\"cpu\",\"matmul_execution\":\"cpu\",\"numerical_contract\":\"neura.f32-storage-f64-sensitive-operations.v1\",\"optimizer_execution\":\"cpu\",\"other_operations_execution\":\"cpu\",\"schema_version\":1,\"tensor_storage\":\"cpu\"},\"device\":{\"backend\":\"candle-cpu\",\"cuda_compiled\":false,\"fallback_reason\":null,\"ordinal\":null,\"requested\":\"cpu\",\"selected\":\"cpu\"},\"message_type\":\"device_info\",\"schema_version\":1}\n",
+  "stderr": "",
+  "elapsed_seconds": 0.01572859997395426
+}

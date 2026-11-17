@@ -1,7 +1,7 @@
 //! Bounded, copied safetensors weight files. This is not a training checkpoint.
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
 use std::fs::{File, OpenOptions};
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -13,6 +13,7 @@ pub(crate) const MAX_TENSORS: usize = 1024;
 const MAX_HEADER_BYTES: u64 = 1024 * 1024;
 static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
 
+#[derive(Debug)]
 pub(crate) struct FileError {
     pub code: &'static str,
     pub message: String,
@@ -56,6 +57,134 @@ impl Drop for OwnedTemp {
     }
 }
 
+fn weight_header(path: &Path, tensors: &BTreeMap<String, Tensor>) -> Result<Vec<u8>, FileError> {
+    #[derive(serde::Serialize)]
+    struct TensorInfo<'a> {
+        dtype: &'static str,
+        shape: &'a [usize],
+        data_offsets: [u64; 2],
+    }
+
+    struct Header(Vec<u8>);
+    impl Write for Header {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            if bytes.len() > MAX_HEADER_BYTES as usize - self.0.len() {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "Serialized weight header exceeds 1 MiB",
+                ));
+            }
+            self.0.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    // All stored tensors are f32, so lexical key ordering matches Candle's
+    // dtype-alignment/key ordering, including the TensorInfo field order.
+    let mut offset = 0;
+    let metadata: BTreeMap<_, _> = tensors
+        .iter()
+        .map(|(key, tensor)| {
+            let start = offset;
+            offset += tensor.elem_count() as u64 * 4;
+            (
+                key,
+                TensorInfo {
+                    dtype: "F32",
+                    shape: tensor.dims(),
+                    data_offsets: [start, offset],
+                },
+            )
+        })
+        .collect();
+    let mut header = Header(Vec::new());
+    serde_json::to_writer(&mut header, &metadata).map_err(|problem| {
+        error(
+            path,
+            "NR-PARAMS-004",
+            format!("Cannot encode bounded weight header: {problem}"),
+        )
+    })?;
+    let padded = header.0.len().next_multiple_of(8);
+    if padded > MAX_HEADER_BYTES as usize {
+        return Err(error(
+            path,
+            "NR-PARAMS-004",
+            "Serialized weight header exceeds 1 MiB",
+        ));
+    }
+    header.0.resize(padded, b' ');
+    Ok(header.0)
+}
+
+fn write_weights(
+    path: &Path,
+    file: &mut File,
+    tensors: &BTreeMap<String, Tensor>,
+    header: &[u8],
+) -> Result<(), FileError> {
+    file.write_all(&(header.len() as u64).to_le_bytes())
+        .and_then(|()| file.write_all(header))
+        .map_err(|problem| io_error(path, problem))?;
+    // One logical-sized codec Vec at a time, as already reserved by the
+    // interpreter. A full encoded-file Vec would add another payload copy.
+    let mut encoded = [0u8; 16 * 1024];
+    for tensor in tensors.values() {
+        let values = tensor
+            .flatten_all()
+            .and_then(|tensor| tensor.to_vec1::<f32>())
+            .map_err(|problem| {
+                error(
+                    path,
+                    "NR-PARAMS-001",
+                    format!("Weight serialization failed: {problem}"),
+                )
+            })?;
+        for chunk in values.chunks(encoded.len() / 4) {
+            for (value, bytes) in chunk.iter().zip(encoded.as_chunks_mut::<4>().0) {
+                bytes.copy_from_slice(&value.to_bits().to_le_bytes());
+            }
+            file.write_all(&encoded[..chunk.len() * 4])
+                .map_err(|problem| io_error(path, problem))?;
+        }
+    }
+    Ok(())
+}
+
+fn publish_weights(path: &Path, mut temporary: OwnedTemp, mut file: File) -> Result<(), FileError> {
+    let written = file
+        .metadata()
+        .map_err(|problem| io_error(path, problem))?
+        .len();
+    if written > MAX_FILE_BYTES {
+        return Err(error(
+            path,
+            "NR-PARAMS-004",
+            "Serialized weight file exceeds 64 MiB",
+        ));
+    }
+    let mut prefix = [0u8; 8];
+    file.seek(SeekFrom::Start(0))
+        .and_then(|_| file.read_exact(&mut prefix))
+        .map_err(|problem| io_error(path, problem))?;
+    if !(2..=MAX_HEADER_BYTES).contains(&u64::from_le_bytes(prefix)) {
+        return Err(error(
+            path,
+            "NR-PARAMS-004",
+            "Serialized weight header exceeds 1 MiB",
+        ));
+    }
+    file.sync_all().map_err(|problem| io_error(path, problem))?;
+    drop(file);
+    crate::io::atomic_replace(&temporary.path, path).map_err(|problem| io_error(path, problem))?;
+    temporary.committed = true;
+    Ok(())
+}
+
 pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileError> {
     let bytes = values
         .iter()
@@ -79,10 +208,10 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
             "Weight payload exceeds the 64 MiB file budget",
         ));
     }
-    // Transfer explicitly at this I/O boundary. Candle's safetensors View
-    // unwraps a device-to-host copy internally; keeping only CPU tensors here
-    // lets a failed CUDA transfer return a diagnostic before touching the file.
-    let tensors: HashMap<_, _> = values
+    // Transfer once before touching the file, so device-copy errors remain
+    // diagnostics and retries of publication never repeat GPU transfers.
+    // The streaming codec below only flattens already owned CPU tensors.
+    let tensors: BTreeMap<_, _> = values
         .iter()
         .map(|(key, tensor)| {
             let tensor = tensor.detach();
@@ -103,6 +232,7 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
                 })
         })
         .collect::<Result<_, _>>()?;
+    let header = weight_header(path, &tensors)?;
     let parent = path.parent().unwrap_or_else(|| Path::new("."));
     let name = path.file_name().ok_or_else(|| {
         io_error(
@@ -141,55 +271,17 @@ pub(crate) fn save(path: &Path, values: &[(String, Tensor)]) -> Result<(), FileE
             Err(problem) => return Err(io_error(path, problem)),
         }
     }
-    let (mut temporary, file) = owned.ok_or_else(|| {
+    let (temporary, mut file) = owned.ok_or_else(|| {
         error(
             path,
             "NR-PARAMS-001",
             "Cannot reserve a unique temporary weight file",
         )
     })?;
-    // The dependency atomically replaces this reserved path. Windows requires
-    // the reservation handle to be closed before that replacement.
-    drop(file);
-    // Candle's serializer sorts same-dtype keys; physical map insertion order is irrelevant.
-    safetensors::save(&tensors, &temporary.path).map_err(|problem| {
-        error(
-            path,
-            "NR-PARAMS-001",
-            format!("Weight serialization failed: {problem}"),
-        )
-    })?;
-    let mut file = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .open(&temporary.path)
-        .map_err(|problem| io_error(path, problem))?;
-    let written = file
-        .metadata()
-        .map_err(|problem| io_error(path, problem))?
-        .len();
-    if written > MAX_FILE_BYTES {
-        return Err(error(
-            path,
-            "NR-PARAMS-004",
-            "Serialized weight file exceeds 64 MiB",
-        ));
-    }
-    let mut prefix = [0u8; 8];
-    file.read_exact(&mut prefix)
-        .map_err(|problem| io_error(path, problem))?;
-    if !(2..=MAX_HEADER_BYTES).contains(&u64::from_le_bytes(prefix)) {
-        return Err(error(
-            path,
-            "NR-PARAMS-004",
-            "Serialized weight header exceeds 1 MiB",
-        ));
-    }
-    file.sync_all().map_err(|problem| io_error(path, problem))?;
-    drop(file);
-    crate::io::atomic_replace(&temporary.path, path).map_err(|problem| io_error(path, problem))?;
-    temporary.committed = true;
-    Ok(())
+    // Write through the reserved handle. There is no dependency-owned inner
+    // tempfile/persist operation outside our bounded atomic_replace retry.
+    write_weights(path, &mut file, &tensors, &header)?;
+    publish_weights(path, temporary, file)
 }
 
 fn validate_header(
@@ -341,4 +433,201 @@ pub(crate) fn load(path: &Path, expected: &[(String, Tensor)]) -> Result<Vec<Ten
                 .map_err(|problem| format_error(path, problem))
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{collections::HashMap, fs};
+
+    struct Fixture(PathBuf);
+
+    impl Fixture {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "neura-streamed-weights-{}-{}-{}",
+                std::process::id(),
+                NEXT_TEMP.fetch_add(1, Ordering::Relaxed),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+            fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+
+        fn destination(&self) -> PathBuf {
+            self.0.join("weights.safetensors")
+        }
+
+        #[cfg(windows)]
+        fn reader_without_delete_sharing(path: &Path) -> File {
+            use std::os::windows::fs::OpenOptionsExt;
+            OpenOptions::new()
+                .read(true)
+                .share_mode(3) // READ | WRITE, deliberately without DELETE.
+                .open(path)
+                .unwrap()
+        }
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            // No recursion or symlink following: every regular child is an
+            // experiment file in this fixture's unique temporary directory.
+            if let Ok(entries) = fs::read_dir(&self.0) {
+                for entry in entries.flatten() {
+                    if entry.file_type().is_ok_and(|kind| kind.is_file()) {
+                        let _ = fs::remove_file(entry.path());
+                    }
+                }
+            }
+            let _ = fs::remove_dir(&self.0);
+        }
+    }
+
+    #[test]
+    fn streamed_weights_match_candle_bytes_for_shapes_views_and_key_order() {
+        let fixture = Fixture::new();
+        let mut values = vec![
+            (
+                "z".into(),
+                Tensor::new(&[-0.0f32, f32::from_bits(0x7fc0_1234)], &Device::Cpu).unwrap(),
+            ),
+            (
+                "view".into(),
+                Tensor::new(&[[1.0f32, 2.0, 3.0], [4.0, 5.0, 6.0]], &Device::Cpu)
+                    .unwrap()
+                    .transpose(0, 1)
+                    .unwrap(),
+            ),
+            (
+                "scalar".into(),
+                Tensor::new(f32::INFINITY, &Device::Cpu).unwrap(),
+            ),
+            (
+                "empty".into(),
+                Tensor::zeros((0, 2), DType::F32, &Device::Cpu).unwrap(),
+            ),
+            (
+                "escaped\"\\é".into(),
+                Tensor::new(&[1.25f32], &Device::Cpu).unwrap(),
+            ),
+        ];
+        let reference = fixture.0.join("candle.safetensors");
+        let tensors: HashMap<_, _> = values.iter().cloned().collect();
+        safetensors::save(&tensors, &reference).unwrap();
+        save(&fixture.destination(), &values).unwrap();
+        let expected = fs::read(&reference).unwrap();
+        assert_eq!(fs::read(fixture.destination()).unwrap(), expected);
+        values.reverse();
+        save(&fixture.destination(), &values).unwrap();
+        assert_eq!(fs::read(fixture.destination()).unwrap(), expected);
+        let loaded = load(&fixture.destination(), &values).unwrap();
+        for ((_, expected), actual) in values.iter().zip(loaded) {
+            let bits = |tensor: &Tensor| {
+                tensor
+                    .flatten_all()
+                    .unwrap()
+                    .to_vec1::<f32>()
+                    .unwrap()
+                    .into_iter()
+                    .map(f32::to_bits)
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(bits(expected), bits(&actual));
+        }
+    }
+
+    #[test]
+    fn oversized_streamed_header_refuses_before_touching_previous_weights() {
+        let fixture = Fixture::new();
+        fs::write(fixture.destination(), b"previous weights").unwrap();
+        let values = vec![(
+            "\"".repeat(MAX_HEADER_BYTES as usize),
+            Tensor::new(1.0f32, &Device::Cpu).unwrap(),
+        )];
+        let error = save(&fixture.destination(), &values).unwrap_err();
+        assert_eq!(error.code, "NR-PARAMS-004");
+        assert_eq!(
+            fs::read(fixture.destination()).unwrap(),
+            b"previous weights"
+        );
+        assert_eq!(fs::read_dir(&fixture.0).unwrap().count(), 1);
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn reserved_temp_reader_can_span_streaming_and_single_publication() {
+        let fixture = Fixture::new();
+        let destination = fixture.destination();
+        fs::write(&destination, b"previous weights").unwrap();
+        let tensors: BTreeMap<_, _> = [(
+            "weight".into(),
+            Tensor::new(&[1.0f32, 2.0], &Device::Cpu).unwrap(),
+        )]
+        .into_iter()
+        .collect();
+        let header = weight_header(&destination, &tensors).unwrap();
+        let temporary = OwnedTemp {
+            path: fixture.0.join("reserved.tmp"),
+            committed: false,
+        };
+        let mut file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create_new(true)
+            .open(&temporary.path)
+            .unwrap();
+        let reader = Fixture::reader_without_delete_sharing(&temporary.path);
+        // This is the original failing window: the reserved path is readable
+        // but cannot be replaced. Writing its owned handle must still work.
+        write_weights(&destination, &mut file, &tensors, &header).unwrap();
+        assert_eq!(fs::read(&destination).unwrap(), b"previous weights");
+        let released = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            drop(reader);
+        });
+        let result = publish_weights(&destination, temporary, file);
+        released.join().unwrap();
+        result.unwrap();
+        assert!(!fixture.0.join("reserved.tmp").exists());
+        assert_eq!(fs::read_dir(&fixture.0).unwrap().count(), 1);
+        let expected: Vec<_> = tensors.into_iter().collect();
+        assert_eq!(
+            load(&destination, &expected).unwrap()[0]
+                .to_vec1::<f32>()
+                .unwrap(),
+            [1.0, 2.0]
+        );
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn persistent_destination_reader_is_bounded_and_cleans_only_owned_temp() {
+        let fixture = Fixture::new();
+        let destination = fixture.destination();
+        fs::write(&destination, b"previous weights").unwrap();
+        let reader = Fixture::reader_without_delete_sharing(&destination);
+        let values = vec![(
+            "weight".into(),
+            Tensor::new(&[3.0f32, 4.0], &Device::Cpu).unwrap(),
+        )];
+        let started = std::time::Instant::now();
+        let error = save(&destination, &values).unwrap_err();
+        assert_eq!(error.code, "NR-PARAMS-001");
+        assert!(started.elapsed() >= std::time::Duration::from_millis(1275));
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        assert_eq!(fs::read(&destination).unwrap(), b"previous weights");
+        assert_eq!(fs::read_dir(&fixture.0).unwrap().count(), 1);
+        drop(reader);
+        save(&destination, &values).unwrap();
+        assert_eq!(
+            load(&destination, &values).unwrap()[0]
+                .to_vec1::<f32>()
+                .unwrap(),
+            [3.0, 4.0]
+        );
+    }
 }

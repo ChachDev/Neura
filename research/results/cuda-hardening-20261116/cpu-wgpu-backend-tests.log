@@ -1,0 +1,12 @@
+   Compiling neura-runtime v0.1.0 (C:\Users\Chach\Documents\GitHub\Neura\crates\neura-runtime)
+    Finished `test` profile [unoptimized] target(s) in 8.00s
+     Running unittests src\lib.rs (target\debug\deps\neura_runtime-7e5a2eea7aee2505.exe)
+
+running 4 tests
+test wgpu_backend::tests::logical_upload_materializes_only_strided_view_elements ... ok
+test backend::tests::bf16_layout_normalization_preserves_original_broadcast_branch ... ok
+test backend::tests::hybrid_bf16_rounding_precedes_the_same_broadcast_reductions_as_candle ... ok
+test wgpu_backend::tests::portable_shader_parses_and_validates_without_a_gpu ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.00s
+
