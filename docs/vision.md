@@ -7,7 +7,7 @@
 **Тип проекта:** Programming Language, Compiler, Runtime, AI/ML Infrastructure  
 **Основной язык разработки:** Rust  
 **Язык пользовательского синтаксиса:** Python-inspired  
-**Предполагаемая лицензия:** Apache 2.0 (решение предварительное)
+**Лицензия:** [Apache-2.0](../LICENSE)
 
 ---
 
