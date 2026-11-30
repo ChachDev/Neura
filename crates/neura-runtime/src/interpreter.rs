@@ -1326,9 +1326,15 @@ impl<'a, 'out> Interpreter<'a, 'out> {
             "narrow" | "concat" => self.sequence_builtin(name, &args, span),
             "rope" | "matmul_bf16" => self.portable_builtin(name, &args, span),
             "emit_metric" | "assert_finite" => self.observation_builtin(name, &args, span),
-            "tensor_i64" | "embedding" | "layer_norm" | "causal_attention" | "count_valid" => {
-                self.ml_builtin(name, &args, span)
-            }
+            "tensor_i64"
+            | "embedding"
+            | "layer_norm"
+            | "rms_norm"
+            | "silu"
+            | "causal_attention"
+            | "grouped_attention"
+            | "grouped_causal_attention"
+            | "count_valid" => self.ml_builtin(name, &args, span),
             "tokenize" | "decode_tokens" | "token_count" | "token_batch" => {
                 self.text_builtin(name, &args, span)
             }

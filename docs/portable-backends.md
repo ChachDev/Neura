@@ -10,6 +10,8 @@
 | `cpu` | CPU | CPU | CPU |
 | `cuda:N` | CUDA | Candle/CUDA | Candle/CUDA |
 | `wgpu-hybrid:N` | CPU | WGPU | CPU |
+| `portable-cpu` | CPU | CPU portable-f32 | CPU portable-f32 |
+| `wgpu-resident:N` | GPU | WGPU portable-f32 | WGPU portable-f32 |
 
 Гибридный WGPU-режим — реальное выполнение матричных произведений на выбранном
 GPU, включая производные этих произведений и attention. Он загружает операнды
@@ -31,8 +33,7 @@ cargo build -p neura-cli --release --features wgpu --locked
 
 WGPU собран с Vulkan, DirectX 12 и Metal. Это даёт путь к совместимым GPU AMD,
 Intel, NVIDIA и Apple, в зависимости от ОС, драйвера и доступных возможностей.
-Собственная поддержка ROCm/HIP, DirectML и полностью GPU-resident WGPU runtime
-в эту реализацию не входят. Для нативной CUDA остаётся отдельный feature
+Собственная поддержка ROCm/HIP и DirectML в эту реализацию не входит. Полное WGPU-resident исполнение добавлено отдельным режимом `wgpu-resident:N` с контрактом f32; [его возможности и ограничения](resident-llm.md). Для нативной CUDA остаётся отдельный feature
 `cuda` и [его требования к сборке](device-training.md).
 
 Обычный CI проверяет CPU на Windows/Linux/macOS. Дополнительный CI компилирует
@@ -133,3 +134,5 @@ BF16-проверку на GPU. Флаг `--require-bf16` в этом случа
 Это маленькие искусственные примеры корректности; оценка качества
 большой языковой модели и длительные аппаратные нагрузочные испытания остаются
 отдельными экспериментами.
+
+Новый resident-режим и CPU-эталон используют контракт `neura.portable-f32.v1`; правила f64 и BF16-rounded выше относятся к прежним исполнителям. `portable_stats` отдельно сообщает отслеживаемые живые/пиковые буферы и все kernel dispatches. Аппаратная проверка нового режима на этом этапе не выполнялась.

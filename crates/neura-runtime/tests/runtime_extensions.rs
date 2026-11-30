@@ -242,6 +242,7 @@ fn options_tensor_cap_preserves_legacy_execution_limits_api() {
         ExecutionOptions {
             limits,
             max_tensor_elements: 2,
+            ..ExecutionOptions::default()
         },
         None,
     )

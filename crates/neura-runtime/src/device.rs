@@ -21,6 +21,10 @@ pub enum DeviceRequest {
     #[default]
     Cpu,
     Auto,
+    PortableCpu,
+    WgpuResident {
+        ordinal: usize,
+    },
     Cuda {
         ordinal: usize,
     },
@@ -33,10 +37,20 @@ impl DeviceRequest {
     pub fn parse(value: &str) -> Result<Self, Diagnostic> {
         match value {
             "cpu" => Ok(Self::Cpu),
+            "portable-cpu" => Ok(Self::PortableCpu),
+            "wgpu-resident" => Ok(Self::WgpuResident { ordinal: 0 }),
             "auto" => Ok(Self::Auto),
             "cuda" => Ok(Self::Cuda { ordinal: 0 }),
             "wgpu-hybrid" => Ok(Self::WgpuHybrid { ordinal: 0 }),
             _ => {
+                if let Some(number) = value.strip_prefix("wgpu-resident:")
+                    && !number.is_empty()
+                    && number.bytes().all(|byte| byte.is_ascii_digit())
+                    && let Ok(ordinal) = number.parse::<usize>()
+                    && ordinal <= MAX_CUDA_ORDINAL
+                {
+                    return Ok(Self::WgpuResident { ordinal });
+                }
                 if let Some(number) = value.strip_prefix("cuda:")
                     && !number.is_empty()
                     && number.bytes().all(|byte| byte.is_ascii_digit())
@@ -55,7 +69,7 @@ impl DeviceRequest {
                 }
                 Err(problem(
                     "NR-DEVICE-001",
-                    "Device must be cpu, auto, cuda:N, or wgpu-hybrid:N with a nonnegative ordinal",
+                    "Device must be cpu, portable-cpu, auto, cuda:N, wgpu-hybrid:N or wgpu-resident:N with a nonnegative ordinal",
                     json!({"requested":value}),
                 ))
             }
@@ -72,6 +86,8 @@ impl fmt::Display for DeviceRequest {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Cpu => f.write_str("cpu"),
+            Self::PortableCpu => f.write_str("portable-cpu"),
+            Self::WgpuResident { ordinal } => write!(f, "wgpu-resident:{ordinal}"),
             Self::Auto => f.write_str("auto"),
             Self::Cuda { ordinal } => write!(f, "cuda:{ordinal}"),
             Self::WgpuHybrid { ordinal } => write!(f, "wgpu-hybrid:{ordinal}"),
@@ -124,6 +140,11 @@ pub fn validate_device_info(info: &DeviceInfo) -> Result<(), Diagnostic> {
     }
     let selection_valid = match info.selected.as_str() {
         "cpu" => info.backend == "candle-cpu" && info.ordinal.is_none(),
+        "portable-cpu" => info.backend == "neura-portable-cpu" && info.ordinal.is_none(),
+        "wgpu-resident" => {
+            info.backend == "neura-wgpu-resident"
+                && info.ordinal.is_some_and(|n| n <= MAX_CUDA_ORDINAL)
+        }
         "cuda" => {
             info.backend == "candle-cuda"
                 && info.cuda_compiled
@@ -141,6 +162,14 @@ pub fn validate_device_info(info: &DeviceInfo) -> Result<(), Diagnostic> {
     };
     let request_valid = match requested {
         DeviceRequest::Cpu => info.selected == "cpu" && info.fallback_reason.is_none(),
+        DeviceRequest::PortableCpu => {
+            info.selected == "portable-cpu" && info.fallback_reason.is_none()
+        }
+        DeviceRequest::WgpuResident { ordinal } => {
+            info.selected == "wgpu-resident"
+                && info.ordinal == Some(ordinal)
+                && info.fallback_reason.is_none()
+        }
         DeviceRequest::Cuda { ordinal } => {
             info.selected == "cuda"
                 && info.ordinal == Some(ordinal)
@@ -177,11 +206,24 @@ pub struct ExecutionSession {
     pub(crate) matmul: MatmulExecutor,
     pub(crate) bf16_support: Arc<crate::bf16::Bf16Support>,
     info: DeviceInfo,
+    pub(crate) portable: Option<crate::portable::graph::Context>,
+    portable_adapter: Option<crate::AdapterDetails>,
 }
 
 impl ExecutionSession {
     pub fn new(request: DeviceRequest) -> Result<Self, Diagnostic> {
-        if let DeviceRequest::Cuda { ordinal } | DeviceRequest::WgpuHybrid { ordinal } = request
+        Self::new_with_memory_limit(request, 8 * 1024 * 1024 * 1024)
+    }
+
+    /// Hard cap for live portable backend allocations, including shader workspace.
+    /// Per-call limits can further restrict it. This does not claim physical VRAM fit.
+    pub fn new_with_memory_limit(
+        request: DeviceRequest,
+        max_live_bytes: u64,
+    ) -> Result<Self, Diagnostic> {
+        if let DeviceRequest::Cuda { ordinal }
+        | DeviceRequest::WgpuHybrid { ordinal }
+        | DeviceRequest::WgpuResident { ordinal } = request
             && ordinal > MAX_CUDA_ORDINAL
         {
             return Err(problem(
@@ -190,7 +232,59 @@ impl ExecutionSession {
                 json!({"requested":request.to_string()}),
             ));
         }
+        if matches!(
+            request,
+            DeviceRequest::PortableCpu | DeviceRequest::WgpuResident { .. }
+        ) {
+            if max_live_bytes == 0 {
+                return Err(problem(
+                    "NR-DEVICE-001",
+                    "Portable memory limit must be positive",
+                    json!({}),
+                ));
+            }
+            let (backend, adapter): (Arc<dyn crate::portable::kernel::Backend>, _) = match request {
+                DeviceRequest::PortableCpu => (
+                    Arc::new(crate::portable::reference::ReferenceBackend::new(
+                        max_live_bytes,
+                    )),
+                    None,
+                ),
+                DeviceRequest::WgpuResident { ordinal } => {
+                    initialize_resident_wgpu(ordinal, max_live_bytes)?
+                }
+                _ => unreachable!(),
+            };
+            let gpu = matches!(request, DeviceRequest::WgpuResident { .. });
+            let info = DeviceInfo {
+                requested: request.to_string(),
+                selected: if gpu { "wgpu-resident" } else { "portable-cpu" }.into(),
+                ordinal: match request {
+                    DeviceRequest::WgpuResident { ordinal } => Some(ordinal),
+                    _ => None,
+                },
+                fallback_reason: None,
+                cuda_compiled: CUDA_COMPILED,
+                backend: if gpu {
+                    "neura-wgpu-resident"
+                } else {
+                    "neura-portable-cpu"
+                }
+                .into(),
+            };
+            validate_device_info(&info)?;
+            return Ok(Self {
+                device: Device::Cpu,
+                resident_identity: Arc::new(()),
+                matmul: MatmulExecutor::Candle,
+                bf16_support: Arc::new(crate::bf16::Bf16Support::default()),
+                info,
+                portable: Some(crate::portable::graph::Context::new(backend)),
+                portable_adapter: adapter,
+            });
+        }
         let (device, fallback_reason, matmul) = match request {
+            DeviceRequest::PortableCpu | DeviceRequest::WgpuResident { .. } => unreachable!(),
             DeviceRequest::Cpu => (Device::Cpu, None, MatmulExecutor::Candle),
             DeviceRequest::Cuda { ordinal } => {
                 (initialize_cuda(ordinal)?, None, MatmulExecutor::Candle)
@@ -241,6 +335,8 @@ impl ExecutionSession {
         Ok(Self {
             device,
             info,
+            portable: None,
+            portable_adapter: None,
             resident_identity: Arc::new(()),
             matmul,
             bf16_support: Arc::new(crate::bf16::Bf16Support::default()),
@@ -252,6 +348,23 @@ impl ExecutionSession {
     }
 
     pub fn capabilities(&self) -> BackendCapabilities {
+        if self.portable.is_some() {
+            let gpu = self.info.selected == "wgpu-resident";
+            let location = if gpu { "wgpu" } else { "cpu" };
+            return BackendCapabilities {
+                schema_version: 1,
+                tensor_storage: location.into(),
+                matmul_execution: location.into(),
+                matmul_backward_execution: location.into(),
+                other_operations_execution: location.into(),
+                optimizer_execution: location.into(),
+                numerical_contract: crate::portable::NUMERICAL_CONTRACT.into(),
+                bf16_matmul: "unsupported".into(),
+                full_gpu_execution: gpu,
+                error_fallback: false,
+                adapter: self.portable_adapter.clone(),
+            };
+        }
         self.matmul.capabilities(
             self.device.is_cuda(),
             self.bf16_support.capability(&self.device),
@@ -262,6 +375,13 @@ impl ExecutionSession {
     /// gradients, on this session's existing device. Results are cached; an
     /// unsupported BF16 graph never changes the f32 session's selected device.
     pub fn require_bf16_matmul(&self) -> Result<(), Diagnostic> {
+        if self.portable.is_some() {
+            return Err(problem(
+                "NR-BF16-001",
+                "The portable-f32 contract does not implement Candle BF16 rounding and backward semantics; use f32",
+                json!({"device":self.info}),
+            ));
+        }
         self.bf16_support.require(&self.device).map_err(|reason| {
             problem(
                 "NR-BF16-001",
@@ -272,10 +392,48 @@ impl ExecutionSession {
     }
 
     pub fn backend_stats(&self) -> BackendStats {
+        if let Some(context) = &self.portable {
+            let stats = context.stats();
+            return BackendStats {
+                gpu_matmul_dispatches: 0,
+                host_upload_bytes: stats.host_upload_bytes,
+                host_download_bytes: stats.host_download_bytes,
+            };
+        }
         self.matmul.stats()
     }
 
+    pub fn portable_stats(&self) -> Option<crate::portable::kernel::BackendStats> {
+        self.portable.as_ref().map(|context| context.stats())
+    }
+
+    pub(crate) fn portable_context(
+        &self,
+        options: ExecutionOptions,
+    ) -> crate::portable::graph::Context {
+        self.portable
+            .as_ref()
+            .expect("portable session")
+            .with_limits(crate::portable::graph::Limits {
+                max_tensor_elements: options.max_tensor_elements,
+                max_total_elements: options.limits.max_total_elements,
+                max_matmul_work: options.limits.max_matmul_work,
+                max_live_bytes: options
+                    .max_live_tensor_bytes
+                    .unwrap_or(2 * 1024 * 1024 * 1024),
+            })
+    }
+
     pub fn synchronize(&self) -> Result<(), Diagnostic> {
+        if let Some(context) = &self.portable {
+            return context.backend().synchronize().map_err(|reason| {
+                problem(
+                    "NR-DEVICE-004",
+                    format!("Portable synchronization failed: {reason}"),
+                    json!({"device":self.info}),
+                )
+            });
+        }
         self.device.synchronize().map_err(|error| {
             problem(
                 "NR-DEVICE-004",
@@ -331,6 +489,19 @@ impl ExecutionSession {
         observer: Option<&mut RuntimeObserver<'_>>,
     ) -> Result<String, Diagnostic> {
         reject_imports(source, program)?;
+        if self.portable.is_some() {
+            crate::portable::vm::validate_program(source, program)?;
+            let result = crate::portable::vm::Vm::new(
+                source,
+                program,
+                self.portable_context(options),
+                options,
+                observer,
+            )
+            .run()?;
+            self.synchronize()?;
+            return Ok(result);
+        }
         let runtime = Interpreter::with_device(source, program, options.limits, &self.device)
             .with_matmul_executor(self.matmul.clone())
             .with_bf16_support(self.bf16_support.clone())
@@ -354,6 +525,21 @@ impl ExecutionSession {
         limits: ExecutionLimits,
     ) -> Result<TensorData, Diagnostic> {
         reject_imports(source, program)?;
+        if self.portable.is_some() {
+            let prepared = self.prepare(source, program)?;
+            let options = ExecutionOptions {
+                limits,
+                ..ExecutionOptions::default()
+            };
+            let value = self.call_prepared(
+                &prepared,
+                name,
+                &[crate::ResidentInput::F32Tensor(input)],
+                options,
+                None,
+            )?;
+            return self.export_f32(&value, options);
+        }
         let result = Interpreter::with_device(source, program, limits, &self.device)
             .with_matmul_executor(self.matmul.clone())
             .with_bf16_support(self.bf16_support.clone())
@@ -442,5 +628,48 @@ fn initialize_cuda(ordinal: usize) -> Result<Device, Diagnostic> {
                 json!({"requested":format!("cuda:{ordinal}"),"cuda_compiled":true}),
             ))
         }
+    }
+}
+
+type PortableBackendSelection = (
+    Arc<dyn crate::portable::kernel::Backend>,
+    Option<crate::AdapterDetails>,
+);
+#[cfg(not(feature = "wgpu"))]
+fn initialize_resident_wgpu(
+    ordinal: usize,
+    _max_live_bytes: u64,
+) -> Result<PortableBackendSelection, Diagnostic> {
+    Err(problem(
+        "NR-DEVICE-006",
+        "WGPU resident support is not compiled into this Neura build",
+        json!({"requested":format!("wgpu-resident:{ordinal}"),"wgpu_compiled":false}),
+    ))
+}
+#[cfg(feature = "wgpu")]
+fn initialize_resident_wgpu(
+    ordinal: usize,
+    max_live_bytes: u64,
+) -> Result<PortableBackendSelection, Diagnostic> {
+    match std::panic::catch_unwind(|| {
+        crate::portable::wgpu::WgpuBackend::new(ordinal, max_live_bytes)
+    }) {
+        Ok(Ok(backend)) => {
+            let adapter = backend.adapter().clone();
+            Ok((Arc::new(backend), Some(adapter)))
+        }
+        Ok(Err(reason)) => Err(problem(
+            "NR-DEVICE-007",
+            format!(
+                "Cannot initialize resident WGPU adapter: {}",
+                bounded_reason(&reason)
+            ),
+            json!({"ordinal":ordinal}),
+        )),
+        Err(_) => Err(problem(
+            "NR-DEVICE-007",
+            "Resident WGPU initialization panicked; no CPU fallback",
+            json!({"ordinal":ordinal}),
+        )),
     }
 }

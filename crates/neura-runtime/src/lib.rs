@@ -11,6 +11,7 @@ mod io;
 mod ml;
 mod optimizer;
 mod params;
+pub mod portable;
 mod rng;
 mod rope;
 mod state;
@@ -48,6 +49,8 @@ pub type RuntimeObserver<'a> = dyn FnMut(&RuntimeEvent) -> Result<(), String> + 
 pub struct ExecutionOptions {
     pub limits: ExecutionLimits,
     pub max_tensor_elements: usize,
+    /// Optional live portable tensor/workspace cap in bytes; independent of cumulative work.
+    pub max_live_tensor_bytes: Option<u64>,
 }
 
 impl Default for ExecutionOptions {
@@ -55,6 +58,7 @@ impl Default for ExecutionOptions {
         Self {
             limits: ExecutionLimits::default(),
             max_tensor_elements: 4_194_304,
+            max_live_tensor_bytes: None,
         }
     }
 }

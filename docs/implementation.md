@@ -1,5 +1,7 @@
 # Текущая реализация Neura
 
+Дополнение: [новый `wgpu-resident:N` и `portable-cpu`](resident-llm.md) используют отдельный portable-f32 контракт. GPU хранит параметры и выполняет forward/backward/AdamW; аппаратная проверка этого режима пока не проведена. Прежние CPU/CUDA/hybrid-контракты ниже сохраняются.
+
 Сводка v6 от 13 ноября 2026: добавлены RoPE, BF16-rounded проекции, f32 LoRA
 для Q/V, проверяемый дисковый кеш токенов, явный перенос устройства и интервалы
 checkpoint с opt-in retention. WGPU выполняет matmul и его backward на GPU;

@@ -2,6 +2,7 @@
 //! deliberately left unchanged, so existing project identities stay stable.
 use super::{Config, Result};
 use serde::{Deserialize, Serialize};
+pub(super) mod modern;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -9,6 +10,7 @@ pub(super) enum Architecture {
     #[default]
     LearnedAbsolute,
     Rope,
+    Modern,
 }
 impl Architecture {
     pub(super) fn is_default(&self) -> bool {
@@ -29,11 +31,32 @@ impl Precision {
     }
 }
 
+pub(super) fn kv_heads(c: &Config) -> usize {
+    c.kv_heads.unwrap_or(c.heads)
+}
+
+pub(super) fn feedforward_width(c: &Config) -> usize {
+    c.ffn_width.unwrap_or_else(|| {
+        if c.architecture == Architecture::Modern {
+            (8 * c.width).div_ceil(3).div_ceil(8) * 8
+        } else {
+            2 * c.width
+        }
+    })
+}
+
+pub(super) fn requires_streaming_attention(c: &Config) -> bool {
+    c.heads
+        .checked_mul(c.context)
+        .and_then(|n| n.checked_mul(c.context))
+        .is_none_or(|n| n > c.resources.max_tensor_elements)
+}
+
 pub(super) fn validate(c: &Config) -> Result<()> {
-    let maximum = if c.architecture == Architecture::Rope {
-        2048
-    } else {
-        128
+    let maximum = match c.architecture {
+        Architecture::LearnedAbsolute => 128,
+        Architecture::Rope if c.resources.is_default() => 2048,
+        _ => 65_536,
     };
     if !(2..=maximum).contains(&c.context) {
         return Err(format!(
@@ -41,20 +64,44 @@ pub(super) fn validate(c: &Config) -> Result<()> {
             c.architecture
         ));
     }
-    if c.architecture == Architecture::Rope
+    if c.architecture != Architecture::LearnedAbsolute
         && (c.heads == 0 || !(c.width / c.heads).is_multiple_of(2))
     {
         return Err(
             "RoPE requires an even per-head width; choose width/heads divisible by two".into(),
         );
     }
-    let attention = c
-        .heads
-        .checked_mul(c.context)
-        .and_then(|n| n.checked_mul(c.context));
+    if c.architecture != Architecture::Modern
+        && (c.kv_heads.is_some() || c.ffn_width.is_some() || c.tie_embeddings || c.native_gqa)
+    {
+        return Err(
+            "kv_heads, ffn_width, tied embeddings and native GQA require the modern architecture"
+                .into(),
+        );
+    }
+    let k = kv_heads(c);
+    if k == 0 || k > c.heads || !c.heads.is_multiple_of(k) {
+        return Err("KV heads must be positive and divide query heads".into());
+    }
+    if !(2..=131_072).contains(&feedforward_width(c)) {
+        return Err("Feedforward width must be 2..131072".into());
+    }
     let logits = c.context.checked_mul(c.vocab_size);
-    if attention.is_none_or(|n| n > 4_194_304) || logits.is_none_or(|n| n > 4_194_304) {
-        return Err("Context/head/vocabulary dimensions exceed the 4194304-element attention or logits tensor limit; reduce context, heads, or vocabulary".into());
+    if logits.is_none_or(|n| n > c.resources.max_tensor_elements)
+        || (c.resources.is_default() && requires_streaming_attention(c))
+    {
+        return Err(format!(
+            "Context/head/vocabulary dimensions exceed the {}-element attention or logits tensor limit; reduce context, heads, or vocabulary, or explicitly configure a larger resource profile",
+            c.resources.max_tensor_elements
+        ));
+    }
+    // Streaming removes score storage, not its quadratic arithmetic cost.
+    let work = (c.context as u64)
+        .checked_mul(c.context as u64)
+        .and_then(|n| n.checked_mul(c.width as u64))
+        .and_then(|n| n.checked_mul(2));
+    if work.is_none_or(|n| n > c.resources.max_matmul_work) {
+        return Err("A single attention call exceeds max_matmul_work; reduce context/width or explicitly increase its work budget".into());
     }
     Ok(())
 }
@@ -67,6 +114,9 @@ pub(super) fn matmul(c: &Config, left: &str, right: &str) -> String {
 }
 
 pub(super) fn model_source(c: &Config) -> String {
+    if c.architecture == Architecture::Modern {
+        return modern::model_source(c);
+    }
     let (w, t, f, v, h, d) = (
         c.width,
         c.context,

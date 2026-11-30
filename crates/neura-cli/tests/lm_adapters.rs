@@ -305,3 +305,83 @@ fn rope_long_context_trains_and_invalid_attention_shapes_fail_before_output() {
     );
     assert!(!odd.exists());
 }
+
+#[test]
+fn merged_full_optimizer_budget_is_checked_before_creating_output() {
+    let f = Fixture::new();
+    let base_project = f.path("modern-base-project");
+    let base_run = f.path("modern-base-run");
+    good(&[
+        "new",
+        s(&base_project),
+        "--architecture",
+        "modern",
+        "--width",
+        "128",
+        "--heads",
+        "4",
+        "--kv-heads",
+        "1",
+        "--context",
+        "2",
+        "--blocks",
+        "1",
+        "--tie-embeddings",
+        "on",
+        "--memory-budget-mib",
+        "16",
+    ]);
+    good(&[
+        "train",
+        s(&base_project),
+        s(&base_run),
+        "--steps",
+        "0",
+        "--device",
+        "portable-cpu",
+    ]);
+    let adapter_project = f.path("small-budget-adapter");
+    good(&[
+        "adapt",
+        s(&base_run),
+        s(&adapter_project),
+        "--rank",
+        "1",
+        "--alpha",
+        "1",
+        "--device",
+        "portable-cpu",
+    ]);
+    let config_path = adapter_project.join("config.json");
+    let mut config = json_file(&config_path);
+    config["resources"]["memory_budget_mib"] = json!(1);
+    fs::write(&config_path, serde_json::to_vec_pretty(&config).unwrap()).unwrap();
+    let adapter_run = f.path("small-budget-run");
+    good(&[
+        "train",
+        s(&adapter_project),
+        s(&adapter_run),
+        "--steps",
+        "0",
+        "--device",
+        "portable-cpu",
+    ]);
+    let destination = f.path("must-not-exist");
+    let result = invoke(&[
+        "merge",
+        s(&adapter_run),
+        s(&destination),
+        "--device",
+        "portable-cpu",
+    ]);
+    assert!(!result.status.success());
+    assert!(
+        String::from_utf8_lossy(&result.stderr).contains("training tensor storage"),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert!(
+        !destination.exists(),
+        "merge must validate its full optimizer budget before writing output"
+    );
+}

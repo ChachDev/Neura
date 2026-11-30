@@ -1,12 +1,14 @@
 //! F32 low-rank adaptation of query/value projections. Frozen tensors are
 //! checkpointed and verified, but are never arguments to AdamW or its moments.
-use super::{Config, MAX_CHECKPOINT_MANIFEST, Project, Result, Scratch, bounded, hash, quoted};
+#[cfg(test)]
+use super::MAX_SOURCE;
+use super::PreparedProgram;
+use super::{Config, MAX_CHECKPOINT_MANIFEST, Project, Result, Scratch, bounded, hash};
 use super::{
-    Generation, MAX_SOURCE, Options, Run, RunParent, call_resident, evaluation_context, gen_dir,
-    native_path, prepare_resident, project, publish_generation, store_resident, write_json,
-    write_new,
+    Generation, Options, Run, RunParent, call_resident, evaluation_context, gen_dir, native_path,
+    prepare_resident, project, publish_generation, store_resident, write_json, write_new,
 };
-use neura_runtime::{ExecutionSession, PreparedProgram, ResidentInput, ResidentValue};
+use neura_runtime::{ExecutionSession, ResidentInput, ResidentValue};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use serde_json::json;
@@ -57,11 +59,21 @@ pub(super) fn validate(c: &Config) -> Result<()> {
 pub(super) fn trainable_parameters(c: &Config) -> u64 {
     c.adapter.as_ref().map_or_else(
         || c.parameters(),
-        |a| 4 * c.blocks as u64 * c.width as u64 * a.rank as u64,
+        |a| {
+            let kv_width = if c.architecture == super::architecture::Architecture::Modern {
+                super::architecture::kv_heads(c) * (c.width / c.heads)
+            } else {
+                c.width
+            };
+            c.blocks as u64 * a.rank as u64 * (3 * c.width + kv_width) as u64
+        },
     )
 }
 
 pub(super) fn model_source(c: &Config) -> String {
+    if c.architecture == super::architecture::Architecture::Modern {
+        return modern_model_source(c);
+    }
     let a = c
         .adapter
         .as_ref()
@@ -102,16 +114,6 @@ pub(super) fn template(p: &Project) -> String {
     )
 }
 
-pub(super) fn restore(p: &Project, path: &Path) -> Result<String> {
-    Ok(format!(
-        "    let initial = initialize({})\n    let state = load_checkpoint({}, {})\n    assert(state[0] == {})\n    assert(state[2][2] == state[3])\n",
-        p.config.seed,
-        quoted(path)?,
-        template(p),
-        serde_json::to_string(&p.identity).unwrap()
-    ))
-}
-
 pub(super) fn check_model(p: &Project, scratch: &Scratch) -> Result<()> {
     scratch.load(&format!("{}\nfn main() -> unit:\n    let p = initialize({})\n    let ids = tensor_i64([{:?}])\n    let output = forward(p, ids)\n    let value = value_and_grad(adapter_loss, p.adapter, p.base, ids, ids)\n",p.source,p.config.seed,vec![0;p.config.context]))?;
     Ok(())
@@ -127,13 +129,13 @@ pub(super) fn resident_source(p: &Project) -> Result<String> {
 
     let identity = serde_json::to_string(&p.identity).unwrap();
     let mut s = format!(
-        "{}\ntype ResidentLmState = (str, Params, (AdapterParams, AdapterParams, i64), i64, i64, i64, i64)\n\nfn lm_initial(base_path: str) -> ResidentLmState:\n    let base = load_checkpoint(base_path, base_initialize({seed}))\n    let initial = ((\"base\", base), (\"adapter\", initialize_adapter({seed})))\n    return {}\n\nfn lm_restore(path: str) -> ResidentLmState:\n    let initial = initialize({seed})\n    let state = load_checkpoint(path, {})\n    assert(state[0] == {identity})\n    assert(state[2][2] == state[3])\n    return state\n\nfn lm_weights(path: str) -> Params:\n    return load_checkpoint(path, initialize({seed}))\n\nfn lm_inference_weights(p: Params) -> BaseParams:\n    return merge_adapter(p)\n\nfn lm_store(state: ResidentLmState, path: str, weights: str) -> unit:\n    save_checkpoint(path, state)\n    save_checkpoint(weights, state[1])\n\nfn lm_forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return forward(p, ids)\n\nfn lm_update(state: ResidentLmState, ids: Tensor[i64, {a}, {t}], labels: Tensor[i64, {a}, {t}], lr: f32, next: i64, epoch: i64, cursor: i64) -> ResidentLmState:\n    assert(next == state[3] + 1)\n    let p = state[1].adapter\n    let base = state[1].base\n    var accumulation = grad_accum_init(p)\n",
+        "{}\ntype ResidentLmState = (str, Params, (AdapterParams, AdapterParams, i64), i64, i64, i64, i64)\n\nfn lm_initial(base_path: str) -> ResidentLmState:\n    let base = load_checkpoint(base_path, base_initialize({seed}))\n    let initial = ((\"base\", base), (\"adapter\", initialize_adapter({seed})))\n    return {}\n\nfn lm_restore(path: str) -> ResidentLmState:\n    let initial = initialize({seed})\n    let state = load_checkpoint(path, {})\n    assert(state[0] == {identity})\n    assert(state[2][2] == state[3])\n    return state\n\nfn lm_weights(path: str) -> Params:\n    return load_checkpoint(path, initialize({seed}))\n\nfn lm_inference_weights(p: Params) -> BaseParams:\n    return merge_adapter(p)\n\nfn lm_store(state: ResidentLmState, path: str, weights: str) -> unit:\n    save_checkpoint(path, state)\n    save_checkpoint(weights, state[1])\n\nfn lm_forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return forward(p, ids)\n\nfn lm_accumulate(accumulation: (AdapterParams, i64), p: AdapterParams, base: BaseParams, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}], next: i64) -> (AdapterParams, i64):\n    let (value, gradient) = value_and_grad(adapter_loss, p, base, ids, labels)\n    let result = grad_accum_add(accumulation, gradient, count_valid(labels, -1))\n    emit_metric(\"microbatch_loss_before_update\", item(value), next)\n    return result\n\nfn lm_update(state: ResidentLmState, ids: Tensor[i64, {a}, {t}], labels: Tensor[i64, {a}, {t}], lr: f32, next: i64, epoch: i64, cursor: i64) -> ResidentLmState:\n    assert(next == state[3] + 1)\n    let p = state[1].adapter\n    let base = state[1].base\n    var accumulation = grad_accum_init(p)\n",
         p.source,
         template(p),
         template(p)
     );
     for i in 0..a {
-        s.push_str(&format!("    let ids{i} = narrow(ids, 0, {i}, 1)\n    let labels{i} = narrow(labels, 0, {i}, 1)\n    let (loss{i}, gradient{i}) = value_and_grad(adapter_loss, p, base, ids{i}, labels{i})\n    accumulation = grad_accum_add(accumulation, gradient{i}, count_valid(labels{i}, -1))\n    emit_metric(\"microbatch_loss_before_update\", item(loss{i}), next)\n"));
+        s.push_str(&format!("    accumulation = lm_accumulate(accumulation, p, base, narrow(ids, 0, {i}, 1), narrow(labels, 0, {i}, 1), next)\n"));
     }
     s.push_str("    let gradients = clip_grad_norm(grad_accum_mean(accumulation), 1.0)\n    let (updated, optimizer) = adamw(p, gradients, state[2], lr, 0.9, 0.999, 0.00000001, 0.01)\n    assert(optimizer[2] == next)\n    assert_finite(updated)\n    return (state[0], ((\"base\", base), (\"adapter\", updated)), optimizer, next, epoch, state[5], cursor)\n");
     if p.source == model_source(&p.config) {
@@ -142,6 +144,7 @@ pub(super) fn resident_source(p: &Project) -> Result<String> {
                 .replace("Params", "BaseParams"),
         );
     }
+    s.push_str(&super::validation_source(p));
     Ok(s)
 }
 
@@ -248,19 +251,24 @@ fn copy_project(
     config: &Config,
     corpus: &Path,
     replace_corpus: bool,
+    generated: &str,
 ) -> Result<()> {
     write_json(&dest.join("config.json"), config)?;
-    write_new(
-        &dest.join("model.nr"),
-        super::model_source(config).as_bytes(),
-    )?;
-    super::copy_corpus(corpus, &dest.join("documents.jsonl"))?;
+    write_new(&dest.join("model.nr"), generated.as_bytes())?;
+    super::copy_corpus(corpus, &dest.join("documents.jsonl"), config.corpus_limits)?;
     if base.config.format == super::BPE_FORMAT {
-        let bytes = bounded(&base.directory.join("tokenizer.json"), MAX_SOURCE)?;
+        let bytes = bounded(
+            &base.directory.join("tokenizer.json"),
+            super::MAX_TOKENIZER_RECORD,
+        )?;
         if replace_corpus {
             let mut record: super::TokenizerRecord =
                 serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-            let data = super::data::Corpus::scan(corpus, &base.tokenizer)?;
+            let data = super::data::Corpus::scan_with_limits(
+                corpus,
+                &base.tokenizer,
+                config.corpus_limits,
+            )?;
             // Keep original tokenizer-training provenance; this field pins the
             // distinct adaptation corpus without pretending BPE was retrained.
             record.active_corpus_train_sha256 = Some(data.training_fingerprint());
@@ -287,16 +295,9 @@ pub(super) fn create(o: &Options) -> Result<Value> {
         .corpus
         .clone()
         .unwrap_or_else(|| base.directory.join("documents.jsonl"));
-    let scanned = super::data::Corpus::scan(&corpus, &base.tokenizer)?;
-    let windows = ["train", "validation", "test"]
-        .iter()
-        .map(|s| scanned.window_count(base.config.context, s))
-        .collect::<Result<Vec<_>>>()?
-        .into_iter()
-        .sum::<usize>();
-    if windows > 1_000_000 {
-        return Err("Adaptation corpus exceeds one million windows".into());
-    }
+    let scanned =
+        super::data::Corpus::scan_with_limits(&corpus, &base.tokenizer, base.config.corpus_limits)?;
+    super::validate_corpus_windows(&scanned, &base.config)?;
     let mut config = base.config.clone();
     config.adapter = Some(AdapterConfig {
         format: "neura.lm.lora.qv.v1".into(),
@@ -306,7 +307,8 @@ pub(super) fn create(o: &Options) -> Result<Value> {
         base_weights_sha256: "0".repeat(64),
         base_params_sha256: "0".repeat(64),
     });
-    config.validate()?;
+    let generated = super::preflight_generated_source(&config, &scratch)?;
+    super::require_precision(&config, &session)?;
     let program = prepare_resident(&base, &session, &scratch)?;
     let weights = loaded_weights(&base, &o.paths[0], &g, &session, &program)?;
     fs::create_dir(&o.paths[1])
@@ -325,7 +327,14 @@ pub(super) fn create(o: &Options) -> Result<Value> {
     let a = config.adapter.as_mut().unwrap();
     a.base_weights_sha256 = hash(&frozen);
     a.base_params_sha256 = base_manifest_digest(&frozen)?;
-    copy_project(&base, &o.paths[1], &config, &corpus, o.corpus.is_some())?;
+    copy_project(
+        &base,
+        &o.paths[1],
+        &config,
+        &corpus,
+        o.corpus.is_some(),
+        &generated,
+    )?;
     scanned.copy_cache_to(&o.paths[1].join("documents.jsonl"));
     let created = project(&o.paths[1])?;
     check_model(&created, &scratch)?;
@@ -341,6 +350,9 @@ pub(super) fn merge(o: &Options) -> Result<Value> {
     if adapter.config.adapter.is_none() || adapter.source != model_source(&adapter.config) {
         return Err("merge requires an unmodified generated LoRA model; edited adapter code cannot be replaced safely".into());
     }
+    let config = base_config(&adapter.config);
+    let generated = super::preflight_generated_source(&config, &scratch)?;
+    super::require_precision(&config, &session)?;
     let program = prepare_resident(&adapter, &session, &scratch)?;
     let weights = loaded_weights(&adapter, &o.paths[0], &g, &session, &program)?;
     let merged = call_resident(
@@ -349,7 +361,6 @@ pub(super) fn merge(o: &Options) -> Result<Value> {
         "lm_inference_weights",
         &[ResidentInput::Value(&weights)],
     )?;
-    let config = base_config(&adapter.config);
     fs::create_dir(&o.paths[1])
         .map_err(|e| format!("Merged run destination must not exist: {e}"))?;
     copy_project(
@@ -358,6 +369,7 @@ pub(super) fn merge(o: &Options) -> Result<Value> {
         &config,
         &adapter.directory.join("documents.jsonl"),
         false,
+        &generated,
     )?;
     adapter
         .corpus
@@ -409,6 +421,38 @@ pub(super) fn merge(o: &Options) -> Result<Value> {
     )
 }
 
+fn modern_model_source(c: &Config) -> String {
+    let a = c.adapter.as_ref().expect("adapter configuration");
+    let (w, r, t, v) = (c.width, a.rank, c.context, c.vocab_size);
+    let k = super::architecture::kv_heads(c) * (w / c.heads);
+    let mut s = super::model_source(&base_config(c))
+        .replace("Params", "BaseParams")
+        .replace("initialize(", "base_initialize(")
+        .replace("forward(", "base_forward(")
+        .replace("loss(", "base_loss(");
+    s.push_str(&format!("\n# Frozen modern decoder with independent Q/V low-rank shapes.\ntype QueryLowRank = ((\"a\", Tensor[f32, {w}, {r}]), (\"b\", Tensor[f32, {r}, {w}]))\ntype ValueLowRank = ((\"a\", Tensor[f32, {w}, {r}]), (\"b\", Tensor[f32, {r}, {k}]))\ntype AdapterParams = ("));
+    for b in 0..c.blocks {
+        s.push_str(&format!(
+            "(\"block{b}\", ((\"query\", QueryLowRank), (\"value\", ValueLowRank))),"
+        ));
+    }
+    s.push_str(")\ntype Params = ((\"base\", BaseParams), (\"adapter\", AdapterParams))\n\nfn initialize_adapter(seed: i64) -> AdapterParams:\n    return (");
+    for b in 0..c.blocks {
+        s.push_str(&format!("(\"block{b}\", ((\"query\", ((\"a\", randn(seed + {}, {w}, {r}) * 0.01), (\"b\", zeros({r}, {w})))), (\"value\", ((\"a\", randn(seed + {}, {w}, {r}) * 0.01), (\"b\", zeros({r}, {k})))))),",2*b,2*b+1));
+    }
+    s.push_str(")\n\nfn initialize(seed: i64) -> Params:\n    return ((\"base\", base_initialize(seed)), (\"adapter\", initialize_adapter(seed)))\n\nfn merge_adapter(p: Params) -> BaseParams:\n    return ((\"token_embedding\", p.base.token_embedding), ");
+    let scale = a.alpha / a.rank as f32;
+    for b in 0..c.blocks {
+        s.push_str(&format!("(\"block{b}\", ((\"attention_norm\", p.base.block{b}.attention_norm), (\"attention\", ((\"query\", p.base.block{b}.attention.query + (p.adapter.block{b}.query.a @ p.adapter.block{b}.query.b) * {scale:?}), (\"key\", p.base.block{b}.attention.key), (\"value\", p.base.block{b}.attention.value + (p.adapter.block{b}.value.a @ p.adapter.block{b}.value.b) * {scale:?}), (\"output\", p.base.block{b}.attention.output))), (\"feedforward_norm\", p.base.block{b}.feedforward_norm), (\"feedforward\", p.base.block{b}.feedforward))),"));
+    }
+    s.push_str("(\"final_norm\", p.base.final_norm)");
+    if !c.tie_embeddings {
+        s.push_str(", (\"head\", p.base.head)");
+    }
+    s.push_str(&format!(")\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return base_forward(merge_adapter(p), ids)\n\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return cross_entropy(forward(p, ids), labels, -1)\n\nfn adapter_loss(a: AdapterParams, base: BaseParams, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return loss(((\"base\", base), (\"adapter\", a)), ids, labels)\n"));
+    s
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -438,7 +482,10 @@ mod tests {
         let scratch = Scratch::new().unwrap();
         let loaded = scratch.load(&source).unwrap();
         let session = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
-        let program = session.prepare(&loaded.source, &loaded.program).unwrap();
+        let program = PreparedProgram {
+            program: session.prepare(&loaded.source, &loaded.program).unwrap(),
+            options: c.execution_options(),
+        };
         let params = call_resident(&session, &program, "fixture", &[]).unwrap();
         let ids = IntTensorData {
             shape: vec![1, 4],
@@ -503,6 +550,93 @@ mod tests {
             (gradient[index] - numerical).abs() < 1e-4 + 0.02 * numerical.abs(),
             "analytic={} finite_difference={numerical}",
             gradient[index]
+        );
+    }
+    #[test]
+    fn modern_gqa_adapter_uses_compact_value_projection_and_preserves_tied_head() {
+        let c = Config {
+            architecture: super::super::architecture::Architecture::Modern,
+            width: 8,
+            heads: 4,
+            kv_heads: Some(1),
+            blocks: 2,
+            context: 3,
+            ffn_width: Some(16),
+            tie_embeddings: true,
+            adapter: Some(AdapterConfig {
+                format: "neura.lm.lora.qv.v1".into(),
+                rank: 2,
+                alpha: 4.0,
+                base_identity: "0".repeat(64),
+                base_weights_sha256: "0".repeat(64),
+                base_params_sha256: "0".repeat(64),
+            }),
+            ..Config::default()
+        };
+        c.validate().unwrap();
+        assert_eq!(trainable_parameters(&c), 2 * 2 * (3 * 8 + 2));
+        let code = format!(
+            "{}\nfn probe() -> Tensor[f32, 3]:\n    let p = initialize(42)\n    let ids = tensor_i64([[65,66,67]])\n    let labels = tensor_i64([[66,67,68]])\n    let (value, gradient) = value_and_grad(adapter_loss,p.adapter,p.base,ids,labels)\n    let delta = forward(p,ids) - base_forward(p.base,ids)\n    let (updated, state) = adamw(p.adapter,gradient,adamw_init(p.adapter),0.001,0.9,0.999,0.00000001,0.01)\n    assert_finite(updated)\n    return concat(concat(reshape(sum(delta * delta),1),reshape(sum(gradient.block0.value.b * gradient.block0.value.b),1),0),reshape(value,1),0)\n",
+            model_source(&c)
+        );
+        let scratch = Scratch::new().unwrap();
+        let loaded = scratch.load(&code).unwrap();
+        let session = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
+        let program = PreparedProgram {
+            program: session.prepare(&loaded.source, &loaded.program).unwrap(),
+            options: c.execution_options(),
+        };
+        let value = call_resident(&session, &program, "probe", &[]).unwrap();
+        let value = session.export_f32(&value, c.execution_options()).unwrap();
+        assert_eq!(
+            value.values[0], 0.0,
+            "zero-B adapters preserve the frozen model exactly"
+        );
+        assert!(
+            value.values[1] > 0.0,
+            "the compact value projection must receive gradients"
+        );
+        assert!(value.values[2].is_finite());
+    }
+    #[test]
+    fn adapter_wrapper_source_limit_is_checked_before_exporting_the_base() {
+        let mut config = Config {
+            architecture: super::super::architecture::Architecture::Modern,
+            width: 256,
+            heads: 128,
+            kv_heads: Some(1),
+            blocks: 1,
+            context: 2,
+            tie_embeddings: true,
+            resources: super::super::resources::ResourceProfile::scalable(),
+            adapter: Some(AdapterConfig {
+                format: "neura.lm.lora.qv.v1".into(),
+                rank: 1,
+                alpha: 1.0,
+                base_identity: "0".repeat(64),
+                base_weights_sha256: "0".repeat(64),
+                base_params_sha256: "0".repeat(64),
+            }),
+            ..Config::default()
+        };
+        // Find an otherwise valid base near the fixed source-size boundary.
+        // This only generates text; it never allocates model weights.
+        let found = (1..=128).find(|&blocks| {
+            config.blocks = blocks;
+            super::super::model_source(&base_config(&config)).len() <= MAX_SOURCE
+                && model_source(&config).len() > MAX_SOURCE
+        });
+        assert!(
+            found.is_some(),
+            "fixture must cross the source cap only after adding LoRA"
+        );
+        config.validate().unwrap();
+        let scratch = Scratch::new().unwrap();
+        let error = super::super::preflight_generated_source(&config, &scratch).unwrap_err();
+        assert!(error.contains("Generated model source exceeds"), "{error}");
+        assert!(
+            !scratch.directory.join("worker.nr").exists(),
+            "oversized source must fail before parse/export"
         );
     }
 }

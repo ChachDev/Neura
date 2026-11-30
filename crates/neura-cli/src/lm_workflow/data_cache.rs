@@ -1,6 +1,6 @@
 //! Disposable, bounded token storage. Source JSONL remains the authority for
 //! document metadata, split validation and project identity.
-use super::{MAX_CORPUS, MAX_DOCS, MAX_LINE, Record, Result, Split};
+use super::{CorpusLimits, MAX_LINE, Record, Result, Split};
 use neura_data::tokenizer::ByteBpe;
 use sha2::{Digest, Sha256};
 use std::{
@@ -14,7 +14,13 @@ use std::{
 const MAGIC: &[u8; 16] = b"NEURALMCACHE0001";
 const HEADER: usize = 124;
 const ENTRY: usize = 85;
-pub(super) const MAX_BYTES: u64 = (HEADER + MAX_DOCS * ENTRY + MAX_CORPUS * 4) as u64;
+pub(super) fn max_bytes(limits: CorpusLimits) -> u64 {
+    // Constructors validate the policy first. Saturation also keeps this
+    // metadata-only reporting helper safe for an unvalidated caller.
+    (HEADER as u64)
+        .saturating_add((limits.max_documents as u64).saturating_mul(ENTRY as u64))
+        .saturating_add(limits.max_bytes.saturating_mul(4))
+}
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
 pub(super) fn path(source: &Path) -> PathBuf {
@@ -32,9 +38,21 @@ fn tokenizer_hash(tokenizer: &ByteBpe) -> Result<[u8; 32]> {
     Ok(digest.finalize().into())
 }
 
-fn regular(path: &Path) -> Result<u64> {
+fn is_link(metadata: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        metadata.file_attributes() & 0x400 != 0
+    }
+    #[cfg(not(windows))]
+    {
+        metadata.file_type().is_symlink()
+    }
+}
+
+fn regular(path: &Path, limits: CorpusLimits) -> Result<u64> {
     let metadata = fs::symlink_metadata(path).map_err(|e| e.to_string())?;
-    if !metadata.file_type().is_file() || metadata.len() > MAX_BYTES {
+    if !metadata.file_type().is_file() || is_link(&metadata) || metadata.len() > max_bytes(limits) {
         return Err("Token cache is not a bounded regular file".into());
     }
     Ok(metadata.len())
@@ -42,7 +60,7 @@ fn regular(path: &Path) -> Result<u64> {
 
 fn replaceable(path: &Path) -> Result<()> {
     match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_file() => Ok(()),
+        Ok(metadata) if metadata.file_type().is_file() && !is_link(&metadata) => Ok(()),
         Ok(_) => Err("Cannot replace a token cache directory or symlink".into()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(e.to_string()),
@@ -66,19 +84,23 @@ pub(super) struct Location {
 
 pub(super) struct CacheFile {
     path: PathBuf,
+    limits: CorpusLimits,
     pub(super) bytes: u64,
 }
 
 impl CacheFile {
     pub(super) fn tokens(&self, location: &Location) -> Result<Vec<u32>> {
-        let length = regular(&self.path)?;
+        let length = regular(&self.path, self.limits)?;
         let mut file = File::open(&self.path).map_err(|e| e.to_string())?;
         if file.metadata().map_err(|e| e.to_string())?.len() != length {
             return Err("Token cache changed before reading".into());
         }
         if location.count > MAX_LINE
             || location.offset < HEADER as u64
-            || location.offset + location.count as u64 * 4 > length
+            || location
+                .offset
+                .checked_add(location.count as u64 * 4)
+                .is_none_or(|n| n > length)
         {
             return Err("Token cache offset/count is outside the file".into());
         }
@@ -93,16 +115,16 @@ impl CacheFile {
     }
 
     pub(super) fn copy_to(&self, destination: &Path, tokenizer: &ByteBpe) -> Result<()> {
-        if regular(&self.path)? != self.bytes {
+        if regular(&self.path, self.limits)? != self.bytes {
             return Err("Token cache changed before snapshot copy".into());
         }
         let source = File::open(&self.path).map_err(|e| e.to_string())?;
-        let mut writer = Writer::create(destination, tokenizer)?;
+        let mut writer = Writer::create(destination, tokenizer, self.limits)?;
         let file = writer.file.as_mut().unwrap();
         file.seek(SeekFrom::Start(0)).map_err(|e| e.to_string())?;
-        let count =
-            std::io::copy(&mut source.take(MAX_BYTES + 1), file).map_err(|e| e.to_string())?;
-        if count != self.bytes || count > MAX_BYTES {
+        let count = std::io::copy(&mut source.take(max_bytes(self.limits) + 1), file)
+            .map_err(|e| e.to_string())?;
+        if count != self.bytes || count > max_bytes(self.limits) {
             return Err("Token cache changed during snapshot copy".into());
         }
         writer.position = count;
@@ -123,6 +145,7 @@ fn decode_words(bytes: &[u8]) -> Vec<u32> {
 
 pub(super) struct Reader {
     path: PathBuf,
+    limits: CorpusLimits,
     file: BufReader<File>,
     length: u64,
     source_hash: [u8; 32],
@@ -130,14 +153,23 @@ pub(super) struct Reader {
     expected_documents: usize,
     documents: usize,
     position: u64,
-    tokens: usize,
+    tokens: u64,
     digest: Sha256,
 }
 
 impl Reader {
-    pub(super) fn open(source: &Path, source_length: u64, tokenizer: &ByteBpe) -> Result<Self> {
+    pub(super) fn open(
+        source: &Path,
+        source_length: u64,
+        tokenizer: &ByteBpe,
+        limits: CorpusLimits,
+    ) -> Result<Self> {
+        limits.validate()?;
+        if source_length > limits.max_bytes {
+            return Err("Source exceeds configured corpus byte limit".into());
+        }
         let path = path(source);
-        let length = regular(&path)?;
+        let length = regular(&path, limits)?;
         if length < HEADER as u64 {
             return Err("Truncated token cache header".into());
         }
@@ -148,12 +180,13 @@ impl Reader {
         if &header[..16] != MAGIC
             || header[48..80] != tokenizer_hash(tokenizer)?
             || u64::from_le_bytes(header[80..88].try_into().unwrap()) != source_length
-            || !(3..=MAX_DOCS).contains(&expected_documents)
+            || !(3..=limits.max_documents).contains(&expected_documents)
         {
             return Err("Token cache format/source length/tokenizer identity is stale".into());
         }
         Ok(Self {
             path,
+            limits,
             file,
             length,
             source_hash: header[16..48].try_into().unwrap(),
@@ -190,7 +223,10 @@ impl Reader {
             || !(2..=normalized.len()).contains(&count)
             || count > MAX_LINE
             || self.position + count as u64 * 4 > self.length
-            || self.tokens + count > MAX_CORPUS
+            || self
+                .tokens
+                .checked_add(count as u64)
+                .is_none_or(|n| n > self.limits.max_bytes)
         {
             return Err("Token cache document metadata/count is invalid or stale".into());
         }
@@ -214,7 +250,7 @@ impl Reader {
             return Err("Token cache does not decode to the source document".into());
         }
         self.position += count as u64 * 4;
-        self.tokens += count;
+        self.tokens += count as u64;
         self.documents += 1;
         Ok(location)
     }
@@ -230,6 +266,7 @@ impl Reader {
         }
         Ok(CacheFile {
             path: self.path,
+            limits: self.limits,
             bytes: self.length,
         })
     }
@@ -237,18 +274,20 @@ impl Reader {
 
 pub(super) struct Writer {
     path: PathBuf,
+    limits: CorpusLimits,
     pending: PathBuf,
     file: Option<BufWriter<File>>,
     tokenizer_hash: [u8; 32],
     digest: Sha256,
     position: u64,
     documents: usize,
-    tokens: usize,
+    tokens: u64,
     published: bool,
 }
 
 impl Writer {
-    pub(super) fn create(source: &Path, tokenizer: &ByteBpe) -> Result<Self> {
+    pub(super) fn create(source: &Path, tokenizer: &ByteBpe, limits: CorpusLimits) -> Result<Self> {
+        limits.validate()?;
         let path = path(source);
         replaceable(&path)?;
         let tokenizer_hash = tokenizer_hash(tokenizer)?;
@@ -268,6 +307,7 @@ impl Writer {
                 Ok(file) => {
                     let mut writer = Self {
                         path,
+                        limits,
                         pending,
                         file: Some(BufWriter::new(file)),
                         tokenizer_hash,
@@ -300,9 +340,21 @@ impl Writer {
     ) -> Result<Location> {
         if !(2..=MAX_LINE).contains(&tokens.len())
             || tokens.len() > normalized_length
-            || self.documents >= MAX_DOCS
-            || self.tokens + tokens.len() > MAX_CORPUS
-            || self.position + ENTRY as u64 + tokens.len() as u64 * 4 > MAX_BYTES
+            || self.documents >= self.limits.max_documents
+            || self
+                .tokens
+                .checked_add(tokens.len() as u64)
+                .is_none_or(|n| n > self.limits.max_bytes)
+            || self
+                .position
+                .checked_add(ENTRY as u64 + tokens.len() as u64 * 4)
+                .is_none_or(|n| n > max_bytes(self.limits))
+            || record.line_len > MAX_LINE
+            || normalized_length > record.line_len
+            || record
+                .offset
+                .checked_add(record.line_len as u64)
+                .is_none_or(|n| n > self.limits.max_bytes)
         {
             return Err("Token cache exceeds bounded storage limits".into());
         }
@@ -327,11 +379,16 @@ impl Writer {
         self.digest.update(&bytes);
         self.position += (ENTRY + bytes.len()) as u64;
         self.documents += 1;
-        self.tokens += tokens.len();
+        self.tokens += tokens.len() as u64;
         Ok(location)
     }
 
     pub(super) fn finish(mut self, source_length: u64, source_hash: [u8; 32]) -> Result<CacheFile> {
+        if source_length > self.limits.max_bytes
+            || !(3..=self.limits.max_documents).contains(&self.documents)
+        {
+            return Err("Token cache source/document count exceeds configured limits".into());
+        }
         let mut header = [0; HEADER];
         header[..16].copy_from_slice(MAGIC);
         header[16..48].copy_from_slice(&source_hash);
@@ -356,6 +413,7 @@ impl Writer {
         self.published = true;
         Ok(CacheFile {
             path: self.path.clone(),
+            limits: self.limits,
             bytes: self.position,
         })
     }

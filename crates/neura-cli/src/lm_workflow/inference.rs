@@ -1,7 +1,7 @@
 //! Resident inference for the exact generated architecture. All tensor math is
 //! ordinary checked Neura code, including the optional immutable KV cache.
 //! Edited models must use their actual `forward` function in the parent module.
-use super::{Config, Result, architecture, limits};
+use super::{Config, Result, architecture};
 use neura_runtime::{
     ExecutionOptions, ExecutionSession, IntTensorData, PreparedProgram, ResidentInput,
     ResidentValue,
@@ -11,6 +11,9 @@ use serde::Serialize;
 /// Source appended to a generated model's own aliases and definitions. These
 /// helpers never read a checkpoint or construct optimizer state.
 pub(super) fn generated_source(c: &Config) -> String {
+    if c.architecture == architecture::Architecture::Modern {
+        return architecture::modern::inference_source(c);
+    }
     let (h, d, w, v, t) = (c.heads, c.width / c.heads, c.width, c.vocab_size, c.context);
     let mut source = String::from(
         "\n# Resident inference: immutable per-block key/value tensors.\ntype InferenceCache = (",
@@ -162,6 +165,7 @@ pub(super) struct Predictor<'session> {
     session: &'session ExecutionSession,
     program: PreparedProgram,
     weights: ResidentValue,
+    options: ExecutionOptions,
     context: usize,
     vocab: usize,
     cache: Option<ResidentValue>,
@@ -181,6 +185,7 @@ impl<'session> Predictor<'session> {
             session,
             program,
             weights,
+            options: config.execution_options(),
             context: config.context,
             vocab: config.vocab_size,
             cache: None,
@@ -190,11 +195,9 @@ impl<'session> Predictor<'session> {
         }
     }
 
+    #[cfg(test)]
     fn options() -> ExecutionOptions {
-        ExecutionOptions {
-            limits: limits(),
-            ..ExecutionOptions::default()
-        }
+        Config::default().execution_options()
     }
 
     fn export(&mut self, value: &ResidentValue, shape: &[usize]) -> Result<Vec<f32>> {
@@ -206,7 +209,7 @@ impl<'session> Predictor<'session> {
         }
         let tensor = self
             .session
-            .export_f32(value, Self::options())
+            .export_f32(value, self.options)
             .map_err(|d| d.render())?;
         if tensor.values.iter().any(|x| !x.is_finite()) {
             return Err("Generated inference returned non-finite logits".into());
@@ -233,7 +236,7 @@ impl<'session> Predictor<'session> {
             .len()
             .checked_mul(length)
             .and_then(|n| n.checked_mul(self.vocab));
-        if elements.is_none_or(|n| n > Self::options().max_tensor_elements) {
+        if elements.is_none_or(|n| n > self.options.max_tensor_elements) {
             return Err(
                 "Inference logits exceed the per-tensor budget; reduce evaluation batch size"
                     .into(),
@@ -252,7 +255,7 @@ impl<'session> Predictor<'session> {
                     ResidentInput::Value(&self.weights),
                     ResidentInput::I64Tensor(&input),
                 ],
-                Self::options(),
+                self.options,
                 None,
             )
             .map_err(|d| d.render())?;
@@ -288,7 +291,7 @@ impl<'session> Predictor<'session> {
                         ResidentInput::Value(&self.weights),
                         ResidentInput::I64Tensor(&input),
                     ],
-                    Self::options(),
+                    self.options,
                     None,
                 )
                 .map_err(|d| d.render())?;
@@ -319,7 +322,7 @@ impl<'session> Predictor<'session> {
                         ResidentInput::I64Tensor(&input),
                         ResidentInput::Int(self.prefix.len() as i64),
                     ],
-                    Self::options(),
+                    self.options,
                     None,
                 )
                 .map_err(|d| d.render())?
@@ -336,7 +339,7 @@ impl<'session> Predictor<'session> {
                         ResidentInput::Value(&self.weights),
                         ResidentInput::I64Tensor(&input),
                     ],
-                    Self::options(),
+                    self.options,
                     None,
                 )
                 .map_err(|d| d.render())?
@@ -568,5 +571,130 @@ mod tests {
                 &predictor.predict_batch(std::slice::from_ref(row)).unwrap(),
             );
         }
+    }
+    #[test]
+    fn modern_grouped_attention_cache_and_tied_head_match_training_forward() {
+        for (tie_embeddings, native_gqa) in
+            [(false, false), (true, false), (false, true), (true, true)]
+        {
+            for kv in [1, 2] {
+                let config = Config {
+                    architecture: architecture::Architecture::Modern,
+                    width: 8,
+                    heads: 4,
+                    kv_heads: Some(kv),
+                    blocks: 2,
+                    context: 4,
+                    ffn_width: Some(24),
+                    tie_embeddings,
+                    native_gqa,
+                    ..Config::default()
+                };
+                config.validate().unwrap();
+                let session = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
+                let (program, weights) = fixture(&config, &session);
+                let mut predictor = Predictor::new(&session, program, weights, &config);
+                for prefix in [
+                    &[65][..],
+                    &[65, 66],
+                    &[65, 66, 67],
+                    &[65, 66, 67, 68],
+                    &[66, 67, 68, 69],
+                ] {
+                    let cached = predictor.next_logits(prefix, true).unwrap();
+                    close(&cached, &predictor.next_logits(prefix, false).unwrap());
+                    let mut padded = vec![256; config.context];
+                    padded[..prefix.len()].copy_from_slice(prefix);
+                    let input = IntTensorData {
+                        shape: vec![1, config.context],
+                        values: padded,
+                    };
+                    let original = session
+                        .call_prepared(
+                            &predictor.program,
+                            "forward",
+                            &[
+                                ResidentInput::Value(&predictor.weights),
+                                ResidentInput::I64Tensor(&input),
+                            ],
+                            config.execution_options(),
+                            None,
+                        )
+                        .unwrap();
+                    let original = session
+                        .export_f32(&original, config.execution_options())
+                        .unwrap();
+                    let start = (prefix.len() - 1) * 256;
+                    close(&cached, &original.values[start..start + 256]);
+                    let cache = predictor.cache.as_ref().unwrap();
+                    // Named fields are ordinary (name,value) pairs in Neura.
+                    let key = cache
+                        .get(0)
+                        .unwrap()
+                        .get(1)
+                        .unwrap()
+                        .get(0)
+                        .unwrap()
+                        .get(1)
+                        .unwrap();
+                    assert_eq!(
+                        key.tensor_shape(),
+                        Some([1, kv, prefix.len(), 2].as_slice())
+                    );
+                }
+                let rows = vec![vec![65, 66, 67, 68], vec![70, 71, 256, 256]];
+                let together = predictor.predict_batch(&rows).unwrap();
+                for (index, row) in rows.iter().enumerate() {
+                    close(
+                        &together[index * 1024..(index + 1) * 1024],
+                        &predictor.predict_batch(std::slice::from_ref(row)).unwrap(),
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn modern_gradients_and_adamw_update_include_tied_embeddings_and_norm_gains() {
+        let config = Config {
+            architecture: architecture::Architecture::Modern,
+            width: 4,
+            heads: 2,
+            kv_heads: Some(1),
+            blocks: 2,
+            context: 3,
+            ffn_width: Some(8),
+            tie_embeddings: true,
+            ..Config::default()
+        };
+        let code = format!(
+            "{}\nfn training_test() -> Tensor[f32, 3]:\n    let p = initialize(42)\n    let ids = tensor_i64([[65,66,67]])\n    let labels = tensor_i64([[66,67,68]])\n    let (before, gradient) = value_and_grad(loss, p, ids, labels)\n    let (next, state) = adamw(p, gradient, adamw_init(p), 0.0001, 0.9, 0.999, 0.00000001, 0.01)\n    assert_finite(next)\n    return concat(concat(reshape(sum(gradient.token_embedding * gradient.token_embedding),1),reshape(sum(gradient.final_norm * gradient.final_norm),1),0),reshape(loss(next,ids,labels),1),0)\n",
+            model_source(&config)
+        );
+        let scratch = Scratch::new().unwrap();
+        let loaded = scratch.load(&code).unwrap();
+        let session = ExecutionSession::new(DeviceRequest::Cpu).unwrap();
+        let program = session.prepare(&loaded.source, &loaded.program).unwrap();
+        let result = session
+            .call_prepared(
+                &program,
+                "training_test",
+                &[],
+                config.execution_options(),
+                None,
+            )
+            .unwrap();
+        let result = session
+            .export_f32(&result, config.execution_options())
+            .unwrap();
+        assert!(
+            result.values[0] > 0.0,
+            "tied embedding must receive a gradient"
+        );
+        assert!(
+            result.values[1] > 0.0,
+            "RMSNorm gain must receive a gradient"
+        );
+        assert!(result.values[2].is_finite());
     }
 }

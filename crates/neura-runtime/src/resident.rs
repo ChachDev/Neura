@@ -31,6 +31,7 @@ pub struct PreparedProgram {
 #[derive(Clone)]
 pub struct ResidentValue {
     value: Value,
+    portable: Option<crate::portable::Value>,
     session: Arc<()>,
 }
 
@@ -47,9 +48,18 @@ impl fmt::Debug for ResidentValue {
 
 impl ResidentValue {
     pub fn kind(&self) -> &'static str {
-        self.value.kind()
+        self.portable
+            .as_ref()
+            .map_or_else(|| self.value.kind(), |v| v.kind())
     }
     pub fn as_i64(&self) -> Option<i64> {
+        if let Some(value) = &self.portable {
+            return if let crate::portable::Value::Int(x) = value {
+                Some(*x)
+            } else {
+                None
+            };
+        }
         if let Value::Int(x) = self.value {
             Some(x)
         } else {
@@ -57,6 +67,13 @@ impl ResidentValue {
         }
     }
     pub fn as_f32(&self) -> Option<f32> {
+        if let Some(value) = &self.portable {
+            return if let crate::portable::Value::Float(x) = value {
+                Some(*x)
+            } else {
+                None
+            };
+        }
         if let Value::Float(x) = self.value {
             Some(x)
         } else {
@@ -64,6 +81,13 @@ impl ResidentValue {
         }
     }
     pub fn as_bool(&self) -> Option<bool> {
+        if let Some(value) = &self.portable {
+            return if let crate::portable::Value::Bool(x) = value {
+                Some(*x)
+            } else {
+                None
+            };
+        }
         if let Value::Bool(x) = self.value {
             Some(x)
         } else {
@@ -71,6 +95,13 @@ impl ResidentValue {
         }
     }
     pub fn as_str(&self) -> Option<&str> {
+        if let Some(value) = &self.portable {
+            return if let crate::portable::Value::Str(x) = value {
+                Some(x)
+            } else {
+                None
+            };
+        }
         if let Value::Str(x) = &self.value {
             Some(x)
         } else {
@@ -78,6 +109,9 @@ impl ResidentValue {
         }
     }
     pub fn len(&self) -> Option<usize> {
+        if let Some(value) = &self.portable {
+            return value.len();
+        }
         if let Value::Tuple(items) = &self.value {
             Some(items.len())
         } else {
@@ -88,15 +122,26 @@ impl ResidentValue {
         self.len().map(|len| len == 0)
     }
     pub fn get(&self, index: usize) -> Option<Self> {
+        if let Some(value) = &self.portable {
+            return Some(Self {
+                value: Value::Unit,
+                portable: Some(value.get(index)?),
+                session: self.session.clone(),
+            });
+        }
         let Value::Tuple(items) = &self.value else {
             return None;
         };
         Some(Self {
             value: items.get(index)?.clone(),
+            portable: None,
             session: self.session.clone(),
         })
     }
     pub fn tensor_shape(&self) -> Option<&[usize]> {
+        if let Some(value) = &self.portable {
+            return value.shape();
+        }
         if let Value::Tensor(t) = &self.value {
             Some(t.dims())
         } else {
@@ -104,6 +149,9 @@ impl ResidentValue {
         }
     }
     pub fn tensor_dtype(&self) -> Option<&'static str> {
+        if let Some(value) = &self.portable {
+            return value.dtype();
+        }
         match &self.value {
             Value::Tensor(t) if t.dtype() == DType::F32 => Some("f32"),
             Value::Tensor(t) if t.dtype() == DType::I64 => Some("i64"),
@@ -143,6 +191,9 @@ impl ExecutionSession {
                 )
             }));
         }
+        if self.portable.is_some() {
+            crate::portable::vm::validate_program(source, program)?;
+        }
         Ok(PreparedProgram {
             source: source.clone(),
             program: program.clone(),
@@ -163,6 +214,9 @@ impl ExecutionSession {
         observer: Option<&mut RuntimeObserver<'_>>,
     ) -> Result<ResidentValue, Diagnostic> {
         self.require_session(&prepared.session)?;
+        if self.portable.is_some() {
+            return self.call_portable(prepared, name, args, options, observer);
+        }
         let mut runtime = Interpreter::with_device(
             &prepared.source,
             &prepared.program,
@@ -202,6 +256,7 @@ impl ExecutionSession {
         self.synchronize()?;
         Ok(ResidentValue {
             value,
+            portable: None,
             session: self.resident_identity.clone(),
         })
     }
@@ -212,6 +267,19 @@ impl ExecutionSession {
         value: &ResidentValue,
         options: ExecutionOptions,
     ) -> Result<TensorData, Diagnostic> {
+        if let Some(portable) = &value.portable {
+            let tensor = self.portable_export(value, portable, options)?;
+            if tensor.dtype() != crate::portable::kernel::DType::F32 {
+                return Err(portable_error("Tensor export requires f32"));
+            }
+            return match tensor.read().map_err(portable_error)? {
+                crate::portable::kernel::HostData::F32(values) => Ok(TensorData {
+                    shape: tensor.shape().to_vec(),
+                    values,
+                }),
+                _ => Err(portable_error("Tensor export requires f32")),
+            };
+        }
         let (shape, values) = self.export_tensor::<f32>(value, options, DType::F32)?;
         Ok(TensorData { shape, values })
     }
@@ -221,6 +289,19 @@ impl ExecutionSession {
         value: &ResidentValue,
         options: ExecutionOptions,
     ) -> Result<IntTensorData, Diagnostic> {
+        if let Some(portable) = &value.portable {
+            let tensor = self.portable_export(value, portable, options)?;
+            if tensor.dtype() != crate::portable::kernel::DType::I64 {
+                return Err(portable_error("Tensor export requires i64"));
+            }
+            return match tensor.read().map_err(portable_error)? {
+                crate::portable::kernel::HostData::I64(values) => Ok(IntTensorData {
+                    shape: tensor.shape().to_vec(),
+                    values,
+                }),
+                _ => Err(portable_error("Tensor export requires i64")),
+            };
+        }
         let (shape, values) = self.export_tensor::<i64>(value, options, DType::I64)?;
         Ok(IntTensorData { shape, values })
     }
@@ -514,6 +595,307 @@ impl Interpreter<'_, '_> {
     }
 }
 
+fn portable_error(message: impl Into<String>) -> Diagnostic {
+    Diagnostic::external("NR-PORTABLE-001", "runtime", message)
+}
+impl ExecutionSession {
+    fn portable_export(
+        &self,
+        handle: &ResidentValue,
+        value: &crate::portable::Value,
+        options: ExecutionOptions,
+    ) -> Result<crate::portable::graph::Tensor, Diagnostic> {
+        self.require_session(&handle.session)?;
+        let tensor = value.tensor().map_err(portable_error)?;
+        if options.limits.max_steps == 0
+            || tensor.elements() > options.max_tensor_elements
+            || tensor.elements() as u64 > options.limits.max_total_elements
+        {
+            return Err(portable_error("Tensor export exceeds execution budget"));
+        }
+        self.synchronize()?;
+        tensor
+            .rebind(&self.portable_context(options))
+            .map_err(portable_error)
+    }
+    fn call_portable(
+        &self,
+        prepared: &PreparedProgram,
+        name: &str,
+        args: &[ResidentInput<'_>],
+        options: ExecutionOptions,
+        observer: Option<&mut RuntimeObserver<'_>>,
+    ) -> Result<ResidentValue, Diagnostic> {
+        let mut preflight = PortableInputBudget::default();
+        for input in args {
+            preflight.input(self, input, 0, options)?;
+        }
+        let context = self.portable_context(options);
+        let mut runtime = crate::portable::vm::Vm::new(
+            &prepared.source,
+            &prepared.program,
+            context.clone(),
+            options,
+            observer,
+        );
+        runtime.charge_boundary_nodes(preflight.nodes)?;
+        let mut nodes = 0usize;
+        let mut bytes = 0usize;
+        let values = args
+            .iter()
+            .map(|v| self.portable_input(v, &context, 0, &mut nodes, &mut bytes, options))
+            .collect::<Result<Vec<_>, _>>()?;
+        for value in &values {
+            runtime.validate_boundary(value, false, Span::default())?;
+        }
+        let value = runtime.call(name, values, Span::default())?;
+        runtime.validate_boundary(&value, true, Span::default())?;
+        let value = value.detach();
+        self.synchronize()?;
+        Ok(ResidentValue {
+            value: Value::Unit,
+            portable: Some(value),
+            session: self.resident_identity.clone(),
+        })
+    }
+    fn portable_input(
+        &self,
+        input: &ResidentInput<'_>,
+        context: &crate::portable::graph::Context,
+        depth: usize,
+        nodes: &mut usize,
+        bytes: &mut usize,
+        options: ExecutionOptions,
+    ) -> Result<crate::portable::Value, Diagnostic> {
+        use crate::portable::Value as P;
+        *nodes = nodes.saturating_add(1);
+        if depth > MAX_VALUE_DEPTH
+            || *nodes > MAX_BOUNDARY_NODES
+            || *nodes as u64 > options.limits.max_steps
+        {
+            return Err(portable_error(
+                "Resident input depth/node/step budget exceeded",
+            ));
+        }
+        Ok(match input {
+            ResidentInput::Value(value) => {
+                self.require_session(&value.session)?;
+                let value = value.portable.as_ref().ok_or_else(|| {
+                    portable_error("Resident input has another execution contract")
+                })?;
+                value.rebind(context).map_err(portable_error)?
+            }
+            ResidentInput::Unit => P::Unit,
+            ResidentInput::Int(x) => P::Int(*x),
+            ResidentInput::Bool(x) => P::Bool(*x),
+            ResidentInput::Float(x) if x.is_finite() => P::Float(*x),
+            ResidentInput::Float(_) => {
+                return Err(portable_error("Resident input scalar must be finite"));
+            }
+            ResidentInput::Str(s) => {
+                *bytes = bytes.saturating_add(s.len());
+                if *bytes > MAX_OUTPUT_BYTES {
+                    return Err(portable_error("Resident input string budget exceeded"));
+                }
+                P::Str((*s).into())
+            }
+            ResidentInput::Tuple(xs) => P::Tuple(
+                xs.iter()
+                    .map(|v| self.portable_input(v, context, depth + 1, nodes, bytes, options))
+                    .collect::<Result<Vec<_>, _>>()?
+                    .into(),
+            ),
+            ResidentInput::F32Tensor(data) => {
+                if data.values.iter().any(|v| !v.is_finite()) {
+                    return Err(portable_error("Resident input tensor must be finite"));
+                }
+                P::Tensor(
+                    context
+                        .from_f32(data.shape.clone(), data.values.clone())
+                        .map_err(portable_error)?,
+                )
+            }
+            ResidentInput::I64Tensor(data) => P::Tensor(
+                context
+                    .from_i64(data.shape.clone(), data.values.clone())
+                    .map_err(portable_error)?,
+            ),
+        })
+    }
+}
+
+impl ExecutionSession {
+    /// Stream a portable checkpoint directly to the selected backend, then pass
+    /// it through a prepared one-argument validator. The validator's Neura type
+    /// checks the entire state before its body runs; identity/cursor checks belong
+    /// in that body. No second initialized prototype model is allocated.
+    pub fn load_checkpoint_prepared(
+        &self,
+        prepared: &PreparedProgram,
+        validator: &str,
+        path: &str,
+        options: ExecutionOptions,
+    ) -> Result<ResidentValue, Diagnostic> {
+        self.require_session(&prepared.session)?;
+        if options.limits.max_steps == 0 {
+            return Err(portable_error(
+                "Checkpoint loading requires a positive step budget",
+            ));
+        }
+        if self.portable.is_none() {
+            return Err(portable_error(
+                "Direct resident checkpoint loading requires a portable session",
+            ));
+        }
+        if prepared
+            .program
+            .functions
+            .iter()
+            .find(|f| f.name == validator)
+            .is_none_or(|f| f.params.len() != 1)
+        {
+            return Err(portable_error(
+                "Checkpoint validator must be a prepared function with one parameter",
+            ));
+        }
+        let context = self.portable_context(options);
+        let value =
+            crate::portable::checkpoint::load_untyped(path, &context).map_err(portable_error)?;
+        let mut preflight = PortableInputBudget::default();
+        preflight.value(&value, 0, options)?;
+        let mut runtime = crate::portable::vm::Vm::new(
+            &prepared.source,
+            &prepared.program,
+            context,
+            options,
+            None,
+        );
+        runtime.charge_boundary_nodes(preflight.nodes)?;
+        let value = runtime.call(validator, vec![value], Span::default())?;
+        runtime.validate_boundary(&value, true, Span::default())?;
+        self.synchronize()?;
+        Ok(ResidentValue {
+            value: Value::Unit,
+            portable: Some(value.detach()),
+            session: self.resident_identity.clone(),
+        })
+    }
+}
+
+#[derive(Default)]
+struct PortableInputBudget {
+    nodes: usize,
+    strings: usize,
+    elements: u64,
+}
+impl PortableInputBudget {
+    fn node(&mut self, depth: usize, options: ExecutionOptions) -> Result<(), Diagnostic> {
+        self.nodes = self.nodes.saturating_add(1);
+        if depth > MAX_VALUE_DEPTH
+            || self.nodes > MAX_BOUNDARY_NODES
+            || self.nodes as u64 > options.limits.max_steps
+        {
+            return Err(portable_error(
+                "Combined resident inputs exceed depth/node/step budget",
+            ));
+        }
+        Ok(())
+    }
+    fn string(&mut self, text: &str) -> Result<(), Diagnostic> {
+        self.strings = self.strings.saturating_add(text.len());
+        if self.strings > MAX_OUTPUT_BYTES {
+            return Err(portable_error(
+                "Combined resident inputs exceed string budget",
+            ));
+        }
+        Ok(())
+    }
+    fn tensor(
+        &mut self,
+        shape: &[usize],
+        count: usize,
+        options: ExecutionOptions,
+    ) -> Result<(), Diagnostic> {
+        let actual = crate::portable::kernel::elements(shape).map_err(portable_error)?;
+        if actual != count || actual > options.max_tensor_elements {
+            return Err(portable_error(
+                "Resident input tensor shape/count exceeds limit",
+            ));
+        }
+        self.elements = self
+            .elements
+            .checked_add(actual as u64)
+            .ok_or_else(|| portable_error("Resident input element count overflow"))?;
+        if self.elements > options.limits.max_total_elements {
+            return Err(portable_error(
+                "Combined resident inputs exceed element budget",
+            ));
+        }
+        Ok(())
+    }
+    fn value(
+        &mut self,
+        value: &crate::portable::Value,
+        depth: usize,
+        options: ExecutionOptions,
+    ) -> Result<(), Diagnostic> {
+        use crate::portable::Value as P;
+        self.node(depth, options)?;
+        match value {
+            P::Tensor(t) => self.tensor(t.shape(), t.elements(), options)?,
+            P::Str(s) => self.string(s)?,
+            P::Tuple(xs) | P::List(xs) => {
+                for x in xs.iter() {
+                    self.value(x, depth + 1, options)?;
+                }
+            }
+            P::Float(v) if !v.is_finite() => {
+                return Err(portable_error("Resident scalar must be finite"));
+            }
+            P::Range(_) => return Err(portable_error("Resident range is unsupported")),
+            _ => {}
+        }
+        Ok(())
+    }
+    fn input(
+        &mut self,
+        session: &ExecutionSession,
+        value: &ResidentInput<'_>,
+        depth: usize,
+        options: ExecutionOptions,
+    ) -> Result<(), Diagnostic> {
+        if let ResidentInput::Value(handle) = value {
+            session.require_session(&handle.session)?;
+            let value = handle
+                .portable
+                .as_ref()
+                .ok_or_else(|| portable_error("Resident value uses another contract"))?;
+            return self.value(value, depth, options);
+        }
+        self.node(depth, options)?;
+        match value {
+            ResidentInput::F32Tensor(t) => {
+                self.tensor(&t.shape, t.values.len(), options)?;
+                if t.values.iter().any(|v| !v.is_finite()) {
+                    return Err(portable_error("Resident tensor input must be finite"));
+                }
+            }
+            ResidentInput::I64Tensor(t) => self.tensor(&t.shape, t.values.len(), options)?,
+            ResidentInput::Str(s) => self.string(s)?,
+            ResidentInput::Tuple(xs) => {
+                for x in xs {
+                    self.input(session, x, depth + 1, options)?;
+                }
+            }
+            ResidentInput::Float(v) if !v.is_finite() => {
+                return Err(portable_error("Resident scalar input must be finite"));
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -533,6 +915,7 @@ mod tests {
         let tracked = variable.as_tensor().sqr().unwrap();
         assert!(tracked.track_op());
         let input = ResidentValue {
+            portable: None,
             value: Value::Tuple(vec![Value::Tensor(tracked.clone())].into()),
             session: session.resident_identity.clone(),
         };

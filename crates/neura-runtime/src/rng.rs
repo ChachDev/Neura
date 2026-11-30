@@ -34,6 +34,59 @@ pub(crate) fn normal(seed: u64, count: usize) -> Vec<f32> {
     values
 }
 
+/// Streams the versioned normal sequence as little-endian f32 bytes. This keeps
+/// host staging bounded during large device-resident parameter initialization.
+pub(crate) struct NormalReader {
+    state: u64,
+    remaining: usize,
+    spare: Option<f32>,
+    pending: [u8; 4],
+    offset: usize,
+}
+impl NormalReader {
+    pub(crate) fn new(seed: u64, count: usize) -> Self {
+        Self {
+            state: seed,
+            remaining: count,
+            spare: None,
+            pending: [0; 4],
+            offset: 4,
+        }
+    }
+    fn sample(&mut self) -> f32 {
+        if let Some(value) = self.spare.take() {
+            return value;
+        }
+        let u1 = ((next(&mut self.state) >> 11) as f64 + 1.0) * SCALE_53;
+        let u2 = (next(&mut self.state) >> 11) as f64 * SCALE_53;
+        let radius = (-2.0 * u1.ln()).sqrt();
+        let angle = std::f64::consts::TAU * u2;
+        self.spare = Some((radius * angle.sin()) as f32);
+        (radius * angle.cos()) as f32
+    }
+}
+impl std::io::Read for NormalReader {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        let mut written = 0;
+        while written < buffer.len() {
+            if self.offset == 4 {
+                if self.remaining == 0 {
+                    break;
+                }
+                self.pending = self.sample().to_le_bytes();
+                self.remaining -= 1;
+                self.offset = 0;
+            }
+            let count = (buffer.len() - written).min(4 - self.offset);
+            buffer[written..written + count]
+                .copy_from_slice(&self.pending[self.offset..self.offset + count]);
+            self.offset += count;
+            written += count;
+        }
+        Ok(written)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -67,6 +120,34 @@ mod tests {
         ];
         for (actual, expected) in normal(0, 6).iter().zip(expected) {
             assert!((actual - expected).abs() < 1e-6);
+        }
+    }
+}
+
+#[cfg(test)]
+mod streaming_tests {
+    use super::*;
+    use std::io::Read;
+    #[test]
+    fn streaming_is_identical_for_unaligned_chunk_sizes() {
+        for count in [0, 1, 2, 3, 17, 1025] {
+            for chunk in [1, 3, 4, 7, 4096] {
+                let mut reader = NormalReader::new(42, count);
+                let mut bytes = Vec::new();
+                let mut buffer = vec![0; chunk];
+                loop {
+                    let n = reader.read(&mut buffer).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    bytes.extend_from_slice(&buffer[..n]);
+                }
+                let expected = normal(42, count)
+                    .into_iter()
+                    .flat_map(f32::to_le_bytes)
+                    .collect::<Vec<_>>();
+                assert_eq!(bytes, expected);
+            }
         }
     }
 }

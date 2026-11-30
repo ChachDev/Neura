@@ -1719,7 +1719,22 @@ impl Checker<'_> {
         if let Some(index) = self.functions.get(name).copied() {
             return self.function_call(index, &types, span);
         }
-        match name.as_str() {
+        self.builtin_call(name, args, &types, callee.span, span, env)
+    }
+
+    // Keep builtin-specific locals off the recursive user-function/argument
+    // analysis path. A new builtin must not multiply its frame by call depth.
+    #[inline(never)]
+    fn builtin_call(
+        &mut self,
+        name: &str,
+        args: &[Expr],
+        types: &[Ty],
+        callee_span: Span,
+        span: Span,
+        env: &mut Environment,
+    ) -> Ty {
+        match name {
             "print" => Ty::Unit,
             "assert_finite" => {
                 if self.arity(name, types.len(), 1, span) && !numeric_structure(&types[0]) {
@@ -1843,12 +1858,12 @@ impl Checker<'_> {
                 ids.push(weights[1].clone());
                 Ty::Tensor(ids)
             }
-            "layer_norm" => {
+            "layer_norm" | "rms_norm" => {
                 if !(1..=2).contains(&types.len()) {
                     self.error(
                         span,
                         "NR-TYPE-007",
-                        "layer_norm expects a Tensor and optional epsilon",
+                        "normalization expects a Tensor and optional epsilon",
                         None,
                         None,
                     );
@@ -1859,7 +1874,7 @@ impl Checker<'_> {
                     self.require(
                         Requirement::ValueDomain(
                             "layer_norm_epsilon",
-                            "layer_norm epsilon is finite and positive",
+                            "normalization epsilon is finite and positive",
                         ),
                         span,
                     );
@@ -1871,7 +1886,7 @@ impl Checker<'_> {
                     self.error(
                         span,
                         "NR-SHAPE-001",
-                        "layer_norm requires a Tensor with rank at least one",
+                        "normalization requires a Tensor with rank at least one",
                         None,
                         None,
                     );
@@ -1954,6 +1969,9 @@ impl Checker<'_> {
                     span,
                 );
                 Ty::Tensor(shape)
+            }
+            "grouped_attention" | "grouped_causal_attention" => {
+                self.grouped_attention_builtin(name, args, types, span)
             }
             "causal_attention" => {
                 if !self.arity(name, types.len(), 3, span) {
@@ -2131,7 +2149,7 @@ impl Checker<'_> {
                     None => Ty::Error,
                 }
             }
-            "zeros" => Ty::Tensor(self.dimensions(args, &types, span, env)),
+            "zeros" => Ty::Tensor(self.dimensions(args, types, span, env)),
             "count_valid" => {
                 if !self.arity(name, types.len(), 2, span) {
                     return Ty::Error;
@@ -2391,7 +2409,7 @@ impl Checker<'_> {
                 }
             }
             "sum" | "mean" | "softmax" | "log_softmax" => {
-                let normalized = matches!(name.as_str(), "softmax" | "log_softmax");
+                let normalized = matches!(name, "softmax" | "log_softmax");
                 if normalized {
                     if !self.arity(name, types.len(), 2, span) {
                         return Ty::Error;
@@ -2449,11 +2467,11 @@ impl Checker<'_> {
                 }
                 Ty::Tensor(shape)
             }
-            "tanh" | "relu" | "stop_gradient" | "item" => {
+            "tanh" | "relu" | "silu" | "stop_gradient" | "item" => {
                 if !self.arity(name, types.len(), 1, span) {
                     return Ty::Error;
                 }
-                let integer = matches!(name.as_str(), "stop_gradient" | "item")
+                let integer = matches!(name, "stop_gradient" | "item")
                     && matches!(&types[0], Ty::IntTensor(_));
                 let input = if integer {
                     self.int_tensor_arg(&types[0], args[0].span)
@@ -2461,7 +2479,7 @@ impl Checker<'_> {
                     self.tensor_arg(&types[0], args[0].span)
                 };
                 if let Some(shape) = input {
-                    match name.as_str() {
+                    match name {
                         "item" => {
                             if !shape.is_empty() {
                                 self.error(
@@ -2685,7 +2703,7 @@ impl Checker<'_> {
             }
             _ => {
                 self.error(
-                    callee.span,
+                    callee_span,
                     "NR-NAME-001",
                     format!("Unknown function {}", display_name(name)),
                     None,
@@ -2694,6 +2712,72 @@ impl Checker<'_> {
                 Ty::Error
             }
         }
+    }
+
+    #[inline(never)]
+    fn grouped_attention_builtin(
+        &mut self,
+        name: &str,
+        args: &[Expr],
+        types: &[Ty],
+        span: Span,
+    ) -> Ty {
+        if !self.arity(name, types.len(), 3, span) {
+            return Ty::Error;
+        }
+        let Some(q) = self.tensor_arg(&types[0], args[0].span) else {
+            return Ty::Error;
+        };
+        let Some(k) = self.tensor_arg(&types[1], args[1].span) else {
+            return Ty::Error;
+        };
+        let Some(v) = self.tensor_arg(&types[2], args[2].span) else {
+            return Ty::Error;
+        };
+        if q.len() != 4 || k.len() != 4 || v.len() != 4 {
+            self.error(
+                span,
+                "NR-SHAPE-001",
+                "grouped attention requires rank-four Q,K,V tensors",
+                None,
+                None,
+            );
+            return Ty::Error;
+        }
+        for (a, b) in [
+            (&q[0], &k[0]),
+            (&q[0], &v[0]),
+            (&k[1], &v[1]),
+            (&q[3], &k[3]),
+            (&k[2], &v[2]),
+        ] {
+            self.require(Requirement::Equal(a.clone(), b.clone()), span);
+        }
+        self.require(
+            Requirement::Nonempty(vec![q[1].clone(), k[1].clone(), k[2].clone(), q[3].clone()]),
+            span,
+        );
+        if let (Dim::Known(query_heads), Dim::Known(kv_heads)) = (&q[1], &k[1]) {
+            if *query_heads == 0 || *kv_heads == 0 || !query_heads.is_multiple_of(*kv_heads) {
+                self.error(
+                    span,
+                    "NR-SHAPE-001",
+                    "grouped attention requires positive head counts and Hq divisible by Hkv",
+                    None,
+                    None,
+                );
+                return Ty::Error;
+            }
+        } else {
+            self.require(
+                Requirement::ValueDomain(
+                    "grouped_attention_heads",
+                    "grouped attention requires positive head counts and Hq divisible by Hkv",
+                ),
+                span,
+            );
+        }
+        Ty::Tensor(vec![q[0].clone(), q[1].clone(), q[2].clone(), v[3].clone()])
     }
 
     fn optimizer_parameters(&mut self, ty: &Ty, span: Span) {
@@ -3985,6 +4069,27 @@ mod tests {
     }
 
     #[test]
+    fn maximum_supported_function_depth_can_end_in_grouped_attention() {
+        // Exercise the full existing 64-function allowance. Builtin temporaries
+        // must not be retained in every recursive user-call frame.
+        let mut source = String::new();
+        for index in 0..63 {
+            source.push_str(&format!(
+                "fn supported{index}() -> Tensor[f32,1,4,2,3]:\n    return supported{}()\n",
+                index + 1
+            ));
+        }
+        source.push_str("fn supported63() -> Tensor[f32,1,4,2,3]:\n    return grouped_attention(zeros(1,4,2,2),zeros(1,2,3,2),zeros(1,2,3,3))\n");
+        let result = checked(&source);
+        assert!(
+            matches!(result.status, CheckStatus::Verified | CheckStatus::Guarded),
+            "{:?}",
+            result.diagnostics
+        );
+        assert!(result.diagnostics.is_empty());
+    }
+
+    #[test]
     fn repeated_callee_obligations_remain_a_bounded_dag_with_callsite_guards() {
         let mut source = String::new();
         for index in 0..35 {
@@ -4264,6 +4369,38 @@ mod tests {
             "fn main() -> unit:\n    let loss: Tensor[f32] = cross_entropy(zeros(3), tensor_i64(1))\n",
         );
         assert_eq!(scalar.status, CheckStatus::Guarded);
+    }
+
+    #[test]
+    fn grouped_attention_shapes_and_head_divisibility_are_checked() {
+        let valid = checked(
+            "fn main() -> unit:\n    let x: Tensor[f32,2,8,3,5] = grouped_attention(zeros(2,8,3,4),zeros(2,2,7,4),zeros(2,2,7,5))\n    let y: Tensor[f32,2,8,3,5] = grouped_causal_attention(zeros(2,8,3,4),zeros(2,2,7,4),zeros(2,2,7,5))\n",
+        );
+        assert_ne!(
+            valid.status,
+            CheckStatus::Invalid,
+            "{:?}",
+            valid.diagnostics
+        );
+        for call in [
+            "grouped_attention(zeros(1,3,2,4),zeros(1,2,7,4),zeros(1,2,7,5))",
+            "grouped_attention(zeros(1,4,2,4),zeros(1,0,7,4),zeros(1,0,7,5))",
+            "grouped_attention(zeros(1,4,2,4),zeros(1,2,7,4),zeros(1,1,7,5))",
+            "grouped_attention(zeros(1,4,2,4),zeros(1,2,7,3),zeros(1,2,7,5))",
+            "grouped_causal_attention(zeros(1,4,2,4),zeros(1,2,7,4),zeros(1,2,6,5))",
+            "grouped_attention(zeros(4,2,4),zeros(2,7,4),zeros(2,7,5))",
+            "grouped_attention(tensor_i64([1]),zeros(1,2,7,4),zeros(1,2,7,5))",
+        ] {
+            assert_eq!(
+                checked(&format!("fn main() -> unit:\n    print({call})\n")).status,
+                CheckStatus::Invalid,
+                "{call}"
+            );
+        }
+        let grad = checked(
+            "fn loss(p: Tensor[f32,1,2,3,2]) -> Tensor[f32]:\n    return sum(grouped_attention(zeros(1,4,2,2),p,p))\nfn main() -> unit:\n    let result=value_and_grad(loss,zeros(1,2,3,2))\n",
+        );
+        assert_ne!(grad.status, CheckStatus::Invalid, "{:?}", grad.diagnostics);
     }
 
     #[test]

@@ -176,7 +176,15 @@ impl Interpreter<'_, '_> {
                 }
                 Ok(Value::Tensor(loss))
             }
-            "layer_norm" => {
+            "silu" => {
+                self.arity(name, args, 1, span)?;
+                let input = self.float_tensor_arg(&args[0], span)?;
+                for _ in 0..24 {
+                    self.allocation(input.dims(), span)?;
+                }
+                Ok(Value::Tensor(self.backend(span, modern_silu(&input))?))
+            }
+            "layer_norm" | "rms_norm" => {
                 if !(1..=2).contains(&args.len()) {
                     return Err(self.error(
                         span,
@@ -186,7 +194,13 @@ impl Interpreter<'_, '_> {
                 }
                 let input = self.float_tensor_arg(&args[0], span)?;
                 let epsilon = match args.get(1) {
-                    None => 1e-5,
+                    None => {
+                        if name == "rms_norm" {
+                            1e-6
+                        } else {
+                            1e-5
+                        }
+                    }
                     Some(Value::Float(v)) => *v,
                     Some(v) => return Err(self.type_error(span, "f32 epsilon", v)),
                 };
@@ -196,9 +210,67 @@ impl Interpreter<'_, '_> {
                 for _ in 0..17 {
                     self.allocation(input.dims(), span)?;
                 }
-                Ok(Value::Tensor(
-                    self.backend(span, crate::ml::layer_norm(&input, epsilon))?,
-                ))
+                Ok(Value::Tensor(self.backend(
+                    span,
+                    if name == "rms_norm" {
+                        modern_rms_norm(&input, epsilon)
+                    } else {
+                        crate::ml::layer_norm(&input, epsilon)
+                    },
+                )?))
+            }
+            "grouped_attention" | "grouped_causal_attention" => {
+                self.arity(name, args, 3, span)?;
+                let q = self.float_tensor_arg(&args[0], span)?;
+                let k = self.float_tensor_arg(&args[1], span)?;
+                let v = self.float_tensor_arg(&args[2], span)?;
+                let output =
+                    crate::portable::kernel::grouped_attention_shape(q.dims(), k.dims(), v.dims())
+                        .map_err(|message| self.error(span, "NR-SHAPE-120", message))?;
+                if self.allocation(&output, span)? == 0 {
+                    return Ok(Value::Tensor(
+                        self.backend(span, Tensor::zeros(output, DType::F32, &self.device))?,
+                    ));
+                }
+                let (b, hq, tq, d) = (q.dims()[0], q.dims()[1], q.dims()[2], q.dims()[3]);
+                let (tk, dv) = (k.dims()[2], v.dims()[3]);
+                let expanded_k = [b, hq, tk, d];
+                let expanded_v = [b, hq, tk, dv];
+                let scores = [b, hq, tq, tk];
+                // Bound every expanded tensor and score allocation before doing
+                // compatibility expansion. Native resident execution skips this.
+                self.allocation(q.dims(), span)?;
+                self.allocation(k.dims(), span)?;
+                self.allocation(v.dims(), span)?;
+                self.allocation(&expanded_k, span)?;
+                self.allocation(&expanded_k, span)?;
+                self.allocation(&expanded_v, span)?;
+                for _ in 0..10 {
+                    self.allocation(&scores, span)?;
+                }
+                if name == "grouped_causal_attention" {
+                    self.allocation(&[tq, tk], span)?;
+                    if !self.device.is_cpu() {
+                        self.allocation(&[tq, tk], span)?;
+                    }
+                }
+                let work = [b, hq, tq, tk]
+                    .into_iter()
+                    .try_fold(1u64, |n, x| n.checked_mul(x as u64))
+                    .and_then(|n| n.checked_mul((d as u64).checked_add(dv as u64)?));
+                self.charge_matmul(work, span)?;
+                self.reserve_matmul_transfers(q.dims(), &expanded_k, &scores, span)?;
+                self.reserve_matmul_transfers(&scores, &expanded_v, &output, span)?;
+                Ok(Value::Tensor(self.backend(
+                    span,
+                    crate::ml::grouped_attention_with_executor(
+                        &q,
+                        &k,
+                        &v,
+                        name == "grouped_causal_attention",
+                        &self.matmul,
+                    ),
+                )?))
             }
             "causal_attention" => {
                 self.arity(name, args, 3, span)?;
@@ -428,4 +500,36 @@ impl Interpreter<'_, '_> {
         }
         Ok(())
     }
+}
+
+// Sensitive reference arithmetic widens f32 operands; public storage stays f32.
+fn modern_rms_norm(input: &Tensor, epsilon: f32) -> candle_core::Result<Tensor> {
+    if !epsilon.is_finite() || epsilon <= 0.0 {
+        candle_core::bail!("rms_norm epsilon must be finite and positive")
+    }
+    let Some(&width) = input.dims().last() else {
+        candle_core::bail!("rms_norm needs at least one axis")
+    };
+    if width == 0 {
+        candle_core::bail!("rms_norm last axis must be nonempty")
+    }
+    let input = input.to_dtype(DType::F64)?;
+    let denominator = input
+        .sqr()?
+        .mean_keepdim(input.rank() - 1)?
+        .affine(1.0, f64::from(epsilon))?
+        .sqrt()?;
+    input.broadcast_div(&denominator)?.to_dtype(DType::F32)
+}
+
+fn modern_silu(input: &Tensor) -> candle_core::Result<Tensor> {
+    let input = input.to_dtype(DType::F64)?;
+    // exp(-abs(x)) avoids overflow on large negative finite x. The two
+    // branches are equal at zero and produce the same first derivative there.
+    let z = input.abs()?.neg()?.exp()?;
+    let denominator = z.affine(1.0, 1.0)?;
+    let positive = denominator.recip()?;
+    let negative = z.div(&denominator)?;
+    let sigmoid = input.ge(0.0)?.where_cond(&positive, &negative)?;
+    input.mul(&sigmoid)?.to_dtype(DType::F32)
 }

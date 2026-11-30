@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "validation_date": "2026-11-30",
+  "timezone": "Asia/Qyzylorda",
+  "status": "software_validation_passed_hardware_pending",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "base_commit": "786d267b0f3dd01b330de8b1493067b15ff8f514",
+  "agent_committed_staged_or_pushed": false,
+  "changed_files_except_this_report": 45,
+  "changed_file_contents_sha256": "6318cd78d3aa081c3456b16b5aeb0e77a73d0da442ee8ed9e03300ecbb56841b",
+  "scope": "Windows debug CPU execution, default/WGPU compilation and host shader validation; no GPU adapter enumeration or execution",
+  "hardware": {
+    "status": "not_run_at_user_request",
+    "gpu_sessions_initialized": 0,
+    "hardware_tests": "compiled only; four tests remain explicitly ignored"
+  },
+  "wgpu_host_tests": {
+    "command": "cargo test -p neura-runtime --features wgpu --offline --lib --test portable_graph --test portable_sessions --test portable_math --test backend_capabilities --test modern_ops",
+    "passed": 129,
+    "failed": 0,
+    "ignored": 0,
+    "suites": 6,
+    "log": "target/resident-final-wgpu-host.log",
+    "scope_note": "Includes CPU tests repeated in the workspace suite; counts are not unique when added together."
+  },
+  "checks": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 2.8,
+      "log": "target/resident-final-format.log"
+    },
+    {
+      "name": "clippy-wgpu",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 37.68,
+      "log": "target/resident-final-clippy-wgpu.log"
+    },
+    {
+      "name": "clippy-default",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 38.75,
+      "log": "target/resident-final-clippy-default.log"
+    },
+    {
+      "name": "workspace",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-default-features",
+        "--no-fail-fast",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "seconds": 523.4,
+      "log": "target/resident-final-workspace.log",
+      "test_results": {
+        "passed": 621,
+        "failed": 0,
+        "ignored": 0
+      },
+      "suites": 60
+    },
+    {
+      "name": "hardware-tests-compile-only",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--test",
+        "wgpu_resident",
+        "--no-run"
+      ],
+      "exit_code": 0,
+      "seconds": 14.7,
+      "log": "target/resident-final-hardware-tests-compile-only.log"
+    },
+    {
+      "name": "build-cli",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "neura-cli",
+        "--no-default-features",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "seconds": 1.21,
+      "log": "target/resident-final-build-cli.log"
+    },
+    {
+      "name": "resident-acceptance",
+      "command": [
+        "C:\\Users\\mansu\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "scripts/verify_resident_llm.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/resident-llm-verified.json",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "seconds": 21.22,
+      "log": "target/resident-final-resident-acceptance.log"
+    },
+    {
+      "name": "legacy-acceptance",
+      "command": [
+        "C:\\Users\\mansu\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "scripts/verify_lm_extensions.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--device",
+        "cpu",
+        "--output",
+        "target/resident-legacy-verified.json",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "seconds": 48.5,
+      "log": "target/resident-final-legacy-acceptance.log"
+    }
+  ],
+  "workflow_acceptance": {
+    "resident": {
+      "status": "passed",
+      "command_count": 34,
+      "binary_sha256": "b03f4b8d345aca5ba7a5ad47ced07198132171380bf5a67f93435835f275ca1f",
+      "requested_device": "portable-cpu",
+      "hardware_tested": false,
+      "report": "target/resident-llm-verified.json"
+    },
+    "legacy": {
+      "status": "passed",
+      "command_count": 86,
+      "binary_sha256": "b03f4b8d345aca5ba7a5ad47ced07198132171380bf5a67f93435835f275ca1f",
+      "requested_device": "cpu",
+      "report": "target/resident-legacy-verified.json"
+    }
+  },
+  "numerical_contract": "neura.portable-f32.v1",
+  "limitations": [
+    "NVIDIA/AMD/Intel/Apple compatibility, GPU numerical parity, memory fit and throughput need actual hardware validation.",
+    "Native F32 only; no native FP16/BF16 mixed precision.",
+    "One device, no model/optimizer sharding, paging or distributed training.",
+    "No activation recomputation or chunked output logits/cross-entropy.",
+    "Attention avoids the full score matrix but retains quadratic compute; GQA expands KV heads at the attention boundary.",
+    "Commands synchronize; no asynchronous throughput claim.",
+    "A tensor must fit the adapter storage binding limit, and live tensor/workspace allocations must fit the declared session/call caps.",
+    "BPE vocabulary remains bounded to 4096 tokens; LM corpus remains bounded to 64 MiB.",
+    "Tiny deterministic fixtures validate execution contracts, not trained-model quality or production readiness."
+  ]
+}

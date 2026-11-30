@@ -143,6 +143,46 @@ pub(crate) fn causal_attention_with_executor(
     executor.matmul(&normalized_exp(&scores, rank - 1, false)?, &v.contiguous()?)
 }
 
+/// Candle compatibility implementation. Expansion is differentiable, but this
+/// path is not the native grouped GPU kernel. The interpreter must charge both
+/// expanded K/V and the quadratic score workspace before calling it.
+pub(crate) fn grouped_attention_with_executor(
+    q: &Tensor,
+    k: &Tensor,
+    v: &Tensor,
+    causal: bool,
+    executor: &crate::backend::MatmulExecutor,
+) -> candle_core::Result<Tensor> {
+    let shape = crate::portable::kernel::grouped_attention_shape(q.dims(), k.dims(), v.dims())
+        .map_err(candle_core::Error::Msg)?;
+    if shape.contains(&0) {
+        return Tensor::zeros(shape, candle_core::DType::F32, q.device());
+    }
+    let (b, hq, tq, d) = (q.dims()[0], q.dims()[1], q.dims()[2], q.dims()[3]);
+    let (hkv, tk, dv) = (k.dims()[1], k.dims()[2], v.dims()[3]);
+    let groups = hq / hkv;
+    let expanded_k = k
+        .reshape((b, hkv, 1, tk, d))?
+        .broadcast_as((b, hkv, groups, tk, d))?
+        .contiguous()?
+        .reshape((b, hq, tk, d))?;
+    let expanded_v = v
+        .reshape((b, hkv, 1, tk, dv))?
+        .broadcast_as((b, hkv, groups, tk, dv))?
+        .contiguous()?
+        .reshape((b, hq, tk, dv))?;
+    let mut scores = executor
+        .matmul(&q.contiguous()?, &expanded_k.transpose(2, 3)?.contiguous()?)?
+        .affine(1.0 / (d as f64).sqrt(), 0.0)?;
+    if causal {
+        let mask = (0..tq)
+            .flat_map(|row| (0..tk).map(move |col| if col > row { f32::NEG_INFINITY } else { 0.0 }))
+            .collect::<Vec<_>>();
+        scores = scores.broadcast_add(&Tensor::from_vec(mask, (tq, tk), q.device())?)?;
+    }
+    executor.matmul(&normalized_exp(&scores, 3, false)?, &expanded_v)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -382,6 +422,60 @@ mod tests {
                 .iter()
                 .all(|v| v.is_finite())
         );
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod grouped_tests {
+    use super::*;
+    use candle_core::{Device, Var};
+    #[test]
+    fn grouped_candle_compatibility_sums_shared_kv_gradients() -> candle_core::Result<()> {
+        let q = Var::from_tensor(&Tensor::zeros(
+            (1, 4, 2, 2),
+            candle_core::DType::F32,
+            &Device::Cpu,
+        )?)?;
+        let k = Var::from_tensor(&Tensor::zeros(
+            (1, 2, 3, 2),
+            candle_core::DType::F32,
+            &Device::Cpu,
+        )?)?;
+        let v = Var::from_tensor(&Tensor::from_vec(
+            vec![1.0_f32, 2.0, 3.0, 4.0, 5.0, 6.0],
+            (1, 2, 3, 1),
+            &Device::Cpu,
+        )?)?;
+        for causal in [false, true] {
+            let out = grouped_attention_with_executor(
+                &q,
+                &k,
+                &v,
+                causal,
+                &crate::backend::MatmulExecutor::Candle,
+            )?;
+            let expected = if causal {
+                vec![1.0, 1.5, 1.0, 1.5, 4.0, 4.5, 4.0, 4.5]
+            } else {
+                vec![2.0, 2.0, 2.0, 2.0, 5.0, 5.0, 5.0, 5.0]
+            };
+            let actual = out.flatten_all()?.to_vec1::<f32>()?;
+            for (a, b) in actual.iter().zip(expected) {
+                assert!((*a - b).abs() < 1e-6);
+            }
+            let gradients = out.sum_all()?.backward()?;
+            let actual = gradients.get(&v).unwrap().flatten_all()?.to_vec1::<f32>()?;
+            let expected = if causal {
+                vec![3.0, 1.0, 0.0, 3.0, 1.0, 0.0]
+            } else {
+                vec![4.0 / 3.0; 6]
+            };
+            for (a, b) in actual.iter().zip(expected) {
+                assert!((*a - b).abs() < 1e-5);
+            }
+            assert_eq!(gradients.get(&k).unwrap().dims(), &[1, 2, 3, 2]);
+        }
         Ok(())
     }
 }

@@ -59,7 +59,11 @@ pub fn allowed_in_grad(name: &str) -> bool {
             | "embedding"
             | "cross_entropy"
             | "layer_norm"
+            | "rms_norm"
+            | "silu"
             | "causal_attention"
+            | "grouped_attention"
+            | "grouped_causal_attention"
             | "matmul_bf16"
             | "rope"
     )

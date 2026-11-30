@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "validation_date": "2026-11-30",
+  "timezone": "Asia/Qyzylorda",
+  "status": "software_validation_passed_hardware_pending",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python_version": "3.14.2",
+  "base_commit": "786d267b0f3dd01b330de8b1493067b15ff8f514",
+  "agent_committed_staged_or_pushed": false,
+  "changed_files_except_this_report": 59,
+  "changed_file_contents_sha256": "f84d732a9c8dff48ee3c9d497025c9fbee386d79a933318fd03f699fe007fda1",
+  "scope": "Windows CPU software contracts and WGPU compilation/Naga; no adapter enumeration or GPU execution",
+  "hardware": {
+    "status": "not_run_at_user_request",
+    "gpu_sessions_initialized": 0,
+    "ignored_gpu_tests_executed": 0
+  },
+  "checks": [
+    {
+      "name": "targeted-cli",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "neura-cli",
+        "--offline",
+        "--locked",
+        "--bin",
+        "neura",
+        "--test",
+        "lm_data_profiles"
+      ],
+      "exit_code": 0,
+      "seconds": 104.94,
+      "log": "target/scalability-final-targeted-cli.log",
+      "test_results": {
+        "passed": 68,
+        "failed": 0,
+        "ignored": 0
+      },
+      "suites": 2
+    },
+    {
+      "name": "wgpu-host",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--lib",
+        "--test",
+        "grouped_attention",
+        "--test",
+        "portable_graph",
+        "--test",
+        "portable_sessions",
+        "--test",
+        "modern_ops",
+        "--test",
+        "portable_math",
+        "--test",
+        "backend_capabilities"
+      ],
+      "exit_code": 0,
+      "seconds": 92.96,
+      "log": "target/scalability-final-wgpu-host.log",
+      "test_results": {
+        "passed": 134,
+        "failed": 0,
+        "ignored": 1
+      },
+      "suites": 7
+    },
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 3.04,
+      "log": "target/scalability-final-format.log"
+    },
+    {
+      "name": "clippy-wgpu",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 56.14,
+      "log": "target/scalability-final-clippy-wgpu.log"
+    },
+    {
+      "name": "clippy-default",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 42.37,
+      "log": "target/scalability-final-clippy-default.log"
+    },
+    {
+      "name": "workspace",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-default-features",
+        "--no-fail-fast",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 101,
+      "seconds": 500.94,
+      "log": "target/scalability-final-workspace.log",
+      "test_results": {
+        "passed": 645,
+        "failed": 1,
+        "ignored": 0
+      },
+      "suites": 62,
+      "resolution": {
+        "reason": "Windows clock timestamps collided between parallel test fixtures, before training started; unique atomic sequence added to fixture directory names",
+        "changed_file": "crates/neura-cli/tests/lm_checkpoint_policy.rs",
+        "production_code_changed": false,
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "neura-cli",
+          "--no-default-features",
+          "--offline",
+          "--locked",
+          "--test",
+          "lm_checkpoint_policy",
+          "--",
+          "--test-threads=4"
+        ],
+        "exit_code": 0,
+        "log": "target/scalability-checkpoint-rerun.log",
+        "test_results": {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        "note": "Original full-workspace exit code and results retained above. Only the affected four-test suite was rerun after this test-only correction."
+      },
+      "validated_results_after_targeted_rerun": {
+        "passed": 646,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    {
+      "name": "post-fix-format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.84,
+      "log": "target/scalability-final-post-fix-format.log"
+    },
+    {
+      "name": "post-fix-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "neura-cli",
+        "--all-targets",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 12.51,
+      "log": "target/scalability-final-post-fix-clippy.log"
+    },
+    {
+      "name": "hardware-tests-compile-only",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--test",
+        "wgpu_resident",
+        "--no-run"
+      ],
+      "exit_code": 0,
+      "seconds": 6.66,
+      "log": "target/scalability-final-hardware-tests-compile-only.log"
+    },
+    {
+      "name": "build-cli",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "neura-cli",
+        "--no-default-features",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "seconds": 0.59,
+      "log": "target/scalability-final-build-cli.log"
+    },
+    {
+      "name": "resident-acceptance",
+      "command": [
+        "python",
+        "scripts/verify_resident_llm.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target/scalability-resident-verified.json",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "seconds": 18.35,
+      "log": "target/scalability-final-resident-acceptance.log"
+    },
+    {
+      "name": "scalable-acceptance",
+      "command": [
+        "python",
+        "scripts/verify_resident_llm.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--native-gqa",
+        "--stateless-shuffle",
+        "--output",
+        "target/scalability-native-verified.json",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "seconds": 23.53,
+      "log": "target/scalability-final-scalable-acceptance.log"
+    },
+    {
+      "name": "legacy-acceptance",
+      "command": [
+        "python",
+        "scripts/verify_lm_extensions.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--device",
+        "cpu",
+        "--output",
+        "target/scalability-legacy-verified.json",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "seconds": 54.7,
+      "log": "target/scalability-final-legacy-acceptance.log"
+    }
+  ],
+  "workflow_acceptance": {
+    "resident": {
+      "status": "passed",
+      "command_count": 34,
+      "binary_sha256": "693cdbf9319b75e15ce908f07c8c87dd53bb90fd4c8d8b17fd6a51347fb12c17",
+      "requested_device": "portable-cpu",
+      "hardware_tested": false,
+      "native_gqa": false,
+      "stateless_shuffle": false,
+      "report": "target/scalability-resident-verified.json"
+    },
+    "native_gqa_and_stateless": {
+      "status": "passed",
+      "command_count": 34,
+      "binary_sha256": "693cdbf9319b75e15ce908f07c8c87dd53bb90fd4c8d8b17fd6a51347fb12c17",
+      "requested_device": "portable-cpu",
+      "hardware_tested": false,
+      "native_gqa": true,
+      "stateless_shuffle": true,
+      "report": "target/scalability-native-verified.json"
+    },
+    "legacy": {
+      "status": "passed",
+      "command_count": 86,
+      "binary_sha256": "693cdbf9319b75e15ce908f07c8c87dd53bb90fd4c8d8b17fd6a51347fb12c17",
+      "requested_device": "cpu",
+      "report": "target/scalability-legacy-verified.json"
+    }
+  },
+  "coverage": {
+    "tokenizer": "Independent old-spec oracle on 700 corpora; trained 8192-token model, loaded 65536-token JSON v1 contract; deterministic work and resource rejection tests",
+    "large_vocabulary_model": "Created an 8192-token CLI project, ran one portable CPU optimizer step, preserved tokenizer in the weights/run snapshot",
+    "large_corpus": "Valid JSONL above 65 MiB using bounded blank lines and a tiny document payload; project, run and resume preserve explicit limits. This is not an 8 GiB throughput benchmark",
+    "lazy_windows": "99.2 million logical windows represented with 62 document endpoints; no full window payload materialization",
+    "shuffle": "Golden legacy/stateless orders, complete small-domain bijections, cursor replay, epoch/seed changes, one-billion-window metadata plus sampled accesses; not a full billion-item traversal",
+    "attention": "Independent dense f64 oracle and all Q/K/V finite differences on CPU, compact forward-memory cap, explicit export budget, legacy equal-head parity and bounded Candle expansion",
+    "integration": "Native grouped attention and stateless order checked together through train/resume, cache, batched evaluation, CPU weight migration, LoRA and merge",
+    "checker": "Builtin dispatch isolated from recursive user-call frames; full supported 64-function chain with grouped attention succeeds and depth 128 returns a diagnostic without increasing the test stack"
+  },
+  "limits": {
+    "vocabulary_tokens": 65536,
+    "bpe_training_sample_bytes": 8388608,
+    "bpe_training_documents": 100000,
+    "scalable_corpus_bytes": 8589934592,
+    "scalable_documents": 1000000,
+    "scalable_windows": 100000000,
+    "hard_corpus_bytes": 1099511627776,
+    "hard_documents": 10000000,
+    "hard_windows": 1000000000,
+    "note": "Configured safety envelopes, not measurements of feasible data/model size. Document metadata requires memory proportional to document count. Legacy sampling remains unchanged for requested vocabularies <=4096."
+  },
+  "remaining": [
+    "GPU execution, driver compatibility, memory fit, numerical parity and throughput remain untested",
+    "Model parameters, gradients and optimizer remain F32; no native FP16/BF16 mixed precision",
+    "Single-device execution; no model/optimizer sharding or distributed training",
+    "No activation recomputation or chunked output logits/cross-entropy",
+    "Attention retains quadratic arithmetic work; commands synchronize",
+    "BPE is trained on a bounded sample, not the complete large corpus",
+    "Software fixtures do not establish trained-model quality or production readiness"
+  ],
+  "count_note": "Targeted and feature-specific tests overlap with the workspace suite. The workspace initially passed 645 tests and failed one due to a Windows test-directory collision. After a test-only atomic name-sequence fix, all four tests in the affected suite passed; this validates 646 unique workspace tests across the full run and targeted rerun. The original failing exit code and resolution are retained in checks."
+}

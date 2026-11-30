@@ -52,6 +52,8 @@ jobs:
           python scripts/verify_checkpoint_recovery.py --binary "$binary" --output target/checkpoint-recovery-ci.json
           python scripts/verify_custom_recovery.py --binary "$binary" --output target/custom-recovery-ci.json
           python scripts/verify_lm_extensions.py --binary "$binary" --device cpu --output target/lm-extensions-ci.json
+          python scripts/verify_resident_llm.py --binary "$binary" --output target/resident-llm-ci.json
+          python scripts/verify_resident_llm.py --binary "$binary" --native-gqa --stateless-shuffle --output target/scalable-llm-ci.json
 
   portable-build:
     # Compilation and shader/host tests need no GPU. Hardware acceptance is
@@ -72,4 +74,4 @@ jobs:
       - name: Check portable build and lint
         run: cargo clippy --workspace --all-targets --features wgpu --locked -- -D warnings
       - name: Validate shader and portable numerical contracts without a GPU
-        run: cargo test -p neura-runtime --features wgpu --locked --lib --test portable_math --test backend_capabilities
+        run: cargo test -p neura-runtime --features wgpu --locked --lib --test portable_math --test backend_capabilities --test portable_graph --test portable_sessions --test modern_ops --test grouped_attention

@@ -21,6 +21,49 @@ pub(super) const MAX_LINE: usize = 2 * 1024 * 1024;
 pub(super) const MAX_DOCS: usize = 100_000;
 pub(super) const MAX_WINDOWS: usize = 1_000_000;
 
+/// Serialized resource policy; these limits do not alter document identity,
+/// tokenization, split membership, or the order of training windows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct CorpusLimits {
+    pub max_bytes: u64,
+    pub max_documents: usize,
+    pub max_windows: usize,
+}
+impl Default for CorpusLimits {
+    fn default() -> Self {
+        Self {
+            max_bytes: MAX_CORPUS as u64,
+            max_documents: MAX_DOCS,
+            max_windows: MAX_WINDOWS,
+        }
+    }
+}
+impl CorpusLimits {
+    pub(super) fn scalable() -> Self {
+        Self {
+            max_bytes: 8 * 1024 * 1024 * 1024,
+            max_documents: 1_000_000,
+            max_windows: 100_000_000,
+        }
+    }
+    pub(super) fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+    pub(super) fn validate(&self) -> Result<()> {
+        if !(1..=1024 * 1024 * 1024 * 1024).contains(&self.max_bytes)
+            || !(3..=10_000_000).contains(&self.max_documents)
+            || !(1..=1_000_000_000).contains(&self.max_windows)
+        {
+            return Err("Corpus limits require 1..1099511627776 bytes, 3..10000000 documents and 1..1000000000 windows".into());
+        }
+        if usize::try_from(self.max_bytes).is_err() {
+            return Err("This corpus byte limit requires a 64-bit build".into());
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Split {
     Train,
@@ -70,9 +113,12 @@ struct Stamp {
     modified: Option<SystemTime>,
 }
 impl Stamp {
-    fn from(metadata: &Metadata) -> Result<Self> {
-        if !metadata.is_file() || metadata.len() > MAX_CORPUS as u64 {
-            return Err("Corpus must be a regular file of at most 64 MiB".into());
+    fn from(metadata: &Metadata, limits: CorpusLimits) -> Result<Self> {
+        if !metadata.is_file() || metadata.len() > limits.max_bytes {
+            return Err(format!(
+                "Corpus must be a regular file of at most {} bytes",
+                limits.max_bytes
+            ));
         }
         Ok(Self {
             length: metadata.len(),
@@ -91,6 +137,7 @@ struct Record {
 }
 
 pub(super) struct Corpus {
+    limits: CorpusLimits,
     path: PathBuf,
     records: Vec<Record>,
     tokenizer: ByteBpe,
@@ -101,31 +148,42 @@ pub(super) struct Corpus {
 }
 
 impl Corpus {
+    #[cfg(test)]
     pub(super) fn scan(path: &Path, tokenizer: &ByteBpe) -> Result<Self> {
+        Self::scan_with_limits(path, tokenizer, CorpusLimits::default())
+    }
+
+    pub(super) fn scan_with_limits(
+        path: &Path,
+        tokenizer: &ByteBpe,
+        limits: CorpusLimits,
+    ) -> Result<Self> {
+        limits.validate()?;
         tokenizer.validate().map_err(|e| e.to_string())?;
         let path = path
             .canonicalize()
             .map_err(|e| format!("{}: {e}", path.display()))?;
-        let stamp = Stamp::from(&fs::metadata(&path).map_err(|e| e.to_string())?)?;
+        let stamp = Stamp::from(&fs::metadata(&path).map_err(|e| e.to_string())?, limits)?;
         // Invalid/partial/old caches never change which source documents are
         // accepted. Re-run the authoritative scan if any cached record fails.
-        if let Ok(reader) = cache::Reader::open(&path, stamp.length, tokenizer)
-            && let Ok(corpus) = Self::scan_pass(&path, tokenizer, Some(reader), None)
+        if let Ok(reader) = cache::Reader::open(&path, stamp.length, tokenizer, limits)
+            && let Ok(corpus) = Self::scan_pass(&path, tokenizer, limits, Some(reader), None)
         {
             return Ok(corpus);
         }
-        let writer = cache::Writer::create(&path, tokenizer).ok();
-        Self::scan_pass(&path, tokenizer, None, writer)
+        let writer = cache::Writer::create(&path, tokenizer, limits).ok();
+        Self::scan_pass(&path, tokenizer, limits, None, writer)
     }
 
     fn scan_pass(
         path: &Path,
         tokenizer: &ByteBpe,
+        limits: CorpusLimits,
         mut token_reader: Option<cache::Reader>,
         mut token_writer: Option<cache::Writer>,
     ) -> Result<Self> {
         let file = File::open(path).map_err(|e| e.to_string())?;
-        let stamp = Stamp::from(&file.metadata().map_err(|e| e.to_string())?)?;
+        let stamp = Stamp::from(&file.metadata().map_err(|e| e.to_string())?, limits)?;
         let mut reader = BufReader::new(file);
         let mut records = Vec::new();
         let mut seen = HashSet::new();
@@ -151,8 +209,14 @@ impl Corpus {
                     "Corpus line {line_number} exceeds the 2 MiB physical-line limit"
                 ));
             }
-            if offset + count as u64 > MAX_CORPUS as u64 {
-                return Err("Corpus grew beyond 64 MiB while scanning".into());
+            if offset
+                .checked_add(count as u64)
+                .is_none_or(|n| n > limits.max_bytes)
+            {
+                return Err(format!(
+                    "Corpus grew beyond {} bytes while scanning",
+                    limits.max_bytes
+                ));
             }
             raw_hash.update(&bytes);
             let line_offset = offset;
@@ -162,8 +226,8 @@ impl Corpus {
             if line.trim().is_empty() {
                 continue;
             }
-            if records.len() == MAX_DOCS {
-                return Err("Corpus exceeds 100000 documents".into());
+            if records.len() >= limits.max_documents {
+                return Err(format!("Corpus exceeds {} documents", limits.max_documents));
             }
             let document =
                 parse_document(&bytes).map_err(|e| format!("Corpus line {line_number}: {e}"))?;
@@ -218,8 +282,11 @@ impl Corpus {
             records.push(record);
         }
         if offset != stamp.length
-            || Stamp::from(&reader.get_ref().metadata().map_err(|e| e.to_string())?)? != stamp
-            || Stamp::from(&fs::metadata(path).map_err(|e| e.to_string())?)? != stamp
+            || Stamp::from(
+                &reader.get_ref().metadata().map_err(|e| e.to_string())?,
+                limits,
+            )? != stamp
+            || Stamp::from(&fs::metadata(path).map_err(|e| e.to_string())?, limits)? != stamp
         {
             return Err("Corpus changed while scanning".into());
         }
@@ -247,6 +314,7 @@ impl Corpus {
             "unavailable"
         };
         Ok(Self {
+            limits,
             path: path.to_path_buf(),
             records,
             tokenizer: tokenizer.clone(),
@@ -264,7 +332,7 @@ impl Corpus {
             "documents": self.records.len(),
             "tokenized_documents": if self.cache_status == "reused" { 0 } else { self.records.len() },
             "persistent_bytes": self.token_cache.as_ref().map_or(0, |cache| cache.bytes),
-            "byte_limit": cache::MAX_BYTES,
+            "byte_limit": cache::max_bytes(self.limits),
         })
     }
 
@@ -277,7 +345,11 @@ impl Corpus {
     }
 
     fn unchanged(&self) -> Result<()> {
-        if Stamp::from(&fs::metadata(&self.path).map_err(|e| e.to_string())?)? != self.stamp {
+        if Stamp::from(
+            &fs::metadata(&self.path).map_err(|e| e.to_string())?,
+            self.limits,
+        )? != self.stamp
+        {
             return Err(
                 "Corpus changed since its document index was created; rescan before continuing"
                     .into(),
@@ -296,7 +368,7 @@ impl Corpus {
             .ok_or("Document index is out of range")?;
         self.unchanged()?;
         let mut file = File::open(&self.path).map_err(|e| e.to_string())?;
-        if Stamp::from(&file.metadata().map_err(|e| e.to_string())?)? != self.stamp {
+        if Stamp::from(&file.metadata().map_err(|e| e.to_string())?, self.limits)? != self.stamp {
             return Err("Corpus changed before reading a document".into());
         }
         file.seek(SeekFrom::Start(record.offset))
@@ -309,7 +381,7 @@ impl Corpus {
         if actual != record.normalized_hash || Split::parse(&document.split)? != record.split {
             return Err("Indexed corpus document identity changed".into());
         }
-        if Stamp::from(&file.metadata().map_err(|e| e.to_string())?)? != self.stamp {
+        if Stamp::from(&file.metadata().map_err(|e| e.to_string())?, self.limits)? != self.stamp {
             return Err("Corpus changed while reading a document".into());
         }
         self.unchanged()?;
@@ -338,21 +410,25 @@ impl Corpus {
     }
 
     pub(super) fn window_count(&self, context: usize, split: &str) -> Result<usize> {
-        if context == 0 {
-            return Err("Token window context must be positive".into());
+        if context == 0 || context > MAX_LINE {
+            return Err(format!("Token window context must be in 1..={MAX_LINE}"));
         }
         let split = Split::parse(split)?;
         let count = self
             .records
             .iter()
             .filter(|record| record.split == split)
-            .map(|record| (record.token_count - 1).div_ceil(context))
-            .sum::<usize>();
-        if count > MAX_WINDOWS {
-            return Err(
-                "Corpus split exceeds 1000000 windows; reduce data or increase context".into(),
-            );
-        }
+            .try_fold(0usize, |total, record| {
+                total
+                    .checked_add((record.token_count - 1).div_ceil(context))
+                    .filter(|&n| n <= self.limits.max_windows)
+                    .ok_or_else(|| {
+                        format!(
+                            "Corpus split exceeds {} windows; reduce data or increase context",
+                            self.limits.max_windows
+                        )
+                    })
+            })?;
         Ok(count)
     }
 
@@ -378,10 +454,16 @@ impl Corpus {
         max_bytes: usize,
         max_docs: usize,
     ) -> Result<TrainingSample> {
-        if max_bytes == 0 || max_bytes > 2 * 1024 * 1024 || max_docs == 0 || max_docs > 10_000 {
-            return Err(
-                "BPE training sample limits must be 1..2097152 bytes and 1..10000 documents".into(),
-            );
+        if max_bytes == 0
+            || max_bytes > neura_data::tokenizer::MAX_TRAIN_BYTES
+            || max_docs == 0
+            || max_docs > neura_data::tokenizer::MAX_TRAIN_DOCUMENTS
+        {
+            return Err(format!(
+                "BPE training sample limits must be 1..{} bytes and 1..{} documents",
+                neura_data::tokenizer::MAX_TRAIN_BYTES,
+                neura_data::tokenizer::MAX_TRAIN_DOCUMENTS
+            ));
         }
         let mut sample = TrainingSample {
             documents: vec![],
@@ -426,7 +508,10 @@ impl Corpus {
             if record.split != split {
                 continue;
             }
-            total += (record.token_count - 1).div_ceil(context);
+            total = total
+                .checked_add((record.token_count - 1).div_ceil(context))
+                .filter(|&n| n <= self.limits.max_windows)
+                .ok_or("Corpus window count exceeds configured limit")?;
             ends.push((total, index));
         }
         Ok(WindowSet {
@@ -453,6 +538,7 @@ pub(super) struct WindowSet<'corpus> {
     corpus: &'corpus Corpus,
     context: usize,
     padding: i64,
+    // One cumulative endpoint per document, never one entry per token/window.
     ends: Vec<(usize, usize)>,
     total: usize,
     cached: Option<(usize, Vec<u32>)>,
@@ -510,7 +596,9 @@ impl WindowSet<'_> {
             self.cached = Some((document_index, tokens));
         }
         let tokens = &self.cached.as_ref().unwrap().1;
-        let start = (index - first) * self.context;
+        let start = (index - first)
+            .checked_mul(self.context)
+            .ok_or("Token window offset overflow")?;
         let valid = self.context.min(tokens.len() - start - 1);
         let mut ids = vec![self.padding; self.context];
         let mut labels = vec![-1; self.context];
@@ -521,6 +609,10 @@ impl WindowSet<'_> {
         Ok(Window { ids, labels, valid })
     }
 }
+
+#[cfg(test)]
+#[path = "data_limits_tests.rs"]
+mod limits_tests;
 
 #[cfg(test)]
 mod tests {

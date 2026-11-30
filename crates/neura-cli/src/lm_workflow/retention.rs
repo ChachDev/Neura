@@ -27,6 +27,7 @@ fn inspect(
     blobs: bool,
     files: &mut Vec<PathBuf>,
     dirs: &mut Vec<PathBuf>,
+    file_limit: usize,
 ) -> Result<()> {
     if !metadata(directory)?.is_dir() {
         return Err("Retention requires a regular directory".into());
@@ -45,7 +46,7 @@ fn inspect(
             && !blobs
             && matches!(name, ".checkpoint.nckpt.blobs" | ".weights.nckpt.blobs")
         {
-            inspect(&path, root, true, files, dirs)?;
+            inspect(&path, root, true, files, dirs, file_limit)?;
         } else if info.is_file()
             && if blobs {
                 name.len() == 68
@@ -62,7 +63,7 @@ fn inspect(
         } else {
             return Err("Retention refuses unexpected checkpoint entries".into());
         }
-        if files.len() > 100_000 {
+        if files.len() > file_limit {
             return Err("Retention file count exceeds its bound".into());
         }
     }
@@ -70,7 +71,12 @@ fn inspect(
     Ok(())
 }
 
-pub(super) fn remove_owned_generation(run: &Path, identity: &str, step: u64) -> Result<()> {
+pub(super) fn remove_owned_generation(
+    run: &Path,
+    identity: &str,
+    step: u64,
+    file_limit: usize,
+) -> Result<()> {
     if !metadata(run)?.is_dir() || !metadata(&run.join("generations"))?.is_dir() {
         return Err("Retention requires a regular new-run directory".into());
     }
@@ -80,7 +86,7 @@ pub(super) fn remove_owned_generation(run: &Path, identity: &str, step: u64) -> 
     // must not be concurrently edited (same contract as checkpoint publication).
     let mut files = Vec::new();
     let mut dirs = Vec::new();
-    inspect(&directory, &root, false, &mut files, &mut dirs)?;
+    inspect(&directory, &root, false, &mut files, &mut dirs, file_limit)?;
     let generation: Generation = json_read(&directory.join("generation.json"))?;
     if generation.step != step || generation.identity != identity {
         return Err("Retention refuses a generation with different provenance".into());
@@ -220,7 +226,7 @@ mod tests {
                 fs::write(&extra, b"user content").unwrap();
             }
             let before = tree(&fixture.run);
-            let error = remove_owned_generation(&fixture.run, IDENTITY, 3).unwrap_err();
+            let error = remove_owned_generation(&fixture.run, IDENTITY, 3, 100_000).unwrap_err();
             assert!(error.contains("unexpected checkpoint entries"), "{error}");
             assert_eq!(tree(&fixture.run), before, "modified files for {name}");
         }
@@ -239,7 +245,7 @@ mod tests {
             }
             fs::write(&path, serde_json::to_vec(&generation).unwrap()).unwrap();
             let before = tree(&fixture.run);
-            let error = remove_owned_generation(&fixture.run, IDENTITY, 3).unwrap_err();
+            let error = remove_owned_generation(&fixture.run, IDENTITY, 3, 100_000).unwrap_err();
             assert!(error.contains("different provenance"), "{error}");
             assert_eq!(tree(&fixture.run), before);
         }
@@ -252,7 +258,7 @@ mod tests {
         fs::create_dir(&newer).unwrap();
         fs::write(newer.join("keep.txt"), b"newer state").unwrap();
         fs::write(fixture.run.join("run.json"), b"run metadata").unwrap();
-        remove_owned_generation(&fixture.run, IDENTITY, 3).unwrap();
+        remove_owned_generation(&fixture.run, IDENTITY, 3, 100_000).unwrap();
         assert!(!fixture.generation.exists());
         assert_eq!(fs::read(newer.join("keep.txt")).unwrap(), b"newer state");
         assert_eq!(
@@ -284,7 +290,7 @@ mod tests {
             }
             panic!("Cannot create symlink fixture: {error}");
         }
-        let result = remove_owned_generation(&fixture.run, IDENTITY, 3);
+        let result = remove_owned_generation(&fixture.run, IDENTITY, 3, 100_000);
         // Remove only the link before walking/cleaning the ordinary fixture.
         #[cfg(unix)]
         fs::remove_file(&link).unwrap();

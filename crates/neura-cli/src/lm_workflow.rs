@@ -3,9 +3,11 @@
 //! document boundaries, deterministic sampling, immutable journals and reports.
 use neura_core::{Diagnostic, LoadedProgram};
 use neura_data::tokenizer::ByteBpe;
+#[cfg(test)]
+use neura_runtime::ExecutionLimits;
 use neura_runtime::{
-    DeviceInfo, DeviceRequest, ExecutionLimits, ExecutionOptions, ExecutionSession, IntTensorData,
-    PreparedProgram, ResidentInput, ResidentValue,
+    DeviceInfo, DeviceRequest, ExecutionOptions, ExecutionSession, IntTensorData,
+    PreparedProgram as RuntimePreparedProgram, ResidentInput, ResidentValue,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -18,13 +20,13 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-const HELP: &str = "Neura: a bounded resident Transformer workflow\n\n  neura lm new <new-project> [--corpus documents.jsonl] [--vocab 512] [--width 8] [--context 16] [--blocks 1] [--heads 1] [--accumulate 2] [--seed 42] [--lr 0.01] [--warmup 4] [--json]\n  neura lm plan <project> [--device cpu|cuda:N|wgpu-hybrid:N] [--json]\n  neura lm train <project> <new-run> [--steps 20] [--device cpu|cuda:N|wgpu-hybrid:N] [--checkpoint-every 1] [--keep-last K] [--json]\n  neura lm resume <run> <new-run> --steps N [--device DEVICE] [--checkpoint-every N] [--keep-last K] [--json]\n  neura lm recover <interrupted-run> <new-run> [--device DEVICE] [--checkpoint-every N] [--keep-last K] [--json]\n  neura lm evaluate <run> [--split validation|test] [--batch-size 4] [--device DEVICE] [--json]\n  neura lm generate <run> --prompt TEXT [--tokens 64] [--temperature 0.8] [--seed 42] [--cache on|off] [--device DEVICE] [--json]\n\nCorpus: UTF-8 JSONL, one {\"split\":\"train|validation|test\",\"text\":\"...\"} document per line.\nAll three splits must be nonempty. Duplicate documents and group_id leakage are rejected.\nCorpus is indexed from disk (64 MiB limit); --vocab trains byte BPE on the training split only.\nWithout --vocab, the byte tokenizer remains compatible with existing projects.\nTraining defaults to CPU; explicit devices never fall back. WGPU hybrid executes matrix products on GPU and keeps tensor storage, other operations and optimizer on CPU. Resume defaults to the saved device; --device explicitly migrates into a new run.\nSaved generations are immutable and checksum-verified; --checkpoint-every defaults to 1.\n--keep-last K is opt-in and retains at least two complete generations in the new run.\nRecover tries older complete generations if the newest is damaged.\nGenerated models support batched evaluation and a KV cache; edited models use their own forward.\nState remains resident between updates; inference loads weights once.\nThis is a bounded reference workflow; no distributed training or quality guarantee.\n";
+const HELP: &str = "Neura: a bounded resident Transformer workflow\n\n  neura lm new <new-project> [--corpus documents.jsonl] [--vocab 512] [--width 8] [--context 16] [--blocks 1] [--heads 1] [--accumulate 2] [--seed 42] [--lr 0.01] [--warmup 4] [--json]\n  neura lm plan <project> [--device cpu|cuda:N|wgpu-hybrid:N|portable-cpu|wgpu-resident:N] [--json]\n  neura lm train <project> <new-run> [--steps 20] [--device cpu|cuda:N|wgpu-hybrid:N|portable-cpu|wgpu-resident:N] [--checkpoint-every 1] [--keep-last K] [--json]\n  neura lm resume <run> <new-run> --steps N [--device DEVICE] [--checkpoint-every N] [--keep-last K] [--json]\n  neura lm recover <interrupted-run> <new-run> [--device DEVICE] [--checkpoint-every N] [--keep-last K] [--json]\n  neura lm evaluate <run> [--split validation|test] [--batch-size 4] [--device DEVICE] [--json]\n  neura lm generate <run> --prompt TEXT [--tokens 64] [--temperature 0.8] [--seed 42] [--cache on|off] [--device DEVICE] [--json]\n\nCorpus: UTF-8 JSONL, one {\"split\":\"train|validation|test\",\"text\":\"...\"} document per line.\nAll three splits must be nonempty. Duplicate documents and group_id leakage are rejected.\nCorpus is indexed from disk; the default 64 MiB cap can be raised with --corpus-profile scalable or --max-corpus-mib. --vocab 256..65536 trains byte BPE on the training split only.\nWithout --vocab, the byte tokenizer remains compatible with existing projects.\nTraining defaults to CPU; explicit devices never fall back. WGPU hybrid executes matrix products on GPU and keeps tensor storage, other operations and optimizer on CPU. Portable-cpu runs the portable engine on CPU; wgpu-resident keeps supported F32 tensor operations, gradients and optimizer on the selected GPU. Resume defaults to the saved device; --device explicitly migrates into a new run.\nSaved generations are immutable and checksum-verified; --checkpoint-every defaults to 1.\n--keep-last K is opt-in and retains at least two complete generations in the new run.\nRecover tries older complete generations if the newest is damaged.\nGenerated models support batched evaluation and a KV cache; edited models use their own forward.\nState remains resident between updates; inference loads weights once.\nThis is a bounded reference workflow; no distributed training or quality guarantee.\n";
 const FORMAT: &str = "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1";
-const EXTENDED_HELP: &str = "\nArchitecture/precision: lm new <project> --architecture rope --context 512 [--precision f32|bf16-rounded]\n  RoPE requires even width/heads. Context up to 2048 subject to attention/logit tensor limits.\n  bf16-rounded rounds projection operands and results; public tensors and optimizer storage stay f32. Backward uses dtype-cast surrogate gradients.\n\n  neura lm adapt <base-run> <new-project> [--rank 4] [--alpha 8] [--corpus documents.jsonl] [--device DEVICE]\n  neura lm merge <adapter-run> <new-run> [--device DEVICE]\n  Adapt trains only Q/V low-rank matrices; the base remains frozen and checksum-pinned.\n  Merge exports standalone f32 weights with a fresh optimizer at step 0.\n";
+const EXTENDED_HELP: &str = "\nArchitecture/precision: lm new <project> --architecture rope --context 512 [--precision f32|bf16-rounded]\n  RoPE requires even width/heads. Default RoPE context up to 2048; explicit profiles allow longer contexts within storage and work budgets.\n  --architecture modern enables RMSNorm, SwiGLU and RoPE; add --kv-heads N --ffn-width N --tie-embeddings on|off. --native-gqa on keeps K/V compact inside portable attention.\n  --corpus-profile scalable selects 8 GiB, 1 million documents, 100 million windows and stateless shuffle.\n  Override --max-corpus-mib, --max-documents, --max-windows and --shuffle fisher-yates|stateless.\n  --resource-profile scalable sets larger explicit execution limits and an 8192 MiB memory budget.\n  Override --max-tensor-elements, --max-total-elements, --max-matmul-work, --max-steps or --memory-budget-mib.\n  Width 2..16384, blocks 1..128, heads 1..128, rotary context up to 65536; valid shapes, dense logits, checkpoint and declared memory limits still apply.\n  Scalable attention beyond the score-tensor limit requires portable-cpu or wgpu-resident:N. Device memory fit is not verified by lm plan.\n  Portable backends currently support F32 only. Candle supports bf16-rounded, which rounds projection operands and results while public tensors and optimizer storage stay f32; backward uses dtype-cast surrogate gradients.\n\n  neura lm adapt <base-run> <new-project> [--rank 4] [--alpha 8] [--corpus documents.jsonl] [--device DEVICE]\n  neura lm merge <adapter-run> <new-run> [--device DEVICE]\n  Adapt trains only Q/V low-rank matrices; the base remains frozen and checksum-pinned.\n  Merge exports standalone f32 weights with a fresh optimizer at step 0.\n";
 const BPE_FORMAT: &str = "neura-lm-v2.byte-bpe.window-v1.splitmix64-v1";
-const MAX_CORPUS: usize = 64 * 1024 * 1024;
 const MAX_SOURCE: usize = 1024 * 1024;
-const MAX_CHECKPOINT_MANIFEST: usize = 8 * 1024 * 1024;
+const MAX_TOKENIZER_RECORD: usize = 16 * 1024 * 1024;
+const MAX_CHECKPOINT_MANIFEST: usize = 64 * 1024 * 1024;
 const MAX_UPDATES: u64 = 100_000;
 static NEXT: AtomicU64 = AtomicU64::new(0);
 type Result<T> = std::result::Result<T, String>;
@@ -32,7 +34,14 @@ mod adapters;
 mod architecture;
 mod data;
 mod inference;
+mod resources;
 mod retention;
+mod sampling;
+
+struct PreparedProgram {
+    program: RuntimePreparedProgram,
+    options: ExecutionOptions,
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -61,6 +70,26 @@ struct Config {
     precision: architecture::Precision,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     adapter: Option<adapters::AdapterConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    kv_heads: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ffn_width: Option<usize>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    tie_embeddings: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    native_gqa: bool,
+    #[serde(default, skip_serializing_if = "data::CorpusLimits::is_default")]
+    corpus_limits: data::CorpusLimits,
+    #[serde(default, skip_serializing_if = "sampling::Shuffle::is_default")]
+    shuffle: sampling::Shuffle,
+    #[serde(
+        default,
+        skip_serializing_if = "resources::ResourceProfile::is_default"
+    )]
+    resources: resources::ResourceProfile,
+}
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 fn one_head() -> usize {
     1
@@ -88,6 +117,13 @@ impl Default for Config {
             architecture: architecture::Architecture::default(),
             precision: architecture::Precision::default(),
             adapter: None,
+            kv_heads: None,
+            ffn_width: None,
+            tie_embeddings: false,
+            native_gqa: false,
+            corpus_limits: data::CorpusLimits::default(),
+            shuffle: sampling::Shuffle::default(),
+            resources: resources::ResourceProfile::default(),
         }
     }
 }
@@ -95,32 +131,48 @@ impl Default for Config {
 impl Config {
     fn validate(&self) -> Result<()> {
         if !matches!(self.format.as_str(), FORMAT | BPE_FORMAT)
-            || !(256..=4096).contains(&self.vocab_size)
+            || !(256..=neura_data::tokenizer::MAX_VOCAB_SIZE).contains(&self.vocab_size)
             || (self.format == FORMAT && self.vocab_size != 256)
-            || !(2..=64).contains(&self.width)
-            || !(1..=4).contains(&self.blocks)
+            || !(2..=16_384).contains(&self.width)
+            || !(1..=128).contains(&self.blocks)
             || self.heads == 0
+            || self.heads > 128
             || self.heads > self.width
             || !self.width.is_multiple_of(self.heads)
             || !(1..=32).contains(&self.accumulate)
-            || self.seed > (i64::MAX - 32) as u64
+            || self.seed > (i64::MAX - 32usize.max(7 * self.blocks + 2) as i64) as u64
             || !self.learning_rate.is_finite()
             || !(0.0..=1.0).contains(&self.learning_rate)
             || self.learning_rate == 0.0
             || self.warmup > MAX_UPDATES
         {
-            return Err("Invalid LM config: width 2..64, context depends on architecture, blocks 1..4, heads must divide width, accumulate 1..32, seed <= i64::MAX-32, finite lr in (0,1], warmup <= 100000".into());
+            return Err("Invalid LM config: width 2..16384, context depends on architecture, blocks 1..128, heads 1..128 must divide width, accumulate 1..32, seed must leave room for per-layer initialization, finite lr in (0,1], warmup <= 100000".into());
         }
         if self.lr(1) <= 0.0 || self.lr(MAX_UPDATES) <= 0.0 {
             return Err("Learning rate underflows f32 within the supported scheduler range".into());
         }
+        self.resources.validate()?;
+        self.corpus_limits.validate()?;
         architecture::validate(self)?;
         adapters::validate(self)?;
+        resources::validate_model(self)?;
         Ok(())
     }
     fn parameters(&self) -> u64 {
         let w = self.width as u64;
         let v = self.vocab_size as u64;
+        if self.architecture == architecture::Architecture::Modern {
+            let k = (architecture::kv_heads(self) * (self.width / self.heads)) as u64;
+            let f = architecture::feedforward_width(self) as u64;
+            let base =
+                (v + 1) * w + self.blocks as u64 * (2 * w * w + 2 * w * k + 3 * w * f + 2 * w) + w;
+            let head = if self.tie_embeddings { 0 } else { w * v };
+            let adapters = self
+                .adapter
+                .as_ref()
+                .map_or(0, |a| self.blocks as u64 * a.rank as u64 * (3 * w + k));
+            return base + head + adapters;
+        }
         let positions = if self.architecture == architecture::Architecture::LearnedAbsolute {
             self.context as u64
         } else {
@@ -131,6 +183,9 @@ impl Config {
             .as_ref()
             .map_or(0, |a| 4 * self.blocks as u64 * w * a.rank as u64);
         (2 * v + 1 + positions) * w + self.blocks as u64 * (8 * w * w + 3 * w) + v + adapters
+    }
+    fn execution_options(&self) -> ExecutionOptions {
+        self.resources.options()
     }
     fn lr(&self, next: u64) -> f32 {
         if self.warmup == 0 {
@@ -263,6 +318,8 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
         alpha: 8.0,
     };
     let mut seen = HashSet::new();
+    let mut resource_preset = None;
+    let mut corpus_preset = None;
     let mut it = args.iter();
     while let Some(arg) = it.next() {
         if !arg.starts_with('-') {
@@ -291,6 +348,21 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
                     | "--vocab"
                     | "--architecture"
                     | "--precision"
+                    | "--kv-heads"
+                    | "--ffn-width"
+                    | "--tie-embeddings"
+                    | "--native-gqa"
+                    | "--corpus-profile"
+                    | "--max-corpus-mib"
+                    | "--max-documents"
+                    | "--max-windows"
+                    | "--shuffle"
+                    | "--resource-profile"
+                    | "--max-tensor-elements"
+                    | "--max-total-elements"
+                    | "--max-matmul-work"
+                    | "--max-steps"
+                    | "--memory-budget-mib"
             ),
             "adapt" => matches!(arg.as_str(), "--rank" | "--alpha" | "--corpus" | "--device"),
             "merge" => arg == "--device",
@@ -337,7 +409,12 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
                         architecture::Architecture::LearnedAbsolute
                     }
                     "rope" => architecture::Architecture::Rope,
-                    _ => return Err("--architecture must be learned-absolute or rope".into()),
+                    "modern" => architecture::Architecture::Modern,
+                    _ => {
+                        return Err(
+                            "--architecture must be learned-absolute, rope or modern".into()
+                        );
+                    }
                 }
             }
             "--precision" => {
@@ -346,6 +423,69 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
                     "bf16-rounded" | "bf16_rounded" => architecture::Precision::Bf16Rounded,
                     _ => return Err("--precision must be f32 or bf16-rounded".into()),
                 }
+            }
+            "--kv-heads" => o.config.kv_heads = Some(value.parse().map_err(|_| invalid())?),
+            "--ffn-width" => o.config.ffn_width = Some(value.parse().map_err(|_| invalid())?),
+            "--tie-embeddings" => {
+                o.config.tie_embeddings = match value.as_str() {
+                    "on" => true,
+                    "off" => false,
+                    _ => return Err("--tie-embeddings must be on or off".into()),
+                }
+            }
+            "--native-gqa" => {
+                o.config.native_gqa = match value.as_str() {
+                    "on" => true,
+                    "off" => false,
+                    _ => return Err("--native-gqa must be on or off".into()),
+                }
+            }
+            "--corpus-profile" => {
+                corpus_preset = Some(match value.as_str() {
+                    "default" => data::CorpusLimits::default(),
+                    "scalable" => data::CorpusLimits::scalable(),
+                    _ => return Err("--corpus-profile must be default or scalable".into()),
+                });
+            }
+            "--max-corpus-mib" => {
+                o.config.corpus_limits.max_bytes = value
+                    .parse::<u64>()
+                    .ok()
+                    .and_then(|mib| mib.checked_mul(1024 * 1024))
+                    .ok_or_else(invalid)?;
+            }
+            "--max-documents" => {
+                o.config.corpus_limits.max_documents = value.parse().map_err(|_| invalid())?;
+            }
+            "--max-windows" => {
+                o.config.corpus_limits.max_windows = value.parse().map_err(|_| invalid())?;
+            }
+            "--shuffle" => {
+                o.config.shuffle = match value.as_str() {
+                    "fisher-yates" => sampling::Shuffle::FisherYates,
+                    "stateless" => sampling::Shuffle::StatelessV1,
+                    _ => return Err("--shuffle must be fisher-yates or stateless".into()),
+                };
+            }
+            "--resource-profile" => {
+                resource_preset = Some(match value.as_str() {
+                    "default" => resources::ResourceProfile::default(),
+                    "scalable" => resources::ResourceProfile::scalable(),
+                    _ => return Err("--resource-profile must be default or scalable".into()),
+                })
+            }
+            "--max-tensor-elements" => {
+                o.config.resources.max_tensor_elements = value.parse().map_err(|_| invalid())?
+            }
+            "--max-total-elements" => {
+                o.config.resources.max_total_elements = value.parse().map_err(|_| invalid())?
+            }
+            "--max-matmul-work" => {
+                o.config.resources.max_matmul_work = value.parse().map_err(|_| invalid())?
+            }
+            "--max-steps" => o.config.resources.max_steps = value.parse().map_err(|_| invalid())?,
+            "--memory-budget-mib" => {
+                o.config.resources.memory_budget_mib = Some(value.parse().map_err(|_| invalid())?)
             }
             "--rank" => o.rank = value.parse().map_err(|_| invalid())?,
             "--alpha" => o.alpha = value.parse().map_err(|_| invalid())?,
@@ -389,6 +529,37 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
         return Err(format!(
             "{command} requires {paths} path argument(s); use neura lm --help"
         ));
+    }
+    if let Some(preset) = resource_preset {
+        if !seen.contains("--max-tensor-elements") {
+            o.config.resources.max_tensor_elements = preset.max_tensor_elements;
+        }
+        if !seen.contains("--max-total-elements") {
+            o.config.resources.max_total_elements = preset.max_total_elements;
+        }
+        if !seen.contains("--max-matmul-work") {
+            o.config.resources.max_matmul_work = preset.max_matmul_work;
+        }
+        if !seen.contains("--max-steps") {
+            o.config.resources.max_steps = preset.max_steps;
+        }
+        if !seen.contains("--memory-budget-mib") {
+            o.config.resources.memory_budget_mib = preset.memory_budget_mib;
+        }
+    }
+    if let Some(preset) = corpus_preset {
+        if !preset.is_default() && !seen.contains("--shuffle") {
+            o.config.shuffle = sampling::Shuffle::StatelessV1;
+        }
+        if !seen.contains("--max-corpus-mib") {
+            o.config.corpus_limits.max_bytes = preset.max_bytes;
+        }
+        if !seen.contains("--max-documents") {
+            o.config.corpus_limits.max_documents = preset.max_documents;
+        }
+        if !seen.contains("--max-windows") {
+            o.config.corpus_limits.max_windows = preset.max_windows;
+        }
     }
     o.config.validate()?;
     if !(1..=32).contains(&o.batch_size) {
@@ -525,7 +696,7 @@ fn project(path: &Path) -> Result<Project> {
     config.validate()?;
     adapters::validate_project(path, &config)?;
     let tokenizer_bytes = if config.format == BPE_FORMAT {
-        Some(bounded(&path.join("tokenizer.json"), MAX_SOURCE)?)
+        Some(bounded(&path.join("tokenizer.json"), MAX_TOKENIZER_RECORD)?)
     } else {
         None
     };
@@ -541,7 +712,11 @@ fn project(path: &Path) -> Result<Project> {
     let tokenizer = record
         .as_ref()
         .map_or_else(ByteBpe::byte_only, |r| r.tokenizer.clone());
-    let corpus = data::Corpus::scan(&path.join("documents.jsonl"), &tokenizer)?;
+    let corpus = data::Corpus::scan_with_limits(
+        &path.join("documents.jsonl"),
+        &tokenizer,
+        config.corpus_limits,
+    )?;
     if let Some(record) = &record
         && record
             .active_corpus_train_sha256
@@ -577,15 +752,7 @@ fn project(path: &Path) -> Result<Project> {
         identity.push_str(&format!("\n{}", hash(bytes)));
     }
     let identity = hash(identity.as_bytes());
-    let count: usize = ["train", "validation", "test"]
-        .iter()
-        .map(|split| corpus.window_count(config.context, split))
-        .collect::<Result<Vec<_>>>()?
-        .iter()
-        .sum();
-    if count > 1_000_000 {
-        return Err("Corpus exceeds one million windows; reduce data or increase context".into());
-    }
+    validate_corpus_windows(&corpus, &config)?;
     Ok(Project {
         directory: path.canonicalize().map_err(|e| e.to_string())?,
         config,
@@ -596,17 +763,39 @@ fn project(path: &Path) -> Result<Project> {
     })
 }
 
+fn validate_corpus_windows(corpus: &data::Corpus, config: &Config) -> Result<()> {
+    config
+        .shuffle
+        .validate_count(corpus.window_count(config.context, "train")?)?;
+    let count: usize = ["train", "validation", "test"]
+        .iter()
+        .map(|split| corpus.window_count(config.context, split))
+        .collect::<Result<Vec<_>>>()?
+        .iter()
+        .sum();
+    if count > config.corpus_limits.max_windows {
+        return Err(format!(
+            "Corpus exceeds the {}-window profile; reduce data, increase context or explicitly raise --max-windows",
+            config.corpus_limits.max_windows
+        ));
+    }
+    Ok(())
+}
+
 fn windows<'a>(p: &'a Project, split: &str) -> Result<data::WindowSet<'a>> {
     p.corpus
         .windows(p.config.context, split, p.config.vocab_size as i64)
 }
 
 fn bpe_sample_limit(vocab: usize) -> usize {
-    // The reference trainer scans and replaces at most the original sample
-    // length per merge. Bound the sample to fit even without compression;
-    // increasing the corpus size must not make `new --vocab` exhaust its budget.
+    if vocab > 4096 {
+        return neura_data::tokenizer::MAX_TRAIN_BYTES;
+    }
+    // Preserve historical sampling/provenance for existing small-vocabulary
+    // workflows, even though the incremental trainer no longer rescans every
+    // merge. Larger vocabularies use the new bounded training sample above.
     let passes = 1 + 2 * (vocab - neura_data::tokenizer::BASE_VOCAB_SIZE);
-    neura_data::tokenizer::MAX_TRAIN_BYTES.min(neura_data::tokenizer::MAX_TRAIN_WORK / passes)
+    (2 * 1024 * 1024).min(256 * 1024 * 1024 / passes)
 }
 
 fn create(o: &Options) -> Result<Value> {
@@ -620,14 +809,21 @@ fn create(o: &Options) -> Result<Value> {
             "{\"split\":\"test\",\"text\":\"This held-out test document is reserved for final evaluation. Привет!\"}\n")).map_err(|e| e.to_string())?;
         path
     };
-    let corpus = data::Corpus::scan(&input, &ByteBpe::byte_only())?;
+    let corpus =
+        data::Corpus::scan_with_limits(&input, &ByteBpe::byte_only(), o.config.corpus_limits)?;
     let mut config = o.config.clone();
     let record = if config.format == BPE_FORMAT {
-        let sample = corpus.training_sample(bpe_sample_limit(config.vocab_size), 10_000)?;
+        let document_limit = if config.vocab_size <= 4096 {
+            10_000
+        } else {
+            neura_data::tokenizer::MAX_TRAIN_DOCUMENTS
+        };
+        let sample = corpus.training_sample(bpe_sample_limit(config.vocab_size), document_limit)?;
         let documents: Vec<&[u8]> = sample.documents.iter().map(Vec::as_slice).collect();
         let tokenizer = ByteBpe::train(&documents, config.vocab_size).map_err(|e| e.to_string())?;
         config.vocab_size = tokenizer.vocab_size();
-        data::Corpus::scan(&input, &tokenizer)?;
+        let encoded = data::Corpus::scan_with_limits(&input, &tokenizer, config.corpus_limits)?;
+        validate_corpus_windows(&encoded, &config)?;
         Some(TokenizerRecord {
             format: "neura.lm.tokenizer.v1".into(),
             tokenizer,
@@ -638,18 +834,21 @@ fn create(o: &Options) -> Result<Value> {
             active_corpus_train_sha256: None,
         })
     } else {
+        validate_corpus_windows(&corpus, &config)?;
         None
     };
+    let generated = preflight_generated_source(&config, &Scratch::new()?)?;
     fs::create_dir(&o.paths[0]).map_err(|e| format!("New project must not exist: {e}"))?;
     write_json(&o.paths[0].join("config.json"), &config)?;
-    copy_corpus(&input, &o.paths[0].join("documents.jsonl"))?;
+    copy_corpus(
+        &input,
+        &o.paths[0].join("documents.jsonl"),
+        config.corpus_limits,
+    )?;
     if let Some(record) = &record {
         write_json(&o.paths[0].join("tokenizer.json"), record)?;
     }
-    write_new(
-        &o.paths[0].join("model.nr"),
-        model_source(&config).as_bytes(),
-    )?;
+    write_new(&o.paths[0].join("model.nr"), generated.as_bytes())?;
     write_new(&o.paths[0].join("README.md"), b"# Neura language model\n\nUse separate independent train, validation and test documents. Optional group_id keeps documents from one source in a single split. The starter corpus checks the workflow only.\n\nRun `neura lm plan .`, `neura lm train . ../run --steps 20`, `neura lm evaluate ../run --split validation --batch-size 4`, `neura lm generate ../run --prompt Neura --cache on`.\n\nBPE tokenizer.json is trained only on a bounded sample of train documents. If training documents change, create a new BPE project so provenance remains valid.\n")?;
     if project(&o.paths[0])?.corpus.raw_sha256 != corpus.raw_sha256 {
         return Err("Corpus changed while creating project".into());
@@ -660,20 +859,42 @@ fn create(o: &Options) -> Result<Value> {
     )
 }
 
-fn copy_corpus(source: &Path, destination: &Path) -> Result<()> {
-    let mut input = File::open(source)
-        .map_err(|e| e.to_string())?
-        .take(MAX_CORPUS as u64 + 1);
+fn copy_corpus(source: &Path, destination: &Path, limits: data::CorpusLimits) -> Result<()> {
+    limits.validate()?;
+    let input = File::open(source).map_err(|e| e.to_string())?;
+    let metadata = input.metadata().map_err(|e| e.to_string())?;
+    if !metadata.is_file() || metadata.len() > limits.max_bytes {
+        return Err(format!(
+            "Corpus must be a regular file within the {}-byte profile",
+            limits.max_bytes
+        ));
+    }
+    let mut input = input.take(limits.max_bytes + 1);
     let mut output = OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(destination)
         .map_err(|e| e.to_string())?;
     let copied = io::copy(&mut input, &mut output).map_err(|e| e.to_string())?;
-    if copied > MAX_CORPUS as u64 {
-        return Err("Corpus exceeds 64 MiB".into());
+    if copied > limits.max_bytes {
+        return Err(format!(
+            "Corpus exceeds the {}-byte profile",
+            limits.max_bytes
+        ));
     }
     output.sync_all().map_err(|e| e.to_string())
+}
+
+fn preflight_generated_source(config: &Config, scratch: &Scratch) -> Result<String> {
+    config.validate()?;
+    let generated = model_source(config);
+    if generated.len() > MAX_SOURCE {
+        return Err(format!(
+            "Generated model source exceeds the {MAX_SOURCE}-byte source limit; reduce layers/heads"
+        ));
+    }
+    scratch.load(&generated)?;
+    Ok(generated)
 }
 
 fn model_source(c: &Config) -> String {
@@ -779,40 +1000,13 @@ fn scratch_metadata(path: &Path) -> Option<fs::Metadata> {
     }
     Some(metadata)
 }
+#[cfg(test)]
 fn limits() -> ExecutionLimits {
     ExecutionLimits {
         max_steps: 10_000_000,
         max_total_elements: 2_000_000_000,
         max_matmul_work: 100_000_000_000,
     }
-}
-fn quoted(path: &Path) -> Result<String> {
-    serde_json::to_string(
-        &path
-            .canonicalize()
-            .map_err(|e| format!("{}: {e}", path.display()))?
-            .to_string_lossy()
-            .replace('\\', "/"),
-    )
-    .map_err(|e| e.to_string())
-}
-fn run_program(session: &ExecutionSession, scratch: &Scratch, source: &str) -> Result<()> {
-    let loaded = scratch.load(source)?;
-    let mut observer = |event: &neura_runtime::RuntimeEvent| {
-        let value = match event {
-            neura_runtime::RuntimeEvent::Metric { name, value, step } => {
-                json!({"message_type":"metric","name":name,"value":value,"step":step})
-            }
-            neura_runtime::RuntimeEvent::Print { text } => {
-                json!({"message_type":"program_output","text":text})
-            }
-        };
-        writeln!(io::stderr().lock(), "{value}").map_err(|e| e.to_string())
-    };
-    session
-        .run_with_observer(&loaded.source, &loaded.program, limits(), &mut observer)
-        .map_err(|d| d.render())?;
-    Ok(())
 }
 fn template(p: &Project) -> String {
     if p.config.adapter.is_some() {
@@ -823,18 +1017,6 @@ fn template(p: &Project) -> String {
         serde_json::to_string(&p.identity).unwrap(),
         p.config.seed
     )
-}
-fn restore(p: &Project, path: &Path) -> Result<String> {
-    if p.config.adapter.is_some() {
-        return adapters::restore(p, path);
-    }
-    Ok(format!(
-        "    let initial = initialize({})\n    let state = load_checkpoint({}, {})\n    assert(state[0] == {})\n    assert(state[2][2] == state[3])\n",
-        p.config.seed,
-        quoted(path)?,
-        template(p),
-        serde_json::to_string(&p.identity).unwrap()
-    ))
 }
 fn gen_dir(run: &Path, step: u64) -> PathBuf {
     run.join("generations").join(format!("{step:010}"))
@@ -854,7 +1036,7 @@ fn plan(o: &Options) -> Result<Value> {
     check_model(&p, &scratch)?;
     let request = o.device.as_deref().unwrap_or("cpu");
     let unsupported = (request.starts_with("cuda") && !neura_runtime::CUDA_COMPILED)
-        || (request.starts_with("wgpu-hybrid") && !neura_runtime::WGPU_COMPILED);
+        || (request.starts_with("wgpu") && !neura_runtime::WGPU_COMPILED);
     let params = p.config.parameters();
     let trainable = adapters::trainable_parameters(&p.config);
     let generated = p.source == model_source(&p.config);
@@ -866,18 +1048,43 @@ fn plan(o: &Options) -> Result<Value> {
         "corpus_tokens":{"train":p.corpus.token_count("train"),"validation":p.corpus.token_count("validation"),"test":p.corpus.token_count("test")},
         "accumulator_bytes":4*trainable,"known_tensor_storage_lower_bound_bytes":if generated {Some(4*params+16*trainable)}else{None},
         "activation_and_temporary_peak_bytes":Value::Null,"memory_fit_verified":false,
-        "checkpoint_tensor_limit_bytes":8u64*1024*1024*1024,"checkpoint_manifest_limit_bytes":MAX_CHECKPOINT_MANIFEST,
-        "per_tensor_element_limit":4_194_304,"corpus_byte_limit":MAX_CORPUS,"window_count_limit":1_000_000,
+        "checkpoint_tensor_limit_bytes":if request == "portable-cpu" || request.starts_with("wgpu-resident") {resources::portable_checkpoint_cap(&p.config)} else {8u64*1024*1024*1024},"checkpoint_manifest_limit_bytes":if request == "portable-cpu" || request.starts_with("wgpu-resident") {resources::checkpoint_manifest_cap(&p.config)} else {8*1024*1024},
+        "per_tensor_element_limit":p.config.resources.max_tensor_elements,"corpus_byte_limit":p.config.corpus_limits.max_bytes,"document_count_limit":p.config.corpus_limits.max_documents,"window_count_limit":p.config.corpus_limits.max_windows,
         "context":p.config.context,"heads":p.config.heads,"blocks":p.config.blocks,"microbatch":1,"accumulate":p.config.accumulate,
         "documents": {"train":p.corpus.documents("train"),"validation":p.corpus.documents("validation"),"test":p.corpus.documents("test")},
         "windows":{"train":windows(&p,"train")?.len(),"validation":windows(&p,"validation")?.len(),"test":windows(&p,"test")?.len()},
         "vocab_size":p.config.vocab_size,"tokenizer":if p.config.format==BPE_FORMAT {"byte_bpe"}else{"bytes"},
         "resident_training":true,"kv_cache_supported":generated,"streaming_corpus":true,
-        "execution_budget_per_update":{"max_steps":limits().max_steps,"cumulative_tensor_elements":limits().max_total_elements,"cumulative_matmul_work":limits().max_matmul_work},
+        "execution_budget_per_update":{"max_steps":p.config.resources.max_steps,"cumulative_tensor_elements":p.config.resources.max_total_elements,"cumulative_matmul_work":p.config.resources.max_matmul_work},
         "limitations":["f32 storage and accumulation","no GPU performance claim","no live-memory guarantee","no near-duplicate detection","KV cache rebuilds on sliding bounded-window context"]});
     report["trainable_parameters"] = json!(trainable);
     report["frozen_parameters"] = json!(params - trainable);
     report["architecture"] = json!(p.config.architecture);
+    report["kv_heads"] = json!(architecture::kv_heads(&p.config));
+    report["feedforward_width"] = json!(architecture::feedforward_width(&p.config));
+    report["tied_embeddings"] = json!(p.config.tie_embeddings);
+    report["native_grouped_attention_requested"] = json!(p.config.native_gqa);
+    report["compact_kv_attention_execution"] = json!(
+        generated
+            && p.config.native_gqa
+            && (request == "portable-cpu" || request.starts_with("wgpu-resident"))
+    );
+    report["corpus_limits"] = json!(p.config.corpus_limits);
+    report["shuffle"] = json!(p.config.shuffle);
+    report["resource_profile"] = json!(p.config.resources);
+    report["streaming_attention_required"] =
+        json!(architecture::requires_streaming_attention(&p.config));
+    report["checkpoint_payload_estimate_bytes"] =
+        json!(resources::checkpoint_payload_bytes(&p.config));
+    report["portable_checkpoint_required"] =
+        json!(resources::checkpoint_payload_bytes(&p.config) > 8 * 1024 * 1024 * 1024);
+    report["kv_cache_bytes_at_full_context"] = json!(
+        2u64 * 4
+            * p.config.blocks as u64
+            * architecture::kv_heads(&p.config) as u64
+            * p.config.context as u64
+            * (p.config.width / p.config.heads) as u64
+    );
     report["precision"] = json!(p.config.precision);
     report["adapter"] = json!(p.config.adapter);
     report["data_cache"] = p.corpus.cache_report();
@@ -891,6 +1098,9 @@ fn session_report(mut report: Value, session: &ExecutionSession) -> Result<Value
         serde_json::to_value(session.capabilities()).map_err(|e| e.to_string())?;
     report["backend_stats"] =
         serde_json::to_value(session.backend_stats()).map_err(|e| e.to_string())?;
+    if let Some(stats) = session.portable_stats() {
+        report["portable_stats"] = json!(stats);
+    }
     Ok(report)
 }
 
@@ -979,23 +1189,38 @@ fn validate_generation(
             return Ok(());
         }
     }
-    let mut source = format!(
-        "{}\nfn main() -> unit:\n{}    assert(state[3] == {})\n    assert(state[4] == {})\n    assert(state[5] == {})\n    assert(state[6] == {})\n    assert_finite(state[1])\n",
-        p.source,
-        restore(p, &checkpoint)?,
-        g.step,
-        g.epoch,
-        g.seed,
-        g.cursor
-    );
-    // A complete training generation includes its derived inference export.
-    // Verify blob payloads too: recovering an intact optimizer state alongside
-    // a broken weight export must not publish an unusable "complete" run.
+    let prepared = prepare_resident(p, session, scratch)?;
+    let state = call_resident(
+        session,
+        &prepared,
+        "lm_restore",
+        &[ResidentInput::Str(&native_path(&checkpoint)?)],
+    )?;
+    call_resident(
+        session,
+        &prepared,
+        "lm_validate_generation",
+        &[
+            ResidentInput::Value(&state),
+            ResidentInput::Int(g.step as i64),
+            ResidentInput::Int(g.epoch as i64),
+            ResidentInput::Int(g.seed as i64),
+            ResidentInput::Int(g.cursor as i64),
+        ],
+    )?;
+    drop(state);
+    // A complete generation includes a checksum-verified inference export.
     if g.weights_sha256.is_some() {
-        source.push_str(&format!("    let inference_weights = load_checkpoint({}, initial)\n    assert_finite(inference_weights)\n",
-            quoted(&gen_dir(run, g.step).join("weights.nckpt"))?));
+        call_resident(
+            session,
+            &prepared,
+            "lm_weights",
+            &[ResidentInput::Str(&native_path(
+                &gen_dir(run, g.step).join("weights.nckpt"),
+            )?)],
+        )?;
     }
-    run_program(session, scratch, &source)
+    Ok(())
 }
 
 fn latest(
@@ -1047,27 +1272,47 @@ fn latest(
     ))
 }
 
-fn copy_tree(source: &Path, dest: &Path) -> Result<()> {
-    copy_checkpoint_tree(source, dest, 0, &mut 0)
+struct CheckpointCopyBudget {
+    bytes: u64,
+    files: usize,
+    max_bytes: u64,
+    max_files: usize,
 }
-fn copy_checkpoint_tree(source: &Path, dest: &Path, depth: usize, bytes: &mut u64) -> Result<()> {
+impl CheckpointCopyBudget {
+    fn new(config: &Config) -> Self {
+        Self {
+            bytes: 0,
+            files: 0,
+            max_bytes: 2 * resources::portable_checkpoint_cap(config)
+                + 2 * resources::checkpoint_manifest_cap(config) as u64
+                + MAX_SOURCE as u64,
+            max_files: resources::checkpoint_file_cap(config),
+        }
+    }
+}
+fn copy_tree(source: &Path, dest: &Path, config: &Config) -> Result<()> {
+    copy_checkpoint_tree(source, dest, 0, &mut CheckpointCopyBudget::new(config))
+}
+fn copy_checkpoint_tree(
+    source: &Path,
+    dest: &Path,
+    depth: usize,
+    budget: &mut CheckpointCopyBudget,
+) -> Result<()> {
     if depth > 1 {
         return Err("Unexpected nested checkpoint directory".into());
     }
-    if fs::symlink_metadata(source)
-        .map_err(|e| e.to_string())?
-        .file_type()
-        .is_symlink()
-    {
-        return Err("Checkpoint directories cannot be symlinks".into());
+    if !scratch_metadata(source).is_some_and(|m| m.is_dir()) {
+        return Err(
+            "Checkpoint directories must be regular and cannot be symlinks or reparse points"
+                .into(),
+        );
     }
     fs::create_dir(dest).map_err(|e| e.to_string())?;
     for entry in fs::read_dir(source).map_err(|e| e.to_string())? {
         let entry = entry.map_err(|e| e.to_string())?;
-        let kind = entry.file_type().map_err(|e| e.to_string())?;
-        if kind.is_symlink() {
-            return Err("Checkpoint directories cannot contain symlinks".into());
-        }
+        let kind = scratch_metadata(&entry.path())
+            .ok_or("Checkpoint entries cannot be symlinks or reparse points")?;
         let to = dest.join(entry.file_name());
         if kind.is_dir() {
             if depth != 0
@@ -1078,7 +1323,7 @@ fn copy_checkpoint_tree(source: &Path, dest: &Path, depth: usize, bytes: &mut u6
             {
                 return Err("Unexpected checkpoint directory".into());
             }
-            copy_checkpoint_tree(&entry.path(), &to, depth + 1, bytes)?;
+            copy_checkpoint_tree(&entry.path(), &to, depth + 1, budget)?;
         } else if kind.is_file() {
             let name = entry.file_name().to_string_lossy().to_string();
             if depth == 0
@@ -1096,16 +1341,25 @@ fn copy_checkpoint_tree(source: &Path, dest: &Path, depth: usize, bytes: &mut u6
             {
                 return Err("Unexpected checkpoint tensor-shard filename".into());
             }
-            let size = entry.metadata().map_err(|e| e.to_string())?.len();
-            if size > MAX_CHECKPOINT_MANIFEST as u64 {
+            let size = kind.len();
+            let file_limit = if depth == 1 {
+                4 * 1024 * 1024
+            } else if name == "generation.json" {
+                MAX_SOURCE
+            } else {
+                MAX_CHECKPOINT_MANIFEST
+            };
+            if size > file_limit as u64 {
                 return Err("Checkpoint file exceeds the copying limit".into());
             }
-            *bytes = bytes
+            budget.bytes = budget
+                .bytes
                 .checked_add(size)
                 .ok_or("Checkpoint byte count overflow")?;
-            if *bytes > 16 * 1024 * 1024 * 1024 + 2 * MAX_CHECKPOINT_MANIFEST as u64 {
+            budget.files += 1;
+            if budget.bytes > budget.max_bytes || budget.files > budget.max_files {
                 return Err(
-                    "Checkpoint and inference weights exceed 16 GiB + two manifests".into(),
+                    "Checkpoint snapshot exceeds the configured byte or file-count budget".into(),
                 );
             }
             let copied = fs::copy(entry.path(), to).map_err(|e| e.to_string())?;
@@ -1118,29 +1372,20 @@ fn copy_checkpoint_tree(source: &Path, dest: &Path, depth: usize, bytes: &mut u6
     }
     Ok(())
 }
-fn snapshot(source: &Path, dest: &Path, r: &Run) -> Result<()> {
+fn snapshot(source: &Path, dest: &Path, r: &Run, config: &Config) -> Result<()> {
     fs::create_dir(dest).map_err(|e| format!("Run destination must not exist: {e}"))?;
     for name in ["config.json", "model.nr"] {
-        write_new(
-            &dest.join(name),
-            &bounded(
-                &source.join(name),
-                if name == "documents.jsonl" {
-                    MAX_CORPUS
-                } else {
-                    MAX_SOURCE
-                },
-            )?,
-        )?;
+        write_new(&dest.join(name), &bounded(&source.join(name), MAX_SOURCE)?)?;
     }
     copy_corpus(
         &source.join("documents.jsonl"),
         &dest.join("documents.jsonl"),
+        config.corpus_limits,
     )?;
     if r.format == BPE_FORMAT {
         write_new(
             &dest.join("tokenizer.json"),
-            &bounded(&source.join("tokenizer.json"), MAX_SOURCE)?,
+            &bounded(&source.join("tokenizer.json"), MAX_TOKENIZER_RECORD)?,
         )?;
     }
     if source.join("base.nckpt").exists() {
@@ -1152,7 +1397,7 @@ fn snapshot(source: &Path, dest: &Path, r: &Run) -> Result<()> {
             &source.join(".base.nckpt.blobs"),
             &dest.join(".base.nckpt.blobs"),
             1,
-            &mut 0,
+            &mut CheckpointCopyBudget::new(config),
         )?;
     }
     fs::create_dir(dest.join("generations")).map_err(|e| e.to_string())?;
@@ -1166,6 +1411,7 @@ fn random(state: &mut u64) -> u64 {
     n = (n ^ (n >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
     n ^ (n >> 31)
 }
+#[cfg(test)]
 fn permutation(count: usize, seed: u64, epoch: u64) -> Vec<usize> {
     let mut order = (0..count).collect::<Vec<_>>();
     let mut state = seed.wrapping_add(epoch.wrapping_mul(0xD134_2543_DE82_EF95));
@@ -1198,6 +1444,7 @@ fn publish_generation(p: &Project, path: &Path, g: &mut Generation) -> Result<()
     Ok(())
 }
 
+#[cfg(test)]
 fn execution_options() -> ExecutionOptions {
     ExecutionOptions {
         limits: limits(),
@@ -1205,7 +1452,29 @@ fn execution_options() -> ExecutionOptions {
     }
 }
 
+fn configured_session(config: &Config, requested: &str) -> Result<ExecutionSession> {
+    let request = DeviceRequest::parse(requested).map_err(|d| d.message.clone())?;
+    let session = match config.resources.memory_budget_mib {
+        Some(mib) => ExecutionSession::new_with_memory_limit(request, mib * 1024 * 1024),
+        None => ExecutionSession::new(request),
+    };
+    session.map_err(|d| d.message.clone())
+}
+
 fn require_precision(config: &Config, session: &ExecutionSession) -> Result<()> {
+    if resources::checkpoint_payload_bytes(config) > 8 * 1024 * 1024 * 1024
+        && session.portable_stats().is_none()
+    {
+        return Err("Training state exceeds the 8 GiB Candle checkpoint limit; this model requires portable-cpu or wgpu-resident and an explicit memory budget".into());
+    }
+    if architecture::requires_streaming_attention(config)
+        && !matches!(
+            session.info().selected.as_str(),
+            "portable-cpu" | "wgpu-resident"
+        )
+    {
+        return Err("This context needs streaming attention; use portable-cpu or wgpu-resident, or reduce context/heads".into());
+    }
     if config.precision == architecture::Precision::Bf16Rounded {
         session
             .require_bf16_matmul()
@@ -1214,13 +1483,24 @@ fn require_precision(config: &Config, session: &ExecutionSession) -> Result<()> 
     Ok(())
 }
 
+fn validation_source(p: &Project) -> String {
+    let identity = serde_json::to_string(&p.identity).unwrap();
+    let mut source = format!(
+        "\nfn lm_accept_restore(state: ResidentLmState) -> ResidentLmState:\n    assert(state[0] == {identity})\n    assert(state[2][2] == state[3])\n    assert_finite(state[1])\n    return state\n\nfn lm_accept_weights(p: Params) -> Params:\n    assert_finite(p)\n    return p\n\nfn lm_validate_generation(state: ResidentLmState, step: i64, epoch: i64, seed: i64, cursor: i64) -> unit:\n    assert(state[3] == step)\n    assert(state[4] == epoch)\n    assert(state[5] == seed)\n    assert(state[6] == cursor)\n    assert_finite(state[1])\n"
+    );
+    if p.config.adapter.is_some() {
+        source.push_str(&format!("\nfn lm_initial_from_base(base: BaseParams) -> ResidentLmState:\n    assert_finite(base)\n    let initial = ((\"base\", base), (\"adapter\", initialize_adapter({})))\n    return {}\n",p.config.seed,template(p)));
+    }
+    source
+}
+
 fn resident_source(p: &Project) -> Result<String> {
     if p.config.adapter.is_some() {
         return adapters::resident_source(p);
     }
     let (t, a, v) = (p.config.context, p.config.accumulate, p.config.vocab_size);
     let mut source = format!(
-        "{}\ntype ResidentLmState = (str, Params, (Params, Params, i64), i64, i64, i64, i64)\n\nfn lm_initial() -> ResidentLmState:\n    let initial = initialize({})\n    return {}\n\nfn lm_restore(path: str) -> ResidentLmState:\n    let initial = initialize({})\n    let state = load_checkpoint(path, {})\n    assert(state[0] == {})\n    assert(state[2][2] == state[3])\n    return state\n\nfn lm_weights(path: str) -> Params:\n    return load_checkpoint(path, initialize({}))\n\nfn lm_store(state: ResidentLmState, path: str, weights: str) -> unit:\n    save_checkpoint(path, state)\n    save_checkpoint(weights, state[1])\n\nfn lm_forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return forward(p, ids)\n\nfn lm_update(state: ResidentLmState, ids: Tensor[i64, {a}, {t}], labels: Tensor[i64, {a}, {t}], lr: f32, next: i64, epoch: i64, cursor: i64) -> ResidentLmState:\n    assert(next == state[3] + 1)\n    let p = state[1]\n    var accumulation = grad_accum_init(p)\n",
+        "{}\ntype ResidentLmState = (str, Params, (Params, Params, i64), i64, i64, i64, i64)\n\nfn lm_initial() -> ResidentLmState:\n    let initial = initialize({})\n    return {}\n\nfn lm_restore(path: str) -> ResidentLmState:\n    let initial = initialize({})\n    let state = load_checkpoint(path, {})\n    assert(state[0] == {})\n    assert(state[2][2] == state[3])\n    return state\n\nfn lm_weights(path: str) -> Params:\n    return load_checkpoint(path, initialize({}))\n\nfn lm_store(state: ResidentLmState, path: str, weights: str) -> unit:\n    save_checkpoint(path, state)\n    save_checkpoint(weights, state[1])\n\nfn lm_forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return forward(p, ids)\n\nfn lm_accumulate(accumulation: (Params, i64), p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}], next: i64) -> (Params, i64):\n    let (value, gradient) = value_and_grad(loss, p, ids, labels)\n    let result = grad_accum_add(accumulation, gradient, count_valid(labels, -1))\n    emit_metric(\"microbatch_loss_before_update\", item(value), next)\n    return result\n\nfn lm_update(state: ResidentLmState, ids: Tensor[i64, {a}, {t}], labels: Tensor[i64, {a}, {t}], lr: f32, next: i64, epoch: i64, cursor: i64) -> ResidentLmState:\n    assert(next == state[3] + 1)\n    let p = state[1]\n    var accumulation = grad_accum_init(p)\n",
         p.source,
         p.config.seed,
         template(p),
@@ -1230,13 +1510,14 @@ fn resident_source(p: &Project) -> Result<String> {
         p.config.seed
     );
     for i in 0..a {
-        source.push_str(&format!("    let ids{i} = narrow(ids, 0, {i}, 1)\n    let labels{i} = narrow(labels, 0, {i}, 1)\n    let (loss{i}, gradient{i}) = value_and_grad(loss, p, ids{i}, labels{i})\n    accumulation = grad_accum_add(accumulation, gradient{i}, count_valid(labels{i}, -1))\n    emit_metric(\"microbatch_loss_before_update\", item(loss{i}), next)\n"));
+        source.push_str(&format!("    accumulation = lm_accumulate(accumulation, p, narrow(ids, 0, {i}, 1), narrow(labels, 0, {i}, 1), next)\n"));
     }
     source.push_str("    let gradients = clip_grad_norm(grad_accum_mean(accumulation), 1.0)\n    let (updated, optimizer) = adamw(p, gradients, state[2], lr, 0.9, 0.999, 0.00000001, 0.01)\n    assert(optimizer[2] == next)\n    assert_finite(updated)\n    return (state[0], updated, optimizer, next, epoch, state[5], cursor)\n");
     if p.source == model_source(&p.config) {
         source.push_str(&inference::generated_source(&p.config));
     }
     source.push_str(&format!("\nfn lm_export_weights(p: Params, path: str) -> unit:\n    save_checkpoint(path, p)\n\nfn lm_from_weights(p: Params) -> ResidentLmState:\n    return ({}, p, adamw_init(p), 0, 0, {}, 0)\n",serde_json::to_string(&p.identity).unwrap(),p.config.seed));
+    source.push_str(&validation_source(p));
     Ok(source)
 }
 
@@ -1246,9 +1527,13 @@ fn prepare_resident(
     scratch: &Scratch,
 ) -> Result<PreparedProgram> {
     let loaded = scratch.load(&resident_source(p)?)?;
-    session
+    let program = session
         .prepare(&loaded.source, &loaded.program)
-        .map_err(|d| d.render())
+        .map_err(|d| d.render())?;
+    Ok(PreparedProgram {
+        program,
+        options: p.config.execution_options(),
+    })
 }
 
 fn call_resident(
@@ -1257,6 +1542,21 @@ fn call_resident(
     name: &str,
     args: &[ResidentInput<'_>],
 ) -> Result<ResidentValue> {
+    if session.portable_stats().is_some()
+        && let [ResidentInput::Str(path)] = args
+    {
+        let accept = match name {
+            "lm_restore" => Some("lm_accept_restore"),
+            "lm_weights" => Some("lm_accept_weights"),
+            "lm_initial" => Some("lm_initial_from_base"),
+            _ => None,
+        };
+        if let Some(function) = accept {
+            return session
+                .load_checkpoint_prepared(&prepared.program, function, path, prepared.options)
+                .map_err(|d| d.render());
+        }
+    }
     let mut observer = |event: &neura_runtime::RuntimeEvent| {
         let value = match event {
             neura_runtime::RuntimeEvent::Metric { name, value, step } => {
@@ -1270,10 +1570,10 @@ fn call_resident(
     };
     session
         .call_prepared(
-            prepared,
+            &prepared.program,
             name,
             args,
-            execution_options(),
+            prepared.options,
             Some(&mut observer),
         )
         .map_err(|d| d.render())
@@ -1327,9 +1627,7 @@ fn train(command: &str, o: &Options) -> Result<Value> {
             .map(|r| device_string(&r.device))
             .unwrap_or_else(|| "cpu".into())
     });
-    let session =
-        ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
-            .map_err(|d| d.message.clone())?;
+    let session = configured_session(&p.config, &requested)?;
     require_precision(&p.config, &session)?;
     let prepared = prepare_resident(&p, &session, &scratch)?;
     let (prior, skipped) = if previous.is_some() {
@@ -1380,7 +1678,7 @@ fn train(command: &str, o: &Options) -> Result<Value> {
             }),
     };
     validate_checkpoint_policy(run.checkpoint_every, run.keep_last)?;
-    snapshot(&o.paths[0], &o.paths[1], &run)?;
+    snapshot(&o.paths[0], &o.paths[1], &run, &p.config)?;
     p.corpus.copy_cache_to(&o.paths[1].join("documents.jsonl"));
     let snapshot_project = project(&o.paths[1])?;
     if snapshot_project.identity != p.identity {
@@ -1390,7 +1688,11 @@ fn train(command: &str, o: &Options) -> Result<Value> {
     let p = snapshot_project;
     let mut state;
     let mut generation = if let Some(g) = prior {
-        copy_tree(&gen_dir(&o.paths[0], g.step), &gen_dir(&o.paths[1], g.step))?;
+        copy_tree(
+            &gen_dir(&o.paths[0], g.step),
+            &gen_dir(&o.paths[1], g.step),
+            &p.config,
+        )?;
         validate_generation(&p, &o.paths[1], &g, &session, &scratch, false)?;
         let checkpoint = native_path(&gen_dir(&o.paths[1], g.step).join("checkpoint.nckpt"))?;
         state = call_resident(
@@ -1433,7 +1735,13 @@ fn train(command: &str, o: &Options) -> Result<Value> {
     let mut pruned = Vec::new();
     let mut checkpoints_written = u64::from(previous.is_none());
     let mut data = windows(&p, "train")?;
-    let mut order = permutation(data.len(), generation.seed, generation.epoch);
+    let mut order = sampling::WindowOrder::new(
+        data.len(),
+        generation.seed,
+        generation.epoch,
+        p.config.shuffle,
+    )?;
+    debug_assert_eq!(order.len(), data.len());
     let mut last_checkpoint_step = generation.step;
     while generation.step < target {
         let next = generation.step + 1;
@@ -1447,7 +1755,7 @@ fn train(command: &str, o: &Options) -> Result<Value> {
             values: Vec::new(),
         };
         for _ in 0..p.config.accumulate {
-            let window = data.get(order[cursor])?;
+            let window = data.get(order.get(cursor)?)?;
             ids.values.extend(window.ids);
             labels.values.extend(window.labels);
             tokens += window.valid;
@@ -1455,7 +1763,12 @@ fn train(command: &str, o: &Options) -> Result<Value> {
             if cursor == data.len() {
                 cursor = 0;
                 epoch += 1;
-                order = permutation(data.len(), generation.seed, epoch);
+                order = sampling::WindowOrder::new(
+                    data.len(),
+                    generation.seed,
+                    epoch,
+                    p.config.shuffle,
+                )?;
             }
         }
         let lr = p.config.lr(next);
@@ -1497,7 +1810,12 @@ fn train(command: &str, o: &Options) -> Result<Value> {
             if let Some(keep) = run.keep_last {
                 while retained.len() > keep {
                     let step = retained[0];
-                    retention::remove_owned_generation(&o.paths[1], &p.identity, step)?;
+                    retention::remove_owned_generation(
+                        &o.paths[1],
+                        &p.identity,
+                        step,
+                        resources::checkpoint_file_cap(&p.config),
+                    )?;
                     pruned.push(step);
                     retained.remove(0);
                 }
@@ -1584,7 +1902,10 @@ impl<'a> InferenceEngine<'a> {
                 weights
             };
             Ok(Self::Generated(inference::Predictor::new(
-                session, program, weights, &p.config,
+                session,
+                program.program,
+                weights,
+                &p.config,
             )))
         } else {
             Ok(Self::Edited {
@@ -1631,7 +1952,7 @@ impl<'a> InferenceEngine<'a> {
                     return Err("Edited model returned invalid logit shape".into());
                 }
                 let output = session
-                    .export_f32(&value, execution_options())
+                    .export_f32(&value, program.options)
                     .map_err(|d| d.render())?;
                 stats.uncached_calls += 1;
                 stats.exported_logit_elements += output.values.len() as u64;
@@ -1676,9 +1997,7 @@ fn evaluation_context(
     let requested = requested_device
         .map(str::to_owned)
         .unwrap_or_else(|| device_string(&r.device));
-    let session =
-        ExecutionSession::new(DeviceRequest::parse(&requested).map_err(|d| d.message.clone())?)
-            .map_err(|d| d.message.clone())?;
+    let session = configured_session(&p.config, &requested)?;
     require_precision(&p.config, &session)?;
     let scratch = Scratch::new()?;
     let (g, _) = latest(&p, path, &session, &scratch, false, true)?;
@@ -1687,10 +2006,23 @@ fn evaluation_context(
 fn evaluate(o: &Options) -> Result<Value> {
     let (p, r, session, scratch, g) = evaluation_context(&o.paths[0], o.device.as_deref())?;
     let mut engine = InferenceEngine::load(&p, &o.paths[0], &g, &session, &scratch)?;
-    let largest_tensor =
-        p.config.context * p.config.vocab_size.max(p.config.heads * p.config.context);
+    let attention_width = if matches!(
+        session.info().selected.as_str(),
+        "portable-cpu" | "wgpu-resident"
+    ) {
+        0
+    } else {
+        p.config.heads * p.config.context
+    };
+    let largest_tensor = p.config.context
+        * p.config
+            .vocab_size
+            .max(p.config.width)
+            .max(architecture::feedforward_width(&p.config))
+            .max(attention_width);
     let batch_size = if engine.optimized() {
-        o.batch_size.min(4_194_304 / largest_tensor)
+        o.batch_size
+            .min(p.config.resources.max_tensor_elements / largest_tensor)
     } else {
         1
     };

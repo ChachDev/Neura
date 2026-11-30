@@ -51,7 +51,7 @@ pub struct BackendAvailability {
 
 /// Build capabilities only. Availability on the machine is determined by
 /// strict session initialization, not inferred from a compiled feature.
-pub fn available_backends() -> [BackendAvailability; 3] {
+pub fn available_backends() -> [BackendAvailability; 5] {
     [
         BackendAvailability {
             selector: "cpu",
@@ -67,6 +67,16 @@ pub fn available_backends() -> [BackendAvailability; 3] {
             selector: "wgpu-hybrid:N",
             compiled: cfg!(feature = "wgpu"),
             execution: "WGPU matrix products and derivatives; CPU tensors, other operations, and optimizer",
+        },
+        BackendAvailability {
+            selector: "portable-cpu",
+            compiled: true,
+            execution: "CPU reference for the portable-f32 contract; no GPU probing",
+        },
+        BackendAvailability {
+            selector: "wgpu-resident:N",
+            compiled: cfg!(feature = "wgpu"),
+            execution: "Resident WGPU tensors, forward/backward and optimizer; portable-f32 contract",
         },
     ]
 }
