@@ -26,6 +26,7 @@
 [Данные, настройки и восстановление](docs/lm-workflow.md) ·
 [BPE, состояние в памяти и кеш](docs/lm-scaling.md) ·
 [Большие словари, корпуса и компактный GQA](docs/lm-scalability.md) ·
+[Обучение без полной матрицы логитов](docs/lm-chunked-loss.md) ·
 [RoPE и контекст](docs/lm-context.md) ·
 [LoRA и объединение весов](docs/lm-adapters.md) ·
 [Дисковый кеш токенов](docs/lm-data-cache.md) ·

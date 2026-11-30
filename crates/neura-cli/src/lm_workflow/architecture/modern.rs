@@ -37,10 +37,16 @@ pub(crate) fn model_source(c: &Config) -> String {
             1 + 7 * c.blocks
         ));
     }
+    if c.loss_chunk_size != 0 {
+        s.push_str(&format!(")\n\nfn encode_hidden(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {w}]:\n"));
+        s.push_str(&body(c, "1", &t.to_string(), false, false, true));
+        s.push_str(&super::chunked_projection_source(c, &head(c), None));
+        return s;
+    }
     s.push_str(&format!(
         ")\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n"
     ));
-    s.push_str(&body(c, "1", &t.to_string(), false, false));
+    s.push_str(&body(c, "1", &t.to_string(), false, false, false));
     s.push_str(&format!("\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return cross_entropy(forward(p, ids), labels, -1)\n"));
     s
 }
@@ -54,13 +60,13 @@ pub(crate) fn inference_source(c: &Config) -> String {
     }
     s.push_str(")\n\n");
     s.push_str(&format!("fn infer_batch[B,T](p: Params, ids: Tensor[i64, B, T]) -> Tensor[f32, B, T, {v}]:\n    let tokens = dim(ids, 1)\n    assert(dim(ids, 0) > 0)\n    assert(tokens > 0)\n    assert(tokens <= {t})\n"));
-    s.push_str(&body(c, "dim(ids, 0)", "tokens", false, false));
+    s.push_str(&body(c, "dim(ids, 0)", "tokens", false, false, false));
     s.push_str(&format!("\nfn infer_last[T](p: Params, ids: Tensor[i64, 1, T]) -> Tensor[f32, 1, 1, {v}]:\n    let tokens = dim(ids, 1)\n    assert(tokens > 0)\n    assert(tokens <= {t})\n"));
-    s.push_str(&body(c, "1", "tokens", false, true));
+    s.push_str(&body(c, "1", "tokens", false, true, false));
     s.push_str(&format!("\nfn infer_prefill[T](p: Params, ids: Tensor[i64, 1, T]) -> (InferenceCache, Tensor[f32, 1, 1, {v}]):\n    let tokens = dim(ids, 1)\n    assert(tokens > 0)\n    assert(tokens <= {t})\n"));
-    s.push_str(&body(c, "1", "tokens", true, true));
+    s.push_str(&body(c, "1", "tokens", true, true, false));
     s.push_str(&format!("\nfn infer_step(p: Params, cache: InferenceCache, ids: Tensor[i64, 1, 1], position: i64) -> (InferenceCache, Tensor[f32, 1, 1, {v}]):\n    assert(position > 0)\n    assert(position < {t})\n"));
-    s.push_str(&body(c, "1", "1", true, false));
+    s.push_str(&body(c, "1", "1", true, false, false));
     s
 }
 
@@ -96,7 +102,14 @@ fn cache_value(c: &Config) -> String {
     s
 }
 
-fn body(c: &Config, batch: &str, tokens: &str, cache: bool, last: bool) -> String {
+fn body(
+    c: &Config,
+    batch: &str,
+    tokens: &str,
+    cache: bool,
+    last: bool,
+    hidden_only: bool,
+) -> String {
     let step = cache && !last;
     let (w, h, k, d) = (c.width, c.heads, kv_heads(c), c.width / c.heads);
     let offset = if step { "position" } else { "0" };
@@ -161,14 +174,11 @@ fn body(c: &Config, batch: &str, tokens: &str, cache: bool, last: bool) -> Strin
     } else {
         format!("h{}", c.blocks)
     };
-    let head = if c.tie_embeddings {
-        format!(
-            "transpose(narrow(p.token_embedding, 0, 0, {}))",
-            c.vocab_size
-        )
-    } else {
-        "p.head".into()
-    };
+    if hidden_only {
+        s.push_str(&format!("    return rms_norm({hidden}) * p.final_norm\n"));
+        return s;
+    }
+    let head = head(c);
     s.push_str(&format!(
         "    let normalized = rms_norm({hidden}) * p.final_norm\n    let logits = {}\n",
         matmul(c, "normalized", &head)
@@ -179,4 +189,15 @@ fn body(c: &Config, batch: &str, tokens: &str, cache: bool, last: bool) -> Strin
         s.push_str("    return logits\n");
     }
     s
+}
+
+fn head(c: &Config) -> String {
+    if c.tie_embeddings {
+        format!(
+            "transpose(narrow(p.token_embedding, 0, 0, {}))",
+            c.vocab_size
+        )
+    } else {
+        "p.head".into()
+    }
 }

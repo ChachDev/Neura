@@ -1328,6 +1328,7 @@ impl<'a, 'out> Interpreter<'a, 'out> {
             "emit_metric" | "assert_finite" => self.observation_builtin(name, &args, span),
             "tensor_i64"
             | "embedding"
+            | "linear_cross_entropy"
             | "layer_norm"
             | "rms_norm"
             | "silu"

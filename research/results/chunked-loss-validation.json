@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "validation_date": "2026-11-30",
+  "timezone": "Asia/Qyzylorda",
+  "status": "software_validation_passed_hardware_pending",
+  "base_commit": "dea5378e8dcdde9abb0f52c150735516fa0e3bee",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "agent_committed_staged_or_pushed": false,
+  "changed_files_except_this_report": 31,
+  "changed_file_contents_sha256": "b88aab64f71ea4a0fd6cfd15480f937b62189941552901171624d51e97c8f58d",
+  "scope": "CPU software execution, WGPU build and Naga shader validation; no adapter enumeration or GPU execution",
+  "hardware": {
+    "status": "not_run_at_user_request",
+    "gpu_sessions_initialized": 0,
+    "ignored_gpu_tests_executed": 0,
+    "new_qualification_tests": 3,
+    "new_qualification_tests_status": "compiled_only"
+  },
+  "checks": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 3.55,
+      "log": "target/chunked-final-1796057892158798400/format.log"
+    },
+    {
+      "name": "clippy-default",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 35.5,
+      "log": "target/chunked-final-1796057892158798400/clippy-default.log"
+    },
+    {
+      "name": "clippy-wgpu",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 67.91,
+      "log": "target/chunked-final-1796057892158798400/clippy-wgpu.log"
+    },
+    {
+      "name": "wgpu-host",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--lib",
+        "--test",
+        "grouped_attention",
+        "--test",
+        "portable_graph",
+        "--test",
+        "portable_sessions",
+        "--test",
+        "modern_ops",
+        "--test",
+        "portable_math",
+        "--test",
+        "backend_capabilities",
+        "--test",
+        "linear_cross_entropy",
+        "--test",
+        "linear_loss_language"
+      ],
+      "exit_code": 0,
+      "seconds": 77.25,
+      "log": "target/chunked-final-1796057892158798400/wgpu-host.log",
+      "test_results": {
+        "passed": 146,
+        "failed": 0,
+        "ignored": 1
+      },
+      "suites": 9
+    },
+    {
+      "name": "workspace",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-default-features",
+        "--no-fail-fast",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "seconds": 679.66,
+      "log": "target/chunked-final-1796057892158798400/workspace.log",
+      "test_results": {
+        "passed": 666,
+        "failed": 0,
+        "ignored": 0
+      },
+      "suites": 66
+    },
+    {
+      "name": "hardware-tests-compile-only",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "neura-runtime",
+        "--features",
+        "wgpu",
+        "--offline",
+        "--locked",
+        "--test",
+        "wgpu_resident",
+        "--test",
+        "linear_cross_entropy_wgpu",
+        "--no-run"
+      ],
+      "exit_code": 0,
+      "seconds": 24.06,
+      "log": "target/chunked-final-1796057892158798400/hardware-tests-compile-only.log"
+    },
+    {
+      "name": "build-cli",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "neura-cli",
+        "--no-default-features",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "seconds": 1.36,
+      "log": "target/chunked-final-1796057892158798400/build-cli.log"
+    },
+    {
+      "name": "resident-acceptance",
+      "command": [
+        "python",
+        "scripts/verify_resident_llm.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--output",
+        "target\\chunked-final-1796057892158798400\\resident.json",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "seconds": 22.85,
+      "log": "target/chunked-final-1796057892158798400/resident-acceptance.log"
+    },
+    {
+      "name": "chunked-acceptance",
+      "command": [
+        "python",
+        "scripts/verify_resident_llm.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--native-gqa",
+        "--stateless-shuffle",
+        "--loss-chunk-size",
+        "7",
+        "--output",
+        "target\\chunked-final-1796057892158798400\\chunked.json",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "seconds": 25.15,
+      "log": "target/chunked-final-1796057892158798400/chunked-acceptance.log"
+    },
+    {
+      "name": "legacy-acceptance",
+      "command": [
+        "python",
+        "scripts/verify_lm_extensions.py",
+        "--binary",
+        "target/debug/neura.exe",
+        "--device",
+        "cpu",
+        "--output",
+        "target\\chunked-final-1796057892158798400\\legacy.json",
+        "--timeout",
+        "180"
+      ],
+      "exit_code": 0,
+      "seconds": 60.45,
+      "log": "target/chunked-final-1796057892158798400/legacy-acceptance.log"
+    }
+  ],
+  "workflow_acceptance": {
+    "resident": {
+      "status": "passed",
+      "command_count": 34,
+      "binary_sha256": "7e6996fa46e6a702605b8628257a639da56e2548a5958f0aefc35efb348d110e",
+      "requested_device": "portable-cpu",
+      "hardware_tested": false,
+      "native_gqa": false,
+      "stateless_shuffle": false,
+      "loss_chunk_size": 0,
+      "report": "target/chunked-final-1796057892158798400/resident.json"
+    },
+    "chunked": {
+      "status": "passed",
+      "command_count": 34,
+      "binary_sha256": "7e6996fa46e6a702605b8628257a639da56e2548a5958f0aefc35efb348d110e",
+      "requested_device": "portable-cpu",
+      "hardware_tested": false,
+      "native_gqa": true,
+      "stateless_shuffle": true,
+      "loss_chunk_size": 7,
+      "report": "target/chunked-final-1796057892158798400/chunked.json"
+    },
+    "legacy": {
+      "status": "passed",
+      "command_count": 86,
+      "binary_sha256": "7e6996fa46e6a702605b8628257a639da56e2548a5958f0aefc35efb348d110e",
+      "requested_device": "cpu",
+      "report": "target/chunked-final-1796057892158798400/legacy.json"
+    }
+  },
+  "implementation": {
+    "builtin": "linear_cross_entropy(hidden, weight, bias, labels, chunk_size, ignore_index)",
+    "portable": "Fused F32 linear projection and stable mean CE; reusable vocabulary tile and per-row statistics, recomputed for H/W/B gradients; CPU reference and WGPU kernels",
+    "candle": "Bounded dense compatibility implementation, including explicit preflight and runtime allocation/compute checks",
+    "architectures": [
+      "learned_absolute",
+      "rope",
+      "modern"
+    ],
+    "configuration": "loss_chunk_size defaults to zero and is omitted from old JSON; enabled range 1..65536; F32 only",
+    "generation": "Opt-in legacy/RoPE prefill and last-token paths project the final hidden position before the head, preserving full decoder context and cache; Modern already does this"
+  },
+  "coverage": {
+    "math": "Independent f64 dense oracle and finite differences of every H/W/B gradient; uneven chunks, chunk1, chunk larger than vocabulary, exact i64 ignore IDs, empty/all-ignored rows and shared embedding/output leaf",
+    "numerics": "Reject nonfinite inputs, projections and gradients even on ignored rows; retain log-normalizer with huge common offsets; finite mean near3e38 succeeds even when unscaled max-target overflows; truly nonfinite output rejected",
+    "budgets": "Per-tensor/cumulative-element/compute and scoped live-byte limits, backward recomputation accounting, release after failed allocation, dense compatibility rejection before allocation",
+    "language": "Static arity/type/shape/chunk checks; both interpreters compare fused and dense loss and all gradients; empty/ignored gradients remain connected",
+    "workflow": "All architectures on CPU/portable CPU, tied embeddings, exact resume across epoch boundary, pinned config, CPU migration, LoRA resume/merge, and explicit dense-evaluation rejection",
+    "generation": "12-token prompt plus8 generated tokens crossing context16, cache on/off and rebuilds; chunked cap2048 matches independent dense cap8192 on both legacy architectures",
+    "compatibility": "SHA256 of previous default generated model source and config for all three architectures; legacy acceptance retained"
+  },
+  "measured_cpu_fixture": {
+    "rows": 64,
+    "hidden_width": 4,
+    "vocabulary": 256,
+    "chunk": 8,
+    "max_tensor_elements": 2048,
+    "accounted_tensor_peak_below_bytes": 20000,
+    "dense_logits_bytes_alone": 65536,
+    "result": "Fused forward and all three gradients succeed; dense projection and oversized chunk are refused",
+    "note": "Small CPU accounting fixture, not process RAM, a large-model benchmark or measured GPU memory"
+  },
+  "workspace_formula": "4*R*(min(chunk_size,V)+4) bytes, plus output, input tensors, gradients and bounded device control buffers",
+  "remaining": [
+    "GPU driver compatibility, numerical parity, real VRAM fit and throughput require hardware qualification",
+    "Weights, gradients and AdamW remain F32; native FP16/BF16 mixed precision is not implemented",
+    "Block activation recomputation and multi-device/distributed model/optimizer sharding are not implemented",
+    "Batched evaluation still materializes dense logits and checks its separate budget",
+    "Backward reprojects chunks; smaller chunks do not guarantee higher throughput",
+    "Model weights and their gradients still require full storage; this is not parameter paging",
+    "Small contract fixtures do not establish trained-model quality or production readiness"
+  ],
+  "count_note": "Feature-specific and targeted tests overlap with the full workspace suite; counts must not be summed as unique tests."
+}

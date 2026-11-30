@@ -15,6 +15,7 @@ use std::{
 };
 const SHADER: &str = include_str!("shaders/resident.wgsl");
 const VALIDATE_SHADER: &str = include_str!("shaders/validate_ids.wgsl");
+const LINEAR_VALIDATE_SHADER: &str = include_str!("shaders/linear_ce_validate.wgsl");
 const CHUNK_BYTES: usize = 4 * 1024 * 1024;
 const ENTRIES: &[&str] = &[
     "elementwise",
@@ -33,6 +34,13 @@ const ENTRIES: &[&str] = &[
     "embedding_backward",
     "reduce_axis",
     "reduce_blocks",
+    "linear_ce_project",
+    "linear_ce_rows",
+    "linear_ce_summary",
+    "linear_ce_dlogits",
+    "linear_ce_grad_hidden",
+    "linear_ce_grad_weight",
+    "linear_ce_grad_bias",
 ];
 
 #[derive(Debug)]
@@ -328,6 +336,21 @@ impl WgpuBackend {
                 }),
             );
         }
+        let finite_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("Neura linear CE finite checks"),
+            source: wgpu::ShaderSource::Wgsl(LINEAR_VALIDATE_SHADER.into()),
+        });
+        pipelines.insert(
+            "linear_ce_validate",
+            device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                label: Some("linear_ce_validate"),
+                layout: Some(&pipeline_layout),
+                module: &finite_module,
+                entry_point: Some("linear_ce_validate"),
+                compilation_options: Default::default(),
+                cache: None,
+            }),
+        );
         let validation_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("Neura integer bounds layout"),
             entries: &[
@@ -737,6 +760,24 @@ impl WgpuBackend {
             _ => {}
         }
         let out = self.tensor(output)?;
+        match kernel {
+            Kernel::LinearCrossEntropy {
+                chunk_size,
+                ignore_index,
+            } => {
+                self.linear_cross_entropy(inputs, &out, *chunk_size, *ignore_index, None)?;
+                return Ok(out);
+            }
+            Kernel::LinearCrossEntropyBackward {
+                chunk_size,
+                ignore_index,
+                input,
+            } => {
+                self.linear_cross_entropy(inputs, &out, *chunk_size, *ignore_index, Some(*input))?;
+                return Ok(out);
+            }
+            _ => {}
+        }
         let count = output.elements()?;
         if count == 0 {
             return Ok(out);
@@ -949,7 +990,9 @@ impl WgpuBackend {
                 entry = "attention";
                 groups = q[0] * q[1] * q[2];
             }
-            Kernel::Concat { .. } => unreachable!(),
+            Kernel::Concat { .. }
+            | Kernel::LinearCrossEntropy { .. }
+            | Kernel::LinearCrossEntropyBackward { .. } => unreachable!(),
         }
         self.dispatch(entry, inputs, &out, p, groups)?;
         Ok(out)
@@ -994,6 +1037,241 @@ impl WgpuBackend {
                 mode = 4;
             }
         }
+    }
+
+    /// Constant-memory finite scan. Only a four-byte diagnostic status is read
+    /// by the host; operands, projections and derivatives remain on the device.
+    fn linear_ce_validate_finite(
+        &self,
+        inputs: &[RawTensor],
+        output_only: bool,
+        backward: bool,
+    ) -> Result<()> {
+        let count = if output_only {
+            inputs[0].spec.elements()?
+        } else {
+            inputs[..3]
+                .iter()
+                .map(|t| t.spec.elements())
+                .collect::<Result<Vec<_>>>()?
+                .into_iter()
+                .max()
+                .unwrap_or(0)
+                .max(usize::from(backward))
+        };
+        if count == 0 {
+            return Ok(());
+        }
+        let flag = self.tensor(&TensorSpec {
+            shape: vec![],
+            dtype: DType::F32,
+        })?;
+        let mut p = Parameters::new(inputs, &flag.spec)?;
+        p.0[1] = u32_checked(count)?;
+        p.0[4] = u32::from(output_only);
+        p.0[5] = u32::from(backward);
+        self.dispatch("linear_ce_validate", inputs, &flag, p, count.div_ceil(64))?;
+        let bytes = self.read_bytes(self.storage(&flag)?, 0, 4)?;
+        let flags = u32::from_le_bytes(
+            bytes
+                .try_into()
+                .map_err(|_| "Invalid linear CE status size")?,
+        );
+        if flags != 0 {
+            let message = if output_only {
+                "gradient"
+            } else if flags & 1 != 0 {
+                "hidden input"
+            } else if flags & 2 != 0 {
+                "projection weight"
+            } else if flags & 4 != 0 {
+                "projection bias"
+            } else {
+                "upstream gradient"
+            };
+            return Err(format!(
+                "Linear cross entropy {message} contains nonfinite values"
+            ));
+        }
+        Ok(())
+    }
+
+    /// Fixed workspace beyond the public output: logits [R,C], online row
+    /// statistics [R,4], 12-byte summary and bounded uniforms/upload staging.
+    /// Projection is tiled once per chunk/pass. Gradients use matrix products,
+    /// not a repeated feature dot inside each individual derivative element.
+    fn linear_cross_entropy(
+        &self,
+        inputs: &[RawTensor],
+        out: &RawTensor,
+        chunk_size: usize,
+        ignore_index: i64,
+        backward: Option<usize>,
+    ) -> Result<()> {
+        let (rows, features, vocabulary) = linear_cross_entropy_shape(
+            &inputs[0].spec.shape,
+            &inputs[1].spec.shape,
+            &inputs[2].spec.shape,
+            &inputs[3].spec.shape,
+            chunk_size,
+        )?;
+        self.linear_ce_validate_finite(inputs, false, backward.is_some())?;
+        self.validate_ids(&inputs[3], vocabulary, Some(ignore_index))?;
+        // WGPU buffers are zero-initialized. Empty batches still validate all
+        // model inputs and scalar G before returning scalar/gradient zeros.
+        if rows == 0 {
+            return Ok(());
+        }
+        let capacity = chunk_size.min(vocabulary);
+        let logits = self.tensor(&TensorSpec {
+            shape: vec![rows, capacity],
+            dtype: DType::F32,
+        })?;
+        let stats = self.tensor(&TensorSpec {
+            shape: vec![rows, 4],
+            dtype: DType::F32,
+        })?;
+        let summary = self.tensor(&TensorSpec {
+            shape: vec![3],
+            dtype: DType::F32,
+        })?;
+        let sentinel = words_i64(ignore_index);
+        let parameters = |operands: &[RawTensor],
+                          destination: &TensorSpec,
+                          start: usize,
+                          length: usize|
+         -> Result<Parameters> {
+            let mut p = Parameters::new(operands, destination)?;
+            p.0[4] = u32_checked(rows)?;
+            p.0[5] = u32_checked(features)?;
+            p.0[6] = u32_checked(vocabulary)?;
+            p.0[7] = u32_checked(capacity)?;
+            p.0[8] = u32_checked(start)?;
+            p.0[9] = u32_checked(length)?;
+            p.0[10] = sentinel[0];
+            p.0[11] = sentinel[1];
+            Ok(p)
+        };
+        let tiles = |a: usize, b: usize| {
+            a.div_ceil(16)
+                .checked_mul(b.div_ceil(16))
+                .ok_or_else(|| "Linear CE dispatch size overflow".to_owned())
+        };
+        let row_inputs = [logits.clone(), inputs[3].clone()];
+        for start in (0..vocabulary).step_by(capacity) {
+            let length = capacity.min(vocabulary - start);
+            self.dispatch(
+                "linear_ce_project",
+                &inputs[..3],
+                &logits,
+                parameters(&inputs[..3], &logits.spec, start, length)?,
+                tiles(rows, length)?,
+            )?;
+            self.dispatch(
+                "linear_ce_rows",
+                &row_inputs,
+                &stats,
+                parameters(&row_inputs, &stats.spec, start, length)?,
+                rows,
+            )?;
+        }
+        let summary_inputs = [stats.clone(), inputs[3].clone()];
+        self.dispatch(
+            "linear_ce_summary",
+            &summary_inputs,
+            &summary,
+            parameters(&summary_inputs, &summary.spec, 0, capacity)?,
+            1,
+        )?;
+        let bytes = self.read_bytes(self.storage(&summary)?, 8, 4)?;
+        let flags = u32::from_le_bytes(
+            bytes
+                .try_into()
+                .map_err(|_| "Invalid linear CE projection status size")?,
+        );
+        if flags & 1 != 0 {
+            return Err("Linear cross entropy projection contains nonfinite values".into());
+        }
+        let Some(which) = backward else {
+            if flags & 2 != 0 {
+                return Err("Linear cross entropy loss is nonfinite".into());
+            }
+            let mut encoder = self
+                .device
+                .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                    label: Some("Neura resident linear CE scalar"),
+                });
+            encoder.copy_buffer_to_buffer(
+                &self.storage(&summary)?.buffer,
+                0,
+                &self.storage(out)?.buffer,
+                0,
+                4,
+            );
+            return self.submit(encoder);
+        };
+        let derivative_inputs = [
+            stats.clone(),
+            inputs[3].clone(),
+            summary.clone(),
+            inputs[4].clone(),
+        ];
+        for start in (0..vocabulary).step_by(capacity) {
+            let length = capacity.min(vocabulary - start);
+            self.dispatch(
+                "linear_ce_project",
+                &inputs[..3],
+                &logits,
+                parameters(&inputs[..3], &logits.spec, start, length)?,
+                tiles(rows, length)?,
+            )?;
+            self.dispatch(
+                "linear_ce_dlogits",
+                &derivative_inputs,
+                &logits,
+                parameters(&derivative_inputs, &logits.spec, start, length)?,
+                logits.spec.elements()?.div_ceil(64),
+            )?;
+            match which {
+                0 => {
+                    let operands = [logits.clone(), inputs[1].clone()];
+                    self.dispatch(
+                        "linear_ce_grad_hidden",
+                        &operands,
+                        out,
+                        parameters(&operands, &out.spec, start, length)?,
+                        tiles(rows, features)?,
+                    )?;
+                }
+                1 => {
+                    let operands = [inputs[0].clone(), logits.clone()];
+                    self.dispatch(
+                        "linear_ce_grad_weight",
+                        &operands,
+                        out,
+                        parameters(&operands, &out.spec, start, length)?,
+                        tiles(features, length)?,
+                    )?;
+                }
+                2 => self.dispatch(
+                    "linear_ce_grad_bias",
+                    std::slice::from_ref(&logits),
+                    out,
+                    parameters(std::slice::from_ref(&logits), &out.spec, start, length)?,
+                    length,
+                )?,
+                _ => return Err("Invalid linear CE gradient operand".into()),
+            }
+        }
+        // Release the chunk workspace before the final status scan so it does
+        // not artificially raise peak live memory for explicit validation.
+        drop(derivative_inputs);
+        drop(summary_inputs);
+        drop(row_inputs);
+        drop(logits);
+        drop(stats);
+        drop(summary);
+        self.linear_ce_validate_finite(std::slice::from_ref(out), true, false)
     }
 
     fn cross_entropy(
@@ -1211,7 +1489,11 @@ mod tests {
     use super::*;
     #[test]
     fn all_resident_shaders_validate_without_any_adapter() {
-        for (name, source) in [("resident", SHADER), ("integer bounds", VALIDATE_SHADER)] {
+        for (name, source) in [
+            ("resident", SHADER),
+            ("integer bounds", VALIDATE_SHADER),
+            ("linear CE finite checks", LINEAR_VALIDATE_SHADER),
+        ] {
             let module = wgpu::naga::front::wgsl::parse_str(source)
                 .unwrap_or_else(|e| panic!("{name}: {}", e.emit_to_string(source)));
             wgpu::naga::valid::Validator::new(

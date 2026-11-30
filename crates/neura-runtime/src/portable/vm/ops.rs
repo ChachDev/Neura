@@ -24,6 +24,7 @@ pub(super) fn supported(name: &str) -> bool {
             | "f32"
             | "embedding"
             | "cross_entropy"
+            | "linear_cross_entropy"
             | "layer_norm"
             | "rms_norm"
             | "causal_attention"
@@ -295,6 +296,19 @@ impl Vm<'_, '_, '_> {
             "embedding" => {
                 arity(args, 2)?;
                 args[0].tensor()?.embedding(args[1].tensor()?)?
+            }
+            "linear_cross_entropy" => {
+                arity(args, 6)?;
+                let hidden = args[0].tensor()?;
+                let loss = hidden.linear_cross_entropy(
+                    args[1].tensor()?,
+                    args[2].tensor()?,
+                    args[3].tensor()?,
+                    natural(&args[4])?,
+                    args[5].int()?,
+                )?;
+                ensure_finite(&loss)?;
+                loss
             }
             "cross_entropy" => {
                 if !(2..=3).contains(&args.len()) {

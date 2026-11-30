@@ -22,7 +22,7 @@ use std::{
 
 const HELP: &str = "Neura: a bounded resident Transformer workflow\n\n  neura lm new <new-project> [--corpus documents.jsonl] [--vocab 512] [--width 8] [--context 16] [--blocks 1] [--heads 1] [--accumulate 2] [--seed 42] [--lr 0.01] [--warmup 4] [--json]\n  neura lm plan <project> [--device cpu|cuda:N|wgpu-hybrid:N|portable-cpu|wgpu-resident:N] [--json]\n  neura lm train <project> <new-run> [--steps 20] [--device cpu|cuda:N|wgpu-hybrid:N|portable-cpu|wgpu-resident:N] [--checkpoint-every 1] [--keep-last K] [--json]\n  neura lm resume <run> <new-run> --steps N [--device DEVICE] [--checkpoint-every N] [--keep-last K] [--json]\n  neura lm recover <interrupted-run> <new-run> [--device DEVICE] [--checkpoint-every N] [--keep-last K] [--json]\n  neura lm evaluate <run> [--split validation|test] [--batch-size 4] [--device DEVICE] [--json]\n  neura lm generate <run> --prompt TEXT [--tokens 64] [--temperature 0.8] [--seed 42] [--cache on|off] [--device DEVICE] [--json]\n\nCorpus: UTF-8 JSONL, one {\"split\":\"train|validation|test\",\"text\":\"...\"} document per line.\nAll three splits must be nonempty. Duplicate documents and group_id leakage are rejected.\nCorpus is indexed from disk; the default 64 MiB cap can be raised with --corpus-profile scalable or --max-corpus-mib. --vocab 256..65536 trains byte BPE on the training split only.\nWithout --vocab, the byte tokenizer remains compatible with existing projects.\nTraining defaults to CPU; explicit devices never fall back. WGPU hybrid executes matrix products on GPU and keeps tensor storage, other operations and optimizer on CPU. Portable-cpu runs the portable engine on CPU; wgpu-resident keeps supported F32 tensor operations, gradients and optimizer on the selected GPU. Resume defaults to the saved device; --device explicitly migrates into a new run.\nSaved generations are immutable and checksum-verified; --checkpoint-every defaults to 1.\n--keep-last K is opt-in and retains at least two complete generations in the new run.\nRecover tries older complete generations if the newest is damaged.\nGenerated models support batched evaluation and a KV cache; edited models use their own forward.\nState remains resident between updates; inference loads weights once.\nThis is a bounded reference workflow; no distributed training or quality guarantee.\n";
 const FORMAT: &str = "neura-lm-v1.byte256.pad256.window-v1.splitmix64-v1";
-const EXTENDED_HELP: &str = "\nArchitecture/precision: lm new <project> --architecture rope --context 512 [--precision f32|bf16-rounded]\n  RoPE requires even width/heads. Default RoPE context up to 2048; explicit profiles allow longer contexts within storage and work budgets.\n  --architecture modern enables RMSNorm, SwiGLU and RoPE; add --kv-heads N --ffn-width N --tie-embeddings on|off. --native-gqa on keeps K/V compact inside portable attention.\n  --corpus-profile scalable selects 8 GiB, 1 million documents, 100 million windows and stateless shuffle.\n  Override --max-corpus-mib, --max-documents, --max-windows and --shuffle fisher-yates|stateless.\n  --resource-profile scalable sets larger explicit execution limits and an 8192 MiB memory budget.\n  Override --max-tensor-elements, --max-total-elements, --max-matmul-work, --max-steps or --memory-budget-mib.\n  Width 2..16384, blocks 1..128, heads 1..128, rotary context up to 65536; valid shapes, dense logits, checkpoint and declared memory limits still apply.\n  Scalable attention beyond the score-tensor limit requires portable-cpu or wgpu-resident:N. Device memory fit is not verified by lm plan.\n  Portable backends currently support F32 only. Candle supports bf16-rounded, which rounds projection operands and results while public tensors and optimizer storage stay f32; backward uses dtype-cast surrogate gradients.\n\n  neura lm adapt <base-run> <new-project> [--rank 4] [--alpha 8] [--corpus documents.jsonl] [--device DEVICE]\n  neura lm merge <adapter-run> <new-run> [--device DEVICE]\n  Adapt trains only Q/V low-rank matrices; the base remains frozen and checksum-pinned.\n  Merge exports standalone f32 weights with a fresh optimizer at step 0.\n";
+const EXTENDED_HELP: &str = "\nArchitecture/precision: lm new <project> --architecture rope --context 512 [--precision f32|bf16-rounded]\n  RoPE requires even width/heads. Default RoPE context up to 2048; explicit profiles allow longer contexts within storage and work budgets.\n  --architecture modern enables RMSNorm, SwiGLU and RoPE; add --kv-heads N --ffn-width N --tie-embeddings on|off. --native-gqa on keeps K/V compact inside portable attention.\n  --loss-chunk-size N (1..65536) uses vocabulary chunks for f32 training loss on portable backends; Candle uses a dense compatibility fallback. Evaluation still emits dense logits.\n  --corpus-profile scalable selects 8 GiB, 1 million documents, 100 million windows and stateless shuffle.\n  Override --max-corpus-mib, --max-documents, --max-windows and --shuffle fisher-yates|stateless.\n  --resource-profile scalable sets larger explicit execution limits and an 8192 MiB memory budget.\n  Override --max-tensor-elements, --max-total-elements, --max-matmul-work, --max-steps or --memory-budget-mib.\n  Width 2..16384, blocks 1..128, heads 1..128, rotary context up to 65536; valid shapes, dense evaluation logits, checkpoint and declared memory limits still apply.\n  Scalable attention beyond the score-tensor limit requires portable-cpu or wgpu-resident:N. Device memory fit is not verified by lm plan.\n  Portable backends currently support F32 only. Candle supports bf16-rounded, which rounds projection operands and results while public tensors and optimizer storage stay f32; backward uses dtype-cast surrogate gradients.\n\n  neura lm adapt <base-run> <new-project> [--rank 4] [--alpha 8] [--corpus documents.jsonl] [--device DEVICE]\n  neura lm merge <adapter-run> <new-run> [--device DEVICE]\n  Adapt trains only Q/V low-rank matrices; the base remains frozen and checksum-pinned.\n  Merge exports standalone f32 weights with a fresh optimizer at step 0.\n";
 const BPE_FORMAT: &str = "neura-lm-v2.byte-bpe.window-v1.splitmix64-v1";
 const MAX_SOURCE: usize = 1024 * 1024;
 const MAX_TOKENIZER_RECORD: usize = 16 * 1024 * 1024;
@@ -78,6 +78,8 @@ struct Config {
     tie_embeddings: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     native_gqa: bool,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    loss_chunk_size: usize,
     #[serde(default, skip_serializing_if = "data::CorpusLimits::is_default")]
     corpus_limits: data::CorpusLimits,
     #[serde(default, skip_serializing_if = "sampling::Shuffle::is_default")]
@@ -87,6 +89,9 @@ struct Config {
         skip_serializing_if = "resources::ResourceProfile::is_default"
     )]
     resources: resources::ResourceProfile,
+}
+fn is_zero(value: &usize) -> bool {
+    *value == 0
 }
 fn is_false(value: &bool) -> bool {
     !*value
@@ -121,6 +126,7 @@ impl Default for Config {
             ffn_width: None,
             tie_embeddings: false,
             native_gqa: false,
+            loss_chunk_size: 0,
             corpus_limits: data::CorpusLimits::default(),
             shuffle: sampling::Shuffle::default(),
             resources: resources::ResourceProfile::default(),
@@ -150,6 +156,12 @@ impl Config {
         }
         if self.lr(1) <= 0.0 || self.lr(MAX_UPDATES) <= 0.0 {
             return Err("Learning rate underflows f32 within the supported scheduler range".into());
+        }
+        if self.loss_chunk_size > 65_536 {
+            return Err("loss_chunk_size must be 0 (disabled) or 1..65536".into());
+        }
+        if self.loss_chunk_size != 0 && self.precision != architecture::Precision::F32 {
+            return Err("Chunked linear cross-entropy requires f32 precision; bf16-rounded projection semantics are not supported".into());
         }
         self.resources.validate()?;
         self.corpus_limits.validate()?;
@@ -352,6 +364,7 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
                     | "--ffn-width"
                     | "--tie-embeddings"
                     | "--native-gqa"
+                    | "--loss-chunk-size"
                     | "--corpus-profile"
                     | "--max-corpus-mib"
                     | "--max-documents"
@@ -431,6 +444,14 @@ fn parse(command: &str, args: &[String]) -> Result<Options> {
                     "on" => true,
                     "off" => false,
                     _ => return Err("--tie-embeddings must be on or off".into()),
+                }
+            }
+            "--loss-chunk-size" => {
+                o.config.loss_chunk_size = value.parse().map_err(|_| invalid())?;
+                if o.config.loss_chunk_size == 0 {
+                    return Err(
+                        "--loss-chunk-size must be in 1..65536; omit it to keep dense loss".into(),
+                    );
                 }
             }
             "--native-gqa" => {
@@ -906,6 +927,11 @@ fn model_source(c: &Config) -> String {
     }
     let (w, t, f) = (c.width, c.context, c.width * 2);
     let (v, input) = (c.vocab_size, c.vocab_size + 1);
+    let (entry, output_width) = if c.loss_chunk_size == 0 {
+        ("forward", v)
+    } else {
+        ("encode_hidden", w)
+    };
     let mut s = format!(
         "# Editable byte Transformer with configurable attention heads. Padding is input-only ID {v}.\ntype Attention = ((\"query\", Tensor[f32, {w}, {w}]), (\"key\", Tensor[f32, {w}, {w}]), (\"value\", Tensor[f32, {w}, {w}]), (\"output\", Tensor[f32, {w}, {w}]))\ntype Feedforward = ((\"up_weight\", Tensor[f32, {w}, {f}]), (\"up_bias\", Tensor[f32, {f}]), (\"down_weight\", Tensor[f32, {f}, {w}]), (\"down_bias\", Tensor[f32, {w}]))\ntype Block = ((\"attention\", Attention), (\"feedforward\", Feedforward))\ntype Params = ((\"token_embedding\", Tensor[f32, {input}, {w}]), (\"position_embedding\", Tensor[f32, {t}, {w}]), "
     );
@@ -917,10 +943,19 @@ fn model_source(c: &Config) -> String {
         let a = 2 + b * 6;
         s.push_str(&format!("        (\"block{b}\", ((\"attention\", ((\"query\", randn(seed + {a}, {w}, {w}) * 0.1), (\"key\", randn(seed + {}, {w}, {w}) * 0.1), (\"value\", randn(seed + {}, {w}, {w}) * 0.1), (\"output\", randn(seed + {}, {w}, {w}) * 0.1))), (\"feedforward\", ((\"up_weight\", randn(seed + {}, {w}, {f}) * 0.1), (\"up_bias\", zeros({f})), (\"down_weight\", randn(seed + {}, {f}, {w}) * 0.1), (\"down_bias\", zeros({w})))))),\n", a+1,a+2,a+3,a+4,a+5));
     }
-    s.push_str(&format!("        (\"head\", ((\"weight\", randn(seed + {}, {w}, {v}) * 0.1), (\"bias\", zeros({v})))))\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    let h0 = embedding(p.token_embedding, ids) + p.position_embedding\n",2+c.blocks*6));
+    s.push_str(&format!("        (\"head\", ((\"weight\", randn(seed + {}, {w}, {v}) * 0.1), (\"bias\", zeros({v})))))\n\nfn {entry}(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {output_width}]:\n    let h0 = embedding(p.token_embedding, ids) + p.position_embedding\n",2+c.blocks*6));
     for b in 0..c.blocks {
         let (heads, d) = (c.heads, w / c.heads);
         s.push_str(&format!("    let n{b} = layer_norm(h{b})\n    let q{b} = transpose(reshape(n{b} @ p.block{b}.attention.query, 1, {t}, {heads}, {d}), 1, 2)\n    let k{b} = transpose(reshape(n{b} @ p.block{b}.attention.key, 1, {t}, {heads}, {d}), 1, 2)\n    let v{b} = transpose(reshape(n{b} @ p.block{b}.attention.value, 1, {t}, {heads}, {d}), 1, 2)\n    let attended{b} = reshape(transpose(causal_attention(q{b}, k{b}, v{b}), 1, 2), 1, {t}, {w})\n    let r{b} = h{b} + attended{b} @ p.block{b}.attention.output\n    let f{b} = relu(layer_norm(r{b}) @ p.block{b}.feedforward.up_weight + p.block{b}.feedforward.up_bias)\n    let h{} = r{b} + f{b} @ p.block{b}.feedforward.down_weight + p.block{b}.feedforward.down_bias\n",b+1));
+    }
+    if c.loss_chunk_size != 0 {
+        s.push_str(&format!("    return layer_norm(h{})\n", c.blocks));
+        s.push_str(&architecture::chunked_projection_source(
+            c,
+            "p.head.weight",
+            Some("p.head.bias"),
+        ));
+        return s;
     }
     s.push_str(&format!("    return layer_norm(h{}) @ p.head.weight + p.head.bias\n\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return cross_entropy(forward(p, ids), labels, -1)\n",c.blocks));
     s
@@ -1064,6 +1099,32 @@ fn plan(o: &Options) -> Result<Value> {
     report["feedforward_width"] = json!(architecture::feedforward_width(&p.config));
     report["tied_embeddings"] = json!(p.config.tie_embeddings);
     report["native_grouped_attention_requested"] = json!(p.config.native_gqa);
+    let portable_loss = request == "portable-cpu" || request.starts_with("wgpu-resident");
+    report["loss_chunk_size"] = json!(p.config.loss_chunk_size);
+    report["chunked_loss_execution"] =
+        json!(generated && p.config.loss_chunk_size != 0 && portable_loss);
+    report["training_loss_logit_elements"] = json!(if portable_loss {
+        resources::training_logit_elements(&p.config)
+    } else {
+        resources::dense_logit_elements(&p.config)
+    });
+    report["chunked_loss_scratch_lower_bound_bytes"] = json!(if generated
+        && p.config.loss_chunk_size != 0
+        && portable_loss
+    {
+        Some(resources::chunked_loss_scratch_bytes(&p.config))
+    } else {
+        None
+    });
+    report["dense_evaluation_logit_elements_per_window"] =
+        json!(resources::dense_logit_elements(&p.config));
+    report["dense_evaluation_within_tensor_budget"] =
+        json!(resources::validate_dense_evaluation(&p.config).is_ok());
+    report["training_loss_within_backend_tensor_budget"] =
+        json!(resources::validate_training_backend(&p.config, portable_loss).is_ok());
+    report["loss_memory_scope"] = json!(
+        "portable chunked loss bounds transient projection storage; weights, gradients, optimizer state and dense evaluation remain full sized"
+    );
     report["compact_kv_attention_execution"] = json!(
         generated
             && p.config.native_gqa
@@ -1629,6 +1690,7 @@ fn train(command: &str, o: &Options) -> Result<Value> {
     });
     let session = configured_session(&p.config, &requested)?;
     require_precision(&p.config, &session)?;
+    resources::validate_training_backend(&p.config, session.portable_stats().is_some())?;
     let prepared = prepare_resident(&p, &session, &scratch)?;
     let (prior, skipped) = if previous.is_some() {
         let (g, skipped) = latest(
@@ -1991,8 +2053,12 @@ fn nll(logits: &[f32], label: usize) -> f64 {
 fn evaluation_context(
     path: &Path,
     requested_device: Option<&str>,
+    dense_evaluation: bool,
 ) -> Result<(Project, Run, ExecutionSession, Scratch, Generation)> {
     let p = project(path)?;
+    if dense_evaluation {
+        resources::validate_dense_evaluation(&p.config)?;
+    }
     let r = read_run(path, &p)?;
     let requested = requested_device
         .map(str::to_owned)
@@ -2004,7 +2070,7 @@ fn evaluation_context(
     Ok((p, r, session, scratch, g))
 }
 fn evaluate(o: &Options) -> Result<Value> {
-    let (p, r, session, scratch, g) = evaluation_context(&o.paths[0], o.device.as_deref())?;
+    let (p, r, session, scratch, g) = evaluation_context(&o.paths[0], o.device.as_deref(), true)?;
     let mut engine = InferenceEngine::load(&p, &o.paths[0], &g, &session, &scratch)?;
     let attention_width = if matches!(
         session.info().selected.as_str(),
@@ -2026,6 +2092,9 @@ fn evaluate(o: &Options) -> Result<Value> {
     } else {
         1
     };
+    if batch_size == 0 {
+        return Err("Dense evaluation tensors exceed the resource profile; reduce context or increase --max-tensor-elements in a new project".into());
+    }
     let mut data = windows(&p, &o.split)?;
     let vocab = p.config.vocab_size;
     let mut total = 0.0f64;
@@ -2081,7 +2150,7 @@ fn sample(logits: &[f32], temperature: f64, state: &mut u64) -> usize {
     logits.len() - 1
 }
 fn generate(o: &Options) -> Result<Value> {
-    let (p, r, session, scratch, g) = evaluation_context(&o.paths[0], o.device.as_deref())?;
+    let (p, r, session, scratch, g) = evaluation_context(&o.paths[0], o.device.as_deref(), false)?;
     let mut engine = InferenceEngine::load(&p, &o.paths[0], &g, &session, &scratch)?;
     let prompt = o.prompt.as_ref().unwrap();
     let mut ids = p

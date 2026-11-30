@@ -483,3 +483,150 @@ fn reduce_blocks(@builtin(workgroup_id) wid:vec3<u32>,@builtin(local_invocation_
     else{put(group,reduce_a[0]);}
   }
 }
+
+
+// Fused linear cross entropy. Only one [rows, chunk_capacity] projection
+// buffer and [rows, 4] online statistics are live, never [rows, vocabulary].
+// Header: 4 rows, 5 features, 6 vocabulary, 7 chunk capacity, 8 class start,
+// 9 current chunk length, 10/11 ignore_index low/high.
+@compute @workgroup_size(16,16,1)
+fn linear_ce_project(@builtin(workgroup_id) wid:vec3<u32>,@builtin(local_invocation_id) lid:vec3<u32>){
+  let group=group_index(wid);let rows=p(4u);let features=p(5u);let vocabulary=p(6u);
+  let columns=p(9u);let column_tiles=(columns+15u)/16u;
+  if(group>=((rows+15u)/16u)*column_tiles){return;}
+  let row=(group/column_tiles)*16u+lid.y;let column=(group%column_tiles)*16u+lid.x;
+  let local=lid.y*16u+lid.x;var total=0.0;
+  for(var block=0u;block<(features+15u)/16u;block++){
+    let h_feature=block*16u+lid.x;let w_feature=block*16u+lid.y;
+    tile_a[local]=0.0;tile_b[local]=0.0;
+    if(row<rows && h_feature<features){tile_a[local]=value(0u,row*features+h_feature);}
+    if(column<columns && w_feature<features){tile_b[local]=value(1u,w_feature*vocabulary+p(8u)+column);}
+    workgroupBarrier();
+    for(var j=0u;j<16u;j++){total+=tile_a[lid.y*16u+j]*tile_b[j*16u+lid.x];}
+    workgroupBarrier();
+  }
+  if(row<rows && column<columns){put(row*p(7u)+column,total+value(2u,p(8u)+column));}
+}
+var<workgroup> linear_flags:array<u32,64>;
+@compute @workgroup_size(64,1,1)
+fn linear_ce_rows(@builtin(workgroup_id) wid:vec3<u32>,@builtin(local_invocation_id) lid:vec3<u32>){
+  let row=group_index(wid);if(row>=p(4u)){return;}
+  let lane=lid.x;let origin=row*p(7u);var largest=bitcast<f32>(0xff7fffffu);var bad=0u;
+  for(var column=lane;column<p(9u);column+=64u){
+    let bits=a[origin+column];
+    if((bits&0x7f800000u)==0x7f800000u){bad=1u;}
+    else{largest=max(largest,bitcast<f32>(bits));}
+  }
+  reduce_a[lane]=largest;linear_flags[lane]=bad;workgroupBarrier();
+  for(var step=32u;step>0u;step/=2u){
+    if(lane<step){reduce_a[lane]=max(reduce_a[lane],reduce_a[lane+step]);linear_flags[lane]|=linear_flags[lane+step];}
+    workgroupBarrier();
+  }
+  if(lane==0u){
+    var old_m=bitcast<f32>(0xff7fffffu);var old_sum=0.0;
+    if(p(8u)!=0u){old_m=bitcast<f32>(result[4u*row]);old_sum=bitcast<f32>(result[4u*row+1u]);}
+    shared_m=max(old_m,reduce_a[0]);shared_alpha=old_sum*exp(old_m-shared_m);
+  }
+  workgroupBarrier();var total=0.0;
+  for(var column=lane;column<p(9u);column+=64u){
+    let bits=a[origin+column];
+    if((bits&0x7f800000u)!=0x7f800000u){total+=exp(bitcast<f32>(bits)-shared_m);}
+  }
+  reduce_a[lane]=total;reduce_b[lane]=0.0;sum_pair(lane);
+  if(lane==0u){
+    var previous_bad=0u;var selected=0.0;
+    if(p(8u)!=0u){previous_bad=result[4u*row+3u];selected=bitcast<f32>(result[4u*row+2u]);}
+    let id=b[2u*row];let ignored=id==p(10u) && b[2u*row+1u]==p(11u);
+    if(!ignored && id>=p(8u) && id-p(8u)<p(9u)){selected=value(0u,origin+id-p(8u));}
+    put(4u*row,shared_m);put(4u*row+1u,shared_alpha+reduce_a[0]);put(4u*row+2u,selected);
+    result[4u*row+3u]=previous_bad|linear_flags[0];
+  }
+}
+@compute @workgroup_size(64,1,1)
+fn linear_ce_summary(@builtin(local_invocation_id) lid:vec3<u32>){
+  let lane=lid.x;var valid=0u;var bad=0u;
+  for(var row=lane;row<p(4u);row+=64u){
+    if(b[2u*row]!=p(10u) || b[2u*row+1u]!=p(11u)){valid++;}
+    bad|=a[4u*row+3u];
+  }
+  reduce_n[lane]=valid;linear_flags[lane]=bad;workgroupBarrier();
+  for(var step=32u;step>0u;step/=2u){
+    if(lane<step){reduce_n[lane]+=reduce_n[lane+step];linear_flags[lane]|=linear_flags[lane+step];}
+    workgroupBarrier();
+  }
+  var total=0.0;
+  if(reduce_n[0]!=0u && linear_flags[0]==0u){
+    for(var row=lane;row<p(4u);row+=64u){
+      if(b[2u*row]==p(10u) && b[2u*row+1u]==p(11u)){continue;}
+      let maximum=value(0u,4u*row);let selected=value(0u,4u*row+2u);
+      let denominator=f32(reduce_n[0]);let delta=maximum-selected;var contribution=delta/denominator;
+      // Preserve cancellation for ordinary offsets; only split the difference
+      // when the intermediate subtraction overflows but its mean may fit.
+      if((bitcast<u32>(delta)&0x7f800000u)==0x7f800000u){contribution=maximum/denominator-selected/denominator;}
+      total+=contribution+log(value(0u,4u*row+1u))/denominator;
+    }
+  }
+  reduce_a[lane]=total;reduce_b[lane]=0.0;sum_pair(lane);
+  if(lane==0u){
+    put(0u,reduce_a[0]);result[1]=reduce_n[0];result[2]=linear_flags[0];
+    if((bitcast<u32>(reduce_a[0])&0x7f800000u)==0x7f800000u){result[2]|=2u;}
+  }
+}
+// The chunk is mutated in place: it is bound only as the writable result,
+// never simultaneously as a readonly operand. Labels remain exact two-word i64.
+@compute @workgroup_size(64,1,1)
+fn linear_ce_dlogits(@builtin(global_invocation_id) gid:vec3<u32>){
+  let i=global_index(gid);if(i>=p(1u)){return;}
+  let row=i/p(7u);let column=i%p(7u);if(column>=p(9u)){return;}
+  let id=b[2u*row];let ignored=id==p(10u) && b[2u*row+1u]==p(11u);let valid=c[1];
+  if(ignored || valid==0u){put(i,0.0);return;}
+  let probability=exp(bitcast<f32>(result[i])-value(0u,4u*row))/value(0u,4u*row+1u);
+  let indicator=select(0.0,1.0,id==p(8u)+column);
+  put(i,(probability-indicator)*(value(3u,0u)/f32(valid)));
+}
+@compute @workgroup_size(16,16,1)
+fn linear_ce_grad_hidden(@builtin(workgroup_id) wid:vec3<u32>,@builtin(local_invocation_id) lid:vec3<u32>){
+  let group=group_index(wid);let rows=p(4u);let features=p(5u);let vocabulary=p(6u);let columns=p(9u);
+  let feature_tiles=(features+15u)/16u;if(group>=((rows+15u)/16u)*feature_tiles){return;}
+  let row=(group/feature_tiles)*16u+lid.y;let feature=(group%feature_tiles)*16u+lid.x;
+  let local=lid.y*16u+lid.x;var total=0.0;
+  for(var block=0u;block<(columns+15u)/16u;block++){
+    let left_column=block*16u+lid.x;let right_column=block*16u+lid.y;
+    tile_a[local]=0.0;tile_b[local]=0.0;
+    if(row<rows && left_column<columns){tile_a[local]=value(0u,row*p(7u)+left_column);}
+    if(feature<features && right_column<columns){tile_b[local]=value(1u,feature*vocabulary+p(8u)+right_column);}
+    workgroupBarrier();
+    for(var j=0u;j<16u;j++){total+=tile_a[lid.y*16u+j]*tile_b[j*16u+lid.x];}
+    workgroupBarrier();
+  }
+  if(row<rows && feature<features){
+    let i=row*features+feature;var previous=0.0;
+    if(p(8u)!=0u){previous=bitcast<f32>(result[i]);}
+    put(i,previous+total);
+  }
+}
+@compute @workgroup_size(16,16,1)
+fn linear_ce_grad_weight(@builtin(workgroup_id) wid:vec3<u32>,@builtin(local_invocation_id) lid:vec3<u32>){
+  let group=group_index(wid);let rows=p(4u);let features=p(5u);let vocabulary=p(6u);let columns=p(9u);
+  let column_tiles=(columns+15u)/16u;if(group>=((features+15u)/16u)*column_tiles){return;}
+  let feature=(group/column_tiles)*16u+lid.y;let column=(group%column_tiles)*16u+lid.x;
+  let local=lid.y*16u+lid.x;var total=0.0;
+  for(var block=0u;block<(rows+15u)/16u;block++){
+    let left_row=block*16u+lid.x;let right_row=block*16u+lid.y;
+    tile_a[local]=0.0;tile_b[local]=0.0;
+    if(feature<features && left_row<rows){tile_a[local]=value(0u,left_row*features+feature);}
+    if(column<columns && right_row<rows){tile_b[local]=value(1u,right_row*p(7u)+column);}
+    workgroupBarrier();
+    for(var j=0u;j<16u;j++){total+=tile_a[lid.y*16u+j]*tile_b[j*16u+lid.x];}
+    workgroupBarrier();
+  }
+  if(feature<features && column<columns){put(feature*vocabulary+p(8u)+column,total);}
+}
+@compute @workgroup_size(64,1,1)
+fn linear_ce_grad_bias(@builtin(workgroup_id) wid:vec3<u32>,@builtin(local_invocation_id) lid:vec3<u32>){
+  let column=group_index(wid);if(column>=p(9u)){return;}
+  let lane=lid.x;var total=0.0;
+  for(var row=lane;row<p(4u);row+=64u){total+=value(0u,row*p(7u)+column);}
+  reduce_a[lane]=total;reduce_b[lane]=0.0;sum_pair(lane);
+  if(lane==0u){put(p(8u)+column,reduce_a[0]);}
+}

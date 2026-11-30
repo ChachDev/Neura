@@ -86,12 +86,14 @@ pub(super) fn validate(c: &Config) -> Result<()> {
     if !(2..=131_072).contains(&feedforward_width(c)) {
         return Err("Feedforward width must be 2..131072".into());
     }
-    let logits = c.context.checked_mul(c.vocab_size);
+    let logits = c
+        .context
+        .checked_mul(super::resources::training_vocabulary(c));
     if logits.is_none_or(|n| n > c.resources.max_tensor_elements)
         || (c.resources.is_default() && requires_streaming_attention(c))
     {
         return Err(format!(
-            "Context/head/vocabulary dimensions exceed the {}-element attention or logits tensor limit; reduce context, heads, or vocabulary, or explicitly configure a larger resource profile",
+            "Context/head/vocabulary dimensions exceed the {}-element attention or training-logits tensor limit; reduce context, heads, or vocabulary, or explicitly configure a larger resource profile",
             c.resources.max_tensor_elements
         ));
     }
@@ -113,6 +115,18 @@ pub(super) fn matmul(c: &Config, left: &str, right: &str) -> String {
     }
 }
 
+/// Opt-in output projection. Dense forward remains available for evaluation;
+/// only training loss skips materializing the full token-by-vocabulary tensor.
+pub(super) fn chunked_projection_source(c: &Config, weight: &str, bias: Option<&str>) -> String {
+    let (t, v, chunk) = (c.context, c.vocab_size, c.loss_chunk_size);
+    let projection = matmul(c, "encode_hidden(p, ids)", weight);
+    let forward = bias.map_or_else(|| projection.clone(), |b| format!("{projection} + {b}"));
+    let loss_bias = bias.map_or_else(|| format!("zeros({v})"), str::to_owned);
+    format!(
+        "\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return {forward}\n\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return linear_cross_entropy(encode_hidden(p, ids), {weight}, {loss_bias}, labels, {chunk}, -1)\n"
+    )
+}
+
 pub(super) fn model_source(c: &Config) -> String {
     if c.architecture == Architecture::Modern {
         return modern::model_source(c);
@@ -126,6 +140,11 @@ pub(super) fn model_source(c: &Config) -> String {
         c.width / c.heads,
     );
     let rope = c.architecture == Architecture::Rope;
+    let (entry, output_width) = if c.loss_chunk_size == 0 {
+        ("forward", v)
+    } else {
+        ("encode_hidden", w)
+    };
     let mut s = format!(
         "# Generated Transformer: architecture={:?}, precision={:?}; padding input ID {v}.\ntype Attention = ((\"query\", Tensor[f32, {w}, {w}]), (\"key\", Tensor[f32, {w}, {w}]), (\"value\", Tensor[f32, {w}, {w}]), (\"output\", Tensor[f32, {w}, {w}]))\ntype Feedforward = ((\"up_weight\", Tensor[f32, {w}, {f}]), (\"up_bias\", Tensor[f32, {f}]), (\"down_weight\", Tensor[f32, {f}, {w}]), (\"down_bias\", Tensor[f32, {w}]))\ntype Block = ((\"attention\", Attention), (\"feedforward\", Feedforward))\ntype Params = ((\"token_embedding\", Tensor[f32, {}, {w}]), ",
         c.architecture,
@@ -151,7 +170,7 @@ pub(super) fn model_source(c: &Config) -> String {
         let a = 2 + b * 6;
         s.push_str(&format!("        (\"block{b}\", ((\"attention\", ((\"query\", randn(seed + {a}, {w}, {w}) * 0.1), (\"key\", randn(seed + {}, {w}, {w}) * 0.1), (\"value\", randn(seed + {}, {w}, {w}) * 0.1), (\"output\", randn(seed + {}, {w}, {w}) * 0.1))), (\"feedforward\", ((\"up_weight\", randn(seed + {}, {w}, {f}) * 0.1), (\"up_bias\", zeros({f})), (\"down_weight\", randn(seed + {}, {f}, {w}) * 0.1), (\"down_bias\", zeros({w})))))),\n",a+1,a+2,a+3,a+4,a+5));
     }
-    s.push_str(&format!("        (\"head\", ((\"weight\", randn(seed + {}, {w}, {v}) * 0.1), (\"bias\", zeros({v})))))\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    let h0 = embedding(p.token_embedding, ids){}\n",2+c.blocks*6,if rope {""}else{" + p.position_embedding"}));
+    s.push_str(&format!("        (\"head\", ((\"weight\", randn(seed + {}, {w}, {v}) * 0.1), (\"bias\", zeros({v})))))\n\nfn {entry}(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {output_width}]:\n    let h0 = embedding(p.token_embedding, ids){}\n",2+c.blocks*6,if rope {""}else{" + p.position_embedding"}));
     for b in 0..c.blocks {
         let project = |name: &str| {
             format!(
@@ -173,6 +192,15 @@ pub(super) fn model_source(c: &Config) -> String {
             k
         };
         s.push_str(&format!("    let n{b} = layer_norm(h{b})\n    let q{b} = {q}\n    let k{b} = {k}\n    let v{b} = {value}\n    let attended{b} = reshape(transpose(causal_attention(q{b}, k{b}, v{b}), 1, 2), 1, {t}, {w})\n    let r{b} = h{b} + {}\n    let f{b} = relu({} + p.block{b}.feedforward.up_bias)\n    let h{} = r{b} + {} + p.block{b}.feedforward.down_bias\n",matmul(c,&format!("attended{b}"),&format!("p.block{b}.attention.output")),matmul(c,&format!("layer_norm(r{b})"),&format!("p.block{b}.feedforward.up_weight")),b+1,matmul(c,&format!("f{b}"),&format!("p.block{b}.feedforward.down_weight"))));
+    }
+    if c.loss_chunk_size != 0 {
+        s.push_str(&format!("    return layer_norm(h{})\n", c.blocks));
+        s.push_str(&chunked_projection_source(
+            c,
+            "p.head.weight",
+            Some("p.head.bias"),
+        ));
+        return s;
     }
     s.push_str(&format!("    return {} + p.head.bias\n\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return cross_entropy(forward(p, ids), labels, -1)\n",matmul(c,&format!("layer_norm(h{})",c.blocks),"p.head.weight")));
     s

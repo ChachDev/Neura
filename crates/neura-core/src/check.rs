@@ -2523,6 +2523,7 @@ impl Checker<'_> {
                 }
                 Ty::Tensor(vec![])
             }
+            "linear_cross_entropy" => self.linear_cross_entropy_builtin(args, types, span, env),
             "cross_entropy" => {
                 if matches!(types.get(1), Some(Ty::IntTensor(_))) {
                     if !matches!(types.len(), 2 | 3) {
@@ -2712,6 +2713,60 @@ impl Checker<'_> {
                 Ty::Error
             }
         }
+    }
+
+    #[inline(never)]
+    fn linear_cross_entropy_builtin(
+        &mut self,
+        args: &[Expr],
+        types: &[Ty],
+        span: Span,
+        env: &Environment,
+    ) -> Ty {
+        if !self.arity("linear_cross_entropy", types.len(), 6, span) {
+            return Ty::Error;
+        }
+        let Some(hidden) = self.tensor_arg(&types[0], args[0].span) else {
+            return Ty::Error;
+        };
+        let Some(weight) = self.tensor_arg(&types[1], args[1].span) else {
+            return Ty::Error;
+        };
+        let Some(bias) = self.tensor_arg(&types[2], args[2].span) else {
+            return Ty::Error;
+        };
+        let Some(labels) = self.int_tensor_arg(&types[3], args[3].span) else {
+            return Ty::Error;
+        };
+        self.compatible(&Ty::Int, &types[4], args[4].span);
+        self.compatible(&Ty::Int, &types[5], args[5].span);
+        if hidden.len() != labels.len() + 1 || weight.len() != 2 || bias.len() != 1 {
+            self.error(span, "NR-SHAPE-001", "linear_cross_entropy requires hidden [...,D], weight [D,V], bias [V] and integer labels [...]", None, None);
+            return Ty::Error;
+        }
+        for (a, b) in hidden.iter().zip(&labels) {
+            self.require(Requirement::Equal(a.clone(), b.clone()), span);
+        }
+        self.require(
+            Requirement::Equal(hidden.last().unwrap().clone(), weight[0].clone()),
+            span,
+        );
+        self.require(Requirement::Equal(weight[1].clone(), bias[0].clone()), span);
+        self.require(Requirement::Nonempty(weight), span);
+        if let Some(chunk) = constant_int(&args[4], env)
+            && !(1..=65536).contains(&chunk)
+        {
+            self.error(
+                args[4].span,
+                "NR-TYPE-009",
+                "linear_cross_entropy chunk size must be in 1..65536",
+                None,
+                None,
+            );
+            return Ty::Error;
+        }
+        self.require(Requirement::ValueDomain("linear_cross_entropy", "chunk size is in 1..65536; inputs, projected logits and gradients are finite; integer labels are in range or equal ignore_index; an empty or fully ignored batch returns zero"), span);
+        Ty::Tensor(vec![])
     }
 
     #[inline(never)]
@@ -4369,6 +4424,34 @@ mod tests {
             "fn main() -> unit:\n    let loss: Tensor[f32] = cross_entropy(zeros(3), tensor_i64(1))\n",
         );
         assert_eq!(scalar.status, CheckStatus::Guarded);
+    }
+
+    #[test]
+    fn linear_cross_entropy_shapes_types_and_chunk_bounds_are_checked() {
+        let result = checked(
+            "fn loss(w: Tensor[f32,2,5]) -> Tensor[f32]:\n    return linear_cross_entropy(zeros(3,2),w,zeros(5),tensor_i64([0,-1,4]),2,-1)\nfn main() -> unit:\n    let result=value_and_grad(loss,zeros(2,5))\n    let empty=linear_cross_entropy(zeros(0,2),zeros(2,5),zeros(5),tensor_i64([]),65536,-1)\n    let scalar=linear_cross_entropy(zeros(2),zeros(2,5),zeros(5),tensor_i64(4),1,-1)\n",
+        );
+        assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+        for expression in [
+            "linear_cross_entropy(zeros(2,3),zeros(4,5),zeros(5),tensor_i64([0,1]),2,-1)",
+            "linear_cross_entropy(zeros(2,3),zeros(3,5),zeros(4),tensor_i64([0,1]),2,-1)",
+            "linear_cross_entropy(zeros(2,3),zeros(3,5),zeros(5),tensor_i64([0]),2,-1)",
+            "linear_cross_entropy(zeros(2,3),zeros(3,5),zeros(5),zeros(2),2,-1)",
+            "linear_cross_entropy(zeros(2,3),zeros(3,0),zeros(0),tensor_i64([0,1]),2,-1)",
+            "linear_cross_entropy(zeros(2,3),zeros(3,5),zeros(5),tensor_i64([0,1]),0,-1)",
+            "linear_cross_entropy(zeros(2,3),zeros(3,5),zeros(5),tensor_i64([0,1]),65537,-1)",
+            "linear_cross_entropy(zeros(2,3),zeros(3,5),zeros(5),tensor_i64([0,1]),2.0,-1)",
+            "linear_cross_entropy(zeros(2,3))",
+        ] {
+            assert_eq!(
+                checked(&format!(
+                    "fn main() -> unit:\n    let result={expression}\n"
+                ))
+                .status,
+                CheckStatus::Invalid,
+                "{expression}"
+            );
+        }
     }
 
     #[test]

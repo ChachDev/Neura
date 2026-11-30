@@ -92,6 +92,40 @@ pub(super) fn checkpoint_file_cap(c: &Config) -> usize {
         .max(100_000)
 }
 
+pub(super) fn training_vocabulary(c: &Config) -> usize {
+    if c.loss_chunk_size == 0 {
+        c.vocab_size
+    } else {
+        c.loss_chunk_size.min(c.vocab_size)
+    }
+}
+pub(super) fn dense_logit_elements(c: &Config) -> u64 {
+    c.context as u64 * c.vocab_size as u64
+}
+pub(super) fn training_logit_elements(c: &Config) -> u64 {
+    c.context as u64 * training_vocabulary(c) as u64
+}
+pub(super) fn chunked_loss_scratch_bytes(c: &Config) -> u64 {
+    // One vocabulary tile plus four normalization/target/count statistics per row.
+    // Full parameter gradients and other live tensors are accounted separately.
+    4 * c.context as u64 * (training_vocabulary(c) as u64 + 4)
+}
+pub(super) fn validate_dense_evaluation(c: &Config) -> Result<()> {
+    if dense_logit_elements(c) > c.resources.max_tensor_elements as u64 {
+        return Err("Dense evaluation logits exceed max_tensor_elements; chunked loss reduces training storage only. Reduce context/vocabulary or explicitly increase the tensor budget in a new project".into());
+    }
+    Ok(())
+}
+pub(super) fn validate_training_backend(c: &Config, portable: bool) -> Result<()> {
+    if c.loss_chunk_size != 0
+        && !portable
+        && dense_logit_elements(c) > c.resources.max_tensor_elements as u64
+    {
+        return Err("Chunked linear cross-entropy uses a dense fallback on Candle, exceeding max_tensor_elements; train on portable-cpu or wgpu-resident, or increase the explicit tensor budget".into());
+    }
+    Ok(())
+}
+
 pub(super) fn validate_model(c: &Config) -> Result<()> {
     c.resources.validate()?;
     let w = c.width as u64;
@@ -104,7 +138,14 @@ pub(super) fn validate_model(c: &Config) -> Result<()> {
         ("feedforward", w.checked_mul(f)),
         ("hidden activations", t.checked_mul(w)),
         ("feedforward activations", t.checked_mul(f)),
-        ("logits", t.checked_mul(v)),
+        (
+            "training logits",
+            t.checked_mul(training_vocabulary(c) as u64),
+        ),
+        (
+            "loss statistics",
+            t.checked_mul(if c.loss_chunk_size == 0 { 1 } else { 4 }),
+        ),
         (
             "accumulation token batch",
             t.checked_mul(c.accumulate as u64),
@@ -158,6 +199,7 @@ mod tests {
             "tie_embeddings",
             "resources",
             "native_gqa",
+            "loss_chunk_size",
             "corpus_limits",
             "shuffle",
         ] {
@@ -363,5 +405,92 @@ mod tests {
                 .unwrap_err()
                 .contains("checkpoint payload resource cap")
         );
+    }
+    #[test]
+    fn default_sources_and_config_bytes_match_pre_chunked_projects() {
+        for (architecture, source_hash, config_hash) in [
+            (
+                Architecture::LearnedAbsolute,
+                "338bad1b475bd02b385e270087a53d9c79c34da0394be8836e1f1a58ecfea67c",
+                "689c1cd0d9ec31bef70f8c336a15d1d779457a2d49e981bb6c11a2445c909f3b",
+            ),
+            (
+                Architecture::Rope,
+                "d2aa35e2a6563e5872798644d8d171b2b93df21a1c8f6354d1963f5c3eb7d846",
+                "712e4a9374dcf68ea297f6d314b43b9578afeb258a49b7a5c54c8d933f9459df",
+            ),
+            (
+                Architecture::Modern,
+                "7ae287f665d471372386b78c94cb8ca061a698c6d5c6fb44d1dcfc1944ef8959",
+                "619576e36b8c22815d0732a21443ec97daa98ff44f969ffc185fec662a00dead",
+            ),
+        ] {
+            let c = Config {
+                architecture,
+                ..Config::default()
+            };
+            assert_eq!(
+                super::super::hash(super::super::model_source(&c).as_bytes()),
+                source_hash
+            );
+            assert_eq!(
+                super::super::hash(&serde_json::to_vec_pretty(&c).unwrap()),
+                config_hash
+            );
+            let mut saved = serde_json::to_value(&c).unwrap();
+            saved["loss_chunk_size"] = serde_json::json!(0);
+            let restored: Config = serde_json::from_value(saved).unwrap();
+            assert_eq!(
+                super::super::model_source(&restored),
+                super::super::model_source(&c)
+            );
+        }
+    }
+    #[test]
+    fn chunked_loss_limits_are_explicit_and_do_not_relax_dense_evaluation() {
+        let mut c = Config {
+            width: 4,
+            context: 16,
+            loss_chunk_size: 17,
+            resources: ResourceProfile {
+                max_tensor_elements: 2048,
+                ..ResourceProfile::default()
+            },
+            ..Config::default()
+        };
+        c.validate().unwrap();
+        assert_eq!(training_logit_elements(&c), 272);
+        assert_eq!(chunked_loss_scratch_bytes(&c), 4 * 16 * (17 + 4));
+        assert_eq!(dense_logit_elements(&c), 4096);
+        assert!(validate_dense_evaluation(&c).is_err());
+        assert!(
+            validate_training_backend(&c, false)
+                .unwrap_err()
+                .contains("dense fallback")
+        );
+        validate_training_backend(&c, true).unwrap();
+        c.loss_chunk_size = 0;
+        assert!(c.validate().is_err());
+        c.loss_chunk_size = 129;
+        assert!(c.validate().is_err());
+        c.loss_chunk_size = 17;
+        c.precision = super::super::architecture::Precision::Bf16Rounded;
+        assert!(c.validate().unwrap_err().contains("requires f32"));
+        for chunk in ["0", "65537", "18446744073709551615", "-1"] {
+            assert!(
+                parse(
+                    "new",
+                    &["p".into(), "--loss-chunk-size".into(), chunk.into()]
+                )
+                .is_err()
+            );
+        }
+        let o = parse(
+            "new",
+            &["p".into(), "--loss-chunk-size".into(), "65536".into()],
+        )
+        .unwrap();
+        assert_eq!(o.config.loss_chunk_size, 65536);
+        assert_eq!(training_vocabulary(&o.config), 256);
     }
 }

@@ -217,18 +217,19 @@ impl Backend for ReferenceBackend {
             .map(|t| self.data(t))
             .collect::<Result<Vec<_>>>()?;
         let reservation = self.reserve(output)?;
-        let scratch_bytes = if matches!(
-            kernel,
+        let scratch_bytes = match kernel {
             Kernel::Attention { .. }
-                | Kernel::AttentionBackward { .. }
-                | Kernel::GroupedAttention { .. }
-                | Kernel::GroupedAttentionBackward { .. }
-        ) {
-            (inputs[1].spec.shape[2] as u64)
+            | Kernel::AttentionBackward { .. }
+            | Kernel::GroupedAttention { .. }
+            | Kernel::GroupedAttentionBackward { .. } => (inputs[1].spec.shape[2] as u64)
                 .checked_mul(8)
-                .ok_or("Attention workspace size overflow")?
-        } else {
-            0
+                .ok_or("Attention workspace size overflow")?,
+            Kernel::LinearCrossEntropy { chunk_size, .. }
+            | Kernel::LinearCrossEntropyBackward { chunk_size, .. } => {
+                let rows = inputs[3].spec.elements()?;
+                linear_cross_entropy_scratch_bytes(rows, inputs[1].spec.shape[1], *chunk_size)?
+            }
+            _ => 0,
         };
         let _scratch = self.reserve_bytes(scratch_bytes)?;
         let values = execute(kernel, inputs, &data, output)?;
@@ -688,8 +689,168 @@ fn execute(
         | Kernel::GroupedAttentionBackward { causal, .. } => {
             attention(kernel, *causal, inputs, data, out)?
         }
+        Kernel::LinearCrossEntropy {
+            chunk_size,
+            ignore_index,
+        }
+        | Kernel::LinearCrossEntropyBackward {
+            chunk_size,
+            ignore_index,
+            ..
+        } => linear_cross_entropy(kernel, *chunk_size, *ignore_index, inputs, data, out)?,
     };
     Ok(HostData::F32(result))
+}
+
+/// A reusable [rows,chunk] projection buffer plus four f32 statistics per row.
+/// Backward reprojects each chunk once after recomputing normalizers, then
+/// contracts dlogits with H or W: no per-output-channel projection recompute.
+fn linear_cross_entropy(
+    kernel: &Kernel,
+    chunk_size: usize,
+    ignore_index: i64,
+    inputs: &[RawTensor],
+    data: &[&HostData],
+    out: &TensorSpec,
+) -> Result<Vec<f32>> {
+    let h = floats(data, 0);
+    let w = floats(data, 1);
+    let b = floats(data, 2);
+    let labels = integers(data, 3);
+    let rows = labels.len();
+    let width = inputs[1].spec.shape[0];
+    let vocabulary = inputs[1].spec.shape[1];
+    let chunk = chunk_size.min(vocabulary);
+    let backward = match kernel {
+        Kernel::LinearCrossEntropyBackward { input, .. } => Some(*input),
+        _ => None,
+    };
+    let upstream = if backward.is_some() {
+        floats(data, 4)[0]
+    } else {
+        1.0
+    };
+    if !upstream.is_finite() || h.iter().chain(w).chain(b).any(|x| !x.is_finite()) {
+        return Err("Linear cross entropy requires finite inputs".into());
+    }
+    for &label in labels {
+        if label != ignore_index && usize::try_from(label).ok().is_none_or(|v| v >= vocabulary) {
+            return Err("Linear cross entropy label out of range".into());
+        }
+    }
+    let valid = labels
+        .iter()
+        .filter(|&&label| label != ignore_index)
+        .count();
+    let mut result = vec![0.0; out.elements()?];
+    let mut scores = vec![
+        0.0;
+        rows.checked_mul(chunk)
+            .ok_or("Linear CE workspace overflow")?
+    ];
+    // max and sum stay separate: max+log(sum) loses the normalizer when the
+    // common logit offset is very large (for example equal logits at 1e30).
+    let mut stats = vec![[f32::NEG_INFINITY, 0.0, 0.0, 0.0]; rows];
+    let project = |start: usize, count: usize, scores: &mut [f32]| -> Result<()> {
+        for row in 0..rows {
+            for slot in 0..count {
+                let column = start + slot;
+                let mut dot = 0.0;
+                for d in 0..width {
+                    dot += h[row * width + d] * w[d * vocabulary + column];
+                }
+                let score = dot + b[column];
+                if !score.is_finite() {
+                    return Err("Linear cross entropy projected logits must be finite".into());
+                }
+                scores[row * chunk + slot] = score;
+            }
+        }
+        Ok(())
+    };
+    for start in (0..vocabulary).step_by(chunk) {
+        let count = chunk.min(vocabulary - start);
+        project(start, count, &mut scores)?;
+        for row in 0..rows {
+            for slot in 0..count {
+                let score = scores[row * chunk + slot];
+                let state = &mut stats[row];
+                if score > state[0] {
+                    state[1] = state[1] * (state[0] - score).exp() + 1.0;
+                    state[0] = score;
+                } else {
+                    state[1] += (score - state[0]).exp();
+                }
+                if labels[row] != ignore_index && labels[row] as usize == start + slot {
+                    state[2] = score;
+                }
+            }
+        }
+    }
+    if valid == 0 {
+        return Ok(result);
+    }
+    if let Some(input) = backward {
+        for start in (0..vocabulary).step_by(chunk) {
+            let count = chunk.min(vocabulary - start);
+            project(start, count, &mut scores)?;
+            for row in 0..rows {
+                for slot in 0..count {
+                    let column = start + slot;
+                    let at = row * chunk + slot;
+                    scores[at] = if labels[row] == ignore_index {
+                        0.0
+                    } else {
+                        ((scores[at] - stats[row][0]).exp() / stats[row][1]
+                            - if labels[row] as usize == column {
+                                1.0
+                            } else {
+                                0.0
+                            })
+                            * (upstream / valid as f32)
+                    };
+                }
+            }
+            for row in 0..rows {
+                for slot in 0..count {
+                    let column = start + slot;
+                    let gradient = scores[row * chunk + slot];
+                    match input {
+                        0 => {
+                            for d in 0..width {
+                                result[row * width + d] += gradient * w[d * vocabulary + column];
+                            }
+                        }
+                        1 => {
+                            for d in 0..width {
+                                result[d * vocabulary + column] += h[row * width + d] * gradient;
+                            }
+                        }
+                        2 => result[column] += gradient,
+                        _ => unreachable!("validated gradient index"),
+                    }
+                }
+            }
+        }
+    } else {
+        for (row, &label) in labels.iter().enumerate() {
+            if label != ignore_index {
+                let delta = stats[row][0] - stats[row][2];
+                // Subtract first to preserve cancellation at large common
+                // offsets. Only an overflowing difference needs early scaling.
+                let scaled_delta = if delta.is_finite() {
+                    delta / valid as f32
+                } else {
+                    stats[row][0] / valid as f32 - stats[row][2] / valid as f32
+                };
+                result[0] += scaled_delta + stats[row][1].ln() / valid as f32;
+            }
+        }
+    }
+    if result.iter().any(|x| !x.is_finite()) {
+        return Err("Linear cross entropy result must be finite".into());
+    }
+    Ok(result)
 }
 /// O(K) row scratch only: no [Q,K] probability or gradient matrix.
 fn attention(

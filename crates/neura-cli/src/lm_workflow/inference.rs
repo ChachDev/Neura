@@ -23,9 +23,15 @@ pub(super) fn generated_source(c: &Config) -> String {
     }
     source.push_str(")\n\n");
     source.push_str(&format!("fn infer_batch[B,T](p: Params, ids: Tensor[i64, B, T]) -> Tensor[f32, B, T, {v}]:\n    let tokens = dim(ids, 1)\n    assert(dim(ids, 0) > 0)\n    assert(tokens > 0)\n    assert(tokens <= {t})\n"));
-    source.push_str(&full_body(c, "dim(ids, 0)", false));
-    source.push_str(&format!("\nfn infer_last[T](p: Params, ids: Tensor[i64, 1, T]) -> Tensor[f32, 1, 1, {v}]:\n    return narrow(infer_batch(p, ids), 1, dim(ids, 1) - 1, 1)\n\nfn infer_prefill[T](p: Params, ids: Tensor[i64, 1, T]) -> (InferenceCache, Tensor[f32, 1, 1, {v}]):\n    let tokens = dim(ids, 1)\n    assert(tokens > 0)\n    assert(tokens <= {t})\n"));
-    source.push_str(&full_body(c, "1", true));
+    source.push_str(&full_body(c, "dim(ids, 0)", false, false));
+    if c.loss_chunk_size == 0 {
+        source.push_str(&format!("\nfn infer_last[T](p: Params, ids: Tensor[i64, 1, T]) -> Tensor[f32, 1, 1, {v}]:\n    return narrow(infer_batch(p, ids), 1, dim(ids, 1) - 1, 1)\n\nfn infer_prefill[T](p: Params, ids: Tensor[i64, 1, T]) -> (InferenceCache, Tensor[f32, 1, 1, {v}]):\n    let tokens = dim(ids, 1)\n    assert(tokens > 0)\n    assert(tokens <= {t})\n"));
+    } else {
+        source.push_str(&format!("\nfn infer_last[T](p: Params, ids: Tensor[i64, 1, T]) -> Tensor[f32, 1, 1, {v}]:\n    let tokens = dim(ids, 1)\n    assert(tokens > 0)\n    assert(tokens <= {t})\n"));
+        source.push_str(&full_body(c, "1", false, true));
+        source.push_str(&format!("\nfn infer_prefill[T](p: Params, ids: Tensor[i64, 1, T]) -> (InferenceCache, Tensor[f32, 1, 1, {v}]):\n    let tokens = dim(ids, 1)\n    assert(tokens > 0)\n    assert(tokens <= {t})\n"));
+    }
+    source.push_str(&full_body(c, "1", true, c.loss_chunk_size != 0));
     source.push_str(&format!("\nfn infer_step(p: Params, cache: InferenceCache, ids: Tensor[i64, 1, 1], position: i64) -> (InferenceCache, Tensor[f32, 1, 1, {v}]):\n    assert(position > 0)\n    assert(position < {t})\n    let h0 = embedding(p.token_embedding, ids) + narrow(p.position_embedding, 0, position, 1)\n"));
     // The ordinary causal_attention primitive uses an f64 scale internally.
     // This explicit f32 expression may differ by rounding; parity is numerical,
@@ -112,7 +118,7 @@ fn specialize(c: &Config, mut source: String) -> String {
     source
 }
 
-fn full_body(c: &Config, batch: &str, cache: bool) -> String {
+fn full_body(c: &Config, batch: &str, cache: bool, last_only: bool) -> String {
     let (h, d, w) = (c.heads, c.width / c.heads, c.width);
     let mut source = String::from(
         "    let h0 = embedding(p.token_embedding, ids) + narrow(p.position_embedding, 0, 0, tokens)\n",
@@ -120,6 +126,20 @@ fn full_body(c: &Config, batch: &str, cache: bool) -> String {
     for block in 0..c.blocks {
         let next = block + 1;
         source.push_str(&format!("    let n{block} = layer_norm(h{block})\n    let q{block} = transpose(reshape(n{block} @ p.block{block}.attention.query, {batch}, tokens, {h}, {d}), 1, 2)\n    let k{block} = transpose(reshape(n{block} @ p.block{block}.attention.key, {batch}, tokens, {h}, {d}), 1, 2)\n    let v{block} = transpose(reshape(n{block} @ p.block{block}.attention.value, {batch}, tokens, {h}, {d}), 1, 2)\n    let attended{block} = reshape(transpose(causal_attention(q{block}, k{block}, v{block}), 1, 2), {batch}, tokens, {w})\n    let r{block} = h{block} + attended{block} @ p.block{block}.attention.output\n    let f{block} = relu(layer_norm(r{block}) @ p.block{block}.feedforward.up_weight + p.block{block}.feedforward.up_bias)\n    let h{next} = r{block} + f{block} @ p.block{block}.feedforward.down_weight + p.block{block}.feedforward.down_bias\n"));
+    }
+    if last_only {
+        // Chunked training can permit T*V above the per-tensor budget. Preserve
+        // the full decoder context/KV cache but project only the requested row.
+        source.push_str(&format!(
+            "    let last_hidden = narrow(h{}, 1, tokens - 1, 1)\n    let logits = layer_norm(last_hidden) @ p.head.weight + p.head.bias\n",
+            c.blocks
+        ));
+        if cache {
+            source.push_str(&format!("    return ({}, logits)\n", cache_value(c)));
+        } else {
+            source.push_str("    return logits\n");
+        }
+        return source;
     }
     source.push_str(&format!(
         "    let logits = layer_norm(h{}) @ p.head.weight + p.head.bias\n",

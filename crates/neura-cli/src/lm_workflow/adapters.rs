@@ -79,6 +79,11 @@ pub(super) fn model_source(c: &Config) -> String {
         .as_ref()
         .expect("adapter generator requires adapter config");
     let (w, r, t, v) = (c.width, a.rank, c.context, c.vocab_size);
+    let loss_expression = if c.loss_chunk_size == 0 {
+        "cross_entropy(forward(p, ids), labels, -1)"
+    } else {
+        "base_loss(merge_adapter(p), ids, labels)"
+    };
     let mut s = super::model_source(&base_config(c))
         .replace("Params", "BaseParams")
         .replace("initialize(", "base_initialize(")
@@ -102,7 +107,7 @@ pub(super) fn model_source(c: &Config) -> String {
     for b in 0..c.blocks {
         s.push_str(&format!("(\"block{b}\", ((\"attention\", ((\"query\", p.base.block{b}.attention.query + (p.adapter.block{b}.query.a @ p.adapter.block{b}.query.b) * {scale:?}), (\"key\", p.base.block{b}.attention.key), (\"value\", p.base.block{b}.attention.value + (p.adapter.block{b}.value.a @ p.adapter.block{b}.value.b) * {scale:?}), (\"output\", p.base.block{b}.attention.output))), (\"feedforward\", p.base.block{b}.feedforward))),"));
     }
-    s.push_str(&format!("(\"head\", p.base.head))\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return base_forward(merge_adapter(p), ids)\n\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return cross_entropy(forward(p, ids), labels, -1)\n\nfn adapter_loss(a: AdapterParams, base: BaseParams, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return loss(((\"base\", base), (\"adapter\", a)), ids, labels)\n"));
+    s.push_str(&format!("(\"head\", p.base.head))\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return base_forward(merge_adapter(p), ids)\n\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return {loss_expression}\n\nfn adapter_loss(a: AdapterParams, base: BaseParams, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return loss(((\"base\", base), (\"adapter\", a)), ids, labels)\n"));
     s
 }
 
@@ -281,7 +286,8 @@ fn copy_project(
 }
 
 pub(super) fn create(o: &Options) -> Result<Value> {
-    let (base, _, session, scratch, g) = evaluation_context(&o.paths[0], o.device.as_deref())?;
+    let (base, _, session, scratch, g) =
+        evaluation_context(&o.paths[0], o.device.as_deref(), false)?;
     if base.config.adapter.is_some() || base.source != super::model_source(&base.config) {
         return Err(
             "adapt requires an unmodified generated base model; merge an existing adapter first"
@@ -346,7 +352,7 @@ pub(super) fn create(o: &Options) -> Result<Value> {
 
 pub(super) fn merge(o: &Options) -> Result<Value> {
     let (adapter, old_run, session, scratch, g) =
-        evaluation_context(&o.paths[0], o.device.as_deref())?;
+        evaluation_context(&o.paths[0], o.device.as_deref(), false)?;
     if adapter.config.adapter.is_none() || adapter.source != model_source(&adapter.config) {
         return Err("merge requires an unmodified generated LoRA model; edited adapter code cannot be replaced safely".into());
     }
@@ -424,6 +430,11 @@ pub(super) fn merge(o: &Options) -> Result<Value> {
 fn modern_model_source(c: &Config) -> String {
     let a = c.adapter.as_ref().expect("adapter configuration");
     let (w, r, t, v) = (c.width, a.rank, c.context, c.vocab_size);
+    let loss_expression = if c.loss_chunk_size == 0 {
+        "cross_entropy(forward(p, ids), labels, -1)"
+    } else {
+        "base_loss(merge_adapter(p), ids, labels)"
+    };
     let k = super::architecture::kv_heads(c) * (w / c.heads);
     let mut s = super::model_source(&base_config(c))
         .replace("Params", "BaseParams")
@@ -449,7 +460,7 @@ fn modern_model_source(c: &Config) -> String {
     if !c.tie_embeddings {
         s.push_str(", (\"head\", p.base.head)");
     }
-    s.push_str(&format!(")\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return base_forward(merge_adapter(p), ids)\n\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return cross_entropy(forward(p, ids), labels, -1)\n\nfn adapter_loss(a: AdapterParams, base: BaseParams, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return loss(((\"base\", base), (\"adapter\", a)), ids, labels)\n"));
+    s.push_str(&format!(")\n\nfn forward(p: Params, ids: Tensor[i64, 1, {t}]) -> Tensor[f32, 1, {t}, {v}]:\n    return base_forward(merge_adapter(p), ids)\n\nfn loss(p: Params, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return {loss_expression}\n\nfn adapter_loss(a: AdapterParams, base: BaseParams, ids: Tensor[i64, 1, {t}], labels: Tensor[i64, 1, {t}]) -> Tensor[f32]:\n    return loss(((\"base\", base), (\"adapter\", a)), ids, labels)\n"));
     s
 }
 

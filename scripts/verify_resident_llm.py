@@ -23,12 +23,15 @@ def main():
     parser.add_argument("--device", default="portable-cpu")
     parser.add_argument("--native-gqa", action="store_true", help="Exercise compact grouped attention")
     parser.add_argument("--stateless-shuffle", action="store_true", help="Exercise versioned stateless window order")
+    parser.add_argument("--loss-chunk-size", type=int, default=0, help="Exercise fused vocabulary-chunked loss (1..65536)")
     parser.add_argument("--timeout", type=float, default=180)
     args = parser.parse_args()
     if args.device != "portable-cpu" and not re.fullmatch(r"wgpu-resident:[0-9]+", args.device):
         parser.error("Use portable-cpu or an explicit wgpu-resident:N")
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("Timeout must be finite and positive")
+    if not 0 <= args.loss_chunk_size <= 65536:
+        parser.error("Loss chunk size must be 0 (disabled) or 1..65536")
     output = args.output.resolve()
     root = output.with_suffix("").with_name(output.stem + "-artifacts")
     root.mkdir(parents=True, exist_ok=False)
@@ -44,6 +47,7 @@ def main():
         "scope": "tiny deterministic software contract fixture; not quality or large-model fit",
         "native_gqa": args.native_gqa,
         "stateless_shuffle": args.stateless_shuffle,
+        "loss_chunk_size": args.loss_chunk_size,
     }
     started = time.monotonic()
     try:
@@ -60,6 +64,8 @@ def main():
             options.extend(["--native-gqa", "on"])
         if args.stateless_shuffle:
             options.extend(["--corpus-profile", "scalable", "--shuffle", "stateless"])
+        if args.loss_chunk_size:
+            options.extend(["--loss-chunk-size", args.loss_chunk_size])
         full, report["modern"] = workflow(
             runner, root, corpus, args.device, "modern-gqa",
             options,

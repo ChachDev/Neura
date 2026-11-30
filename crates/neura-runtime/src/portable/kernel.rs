@@ -222,6 +222,92 @@ pub enum Kernel {
     CrossEntropyBackward {
         ignore_index: i64,
     },
+    /// H [...,D], W [D,V], B [V], i64 labels [...]. Scalar mean loss.
+    /// Chunked projection/online softmax; never materializes [...,V]. All
+    /// inputs and projected logits, including ignored rows, must be finite.
+    LinearCrossEntropy {
+        chunk_size: usize,
+        ignore_index: i64,
+    },
+    /// Inputs H,W,B,labels,scalar G. input selects H/W/B gradient (0..=2).
+    /// Recompute statistics, then chunk logits and contract their derivatives.
+    LinearCrossEntropyBackward {
+        chunk_size: usize,
+        ignore_index: i64,
+        input: usize,
+    },
+}
+
+/// Returns (rows, hidden width, vocabulary). Empty row prefixes are allowed;
+/// a rank-one hidden tensor has one row and a scalar label.
+pub fn linear_cross_entropy_shape(
+    hidden: &[usize],
+    weight: &[usize],
+    bias: &[usize],
+    labels: &[usize],
+    chunk_size: usize,
+) -> Result<(usize, usize, usize)> {
+    if hidden.is_empty()
+        || weight.len() != 2
+        || bias.len() != 1
+        || hidden[hidden.len() - 1] == 0
+        || weight[1] == 0
+        || hidden[hidden.len() - 1] != weight[0]
+        || bias[0] != weight[1]
+        || hidden[..hidden.len() - 1] != *labels
+        || !(1..=65_536).contains(&chunk_size)
+    {
+        return Err("Linear cross entropy requires H [...,D], W [D,V], B [V], matching labels [...], positive D,V and chunk size 1..65536".into());
+    }
+    elements(hidden)?;
+    elements(weight)?;
+    elements(bias)?;
+    Ok((elements(labels)?, weight[0], weight[1]))
+}
+
+/// Reusable logits [rows,min(chunk,V)] and row statistics [rows,4].
+/// Does not include the output, GPU control flags or dispatch uniforms.
+pub fn linear_cross_entropy_scratch_bytes(
+    rows: usize,
+    vocabulary: usize,
+    chunk_size: usize,
+) -> Result<u64> {
+    if vocabulary == 0 || !(1..=65_536).contains(&chunk_size) {
+        return Err("Invalid linear cross entropy workspace dimensions".into());
+    }
+    (rows as u64)
+        .checked_mul(chunk_size.min(vocabulary) as u64 + 4)
+        .and_then(|n| n.checked_mul(4))
+        .ok_or_else(|| "Linear cross entropy workspace size overflow".into())
+}
+
+/// Conservative scalar-work charge. Backward includes both projection passes
+/// and one gradient contraction, even when the requested derivative is bias.
+pub fn linear_cross_entropy_work(
+    rows: usize,
+    width: usize,
+    vocabulary: usize,
+    backward: bool,
+) -> Result<u64> {
+    let (r, d, v) = (rows as u64, width as u64, vocabulary as u64);
+    let per_logit = d
+        .checked_mul(if backward { 3 } else { 1 })
+        .and_then(|n| n.checked_add(if backward { 16 } else { 8 }))
+        .ok_or("Linear cross entropy work overflow")?;
+    let scan = r
+        .checked_mul(d)
+        .and_then(|n| d.checked_mul(v).and_then(|w| n.checked_add(w)))
+        .and_then(|n| n.checked_add(v))
+        .and_then(|n| n.checked_add(r))
+        .and_then(|n| n.checked_add(1))
+        .ok_or("Linear cross entropy work overflow")?;
+    r.checked_mul(v)
+        .and_then(|n| n.checked_mul(per_logit))
+        .and_then(|n| {
+            scan.checked_mul(if backward { 2 } else { 1 })
+                .and_then(|s| n.checked_add(s))
+        })
+        .ok_or_else(|| "Linear cross entropy work overflow".into())
 }
 pub fn elements(shape: &[usize]) -> Result<usize> {
     if shape.len() > 8 {
@@ -370,7 +456,10 @@ pub fn validate_kernel(kernel: &Kernel, inputs: &[RawTensor], output: &TensorSpe
         | Kernel::Attention { .. }
         | Kernel::GroupedAttention { .. }
         | Kernel::CrossEntropyBackward { .. } => 3,
-        Kernel::AttentionBackward { .. } | Kernel::GroupedAttentionBackward { .. } => 4,
+        Kernel::AttentionBackward { .. }
+        | Kernel::GroupedAttentionBackward { .. }
+        | Kernel::LinearCrossEntropy { .. } => 4,
+        Kernel::LinearCrossEntropyBackward { .. } => 5,
         Kernel::Concat { .. } => inputs.len(),
         _ => 1,
     };
@@ -383,6 +472,8 @@ pub fn validate_kernel(kernel: &Kernel, inputs: &[RawTensor], output: &TensorSpe
         Kernel::EmbeddingBackward => vec![1],
         Kernel::CrossEntropy { .. } => vec![0],
         Kernel::CrossEntropyBackward { .. } => vec![0, 2],
+        Kernel::LinearCrossEntropy { .. } => vec![0, 1, 2],
+        Kernel::LinearCrossEntropyBackward { .. } => vec![0, 1, 2, 4],
         Kernel::CountValid { .. } => vec![],
         Kernel::Broadcast
         | Kernel::Transpose { .. }
@@ -596,6 +687,21 @@ pub fn validate_kernel(kernel: &Kernel, inputs: &[RawTensor], output: &TensorSpe
                     return Err("CE upstream must be scalar".into());
                 }
                 s(0).to_vec()
+            } else {
+                vec![]
+            }
+        }
+        Kernel::LinearCrossEntropy { chunk_size, .. }
+        | Kernel::LinearCrossEntropyBackward { chunk_size, .. } => {
+            linear_cross_entropy_shape(s(0), s(1), s(2), s(3), *chunk_size)?;
+            if inputs[3].spec.dtype != DType::I64 {
+                return Err("Linear cross entropy requires i64 labels".into());
+            }
+            if let Kernel::LinearCrossEntropyBackward { input, .. } = kernel {
+                if *input > 2 || !s(4).is_empty() {
+                    return Err("Invalid linear cross entropy derivative".into());
+                }
+                s(*input).to_vec()
             } else {
                 vec![]
             }

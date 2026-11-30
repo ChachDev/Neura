@@ -139,6 +139,84 @@ impl Interpreter<'_, '_> {
                     self.backend(span, crate::ml::embedding(&weights, &ids))?,
                 ))
             }
+            "linear_cross_entropy" => {
+                self.arity(name, args, 6, span)?;
+                let hidden = self.float_tensor_arg(&args[0], span)?;
+                let weight = self.float_tensor_arg(&args[1], span)?;
+                let bias = self.float_tensor_arg(&args[2], span)?;
+                let labels = self.integer_tensor(&args[3], span)?;
+                let Value::Int(chunk) = args[4] else {
+                    return Err(self.type_error(span, "i64 chunk_size", &args[4]));
+                };
+                let Value::Int(ignore) = args[5] else {
+                    return Err(self.type_error(span, "i64 ignore_index", &args[5]));
+                };
+                let chunk = usize::try_from(chunk).map_err(|_| {
+                    self.error(
+                        span,
+                        "NR-LOSS-101",
+                        "linear_cross_entropy chunk size must be in 1..65536",
+                    )
+                })?;
+                let (rows, width, classes) = crate::portable::kernel::linear_cross_entropy_shape(
+                    hidden.dims(),
+                    weight.dims(),
+                    bias.dims(),
+                    labels.dims(),
+                    chunk,
+                )
+                .map_err(|message| self.error(span, "NR-SHAPE-120", message))?;
+                // Candle keeps its established arithmetic contract and uses a
+                // dense implementation. Reserve it before any allocation/read;
+                // selecting this builtin must not bypass the tensor limits.
+                let logits = [rows, classes];
+                for _ in 0..28 {
+                    self.allocation(&logits, span)?;
+                }
+                for input in [&hidden, &weight, &bias] {
+                    for _ in 0..8 {
+                        self.allocation(input.dims(), span)?;
+                    }
+                }
+                for _ in 0..5 {
+                    self.allocation(labels.dims(), span)?;
+                }
+                // Both the compatibility guard and the CE implementation read IDs.
+                self.reserve_host_values(&labels, span)?;
+                self.reserve_host_values(&labels, span)?;
+                for _ in 0..10 {
+                    self.allocation(&[], span)?;
+                }
+                self.charge_matmul(
+                    (rows as u64)
+                        .checked_mul(width as u64)
+                        .and_then(|n| n.checked_mul(classes as u64)),
+                    span,
+                )?;
+                self.reserve_matmul_transfers(&[rows, width], weight.dims(), &logits, span)?;
+                let loss = self.backend(
+                    span,
+                    crate::ml::linear_cross_entropy_with_executor(
+                        &hidden,
+                        &weight,
+                        &bias,
+                        &labels,
+                        ignore,
+                        &self.matmul,
+                    ),
+                )?;
+                if !self.backend(span, loss.to_scalar::<f32>())?.is_finite() {
+                    return Err(self.error(
+                        span,
+                        "NR-LOSS-104",
+                        "linear_cross_entropy must be representable as finite f32",
+                    ));
+                }
+                if self.in_grad {
+                    self.checked_loss_gradient = true;
+                }
+                Ok(Value::Tensor(loss))
+            }
             "cross_entropy" => {
                 if !(2..=3).contains(&args.len()) {
                     return Err(self.error(

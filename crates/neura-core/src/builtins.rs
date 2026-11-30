@@ -58,6 +58,7 @@ pub fn allowed_in_grad(name: &str) -> bool {
             | "f32"
             | "embedding"
             | "cross_entropy"
+            | "linear_cross_entropy"
             | "layer_norm"
             | "rms_norm"
             | "silu"

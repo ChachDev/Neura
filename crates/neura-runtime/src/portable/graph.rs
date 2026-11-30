@@ -177,6 +177,38 @@ impl Context {
                         n.checked_mul(d as u64).ok_or("Attention work overflow")
                     })?;
             }
+            Kernel::LinearCrossEntropy { chunk_size, .. }
+            | Kernel::LinearCrossEntropyBackward { chunk_size, .. } => {
+                let (rows, width, vocabulary) = linear_cross_entropy_shape(
+                    parents[0].shape(),
+                    parents[1].shape(),
+                    parents[2].shape(),
+                    parents[3].shape(),
+                    *chunk_size,
+                )?;
+                // Scratch is reused across vocabulary chunks, but remains
+                // subject to the same logical tensor and cumulative limits.
+                for columns in [vocabulary.min(*chunk_size), 4] {
+                    let count = rows
+                        .checked_mul(columns)
+                        .ok_or("Linear cross entropy workspace size overflow")?;
+                    if count > self.0.limits.max_tensor_elements {
+                        return Err("Linear cross entropy workspace exceeds per-tensor element budget; reduce chunk size".into());
+                    }
+                }
+                charge(
+                    &self.0.elements,
+                    linear_cross_entropy_scratch_bytes(rows, vocabulary, *chunk_size)? / 4,
+                    self.0.limits.max_total_elements,
+                    "element",
+                )?;
+                work = linear_cross_entropy_work(
+                    rows,
+                    width,
+                    vocabulary,
+                    matches!(kernel, Kernel::LinearCrossEntropyBackward { .. }),
+                )?;
+            }
             _ => {}
         }
         self.reserve(&spec, work)?;
@@ -628,6 +660,39 @@ impl Tensor {
             true,
         )
     }
+    /// Fused mean cross entropy of H @ W + B. Projections are recomputed in
+    /// bounded vocabulary chunks during AD; no full logits tensor is retained.
+    pub fn linear_cross_entropy(
+        &self,
+        weight: &Self,
+        bias: &Self,
+        labels: &Self,
+        chunk_size: usize,
+        ignore_index: i64,
+    ) -> Result<Self> {
+        self.f32()?;
+        weight.f32()?;
+        bias.f32()?;
+        if labels.dtype() != DType::I64 {
+            return Err("Linear cross entropy requires i64 labels".into());
+        }
+        linear_cross_entropy_shape(
+            self.shape(),
+            weight.shape(),
+            bias.shape(),
+            labels.shape(),
+            chunk_size,
+        )?;
+        self.emit(
+            Kernel::LinearCrossEntropy {
+                chunk_size,
+                ignore_index,
+            },
+            &[self.clone(), weight.clone(), bias.clone(), labels.clone()],
+            vec![],
+            true,
+        )
+    }
     pub fn backward(&self) -> Result<HashMap<u64, Self>> {
         self.f32()?;
         if self.elements() != 1 || !self.requires_grad() {
@@ -866,6 +931,37 @@ impl Tensor {
                 )?),
                 None,
             ],
+            Kernel::LinearCrossEntropy {
+                chunk_size,
+                ignore_index,
+            } => {
+                let inputs = [
+                    p[0].clone(),
+                    p[1].clone(),
+                    p[2].clone(),
+                    p[3].clone(),
+                    g.clone(),
+                ];
+                let mut derivatives = (0..3)
+                    .map(|input| {
+                        if !needed[input] {
+                            return Ok(None);
+                        }
+                        raw(
+                            Kernel::LinearCrossEntropyBackward {
+                                chunk_size: *chunk_size,
+                                ignore_index: *ignore_index,
+                                input,
+                            },
+                            &inputs,
+                            p[input].shape(),
+                        )
+                        .map(Some)
+                    })
+                    .collect::<Result<Vec<_>>>()?;
+                derivatives.push(None);
+                derivatives
+            }
             _ => return Err("Unsupported portable derivative".into()),
         };
         Ok(values)

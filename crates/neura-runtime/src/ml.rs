@@ -77,6 +77,51 @@ pub(crate) fn cross_entropy(
         .to_dtype(DType::F32)
 }
 
+/// Dense compatibility path for the fused portable loss. The interpreter
+/// reserves the full logits and derivative workspace before entering this path.
+pub(crate) fn linear_cross_entropy_with_executor(
+    hidden: &Tensor,
+    weight: &Tensor,
+    bias: &Tensor,
+    labels: &Tensor,
+    ignore: i64,
+    executor: &crate::backend::MatmulExecutor,
+) -> candle_core::Result<Tensor> {
+    for input in [hidden, weight, bias] {
+        if !crate::tensor::all_finite(&[input])? {
+            candle_core::bail!("linear_cross_entropy inputs must be finite")
+        }
+    }
+    let ids = crate::tensor::host_values::<i64>(labels)?;
+    let classes = weight.dims()[1];
+    if ids
+        .iter()
+        .any(|&id| id != ignore && (id < 0 || id as u64 >= classes as u64))
+    {
+        candle_core::bail!("linear_cross_entropy class ID is out of bounds")
+    }
+    if ids.is_empty() {
+        // Keep every differentiable operand connected without an empty GEMM.
+        return &(&hidden.affine(0.0, 0.0)?.sum_all()? + &weight.affine(0.0, 0.0)?.sum_all()?)?
+            + &bias.affine(0.0, 0.0)?.sum_all()?;
+    }
+    let logits = executor
+        .matmul(
+            &hidden
+                .reshape((ids.len(), weight.dims()[0]))?
+                .contiguous()?,
+            &weight.contiguous()?,
+        )?
+        .broadcast_add(bias)?;
+    if !crate::tensor::all_finite(&[&logits])? {
+        candle_core::bail!("linear_cross_entropy projected logits must be finite")
+    }
+    if ids.iter().all(|&id| id == ignore) {
+        return logits.affine(0.0, 0.0)?.sum_all();
+    }
+    cross_entropy(&logits, &labels.reshape(ids.len())?, Some(ignore))
+}
+
 pub(crate) fn layer_norm(input: &Tensor, epsilon: f32) -> candle_core::Result<Tensor> {
     if !epsilon.is_finite() || epsilon <= 0.0 {
         candle_core::bail!("layer_norm epsilon must be finite and positive")
